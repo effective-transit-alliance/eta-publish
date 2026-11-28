@@ -15,7 +15,7 @@ because they are facts about how the docs are written:
 """
 
 import re
-from collections.abc import Callable, Iterable, Iterator
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, replace
 from datetime import datetime
 from urllib.parse import parse_qs, quote, unquote, urlsplit
@@ -500,31 +500,6 @@ def _modified(label: str) -> tuple[str, tuple[str, ...]]:
     return name.strip(), modifiers
 
 
-@dataclass(frozen=True)
-class Marked:
-    """One character of a line, and the two things about how it is written.
-
-    Underlining is what says a label, and a link is underlined by Docs
-    whatever the writer meant, which is why the two are kept apart:
-    `parse.py` already drops the underline from a linked run for that reason.
-    """
-
-    character: str
-    underlined: bool
-    linked: bool
-
-
-def _marked(content: list[Inline]) -> list[Marked]:
-    """Each character of a line, with how it is written."""
-    out: list[Marked] = []
-    for node in content:
-        if isinstance(node, Text):
-            out.extend(
-                Marked(character, node.underline, node.href is not None) for character in node.text
-            )
-    return out
-
-
 def labelled(content: list[Inline]) -> Labelled:
     """`content` split at the end of the label it is headed with.
 
@@ -536,45 +511,51 @@ def labelled(content: list[Inline]) -> Labelled:
     Wider than the lines the publications actually write,
     deliberately: a bracketed `[SVG: ...]` is the note it looks like,
     and publishing it as prose because of the bracket helps nobody.
-    """
-    line = _marked(content)
-    start = 0
-    while start < len(line) and line[start].character.isspace():
-        start += 1
-    bracketed = start < len(line) and line[start].character == "["
-    if bracketed:
-        start += 1
-        while start < len(line) and line[start].character.isspace():
-            start += 1
 
-    head = line[start:]
-    end = next((i for i, m in enumerate(head) if m.character in LABEL_MARKS), None)
-    label = head if end is None else head[:end]
-    rest = [] if end is None else head[end + 1 :]
-    name, modifiers = _modified(_text(label).strip())
+    Only `Text` runs are read: an inline of any other kind adds no characters.
+    """
+    runs = [node for node in content if isinstance(node, Text)]
+    line = "".join(run.text for run in runs)
+    start = len(line) - len(line.lstrip())
+    bracketed = line.startswith("[", start)
+    if bracketed:
+        start = len(line) - len(line[start + 1 :].lstrip())
+
+    found = [i for i in (line.find(mark, start) for mark in LABEL_MARKS) if i >= 0]
+    end = min(found) if found else len(line)
+    # Nothing follows a line that is all label.
+    after = end + 1 if found else len(line)
+    name, modifiers = _modified(line[start:end].strip())
+    label = _written(runs, start, end)
     return Labelled(
         label=name,
         modifiers=modifiers,
-        mark="" if end is None else head[end].character,
-        value=_text(rest).lstrip(),
+        mark=line[end] if found else "",
+        value=line[after:].lstrip(),
         bracketed=bracketed,
-        underlined=_every(label, lambda m: m.underlined),
-        linked=_every(label, lambda m: m.linked),
-        bled=any(m.underlined and not m.linked for m in rest if not m.character.isspace()),
+        # An empty label is neither: a line with nothing before its colon has no label.
+        underlined=bool(label) and all(run.underline for run in label),
+        linked=bool(label) and all(run.href is not None for run in label),
+        bled=any(run.underline and run.href is None for run in _written(runs, after, len(line))),
     )
 
 
-def _text(run: list[Marked]) -> str:
-    return "".join(m.character for m in run)
+def _written(runs: list[Text], start: int, end: int) -> list[Text]:
+    """The runs that write something other than spaces in `start:end` of their joined text.
 
-
-def _every(run: list[Marked], written: Callable[[Marked], bool]) -> bool:
-    """Whether every character of `run` that is not a space is `written` that way.
-
-    An empty run is not: a line with nothing before its colon has no label.
+    A run's underline or link says nothing about the label
+    where all it holds of the label is spaces.
     """
-    marks = [written(m) for m in run if not m.character.isspace()]
-    return bool(marks) and all(marks)
+    out: list[Text] = []
+    offset = 0
+    for run in runs:
+        if offset >= end:
+            break
+        piece = run.text[max(start - offset, 0) : end - offset]
+        if piece and not piece.isspace():
+            out.append(run)
+        offset += len(run.text)
+    return out
 
 
 def _written_as_a_label(note: Labelled) -> bool:
