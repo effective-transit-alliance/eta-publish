@@ -71,9 +71,14 @@ if ((skip)); then
     echo "skipped: no test reads any of the ${#changed[@]} changed files"
     exit 0
 fi
-# On 4 workers: in a checkout with the pictures, the suite takes about 6 seconds rather than 12.75.
-# More are slower, since each worker makes the offline build in `tests/conftest.py` again.
-uv run pytest -n 4 "$@"
+# On 6 workers: in a checkout with the pictures, on 12 cores, the suite takes about 5 seconds rather than 12.
+# More are no faster, and each one more retires about 13 billion more instructions.
+# Never more workers than the machine has CPUs, which would only take turns on them.
+workers=$(getconf _NPROCESSORS_ONLN)
+if ((workers > 6)); then
+    workers=6
+fi
+uv run pytest -n "$workers" "$@"
 
 # Only a run of the whole suite, as the hook runs it, says the tree passed.
 if (($# == 0)); then
