@@ -15,6 +15,7 @@ from requests.adapters import BaseAdapter
 
 from eta_publish import fonts
 from eta_publish.assets import read
+from eta_publish.build_cache import BUILD_CACHE
 from eta_publish.fonts import (
     PAGE_FONTS,
     FontDownloadFailed,
@@ -149,14 +150,30 @@ def test_the_pages_get_a_woff2_of_each_font_with_every_glyph() -> None:
     assert woff2.getGlyphOrder() == ttf.getGlyphOrder()
 
 
-def test_a_font_always_makes_the_same_woff2(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_a_font_always_makes_the_same_woff2(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
     """Every build of the site serves the same bytes, whenever it converted them."""
     source = fonts.fonts(http=_http(_Served(FONT)))
     # What `fontTools` stamps a font it saves with, unless told to keep the font's own.
     monkeypatch.setenv("SOURCE_DATE_EPOCH", "1000000000")
     first = woff2s(source)
-    monkeypatch.setattr(fonts, "_woff2", {})
+    monkeypatch.setenv(BUILD_CACHE, str(tmp_path / "another-cache"))
     monkeypatch.setenv("SOURCE_DATE_EPOCH", "2000000000")
+    assert woff2s(source) == first
+
+
+def test_a_woff2_kept_in_the_build_cache_is_not_converted_again(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    source = fonts.fonts(http=_http(_Served(FONT)))
+    first = woff2s(source)
+
+    def refuse(ttf_path: Path, recalcTimestamp: bool) -> TTFont:
+        raise AssertionError(f"converted {ttf_path} again")
+
+    # Not `_convert` itself, whose source is part of the key.
+    monkeypatch.setattr(fonts, "TTFont", refuse)
     assert woff2s(source) == first
 
 

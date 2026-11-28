@@ -217,7 +217,8 @@ def _fresh_lookup_cache(
 def _fresh_build_cache(
     tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Each test starts with nothing made from the pictures, and keeps what it makes to itself.
+    """Each test starts with nothing made from the pictures or the fonts,
+    and keeps what it makes to itself.
 
     What is kept is what a build would make, so a test would pass either way,
     but one that counts what was made again would count what the machine's own builds left,
