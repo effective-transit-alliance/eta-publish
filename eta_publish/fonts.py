@@ -89,6 +89,11 @@ _lock = Lock()
 """Held while the fonts are checked and fetched,
 so publications built at once download and convert each only once."""
 
+_woff2: dict[str, bytes] = {}
+"""Each `woff2` this process has, by its key in the build cache,
+so a process reads each from the cache once,
+and the tests, which each start with an empty build cache, convert each once."""
+
 
 class FontNotCached(RuntimeError):
     """An offline build found a font not yet downloaded, which fails the publication.
@@ -178,17 +183,20 @@ def woff2s(fonts_dir: Path) -> dict[str, bytes]:
     Each is kept in the `woff2` folder of the build cache,
     under the `ttf`'s SHA-256, the versions of `fontTools` and `brotli`, which compresses it,
     and a hash of `_convert`,
-    so a font is converted only when no build has converted those bytes with that code.
+    so a font is converted only when no build has converted those bytes with that code,
+    and kept in `_woff2` too, so a process reads it only once.
     """
     code = code_hash(_convert)
     converted = {}
     with _lock:
         for font in PAGE_FONTS:
             key = dumps([font.sha256, fonttools_version, distribution_version("brotli"), code])
-            kept = cached_path("woff2", key, ".woff2")
-            data = read_cached(kept)
-            if data is None:
-                data = _convert(fonts_dir / font.ttf)
-                cache_bytes(kept, data)
-            converted[font.woff2] = data
+            if key not in _woff2:
+                kept = cached_path("woff2", key, ".woff2")
+                data = read_cached(kept)
+                if data is None:
+                    data = _convert(fonts_dir / font.ttf)
+                    cache_bytes(kept, data)
+                _woff2[key] = data
+            converted[font.woff2] = _woff2[key]
     return converted
