@@ -23,8 +23,10 @@ Never committed, and not a record of anything:
 a build with none of it makes the same bytes, only more slowly.
 """
 
+from collections.abc import Callable
 from datetime import timedelta
 from hashlib import sha256
+from inspect import getsource
 from os import environ, link, replace, utime
 from pathlib import Path
 from secrets import token_hex
@@ -72,6 +74,12 @@ def build_cache_dir() -> Path:
     if override:
         return Path(override)
     return user_cache_path(PACKAGE_NAME)
+
+
+def code_hash(*functions: Callable[..., object]) -> str:
+    """A hash of the source of `functions`, so editing any of them makes what they made again."""
+    source = "".join(getsource(function) for function in functions)
+    return sha256(source.encode()).hexdigest()
 
 
 def cached_path(kind: CacheKind, key: str, suffix: str) -> Path:

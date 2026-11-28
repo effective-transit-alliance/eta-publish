@@ -2,7 +2,6 @@
 
 import glob
 import hashlib
-import inspect
 import json
 import threading
 from collections.abc import Callable
@@ -34,7 +33,7 @@ from .archive import (
     uncounted,
     write_archive_index,
 )
-from .build_cache import CacheKind, cache_bytes, cached_path, read_cached
+from .build_cache import CacheKind, cache_bytes, cached_path, code_hash, read_cached
 from .checks import check, check_charts, check_described, check_pages, plural
 from .docs_json import JsonObject
 from .embeds import (
@@ -402,9 +401,7 @@ def _find(path: Path) -> Found:
 
 def _found_code() -> str:
     """A hash of the code that finds the fields, so editing any of it finds them again."""
-    functions = (_find, _digest, _pixel_size, _flatness)
-    source = "".join(inspect.getsource(function) for function in functions)
-    return hashlib.sha256(source.encode()).hexdigest()
+    return code_hash(_find, _digest, _pixel_size, _flatness)
 
 
 def _found_key(path: Path, code: str) -> str:
