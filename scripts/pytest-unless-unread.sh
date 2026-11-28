@@ -71,9 +71,9 @@ if ((skip)); then
     echo "skipped: no test reads any of the ${#changed[@]} changed files"
     exit 0
 fi
-# On 4 workers: in a checkout with the pictures, the suite takes about 6 seconds rather than 12.75.
-# More are slower.
-uv run pytest -n 4 "$@"
+# On 6 workers: in a checkout with the pictures, the suite takes about 5 seconds rather than 12.
+# More are no faster, and each one more retires about 13 billion more instructions.
+uv run pytest -n 6 "$@"
 
 # Only a run of the whole suite, as the hook runs it, says the tree passed.
 if (($# == 0)); then
