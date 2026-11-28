@@ -288,16 +288,11 @@ def _words(text: str) -> list[tuple[str, int]]:
     like and then be walked back for every word that looks like one and is not.
     """
     words: list[tuple[str, int]] = []
-    start: int | None = None
-    for i, char in enumerate(text):
-        if char.isspace():
-            if start is not None:
-                words.append((text[start:i], start))
-                start = None
-        elif start is None:
-            start = i
-    if start is not None:
-        words.append((text[start:], start))
+    position = 0
+    for word in text.split():
+        start = text.find(word, position)
+        words.append((word, start))
+        position = start + len(word)
     return words
 
 
