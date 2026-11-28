@@ -189,7 +189,13 @@ def _words(text: str) -> Iterator[str]:
 
 
 def unfinished(text: str) -> bool:
-    """Whether `text` still carries a marker saying it is not done."""
+    """Whether `text` still carries a marker saying it is not done.
+
+    Only text holding a marker somewhere, as a word or inside one,
+    is split into words to see whether it is a word of its own.
+    """
+    if not any(marker in text for marker in UNFINISHED):
+        return False
     return any(word in UNFINISHED for word in _words(text))
 
 
