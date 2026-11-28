@@ -809,14 +809,14 @@ into `~/.cache/eta-publish/fonts/`, as `eta_publish/fonts.py` says,
 beside DejaVu Sans and its bold, downloaded the same way,
 which only the PDF is set in: the charts' text, and any character Yaldevi lacks.
 `typst` reads those `ttf`s, its own fonts, and none of the machine's,
-and every build converts Yaldevi to the `woff2` the pages load, `assets/fonts/Yaldevi.woff2`, which is not committed.
+and the pages load a `woff2` made from Yaldevi, `assets/fonts/Yaldevi.woff2`, which is not committed.
 An offline build downloads nothing,
 so on a machine that has not downloaded them, every publication fails.
 `eta-publish fonts` downloads them without building anything.
 
-What a build makes from the pictures is kept in `~/.cache/eta-publish`, as `eta_publish/build_cache.py` says,
-in `images/found/`, `images/web/`, `images/print/`, and `pdfs/`:
-what the image index finds in each picture, the page's and the PDF's copies of each, and the PDFs,
+What a build makes from the pictures and the page fonts is kept in `~/.cache/eta-publish`, as `eta_publish/build_cache.py` says,
+in `images/found/`, `images/web/`, `images/print/`, `woff2/`, and `pdfs/`:
+what the image index finds in each picture, the page's and the PDF's copies of each, the `woff2` made from each page font, and the PDFs,
 each under a hash of everything it is made from, its sources' bytes and what made it.
 So a build links in whatever any build already made,
 whether its own last build, another publication's, or a drafts build,

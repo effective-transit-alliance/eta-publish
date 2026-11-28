@@ -19,10 +19,9 @@ import hashlib
 import io
 import json
 import os
-from collections.abc import Callable, Iterator
+from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
 from importlib.metadata import version as distribution_version
-from inspect import getsource
 from pathlib import Path
 lazy import shutil
 lazy from xml.etree import ElementTree
@@ -33,7 +32,7 @@ lazy from PIL import Image as Pillow
 lazy from PIL import ImageChops, ImageStat
 lazy from PIL.features import version as library_version
 
-from .build_cache import CacheKind, cache_bytes, cache_file, cached_path, link_cached
+from .build_cache import CacheKind, cache_bytes, cache_file, cached_path, code_hash, link_cached
 from .naming import (
     PNG_SIDE,
     WEB_DIR,
@@ -796,15 +795,9 @@ def _for_print(path: Path) -> bytes | None:
         return buffer.getvalue()
 
 
-def _code_hash(*functions: Callable[..., object]) -> str:
-    """A hash of the source of `functions`, so editing any of them makes what they made again."""
-    source = "".join(getsource(function) for function in functions)
-    return hashlib.sha256(source.encode()).hexdigest()
-
-
 def _print_code() -> str:
     """A hash of the code that decides a print copy's bytes."""
-    return _code_hash(_for_print)
+    return code_hash(_for_print)
 
 
 def _print_key(digest: str, code: str) -> str:
@@ -825,8 +818,8 @@ def _web_code(extension: str) -> str:
     A PNG is drawn from an SVG, so its code is also what sizes the SVG and draws it.
     """
     if extension == "png":
-        return _code_hash(_for_web, svg_size, _pixels, draw_svg)
-    return _code_hash(_for_web)
+        return code_hash(_for_web, svg_size, _pixels, draw_svg)
+    return code_hash(_for_web)
 
 
 def _web_key(digest: str, extension: str, code: str) -> str:

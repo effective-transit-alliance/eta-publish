@@ -51,15 +51,16 @@ runs:
     # `~/.cache/eta-publish`, which is where `platformdirs` puts it on Linux:
     # which sources the Wayback Machine has no capture of (`archive.json`),
     # the fonts the publications are set in (`fonts/`),
-    # and what the builds made from the pictures (see `eta_publish/build_cache.py`):
+    # and what the builds made from the pictures and the fonts (see `eta_publish/build_cache.py`):
     # what the image index found in each picture (`images/found/`),
-    # each picture's copies (`images/web/` and `images/print/`), and the PDFs (`pdfs/`).
+    # each picture's copies (`images/web/` and `images/print/`),
+    # the `woff2` the pages load from each page font (`woff2/`), and the PDFs (`pdfs/`).
     #
     # A runner starts with nothing, so without this every run re-asks the
     # index about all of them, which is the slowest thing the build does and
-    # takes minutes, downloads the fonts, encodes every picture, and compiles every PDF.
+    # takes minutes, downloads and converts the fonts, encodes every picture, and compiles every PDF.
     # None of it changes what a build writes: an archive lookup writes nothing to `site/`,
-    # a font is checked against its checksum, and what was made from the pictures
+    # a font is checked against its checksum, and what was made from the pictures and the fonts
     # is found only under a hash of everything it was made from.
     # So a restored cache, a stale one, and a missing one all build the same bytes,
     # and `check-committed-site.sh` compares the same.

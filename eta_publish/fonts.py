@@ -4,21 +4,26 @@ Each is one pinned `ttf`, by its URL and its SHA-256,
 so every machine sets a publication in the same bytes,
 and a download that is not those bytes is an error rather than a different publication.
 `typst` reads the directory they are kept in,
-and the pages load a `woff2` the build makes from each of theirs.
+and the pages load a `woff2` the build makes from each of theirs,
+kept in the build cache by what it is made from.
 """
 
 from dataclasses import dataclass
 from hashlib import sha256
+from importlib.metadata import version as distribution_version
 from io import BytesIO
+from json import dumps
 from pathlib import Path
 from threading import Lock
 
 import requests
+from fontTools import version as fonttools_version
 from fontTools.ttLib import TTFont
 from platformdirs import user_cache_path
 from requests import RequestException
 
 from . import PACKAGE_NAME
+from .build_cache import cache_bytes, cached_path, code_hash, read_cached
 from .naming import replace_bytes
 
 
@@ -83,9 +88,6 @@ every one `typst` sets a PDF in but its own."""
 _lock = Lock()
 """Held while the fonts are checked and fetched,
 so publications built at once download and convert each only once."""
-
-_woff2: dict[str, bytes] = {}
-"""Each font converted, by its SHA-256, so a build converts it once."""
 
 
 class FontNotCached(RuntimeError):
@@ -156,6 +158,15 @@ def fonts(offline: bool = False, http: requests.Session | None = None) -> Path:
     return dest
 
 
+def _convert(ttf_path: Path) -> bytes:
+    """The `woff2` of the `ttf` at `ttf_path`: the code that decides its bytes."""
+    ttf = TTFont(ttf_path, recalcTimestamp=False)
+    ttf.flavor = "woff2"
+    out = BytesIO()
+    ttf.save(out)
+    return out.getvalue()
+
+
 def woff2s(fonts_dir: Path) -> dict[str, bytes]:
     """Each page font, from `fonts_dir` as `fonts` returns it, as the `woff2` the pages load.
 
@@ -164,15 +175,20 @@ def woff2s(fonts_dir: Path) -> dict[str, bytes]:
     the signature of the `ttf`'s own bytes.
     The `ttf`'s own timestamp is kept, so the same `ttf` always makes the same bytes,
     and every build of the site serves the same file.
+    Each is kept in the `woff2` folder of the build cache,
+    under the `ttf`'s SHA-256, the versions of `fontTools` and `brotli`, which compresses it,
+    and a hash of `_convert`,
+    so a font is converted only when no build has converted those bytes with that code.
     """
+    code = code_hash(_convert)
     converted = {}
     with _lock:
         for font in PAGE_FONTS:
-            if font.sha256 not in _woff2:
-                ttf = TTFont(fonts_dir / font.ttf, recalcTimestamp=False)
-                ttf.flavor = "woff2"
-                out = BytesIO()
-                ttf.save(out)
-                _woff2[font.sha256] = out.getvalue()
-            converted[font.woff2] = _woff2[font.sha256]
+            key = dumps([font.sha256, fonttools_version, distribution_version("brotli"), code])
+            kept = cached_path("woff2", key, ".woff2")
+            data = read_cached(kept)
+            if data is None:
+                data = _convert(fonts_dir / font.ttf)
+                cache_bytes(kept, data)
+            converted[font.woff2] = data
     return converted
