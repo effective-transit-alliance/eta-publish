@@ -309,19 +309,48 @@ def _fresh_lookup_cache(
     monkeypatch.setenv(ARCHIVE_CACHE, str(tmp_path_factory.mktemp("cache") / "archive.json"))
 
 
-@pytest.fixture(autouse=True)
-def _fresh_build_cache(
+@pytest.fixture
+def empty_build_cache(
     tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """Each test starts with nothing made from the pictures or the fonts,
-    and keeps what it makes to itself.
+) -> Path:
+    """A build cache of the test's own, with nothing in it yet; where it is.
 
-    What is kept is what a build would make, so a test would pass either way,
-    but one that counts what was made again would count what the machine's own builds left,
-    and one that makes a file in place of an encoder's would leave it for every build after.
-    The offline build of the whole site uses the machine's, as a build does.
+    Every other test uses the machine's, as a build does:
+    what it keeps there is what a build would make from the same bytes,
+    so it is only made once, not once in each test.
+    This is for a test that counts what is made again,
+    which would count what the machine's builds or an earlier run left;
+    one that looks at what is in the cache;
+    one that checks a file is hard-linked from it,
+    which needs the cache on the filesystem `tmp_path` is on, often not the machine's;
+    and one that keeps there what no build makes,
+    bytes in place of an encoder's or a file made under a key no build has,
+    which would be left in the machine's for every build after.
     """
-    monkeypatch.setenv(BUILD_CACHE, str(tmp_path_factory.mktemp("build-cache")))
+    path = tmp_path_factory.mktemp("build-cache")
+    monkeypatch.setenv(BUILD_CACHE, str(path))
+    return path
+
+
+@pytest.fixture(autouse=True)
+def _no_build_cache_pruning(
+    request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A test that publishes does not remove what the machine's builds kept.
+
+    `publish` ends by removing every file in the build cache unused for a week.
+    A test publishing a small fixture never used the real publications' files,
+    so with the machine's cache it would remove what the next real build reuses.
+    A test with `empty_build_cache` has a cache of its own, so it keeps the real pruning.
+    """
+    if "empty_build_cache" in request.fixturenames:
+        return
+    from eta_publish import publish
+
+    def kept() -> None:
+        pass
+
+    monkeypatch.setattr(publish, "prune_build_cache", kept)
 
 
 @pytest.fixture(autouse=True)

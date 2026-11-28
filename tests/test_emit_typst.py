@@ -160,6 +160,7 @@ def small_publication(directory: Path) -> Path:
     return source
 
 
+@pytest.mark.usefixtures("empty_build_cache")
 @needs_typst
 def test_a_second_compile_of_unchanged_sources_does_not_run_typst(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
@@ -207,6 +208,7 @@ def set_a_typst_variable(source: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("SOURCE_DATE_EPOCH", "0")
 
 
+@pytest.mark.usefixtures("empty_build_cache")
 @needs_typst
 @pytest.mark.parametrize(
     "change",
@@ -260,6 +262,7 @@ def test_a_pdf_replaced_since_is_linked_again_rather_than_compiled(
     assert compiles == []
 
 
+@pytest.mark.usefixtures("empty_build_cache")
 @needs_typst
 def test_a_build_elsewhere_reuses_the_pdf_another_compiled_from_the_same(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch

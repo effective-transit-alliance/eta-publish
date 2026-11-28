@@ -42,7 +42,7 @@ from . import PACKAGE_NAME
 from .naming import link_or_copy, replace_bytes
 
 BUILD_CACHE = "ETA_BUILD_CACHE"
-"""Where `build_cache_dir` is instead, if set: for the tests, which each start with none of it.
+"""Where `build_cache_dir` is instead, if set: for the tests that need one of their own, empty.
 
 It stands in for the whole of `~/.cache/eta-publish`, the folders' parent,
 though only the `CacheKind` folders are looked for in it:

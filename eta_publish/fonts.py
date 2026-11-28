@@ -91,8 +91,7 @@ so publications built at once download and convert each only once."""
 
 _woff2: dict[str, bytes] = {}
 """Each `woff2` this process has, by its key in the build cache,
-so a process reads each from the cache once,
-and the tests, which each start with an empty build cache, convert each once."""
+so a process reads or converts each only once."""
 
 
 class FontNotCached(RuntimeError):
