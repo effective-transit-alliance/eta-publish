@@ -15,7 +15,7 @@ because they are facts about how the docs are written:
 """
 
 import re
-from collections.abc import Callable, Iterable, Iterator
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, replace
 from datetime import datetime
 from urllib.parse import parse_qs, quote, unquote, urlsplit
@@ -189,7 +189,13 @@ def _words(text: str) -> Iterator[str]:
 
 
 def unfinished(text: str) -> bool:
-    """Whether `text` still carries a marker saying it is not done."""
+    """Whether `text` still carries a marker saying it is not done.
+
+    Only text holding a marker somewhere, as a word or inside one,
+    is split into words to see whether it is a word of its own.
+    """
+    if not any(marker in text for marker in UNFINISHED):
+        return False
     return any(word in UNFINISHED for word in _words(text))
 
 
@@ -203,8 +209,8 @@ LABEL_MODIFIERS: dict[str, frozenset[str]] = {
 }
 
 
-def is_video_note(line: list[Inline]) -> bool:
-    """Whether `line` is a `Video:` line, which embeds the link after it.
+def is_video_note(note: Labelled) -> bool:
+    """Whether `note` is a `Video:` line, which embeds the link after it.
 
     Labelled like `Credit:`, underlined and ended by a colon, because a link
     on its own line is not enough to go on: SAS West credits two stills with
@@ -213,31 +219,28 @@ def is_video_note(line: list[Inline]) -> bool:
 
     A `Video (Copy):` line is one too, for a video the site serves itself.
     """
-    note = labelled(line)
     return note.underlined and note.mark == ":" and note.label.casefold() == VIDEO_LABEL
 
 
-def is_copied_video_note(line: list[Inline]) -> bool:
-    """Whether `line` is a `Video (Copy):` line, whose video the site serves itself."""
-    return is_video_note(line) and COPY in labelled(line).modified_by()
+def is_copied_video_note(note: Labelled) -> bool:
+    """Whether `note` is a `Video (Copy):` line, whose video the site serves itself."""
+    return is_video_note(note) and COPY in note.modified_by()
 
 
 CAPTIONS_LABEL = "captions"
 WARNING_LABEL = "warning"
 
 
-def is_warning_note(line: list[Inline]) -> bool:
-    """Whether `line` is a `Warning:` line, under a `Video:` line, warning of what it shows.
+def is_warning_note(note: Labelled) -> bool:
+    """Whether `note` is a `Warning:` line, under a `Video:` line, warning of what it shows.
 
     `Warning: <kind>` or `Warning: <kind>: <details>`.
     """
-    note = labelled(line)
     return _written_as_a_label(note) and note.mark == ":" and note.label.casefold() == WARNING_LABEL
 
 
-def is_captions_note(line: list[Inline]) -> bool:
-    """Whether `line` is a `Captions:` line, under a `Video:` line, giving its captions."""
-    note = labelled(line)
+def is_captions_note(note: Labelled) -> bool:
+    """Whether `note` is a `Captions:` line, under a `Video:` line, giving its captions."""
     return (
         _written_as_a_label(note) and note.mark == ":" and note.label.casefold() == CAPTIONS_LABEL
     )
@@ -500,31 +503,6 @@ def _modified(label: str) -> tuple[str, tuple[str, ...]]:
     return name.strip(), modifiers
 
 
-@dataclass(frozen=True)
-class Marked:
-    """One character of a line, and the two things about how it is written.
-
-    Underlining is what says a label, and a link is underlined by Docs
-    whatever the writer meant, which is why the two are kept apart:
-    `parse.py` already drops the underline from a linked run for that reason.
-    """
-
-    character: str
-    underlined: bool
-    linked: bool
-
-
-def _marked(content: list[Inline]) -> list[Marked]:
-    """Each character of a line, with how it is written."""
-    out: list[Marked] = []
-    for node in content:
-        if isinstance(node, Text):
-            out.extend(
-                Marked(character, node.underline, node.href is not None) for character in node.text
-            )
-    return out
-
-
 def labelled(content: list[Inline]) -> Labelled:
     """`content` split at the end of the label it is headed with.
 
@@ -536,45 +514,51 @@ def labelled(content: list[Inline]) -> Labelled:
     Wider than the lines the publications actually write,
     deliberately: a bracketed `[SVG: ...]` is the note it looks like,
     and publishing it as prose because of the bracket helps nobody.
-    """
-    line = _marked(content)
-    start = 0
-    while start < len(line) and line[start].character.isspace():
-        start += 1
-    bracketed = start < len(line) and line[start].character == "["
-    if bracketed:
-        start += 1
-        while start < len(line) and line[start].character.isspace():
-            start += 1
 
-    head = line[start:]
-    end = next((i for i, m in enumerate(head) if m.character in LABEL_MARKS), None)
-    label = head if end is None else head[:end]
-    rest = [] if end is None else head[end + 1 :]
-    name, modifiers = _modified(_text(label).strip())
+    Only `Text` runs are read: an inline of any other kind adds no characters.
+    """
+    runs = [node for node in content if isinstance(node, Text)]
+    line = "".join(run.text for run in runs)
+    start = len(line) - len(line.lstrip())
+    bracketed = line.startswith("[", start)
+    if bracketed:
+        start = len(line) - len(line[start + 1 :].lstrip())
+
+    found = [i for i in (line.find(mark, start) for mark in LABEL_MARKS) if i >= 0]
+    end = min(found) if found else len(line)
+    # Nothing follows a line that is all label.
+    after = end + 1 if found else len(line)
+    name, modifiers = _modified(line[start:end].strip())
+    label = _written(runs, start, end)
     return Labelled(
         label=name,
         modifiers=modifiers,
-        mark="" if end is None else head[end].character,
-        value=_text(rest).lstrip(),
+        mark=line[end] if found else "",
+        value=line[after:].lstrip(),
         bracketed=bracketed,
-        underlined=_every(label, lambda m: m.underlined),
-        linked=_every(label, lambda m: m.linked),
-        bled=any(m.underlined and not m.linked for m in rest if not m.character.isspace()),
+        # An empty label is neither: a line with nothing before its colon has no label.
+        underlined=bool(label) and all(run.underline for run in label),
+        linked=bool(label) and all(run.href is not None for run in label),
+        bled=any(run.underline and run.href is None for run in _written(runs, after, len(line))),
     )
 
 
-def _text(run: list[Marked]) -> str:
-    return "".join(m.character for m in run)
+def _written(runs: list[Text], start: int, end: int) -> list[Text]:
+    """The runs that write something other than spaces in `start:end` of their joined text.
 
-
-def _every(run: list[Marked], written: Callable[[Marked], bool]) -> bool:
-    """Whether every character of `run` that is not a space is `written` that way.
-
-    An empty run is not: a line with nothing before its colon has no label.
+    A run's underline or link says nothing about the label
+    where all it holds of the label is spaces.
     """
-    marks = [written(m) for m in run if not m.character.isspace()]
-    return bool(marks) and all(marks)
+    out: list[Text] = []
+    offset = 0
+    for run in runs:
+        if offset >= end:
+            break
+        piece = run.text[max(start - offset, 0) : end - offset]
+        if piece and not piece.isspace():
+            out.append(run)
+        offset += len(run.text)
+    return out
 
 
 def _written_as_a_label(note: Labelled) -> bool:
@@ -600,15 +584,14 @@ def unmarked(line: list[Inline]) -> list[Inline]:
     ]
 
 
-def is_source_note(line: list[Inline]) -> bool:
-    """Whether `line` is a `Source:` note rather than prose.
+def is_source_note(note: Labelled) -> bool:
+    """Whether `note` is a `Source:` note rather than prose.
 
     The bare spelling needs no mark, which is why the label has to be
     the whole of what precedes it:
     a paragraph beginning "Source of the estimate is ..." is prose,
     and only one saying nothing but "Image Source" is a note.
     """
-    note = labelled(line)
     if not _written_as_a_label(note):
         return False
     words = note.label.casefold().split()
@@ -619,13 +602,12 @@ def is_source_note(line: list[Inline]) -> bool:
     return len(words) == 1 or (len(words) == 2 and _is_word(words[0]))
 
 
-def is_asset_note(line: list[Inline]) -> bool:
-    """Whether `line` is a `SVG:`/`PNG:`/`PDF:` note.
+def is_asset_note(note: Labelled) -> bool:
+    """Whether `note` is a `SVG:`/`PNG:`/`PDF:` note.
 
     A colon and nothing else: these are typed, never linked,
     and a bare `PDF` is a word.
     """
-    note = labelled(line)
     return _written_as_a_label(note) and note.mark == ":" and note.label.casefold() in ASSET_LABELS
 
 
@@ -638,13 +620,12 @@ def starts_with_label(line: list[Inline], label: str) -> bool:
     return bool(colon) and head.strip().casefold() == label
 
 
-def is_credit_note(line: list[Inline]) -> bool:
-    """Whether `line` is a `Credit:` note. Never bare, for the same reason."""
-    note = labelled(line)
+def is_credit_note(note: Labelled) -> bool:
+    """Whether `note` is a `Credit:` note. Never bare, for the same reason."""
     return _written_as_a_label(note) and bool(note.mark) and note.label.casefold() == CREDIT_LABEL
 
 
-def key_line(line: list[Inline]) -> tuple[str, str] | None:
+def key_line(field: Labelled) -> tuple[str, str] | None:
     """One `Key: value` line split in two, or `None` where the line is prose.
 
     The name is underlined and the colon ends it.
@@ -654,7 +635,6 @@ def key_line(line: list[Inline]) -> tuple[str, str] | None:
     is a headline and `Barbara Russo-Lennon, "Subway spots` is a citation,
     and neither is underlined, which is all that has to be said about either.
     """
-    field = labelled(line)
     # A colon and no bracket: `[Image Source]` is a figure's note, not a field.
     if not field.underlined or field.mark != ":" or field.bracketed:
         return None
@@ -669,7 +649,7 @@ def header_field(line: list[Inline]) -> str:
     A line naming no recognized field answers nothing,
     which is what keeps a sentence holding a colon from being read as one.
     """
-    found = key_line(line)
+    found = key_line(labelled(line))
     if found is None:
         return ""
     key = found[0]
@@ -1299,20 +1279,21 @@ class Parser:
             # Read once, here: what a line is depends on how it is styled,
             # and parsing a paragraph twice says everything it has to say twice.
             inlines = self.inlines(para)
+            note = labelled(inlines)
 
             for placeholder in bold_brackets(inlines):
                 self.doc.warn("unfinished text in the document: {}", Shown(placeholder[:80]))
 
-            if is_source_note(inlines) or is_asset_note(inlines):
-                self._check_label(inlines)
+            if is_source_note(note) or is_asset_note(note):
+                self._check_label(inlines, note)
                 last = out[-1] if out else None
                 if isinstance(last, Figure):
                     # A source line after a figure sits between the image and
                     # its caption, so it belongs to the figure above it.
-                    note = unmarked(inlines)
-                    last.source = last.source + note
-                    self._claim_name(last, note)
-                    if is_asset_note(inlines) and starts_with_label(inlines, "svg"):
+                    source = unmarked(inlines)
+                    last.source = last.source + source
+                    self._claim_name(last, source)
+                    if is_asset_note(note) and starts_with_label(inlines, "svg"):
                         self._attach_vector(last, para)
                     continue
                 drop_pending()
@@ -1320,8 +1301,8 @@ class Parser:
                 caption_slot = 0
                 continue
 
-            if is_video_note(inlines):
-                self._check_label(inlines)
+            if is_video_note(note):
+                self._check_label(inlines, note)
                 embed = embed_of(after_label(inlines))
                 if embed is None:
                     self.doc.warn(
@@ -1332,7 +1313,7 @@ class Parser:
                     )
                     out.append(Paragraph(content=unmarked(inlines)))
                     continue
-                embed.copy = is_copied_video_note(inlines)
+                embed.copy = is_copied_video_note(note)
                 embed.title = video_title(after_label(inlines))
                 embed.name = video_title(
                     [i for i in after_label(inlines) if isinstance(i, Text) and i.href]
@@ -1358,9 +1339,9 @@ class Parser:
             # Matching on length would swallow short body paragraphs,
             # and a publication with 50-odd figures has a great many.
             last = out[-1] if out else None
-            if isinstance(last, Embed) and not last.warning and is_warning_note(inlines):
-                self._check_label(inlines)
-                kind = labelled(inlines).value.partition(":")[0].strip()
+            if isinstance(last, Embed) and not last.warning and is_warning_note(note):
+                self._check_label(inlines, note)
+                kind = note.value.partition(":")[0].strip()
                 if not kind:
                     self.doc.warn(
                         "a {} line has to say what it warns of, as in {}; ignoring it",
@@ -1371,18 +1352,18 @@ class Parser:
                 last.warning = unmarked(inlines)
                 last.warning_kind = kind
                 continue
-            if isinstance(last, Embed) and is_captions_note(inlines):
+            if isinstance(last, Embed) and is_captions_note(note):
                 # On the same line, or indented on the lines after it,
                 # up to the first that is not.
-                self._check_label(inlines)
+                self._check_label(inlines, note)
                 lines = split_lines(inlines)
                 written = [labelled(lines[0]).value] + [plain_text(line) for line in lines[1:]]
                 last.captions = (last.captions or []) + self._cues(written)
                 captioning = last
                 continue
-            if isinstance(last, Embed) and not last.credit and is_credit_note(inlines):
+            if isinstance(last, Embed) and not last.credit and is_credit_note(note):
                 # Credited the way a figure is, by the line right under it.
-                self._check_label(inlines)
+                self._check_label(inlines, note)
                 last.credit = unmarked(inlines)
                 continue
             if isinstance(last, Figure):
@@ -1392,13 +1373,14 @@ class Parser:
                 for line in split_lines(inlines):
                     if not plain_text(line).strip():
                         continue
-                    if is_credit_note(line):
-                        self._check_label(line)
+                    line_note = labelled(line)
+                    if is_credit_note(line_note):
+                        self._check_label(line, line_note)
                         last.credit = unmarked(line)
                         caption_slot = 0
                         claimed = True
-                    elif is_source_note(line) or is_asset_note(line):
-                        self._check_label(line)
+                    elif is_source_note(line_note) or is_asset_note(line_note):
+                        self._check_label(line, line_note)
                         last.source = last.source + unmarked(line)
                         self._claim_name(last, line)
                         claimed = True
@@ -1655,10 +1637,11 @@ class Parser:
             # The two read alike in the document and are not alike here,
             # so every line of the paragraph is considered, not just the first.
             lines = split_lines(self.inlines(para))
-            if key_line(lines[0]) is None:
+            first = labelled(lines[0])
+            if key_line(first) is None:
                 break  # prose: the header section is over
             if pictures and (
-                is_source_note(lines[0]) or is_asset_note(lines[0]) or is_credit_note(lines[0])
+                is_source_note(first) or is_asset_note(first) or is_credit_note(first)
             ):
                 # A `Credit:` or `Source:` under a picture is that picture's,
                 # however much it reads like a field, so the header ends here
@@ -1667,7 +1650,8 @@ class Parser:
 
             key = ""
             for line in lines:
-                field = key_line(line)
+                note = labelled(line)
+                field = key_line(note)
                 if field is None:
                     # A line that names no field continues the value above it.
                     # Ending the scan here would drop the rest of the paragraph,
@@ -1675,7 +1659,7 @@ class Parser:
                     wrapped = plain_text(line).strip()
                     self.doc.meta[key] = f"{self.doc.meta[key]} {wrapped}".strip()
                     continue
-                self._check_label(line)
+                self._check_label(line, note)
                 key = self._meta_line(*field)
             if key == SOCIAL_CARD and has_image(para):
                 # The picture a Shift+Enter under the field rather than a paragraph.
@@ -1696,7 +1680,7 @@ class Parser:
 
     def _names_social_card(self, para: JsonObject) -> bool:
         """Whether `para` opens with the `Social Title Card:` field."""
-        field = key_line(split_lines(self.inlines(para))[0])
+        field = key_line(labelled(split_lines(self.inlines(para))[0]))
         return field is not None and field[0] == SOCIAL_CARD
 
     def _social_card(self, para: JsonObject) -> None:
@@ -1735,18 +1719,17 @@ class Parser:
                 cues.append(found)
         return cues
 
-    def _check_label(self, line: list[Inline]) -> None:
-        """Warn about anything wrong with how a note's label is written."""
-        self._bleed(line)
-        self._modifiers(line)
+    def _check_label(self, line: list[Inline], note: Labelled) -> None:
+        """Warn about anything wrong with how `note`, the label heading `line`, is written."""
+        self._bleed(line, note)
+        self._modifiers(line, note)
 
-    def _modifiers(self, line: list[Inline]) -> None:
+    def _modifiers(self, line: list[Inline], note: Labelled) -> None:
         """Warn about a modifier its label does not take.
 
         Likeliest a misspelling, and a misspelled `Graphic Warning`
         publishes a graphic video with no warning at all.
         """
-        note = labelled(line)
         for modifier in note.unknown_modifiers():
             self.doc.warn(
                 "{} is not a modifier {} takes; ignoring it: {}",
@@ -1755,7 +1738,7 @@ class Parser:
                 Shown(_clipped(plain_text(line).strip())),
             )
 
-    def _bleed(self, line: list[Inline]) -> None:
+    def _bleed(self, line: list[Inline], note: Labelled) -> None:
         """Warn where the underline marking a label ran on into its value.
 
         Docs carries a style forward as the writer keeps typing,
@@ -1764,7 +1747,6 @@ class Parser:
         what is wrong is the underline, and the warning says so
         rather than quietly publishing a rule under half the caption.
         """
-        note = labelled(line)
         if note.bled:
             self.doc.warn(
                 "the underline on {} runs past it into the value; underline the name only: {}",

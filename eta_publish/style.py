@@ -88,8 +88,9 @@ def style(doc: Document) -> None:
         _check_apostrophes(doc, text)
         _check_organization_name(doc, text)
         _check_street_names(doc, text)
-        _check_units(doc, text)
-        _check_hyphenated_units(doc, text)
+        measurements = list(_measurements(text))
+        _check_units(doc, text, measurements)
+        _check_hyphenated_units(doc, text, measurements)
         _check_spelled_out_symbols(doc, text)
 
 
@@ -288,16 +289,11 @@ def _words(text: str) -> list[tuple[str, int]]:
     like and then be walked back for every word that looks like one and is not.
     """
     words: list[tuple[str, int]] = []
-    start: int | None = None
-    for i, char in enumerate(text):
-        if char.isspace():
-            if start is not None:
-                words.append((text[start:i], start))
-                start = None
-        elif start is None:
-            start = i
-    if start is not None:
-        words.append((text[start:], start))
+    position = 0
+    for word in text.split():
+        start = text.find(word, position)
+        words.append((word, start))
+        position = start + len(word)
     return words
 
 
@@ -317,9 +313,7 @@ def _number(word: str) -> str | None:
     Commas and points are part of it: `72,000` and `1.6` are each one number.
     """
     bare = _bare(word)
-    if not bare or not any(c.isdigit() for c in bare):
-        return None
-    return bare if all(c.isdigit() or c in ",." for c in bare) else None
+    return bare if bare.replace(",", "").replace(".", "").isdigit() else None
 
 
 ORDINALS = ("st", "nd", "rd", "th")
@@ -654,7 +648,11 @@ def _unit(words: list[tuple[str, int]], first: int) -> tuple[str, int] | None:
     return None
 
 
-def _measurements(text: str) -> Iterator[tuple[int, int, str, str, str]]:
+type Measurement = tuple[int, int, str, str, str]
+"""Where a measurement starts and ends, then its amount, gap, and unit."""
+
+
+def _measurements(text: str) -> Iterator[Measurement]:
     """Every number written next to a unit: where it is, and its three pieces.
 
     The gap says which of the two rules has something to say about it,
@@ -706,7 +704,7 @@ def _defines(text: str, end: int, symbol: str) -> bool:
     return text.startswith(f" ({symbol})", end)
 
 
-def _check_units(doc: Document, text: str) -> None:
+def _check_units(doc: Document, text: str, measurements: list[Measurement]) -> None:
     """A measurement whose unit is spelled out where the symbol is the style.
 
     These publications are full of them, and they are read against each other:
@@ -720,7 +718,7 @@ def _check_units(doc: Document, text: str) -> None:
     which says the whole of what to write, `600 ft`:
     said here too, it would be `600-ft`, which that warning says is wrong.
     """
-    for start, end, amount, gap, unit in _measurements(text):
+    for start, end, amount, gap, unit in measurements:
         symbol = UNITS.get(unit)
         if gap == "-" or symbol is None or unit in TIME_UNITS or _defines(text, end, symbol):
             continue
@@ -733,7 +731,7 @@ def _check_units(doc: Document, text: str) -> None:
         )
 
 
-def _check_hyphenated_units(doc: Document, text: str) -> None:
+def _check_hyphenated_units(doc: Document, text: str, measurements: list[Measurement]) -> None:
     """A measurement hyphenated into the phrase it modifies.
 
     The hyphen is right, as English: `a 600 ft cavern` is one adjective.
@@ -746,7 +744,7 @@ def _check_hyphenated_units(doc: Document, text: str) -> None:
     make, but here it's this one's alone, rather than leaving somebody to write
     `600 foot` and be told about it on the next build.
     """
-    for start, end, amount, gap, unit in _measurements(text):
+    for start, end, amount, gap, unit in measurements:
         if gap != "-":
             continue
         _warn(
