@@ -313,9 +313,7 @@ def _number(word: str) -> str | None:
     Commas and points are part of it: `72,000` and `1.6` are each one number.
     """
     bare = _bare(word)
-    if not bare or not any(c.isdigit() for c in bare):
-        return None
-    return bare if all(c.isdigit() or c in ",." for c in bare) else None
+    return bare if bare.replace(",", "").replace(".", "").isdigit() else None
 
 
 ORDINALS = ("st", "nd", "rd", "th")
