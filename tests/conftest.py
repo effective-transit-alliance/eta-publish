@@ -1,11 +1,15 @@
 import os
 import shutil
-import subprocess
 import sys
 import tempfile
+from collections.abc import Sequence
 from pathlib import Path
+from subprocess import STDOUT, Popen
+from threading import Thread
+from time import sleep
 
 import pytest
+from xdist.workermanage import WorkerController
 
 from eta_publish.build_cache import BUILD_CACHE
 
@@ -30,6 +34,19 @@ def pytest_addoption(parser: pytest.Parser) -> None:
 SITE_BUILD = "built_site"
 """The fixture a test asks for to read the whole site as an offline build writes it."""
 
+_SHARED = "site_test_dir"
+"""The key in a `pytest-xdist` worker's `workerinput` naming the directory the build writes."""
+
+_WANTED = "wanted"
+"""The file a worker puts in that directory when it collected a test that asks for `SITE_BUILD`."""
+
+_LOG = "build.log"
+_STATUS = "exit"
+"""The file holding the build's exit status, there once the build has exited."""
+
+_WITH_IMAGES = "with-images"
+"""The file there when the build had the images to build with."""
+
 
 class _Build:
     """The offline build of the whole site, started as soon as a test is known to want it.
@@ -43,80 +60,159 @@ class _Build:
     offline, nothing is downloaded, only reused. Without them where they are
     not, which is a fresh checkout or CI, since they are not committed: a build
     without them writes the same committed files, from `images.json`.
+
+    Made once per run, by the process that is not a `pytest-xdist` worker:
+    the only process without `-n`, and the controller with it.
+    Every process reads what it wrote from its directory, through `_finished`.
     """
 
     def __init__(self) -> None:
-        from eta_publish.build import has_its_images
-        from eta_publish.naming import UNPUBLISHED_DIR
-
-        root = Path(__file__).parent.parent
+        self.root = Path(__file__).parent.parent
         # Beside `site/` rather than in the system's temporary directory, which
         # is often another filesystem: the build hard-links the images it
         # reuses, and a link cannot cross one.
         from eta_publish.publish import abandoned
 
-        abandoned(root, ".site-test-")
-        self.dir = Path(tempfile.mkdtemp(dir=root, prefix=f".site-test-{os.getpid()}-"))
-        self.out = self.dir / "site"
-        self.log = (self.dir / "build.log").open("w")
-        unpublished = root / "site" / UNPUBLISHED_DIR
+        abandoned(self.root, ".site-test-")
+        self.dir = Path(tempfile.mkdtemp(dir=self.root, prefix=f".site-test-{os.getpid()}-"))
+        self.process: Popen[bytes] | None = None
+        self._waiting: Thread | None = None
+
+    def start(self) -> None:
+        from eta_publish.build import has_its_images
+        from eta_publish.naming import UNPUBLISHED_DIR
+
+        unpublished = self.root / "site" / UNPUBLISHED_DIR
         publications = [saved.parent for saved in unpublished.glob("*/*/doc.json")]
         images = all(
             (publication / "images").is_dir() and has_its_images(publication)
             for publication in publications
         )
-        self.images = images
-        self.process = subprocess.Popen(
-            [sys.executable, "-m", "eta_publish", "all", "--offline"]
-            + ([] if images else ["--no-images"])
-            + ["-o", str(root / "site"), "--into", str(self.out)],
-            cwd=root,
-            stdout=self.log,
-            stderr=subprocess.STDOUT,
-        )
+        if images:
+            (self.dir / _WITH_IMAGES).touch()
+        with (self.dir / _LOG).open("w") as log:
+            self.process = Popen(
+                [sys.executable, "-m", "eta_publish", "all", "--offline"]
+                + ([] if images else ["--no-images"])
+                + ["-o", str(self.root / "site"), "--into", str(self.dir / "site")],
+                cwd=self.root,
+                stdout=log,
+                stderr=STDOUT,
+            )
+        self._waiting = Thread(target=self._record, args=(self.process,))
+        self._waiting.start()
 
-    def wait(self) -> Path:
-        code = self.process.wait()
-        self.log.close()
-        if code != 0:
-            pytest.fail(f"the offline build failed:\n{(self.dir / 'build.log').read_text()}")
-        return self.out
+    def _record(self, process: Popen[bytes]) -> None:
+        """Write `process`'s exit status to `_STATUS` once it exits, whole or not at all."""
+        status = process.wait()
+        partial = self.dir / f"{_STATUS}.partial"
+        partial.write_text(str(status))
+        partial.replace(self.dir / _STATUS)
+
+    def remove(self) -> None:
+        if self.process is not None:
+            self.process.kill()
+        if self._waiting is not None:
+            self._waiting.join()
+        shutil.rmtree(self.dir, ignore_errors=True)
 
 
 _build: _Build | None = None
 
 
-def pytest_collection_finish(session: pytest.Session) -> None:
+def _shared(config: pytest.Config) -> Path | None:
+    """In a `pytest-xdist` worker, the directory the controller's build writes; elsewhere `None`."""
+    workerinput: object = getattr(config, "workerinput", None)
+    if not isinstance(workerinput, dict):
+        return None
+    directory = workerinput[_SHARED]
+    if not isinstance(directory, str):
+        raise TypeError(f"`workerinput[{_SHARED!r}]` is {directory!r}, not a path")
+    return Path(directory)
+
+
+def _finished(directory: Path) -> Path:
+    """Where the build writing `directory` put the whole site, once it has exited.
+
+    Fails the test with the build's log when it failed.
+    """
+    if not (directory / _LOG).exists():
+        pytest.fail(f"`{SITE_BUILD}` was not started; see `pytest_collection_finish`")
+    status = directory / _STATUS
+    while not status.exists():
+        sleep(0.05)
+    if int(status.read_text()) != 0:
+        pytest.fail(f"the offline build failed:\n{(directory / _LOG).read_text()}")
+    return directory / "site"
+
+
+def pytest_sessionstart(session: pytest.Session) -> None:
     global _build
+    if _shared(session.config) is not None:
+        return
     # Every build sets its pages and its PDF in the fonts in the cache, an offline one too,
     # and fails without them, so they are downloaded here once on a machine without them,
     # as on CI's test runner, before any build asks for them.
+    # Before `pytest-xdist`'s own `pytest_sessionstart` starts the workers, too,
+    # so the builds in their tests find them.
     from eta_publish.fonts import fonts
 
     fonts()
-    if any(SITE_BUILD in getattr(item, "fixturenames", ()) for item in session.items):
+    if session.config.pluginmanager.has_plugin("dsession"):
         _build = _Build()
 
 
+@pytest.hookimpl(optionalhook=True)
+def pytest_configure_node(node: WorkerController) -> None:
+    if _build is not None:
+        node.workerinput[_SHARED] = str(_build.dir)
+
+
+# First, so a worker's `_WANTED` is written
+# before `pytest-xdist`'s own `pytest_collection_finish` tells the controller it has collected.
+@pytest.hookimpl(tryfirst=True)
+def pytest_collection_finish(session: pytest.Session) -> None:
+    global _build
+    if not any(SITE_BUILD in getattr(item, "fixturenames", ()) for item in session.items):
+        return
+    shared = _shared(session.config)
+    if shared is not None:
+        (shared / _WANTED).touch()
+        return
+    _build = _Build()
+    _build.start()
+
+
+@pytest.hookimpl(optionalhook=True)
+def pytest_xdist_node_collection_finished(node: WorkerController, ids: Sequence[str]) -> None:
+    """Start the build in the controller once a worker has collected a test that wants it.
+
+    The controller collects nothing itself, and schedules no test before every worker has collected.
+    """
+    if _build is not None and _build.process is None and (_build.dir / _WANTED).exists():
+        _build.start()
+
+
+# Last, so under `-n` the workers have been shut down before what they read is removed.
+@pytest.hookimpl(trylast=True)
 def pytest_sessionfinish(session: pytest.Session) -> None:
     if _build is not None:
-        _build.process.kill()
-        _build.process.wait()
-        shutil.rmtree(_build.dir, ignore_errors=True)
+        _build.remove()
 
 
 @pytest.fixture(scope="session")
-def built_site() -> Path:
+def built_site(pytestconfig: pytest.Config) -> Path:
     """Where the offline build wrote the whole site, waited for."""
-    if _build is None:
+    directory = _shared(pytestconfig) or (_build.dir if _build is not None else None)
+    if directory is None:
         pytest.fail(f"`{SITE_BUILD}` was not started; see `pytest_collection_finish`")
-    return _build.wait()
+    return _finished(directory)
 
 
 @pytest.fixture(scope="session")
 def built_with_images(built_site: Path) -> Path:
     """`built_site`, skipping the test where the images were not on disk to build with."""
-    if _build is None or not _build.images:
+    if not (built_site.parent / _WITH_IMAGES).exists():
         pytest.skip("the images are not on disk; a build with a fetch puts them there")
     return built_site
 

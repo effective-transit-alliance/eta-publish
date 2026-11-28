@@ -72,7 +72,7 @@ if ((skip)); then
     exit 0
 fi
 # On 4 workers: in a checkout with the pictures, the suite takes about 6 seconds rather than 12.75.
-# More are slower, since each worker makes the offline build in `tests/conftest.py` again.
+# More are slower.
 uv run pytest -n 4 "$@"
 
 # Only a run of the whole suite, as the hook runs it, says the tree passed.
