@@ -37,10 +37,12 @@ from .parse import (
     CREDIT_LABEL,
     KNOWN_FIELDS,
     REQUIRED_FIELDS,
+    Labelled,
     is_asset_note,
     is_credit_note,
     is_source_note,
     key_line,
+    labelled,
     split_lines,
     starts_with_label,
     unfinished,
@@ -145,9 +147,9 @@ that opens with an author and quotes a headline after it:
 """
 
 
-def _is_figure_note(line: list[Inline]) -> bool:
-    """Whether `line` is one of the notes a figure carries."""
-    return is_source_note(line) or is_asset_note(line) or is_credit_note(line)
+def _is_figure_note(note: Labelled) -> bool:
+    """Whether `note` is one of the notes a figure carries."""
+    return is_source_note(note) or is_asset_note(note) or is_credit_note(note)
 
 
 def _check_stray_fields(doc: Document) -> None:
@@ -175,9 +177,10 @@ def _check_stray_fields(doc: Document) -> None:
         if where in SAYS_NOTHING_ABOUT_FIELDS:
             continue
         for line in split_lines(run):
-            if where is not Where.BODY and _is_figure_note(line):
+            note = labelled(line)
+            if where is not Where.BODY and _is_figure_note(note):
                 continue
-            found = key_line(line)
+            found = key_line(note)
             if found is None:
                 continue
             text = plain_text(line).strip()
