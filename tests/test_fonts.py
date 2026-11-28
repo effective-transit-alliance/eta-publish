@@ -157,7 +157,10 @@ def test_a_font_always_makes_the_same_woff2(
     source = fonts.fonts(http=_http(_Served(FONT)))
     # What `fontTools` stamps a font it saves with, unless told to keep the font's own.
     monkeypatch.setenv("SOURCE_DATE_EPOCH", "1000000000")
+    # This process may have it already, from a test before.
+    monkeypatch.setattr(fonts, "_woff2", {})
     first = woff2s(source)
+    fonts._woff2.clear()
     monkeypatch.setenv(BUILD_CACHE, str(tmp_path / "another-cache"))
     monkeypatch.setenv("SOURCE_DATE_EPOCH", "2000000000")
     assert woff2s(source) == first
@@ -167,6 +170,8 @@ def test_a_woff2_kept_in_the_build_cache_is_not_converted_again(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     source = fonts.fonts(http=_http(_Served(FONT)))
+    # This process may have it already, from a test before, and not this test's build cache.
+    monkeypatch.setattr(fonts, "_woff2", {})
     first = woff2s(source)
 
     def refuse(ttf_path: Path, recalcTimestamp: bool) -> TTFont:
@@ -174,6 +179,8 @@ def test_a_woff2_kept_in_the_build_cache_is_not_converted_again(
 
     # Not `_convert` itself, whose source is part of the key.
     monkeypatch.setattr(fonts, "TTFont", refuse)
+    # As a new process starts, with only the build cache.
+    fonts._woff2.clear()
     assert woff2s(source) == first
 
 
