@@ -7,6 +7,8 @@ import pytest
 
 from eta_publish import minify
 
+pytestmark = pytest.mark.usefixtures("minifiers")
+
 BASE = "https://example.com/assets"
 
 PAGE = f"""<link rel="stylesheet" href="{BASE}/publication.css" />

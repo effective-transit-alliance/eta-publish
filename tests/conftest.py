@@ -12,6 +12,7 @@ import pytest
 from xdist.workermanage import WorkerController
 
 from eta_publish.build_cache import BUILD_CACHE
+from eta_publish.minify import min_name
 
 # Rich draws errors in a box the width of the terminal
 # and breaks anything longer than the box wherever the box ends, mid-word,
@@ -369,6 +370,49 @@ def _no_biome(monkeypatch: pytest.MonkeyPatch) -> None:
         pass
 
     monkeypatch.setattr("eta_publish.format.tree", unformatted)
+
+
+@pytest.fixture
+def minifiers() -> None:
+    """The real `minhtml`, `lightningcss`, and `oxc`, for a test that reads what they write.
+
+    Every other test gets `_no_minifiers`' copies.
+    """
+
+
+@pytest.fixture(autouse=True)
+def _no_minifiers(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A build in a test writes each `.min` copy as the file it is made from, not minified.
+
+    `minify.page` runs `minhtml`, once per page,
+    and `minify.assets` runs `minify.mjs` in `bun`,
+    which minifies the stylesheets with `lightningcss` and the script with `oxc`.
+    Each is a process of its own, and most tests that build check nothing they do.
+    Only the processes are left out: `minify.page` still links the `.min` assets,
+    or refuses a page that does not link them once,
+    and every `.min` copy, and each asset's source map, is still written where it would be,
+    so a test that reads a page's links or looks for a copy finds it.
+    A test with `minifiers` runs the real ones;
+    the offline build `built_site` waits for runs in a process of its own,
+    which this does not reach, so `test_committed_site.py` checks the real ones too.
+    """
+    if "minifiers" in request.fixturenames:
+        return
+
+    def unminified(args: list[str], cwd: Path, stdin: str | None = None) -> None:
+        if stdin is not None:
+            # `minhtml`, reading the page from `stdin`.
+            (cwd / args[args.index("--output") + 1]).write_text(stdin)
+            return
+        # `bun minify.mjs <directory> <file>...`
+        directory, *names = args[2:]
+        for name in names:
+            source = cwd / directory / name
+            dest = source.with_name(min_name(name))
+            shutil.copyfile(source, dest)
+            dest.with_name(f"{dest.name}.map").write_text("{}")
+
+    monkeypatch.setattr("eta_publish.minify._run", unminified)
 
 
 @pytest.fixture(autouse=True)
