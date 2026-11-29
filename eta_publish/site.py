@@ -38,6 +38,7 @@ from . import console
 from .archive import Stopped
 from .assets import read
 from .build import DOC_JSON, UNWARNED, BuildOptions, build_one, has_its_images, load, media_base
+from .checks import plural
 from .emit.html import Banner, Piece, lines, markup, phase_markup, tag
 from .fetch import document_url, parse_ref
 from .minify import min_name
@@ -1059,7 +1060,7 @@ def newest_first(built: Built) -> tuple[bool, int]:
 def index_entry(built: Built) -> Piece:
     """`built` as a line of an index, linking it at its own path."""
     doc = built.doc
-    warned = f"{len(doc.warnings)} warning(s)" if doc.warnings else ""
+    warned = plural(len(doc.warnings), "warning") if doc.warnings else ""
     meta = [m for m in (doc.dateline, ", ".join(doc.contributors), warned) if m]
     # The phase above the title, as the publication itself carries it:
     # a draft has to say so wherever it is read, and this list is where
