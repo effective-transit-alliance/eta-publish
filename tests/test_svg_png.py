@@ -211,11 +211,11 @@ def test_a_page_copy_is_encoded_again_when_what_encodes_it_changes(
     else:
         _photo(path, (200, 10, 10))
     calls: list[str] = []
-    real = images._for_web
 
     def counting(path: Path, width: int, extension: str) -> bytes:
+        """Count the encode, without drawing or encoding anything: only the count is tested."""
         calls.append(extension)
-        return real(path, width, extension)
+        return f"{path.name} at {width} as {extension}".encode()
 
     _pin_codes(monkeypatch)
     monkeypatch.setattr(images, "_for_web", counting)
