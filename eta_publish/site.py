@@ -1060,7 +1060,7 @@ def newest_first(built: Built) -> tuple[bool, int]:
 def index_entry(built: Built) -> Piece:
     """`built` as a line of an index, linking it at its own path."""
     doc = built.doc
-    warned = plural(len(doc.warnings), "warning") if doc.warnings else ""
+    warned = plural(len(doc.warnings), "warning")
     meta = [m for m in (doc.dateline, ", ".join(doc.contributors), warned) if m]
     # The phase above the title, as the publication itself carries it:
     # a draft has to say so wherever it is read, and this list is where
