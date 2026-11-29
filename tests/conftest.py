@@ -354,6 +354,24 @@ def _no_build_cache_pruning(
 
 
 @pytest.fixture(autouse=True)
+def _no_biome(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A build in a test writes its pages as emitted, without running `biome` over them.
+
+    A build runs `biome` twice, each a process of its own,
+    and no test that builds inside pytest's process checks what it does:
+    each passes the same with the pages laid out or not.
+    What `biome` writes, and that its lint passes, is checked by `test_committed_site.py`,
+    against the offline build `built_site` waits for, a process of its own,
+    which this does not reach.
+    """
+
+    def unformatted(root: Path) -> None:
+        pass
+
+    monkeypatch.setattr("eta_publish.format.tree", unformatted)
+
+
+@pytest.fixture(autouse=True)
 def _no_ia_config(
     tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch
 ) -> None:
