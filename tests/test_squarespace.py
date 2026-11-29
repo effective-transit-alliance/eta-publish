@@ -173,6 +173,12 @@ def test_a_page_the_navigation_does_not_list_marks_nothing() -> None:
     assert active(marked) == []
 
 
+def test_marking_one_page_leaves_no_mark_on_the_next() -> None:
+    """`SHELL` is parsed once for every page, so the marks go on a copy of what was parsed."""
+    mark_current(SHELL, IBX)
+    assert mark_current(SHELL, f"{LIVE_SITE}/reports/not-out-yet") == SHELL
+
+
 @pytest.fixture
 def doc() -> Document:
     parsed = named_images(parse(FIXTURE))

@@ -36,6 +36,7 @@ so a build that is not offline reads the live page to say where: see `squarespac
 """
 
 from dataclasses import dataclass, field
+from functools import cache
 from html import escape
 from html.parser import HTMLParser
 from typing import override
@@ -158,6 +159,30 @@ class _Tags(HTMLParser):
                 break
 
 
+@cache
+def _parsed(html: str) -> tuple[StartTag, ...]:
+    """Every start tag in `html`, parsed once per process: a build marks `SHELL` for each page.
+
+    Never changed: `mark_current` marks the copies `_fresh` makes of them.
+    """
+    return tuple(_Tags(html).tags)
+
+
+def _fresh(tags: tuple[StartTag, ...]) -> list[StartTag]:
+    """A copy of `tags` to mark, each inside the copies of the tags it was inside.
+
+    A tag's parents all come before it, since a tag is only inside one that started earlier.
+    """
+    copies: dict[int, StartTag] = {}
+    out: list[StartTag] = []
+    for tag in tags:
+        parents = [copies[id(parent)] for parent in tag.parents]
+        copy = StartTag(tag.name, list(tag.attrs), tag.start, tag.end, parents)
+        copies[id(tag)] = copy
+        out.append(copy)
+    return out
+
+
 def _item(anchor: StartTag) -> tuple[StartTag, str] | None:
     """The navigation entry `anchor` is the link of, and which kind of entry it is."""
     for parent in reversed(anchor.parents):
@@ -196,7 +221,7 @@ def mark_current(html: str, page_url: str) -> str:
     the entry whose link opens that list.
     A page the navigation does not list, like a draft, marks nothing.
     """
-    tags = _Tags(html).tags
+    tags = _fresh(_parsed(html))
     for anchor in tags:
         if anchor.name != "a" or not _current(anchor, page_url):
             continue
