@@ -1059,8 +1059,8 @@ def newest_first(built: Built) -> tuple[bool, int]:
 def index_entry(built: Built) -> Piece:
     """`built` as a line of an index, linking it at its own path."""
     doc = built.doc
-    meta = [m for m in (doc.dateline, ", ".join(doc.contributors)) if m]
-    warned = f" · {len(doc.warnings)} warning(s)" if doc.warnings else ""
+    warned = f"{len(doc.warnings)} warning(s)" if doc.warnings else ""
+    meta = [m for m in (doc.dateline, ", ".join(doc.contributors), warned) if m]
     # The phase above the title, as the publication itself carries it:
     # a draft has to say so wherever it is read, and this list is where
     # someone picks which publication to open.
@@ -1081,7 +1081,7 @@ def index_entry(built: Built) -> Piece:
         tag.a(href=f"{built.path}/")[tag.strong[doc.title]],
         # What a blog post's excerpt or `What's New` says, so the card says the same.
         tag.div(class_="short")[doc.meta.get("Short", "")],
-        tag.div(class_="meta")[" · ".join(meta), warned],
+        *(tag.div(class_="meta")[m] for m in meta),
     ]
 
 
