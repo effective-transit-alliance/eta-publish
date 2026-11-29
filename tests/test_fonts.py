@@ -150,6 +150,7 @@ def test_the_pages_get_a_woff2_of_each_font_with_every_glyph() -> None:
     assert woff2.getGlyphOrder() == ttf.getGlyphOrder()
 
 
+@pytest.mark.usefixtures("empty_build_cache")
 def test_a_font_always_makes_the_same_woff2(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:

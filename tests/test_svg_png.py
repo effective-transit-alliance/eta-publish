@@ -33,6 +33,7 @@ def test_an_svg_is_drawn_as_a_png_as_large_as_a_slide_wants(tmp_path: Path) -> N
         assert pixel(png, PNG_SIDE // 2, PNG_SIDE // 4)[:3] == (0x2A, 0x76, 0xD6)
 
 
+@pytest.mark.usefixtures("empty_build_cache")
 def test_a_png_already_drawn_from_the_same_svg_is_kept(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -74,6 +75,7 @@ def _pin_codes(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(images, "_web_code", web_code)
 
 
+@pytest.mark.usefixtures("empty_build_cache")
 def test_a_print_copy_made_from_the_same_picture_is_not_encoded_again(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -95,6 +97,7 @@ def test_a_print_copy_made_from_the_same_picture_is_not_encoded_again(
     assert second["io.1"].is_file()
 
 
+@pytest.mark.usefixtures("empty_build_cache")
 def test_a_changed_picture_is_encoded_again_and_a_missing_copy_linked_again(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -147,6 +150,7 @@ def test_the_copy_of_a_picture_taken_out_is_removed(tmp_path: Path) -> None:
     assert [p.name for p in dest.iterdir()] == [copies["io.1"].name]
 
 
+@pytest.mark.usefixtures("empty_build_cache")
 def test_a_copy_one_build_made_is_linked_into_another_rather_than_made_again(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -164,6 +168,7 @@ def test_a_copy_one_build_made_is_linked_into_another_rather_than_made_again(
     assert [p.stat().st_ino for p in again] == [p.stat().st_ino for p in pages]
 
 
+@pytest.mark.usefixtures("empty_build_cache")
 @pytest.mark.parametrize("change", ["Pillow", "code"])
 def test_a_print_copy_is_encoded_again_when_what_encodes_it_changes(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, change: str
@@ -193,6 +198,7 @@ def test_a_print_copy_is_encoded_again_when_what_encodes_it_changes(
     assert calls == [photo, photo]
 
 
+@pytest.mark.usefixtures("empty_build_cache")
 @pytest.mark.parametrize("change", ["Pillow", "code"])
 @pytest.mark.parametrize("picture", ["photo.png", "chart.svg"])
 def test_a_page_copy_is_encoded_again_when_what_encodes_it_changes(

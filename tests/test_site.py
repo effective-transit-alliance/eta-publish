@@ -1454,6 +1454,7 @@ def test_an_index_of_pictures_that_did_not_change_decodes_none_of_them(
     assert (tmp_path / IMAGES_JSON).read_text() == first
 
 
+@pytest.mark.usefixtures("empty_build_cache")
 def test_the_index_is_the_same_with_and_without_what_was_found_before(tmp_path: Path) -> None:
     written = _two_pictures(tmp_path)
     write_image_index(tmp_path, written)
@@ -1469,6 +1470,7 @@ def test_the_index_is_the_same_with_and_without_what_was_found_before(tmp_path: 
     assert (tmp_path / IMAGES_JSON).read_text() == cold
 
 
+@pytest.mark.usefixtures("empty_build_cache")
 def test_a_picture_whose_bytes_changed_is_decoded_again_and_the_others_are_not(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -1484,6 +1486,7 @@ def test_a_picture_whose_bytes_changed_is_decoded_again_and_the_others_are_not(
     assert after["kix.1"] == before["kix.1"]
 
 
+@pytest.mark.usefixtures("empty_build_cache")
 @pytest.mark.parametrize("part", ["flat colors", "code"])
 def test_changing_what_the_fields_depend_on_decodes_every_picture_again(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, part: str
@@ -1520,6 +1523,7 @@ def test_only_an_entry_shaped_like_what_was_found_is_read_back(
     assert _is_found(fields) is shaped
 
 
+@pytest.mark.usefixtures("empty_build_cache")
 def test_a_drawing_is_read_every_time_and_never_kept(tmp_path: Path) -> None:
     svg = b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"/>'
     drawing = tmp_path / "chart.svg"

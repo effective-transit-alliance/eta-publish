@@ -20,6 +20,10 @@ from eta_publish.build_cache import (
 from eta_publish.images import PRINT_KIND, WEB_KIND
 from eta_publish.pdf import PDF_KIND
 
+# Each test keeps bytes no build makes, links what it keeps into `tmp_path`,
+# lists what is kept, or writes beside the folders, so none uses the machine's.
+pytestmark = pytest.mark.usefixtures("empty_build_cache")
+
 LONG_AGO = time() - UNUSED_LIFETIME.total_seconds() - 60
 
 
