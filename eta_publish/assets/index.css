@@ -56,14 +56,18 @@ a {
 }
 /* As `publication.css` has it, because it says the same thing here: the publication
    behind this link is a draft. Repeated rather than linked, since this page
-   carries one inlined stylesheet and nothing else of the publication's. */
+   carries one inlined stylesheet and nothing else of the publication's.
+   A block as wide as its text, where the publication's is inline: there
+   a heading follows it onto its own line, but here the title is a link,
+   which would sit beside it. */
 .phase {
     font-size: 1.05rem;
     font-weight: bold;
     color: #fff;
     background: #c0202a;
     border-radius: 0.2em;
-    display: inline-block;
+    display: block;
+    width: fit-content;
     padding: 0.2em 0.6em;
     margin: 0 0 0.4em;
 }
