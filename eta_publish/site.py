@@ -1061,7 +1061,16 @@ def index_entry(built: Built) -> Piece:
     """`built` as a line of an index, linking it at its own path."""
     doc = built.doc
     warned = plural(len(doc.warnings), "warning")
-    meta = [m for m in (doc.dateline, ", ".join(doc.contributors), warned) if m]
+    meta = [
+        m
+        for m in (
+            tag.a(href=f"{built.path}/")[doc.slug] if doc.slug else "",
+            doc.dateline,
+            ", ".join(doc.contributors),
+            warned,
+        )
+        if m
+    ]
     # The phase above the title, as the publication itself carries it:
     # a draft has to say so wherever it is read, and this list is where
     # someone picks which publication to open.
