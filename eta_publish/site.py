@@ -1066,6 +1066,7 @@ def index_entry(built: Built) -> Piece:
         for m in (
             tag.a(href=f"{built.path}/")[doc.slug] if doc.slug else "",
             doc.dateline,
+            ", ".join(doc.project_managers),
             ", ".join(doc.contributors),
             warned,
         )

@@ -824,6 +824,16 @@ class Document:
         return sorted((name for name in listed if name), key=_by_surname)
 
     @property
+    def project_managers(self) -> list[str]:
+        """The people named in `Project Manager:`, in the order it lists them.
+
+        Read as `contributors` reads its field,
+        so an address Docs writes beside a name is dropped here too.
+        """
+        listed = [_named(name) for name in self.meta.get("Project Manager", "").split(",")]
+        return [name for name in listed if name]
+
+    @property
     def dateline(self) -> str:
         """The publication date, written out, e.g. `August 19, 2026`.
 
