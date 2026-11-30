@@ -45,9 +45,12 @@ a {
     opacity: 0.75;
     font-size: 0.95rem;
 }
+/* A line too long for the width hangs its continuation lines under the first. */
 .meta {
     opacity: 0.6;
     font-size: 0.85rem;
+    padding-left: 1.5em;
+    text-indent: -1.5em;
 }
 /* A name line's label, underlined as the document's header underlines its field names. */
 .role {
