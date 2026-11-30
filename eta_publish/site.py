@@ -1058,13 +1058,9 @@ def newest_first(built: Built) -> tuple[bool, int]:
 
 
 def credited(role: str, names: list[str]) -> Piece:
-    """`names` after `role`, e.g. `Contributors: A, B`, or nothing when there are none."""
-    if not names:
-        return ""
-    return [
-        tag.span(class_="role")[f"{role}{'' if len(names) == 1 else 's'}"],
-        f": {', '.join(names)}",
-    ]
+    """`names` after `role`, e.g. `Contributors: A, B`, or `role:` alone when there are none."""
+    label = tag.span(class_="role")[f"{role}{'s' if len(names) > 1 else ''}"]
+    return [label, f": {', '.join(names)}".rstrip()]
 
 
 def index_entry(built: Built) -> Piece:
@@ -1077,7 +1073,7 @@ def index_entry(built: Built) -> Piece:
             tag.a(href=f"{built.path}/")[doc.slug] if doc.slug else "",
             doc.dateline,
             credited("Project Manager", doc.project_managers),
-            credited("Contributor", doc.contributors),
+            credited("Contributor", doc.contributors) if doc.contributors else "",
             warned,
         )
         if m
