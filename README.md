@@ -514,7 +514,8 @@ so adding a field to a future publication is safe.
   A `Chart: bar` or `Chart: line` line directly under a table, its `Chart` underlined as every label is,
   draws the table as a chart, with the table itself under it, closed under `Data` on the page.
   The first column is what each row is for: a bar's label, or a line's x value,
-  placed by value where every one is a number, so 2, 3, 6, and 8 are spaced as they are.
+  placed by value where every one is a number, so 2, 3, 6, and 8 are spaced as they are,
+  and labeled evenly, as the values are, so 4, 5, and 7 are labeled too.
   The header row names the series, one to a column.
   A second header row with its first cell empty names them instead,
   and what the row above says across them titles the axis the values are read along.

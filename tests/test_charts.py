@@ -5,6 +5,7 @@ The tables are the three in Three Door Buses, as the document writes them.
 
 import json
 from pathlib import Path
+from xml.etree import ElementTree
 
 import pytest
 from docs_json import drafted, field, para
@@ -82,6 +83,9 @@ TIMES = table(
 
 def charted(*content: JsonObject) -> Document:
     return parse(drafted(list(content)))
+
+
+SVG_NAMESPACE = "http://www.w3.org/2000/svg"
 
 
 def only_chart(doc: Document) -> Chart:
@@ -271,6 +275,18 @@ def test_a_chart_is_drawn_the_same_every_time(empty_build_cache: Path) -> None:
     assert "@font-face{font-family:Yaldevi;src:url(data:font/woff2;base64," in svg
     assert ">Boarding</text>" in svg
     assert svg_description(first) == plot.description
+
+
+@pytest.mark.usefixtures("empty_build_cache")
+def test_a_line_chart_labels_the_x_values_between_its_rows_evenly() -> None:
+    """4, 5, and 7 door channels have no row, but are labeled where they fall,
+    as the values axis labels values no cell holds."""
+    plot = only_chart(charted(TIMES, field("Chart: line"))).plot
+    texts = ElementTree.fromstring(chart_svg(plot)).iter(f"{{{SVG_NAMESPACE}}}text")
+    rows: dict[str | None, list[str | None]] = {}
+    for text in texts:
+        rows.setdefault(text.get("y"), []).append(text.text)
+    assert ["2", "3", "4", "5", "6", "7", "8"] in rows.values()
 
 
 @pytest.mark.usefixtures("empty_build_cache")

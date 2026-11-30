@@ -37,7 +37,7 @@ lazy from fontTools.varLib.instancer import instantiateVariableFont
 lazy from matplotlib import font_manager, rc_context
 lazy from matplotlib.axes import Axes
 lazy from matplotlib.figure import Figure as Drawing
-lazy from matplotlib.ticker import FuncFormatter
+lazy from matplotlib.ticker import FuncFormatter, MaxNLocator
 lazy from matplotlib.typing import RcKeyType
 
 from .build_cache import CacheKind, cache_bytes, cached_path, code_hash, read_cached
@@ -447,7 +447,7 @@ def _bars(drawing: Drawing, plot: Plot) -> None:
 
 def _lines(drawing: Drawing, plot: Plot) -> None:
     """A line for each series, with a marker on each value,
-    placed by value along the x axis where every x value is a number."""
+    placed by value along the x axis, labeled evenly, where every x value is a number."""
     axes = drawing.add_subplot()
     xs = plot.xs if plot.xs is not None else tuple(range(len(plot.categories)))
     for index, series in enumerate(plot.series):
@@ -462,7 +462,18 @@ def _lines(drawing: Drawing, plot: Plot) -> None:
             markeredgewidth=1.5,
             label=series.name,
         )
-    axes.set_xticks(xs, list(plot.categories))
+    if plot.xs is None:
+        axes.set_xticks(xs, list(plot.categories))
+    else:
+        # Evenly spaced, as the values axis is, so the values between the rows are labeled too:
+        # 2, 3, 4, 5, 6, 7, and 8, not only the 2, 3, 6, and 8 the table has rows for.
+        # The steps are `matplotlib`'s own default ones,
+        # and whole numbers stay whole, so 2 to 4 is not labeled 2.5.
+        whole = all(x.is_integer() for x in plot.xs)
+        axes.xaxis.set_major_locator(
+            MaxNLocator(nbins="auto", steps=[1, 2, 2.5, 5, 10], integer=whole)
+        )
+        axes.xaxis.set_major_formatter(_ticks(Unit()))
     axes.yaxis.set_major_formatter(_ticks(plot.unit))
     axes.grid(axis="y")
     axes.set_axisbelow(True)
