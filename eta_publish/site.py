@@ -38,6 +38,7 @@ from . import console
 from .archive import Stopped
 from .assets import read
 from .build import DOC_JSON, UNWARNED, BuildOptions, build_one, has_its_images, load, media_base
+from .checks import plural
 from .emit.html import Banner, Piece, lines, markup, phase_markup, tag
 from .fetch import document_url, parse_ref
 from .minify import min_name
@@ -1056,11 +1057,27 @@ def newest_first(built: Built) -> tuple[bool, int]:
     return published is None, -(published or date.min).toordinal()
 
 
+def credited(role: str, names: list[str]) -> Piece:
+    """`names` after `role`, e.g. `Contributors: A, B`, or `role:` alone when there are none."""
+    label = tag.span(class_="role")[f"{role}{'s' if len(names) > 1 else ''}"]
+    return [label, f": {', '.join(names)}".rstrip()]
+
+
 def index_entry(built: Built) -> Piece:
     """`built` as a line of an index, linking it at its own path."""
     doc = built.doc
-    meta = [m for m in (doc.dateline, ", ".join(doc.contributors)) if m]
-    warned = f" · {len(doc.warnings)} warning(s)" if doc.warnings else ""
+    warned = plural(len(doc.warnings), "warning")
+    meta = [
+        m
+        for m in (
+            tag.a(href=f"{built.path}/")[doc.slug] if doc.slug else "",
+            doc.dateline,
+            credited("Project Manager", doc.project_managers),
+            credited("Contributor", doc.contributors) if doc.contributors else "",
+            warned,
+        )
+        if m
+    ]
     # The phase above the title, as the publication itself carries it:
     # a draft has to say so wherever it is read, and this list is where
     # someone picks which publication to open.
@@ -1081,7 +1098,7 @@ def index_entry(built: Built) -> Piece:
         tag.a(href=f"{built.path}/")[tag.strong[doc.title]],
         # What a blog post's excerpt or `What's New` says, so the card says the same.
         tag.div(class_="short")[doc.meta.get("Short", "")],
-        tag.div(class_="meta")[" · ".join(meta), warned],
+        *(tag.div(class_="meta")[m] for m in meta),
     ]
 
 
