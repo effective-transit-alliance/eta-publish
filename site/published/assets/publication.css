@@ -868,6 +868,29 @@ html:has(.eta-report .lightbox[open]) {
     padding: 0.4em 0.6em;
     vertical-align: top;
 }
+/* A chart's table, closed under it: the chart is what is read,
+   and the numbers are there for whoever wants them. */
+.eta-report .chart-data {
+    margin: 0 0 1em;
+}
+.eta-report .chart-data summary {
+    cursor: pointer;
+    font-size: 0.9rem;
+    opacity: 0.7;
+}
+.eta-report .chart-data[open] summary {
+    margin-bottom: 0.5em;
+}
+/* Printed open: paper has nothing to click. */
+@media print {
+    .eta-report .chart-data::details-content {
+        content-visibility: visible;
+        display: block;
+    }
+    .eta-report .chart-data summary {
+        list-style: none;
+    }
+}
 /* Squarespace, outside the publication: the Embed block it is pasted into.
    The block pads its bottom by 56.25% for a 16:9 video, which the publication is
    not, and the editor sets the block's height in grid rows, which is never

@@ -510,6 +510,25 @@ so adding a field to a future publication is safe.
   and the logo goes there, so it never covers anything the chart draws.
   The chart is drawn with `resvg` to see which,
   with DejaVu standing in for whatever fonts it names.
+- **A table can be drawn as a chart.**
+  A `Chart: bar` or `Chart: line` line directly under a table, its `Chart` underlined as every label is,
+  draws the table as a chart, with the table itself under it, closed under `Data` on the page.
+  The first column is what each row is for: a bar's label, or a line's x value,
+  placed by value where every one is a number, so 2, 3, 6, and 8 are spaced as they are.
+  The header row names the series, one to a column.
+  A second header row with its first cell empty names them instead,
+  and what the row above says across them titles the axis the values are read along.
+  Every other cell is a number, written with its unit if it has one, like `60%` or `2.36 s`;
+  the unit labels the axis.
+  Bars run sideways, since what they are for is often a phrase,
+  grouped where there are several series,
+  and lines have a marker on every value and a legend where there are several.
+  A chart it cannot draw, a kind it does not know, a cell that is not a number,
+  or numbers in different units, is warned about and published as the table.
+  The chart is an SVG drawn with `matplotlib`, its text set in Yaldevi and carried in the file,
+  and published as a figure is, with a dark mode and a larger view;
+  its alt text says what is plotted against what, and the table holds the numbers.
+  It is named for a hash of what it is drawn from, so a changed number names a new file.
 - **A `Source:` in our GitHub repos is the picture.**
   When a `Source:` links a file in an `effective-transit-alliance` or `kkysen` repo on GitHub,
   or a release asset of one,

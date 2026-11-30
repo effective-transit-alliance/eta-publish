@@ -1,0 +1,314 @@
+"""A table drawn as a chart where the line under it says `Chart: bar` or `Chart: line`.
+
+The tables are the three in Three Door Buses, as the document writes them.
+"""
+
+import json
+from pathlib import Path
+
+import pytest
+from docs_json import drafted, field, para
+from paths import HOST, HOSTS
+
+from eta_publish.build import BuildOptions
+from eta_publish.charts import CHARTS_KIND, chart_svg, number
+from eta_publish.docs_json import JsonObject
+from eta_publish.emit.base import Emitter
+from eta_publish.emit.html import HtmlEmitter
+from eta_publish.emit.markdown import MarkdownEmitter
+from eta_publish.emit.typst import TypstEmitter
+from eta_publish.images import svg_description
+from eta_publish.nodes import (
+    Chart,
+    ChartKind,
+    Document,
+    Paragraph,
+    Series,
+    Table,
+    Unit,
+    plain_text,
+)
+from eta_publish.parse import parse
+from eta_publish.site import Publication, build_site
+
+
+def cell(text: str, bold: bool = False) -> JsonObject:
+    run = {"textRun": {"content": text + "\n", "textStyle": {"bold": True} if bold else {}}}
+    return {
+        "content": [
+            {"paragraph": {"paragraphStyle": {"namedStyleType": "NORMAL_TEXT"}, "elements": [run]}}
+        ]
+    }
+
+
+def table(*rows: list[str], bold_header: bool = False) -> JsonObject:
+    """A Docs table of these rows, the first in bold if `bold_header`."""
+    return {
+        "table": {
+            "tableRows": [
+                {"tableCells": [cell(text, bold=bold_header and not n) for text in row]}
+                for n, row in enumerate(rows)
+            ]
+        }
+    }
+
+
+ACTIONS = table(
+    ["Passenger Action", "Seconds per Passenger per Channel"],
+    ["Boarding with offboard or no fare payment", "1.75"],
+    ["Boarding with onboard contactless payment", "2.75"],
+    ["Alighting (front door)", "2.5"],
+    ["Alighting (center/rear door)", "1.75"],
+    bold_header=True,
+)
+
+BUSIEST = table(
+    ["Available Door Channels", "Proportion of passengers through busiest door channel", ""],
+    ["", "Boarding", "Alighting"],
+    ["2", "60%", "75%"],
+    ["3", "45%", "45%"],
+    ["4", "35%", "35%"],
+    ["6", "25%", "25%"],
+)
+
+TIMES = table(
+    ["Door channels", "Off-board fares", "All-door boarding, on-board tap", "Front boarding"],
+    ["2", "2.36 s", "2.81 s", "4.06 s"],
+    ["3", "1.58 s", "2.03 s", "3.54 s"],
+    ["6", "0.88 s", "1.13 s", "3.19 s"],
+    ["8", "0.65 s", "0.85 s", "3.08 s"],
+)
+
+
+def charted(*content: JsonObject) -> Document:
+    return parse(drafted(list(content)))
+
+
+def only_chart(doc: Document) -> Chart:
+    [chart] = [block for block in doc.blocks if isinstance(block, Chart)]
+    return chart
+
+
+def chart_warnings(doc: Document) -> list[str]:
+    return [str(w) for w in doc.warnings if "chart" in str(w).casefold() or "Chart" in str(w)]
+
+
+def test_a_bar_chart_is_drawn_from_a_bold_headed_table() -> None:
+    chart = only_chart(charted(ACTIONS, field("Chart: bar")))
+    plot = chart.plot
+    assert plot.kind is ChartKind.BAR
+    assert plot.categories[0] == "Boarding with offboard or no fare payment"
+    assert plot.series == (Series("Seconds per Passenger per Channel", (1.75, 2.75, 2.5, 1.75)),)
+    assert plot.category_title == "Passenger Action"
+    assert plot.value_title == "Seconds per Passenger per Channel"
+    assert plot.xs is None
+    assert chart.figure.image.alt == (
+        "Bar chart of Seconds per Passenger per Channel for each Passenger Action."
+    )
+
+
+def test_a_line_chart_places_its_x_values_by_value() -> None:
+    """2, 3, 6, and 8 door channels are not evenly spaced,
+    and the chart does not pretend they are."""
+    plot = only_chart(charted(TIMES, field("Chart: line"))).plot
+    assert plot.kind is ChartKind.LINE
+    assert plot.xs == (2.0, 3.0, 6.0, 8.0)
+    assert [s.name for s in plot.series] == [
+        "Off-board fares",
+        "All-door boarding, on-board tap",
+        "Front boarding",
+    ]
+    assert plot.series[0].values == (2.36, 1.58, 0.88, 0.65)
+    assert plot.unit == Unit("s", spaced=True)
+    assert plot.value_title == ""
+
+
+def test_a_line_chart_of_words_places_them_evenly() -> None:
+    words = table(["Year", "Riders"], ["Before", "10"], ["After", "12"])
+    plot = only_chart(charted(words, field("Chart: line"))).plot
+    assert plot.xs is None
+    assert plot.categories == ("Before", "After")
+
+
+def test_a_second_header_row_names_the_series_under_the_header_spanning_them() -> None:
+    plot = only_chart(charted(BUSIEST, field("Chart: line"))).plot
+    assert [s.name for s in plot.series] == ["Boarding", "Alighting"]
+    assert plot.value_title == "Proportion of passengers through busiest door channel"
+    assert plot.category_title == "Available Door Channels"
+    assert plot.categories == ("2", "3", "4", "6")
+    assert plot.series[1].values == (75.0, 45.0, 35.0, 25.0)
+    assert plot.unit == Unit("%")
+
+
+@pytest.mark.parametrize(
+    ("written", "read"),
+    [
+        ("60%", (60.0, Unit("%"))),
+        ("2.36 s", (2.36, Unit("s", spaced=True))),
+        ("1,250", (1250.0, Unit())),
+        ("-0.5", (-0.5, Unit())),
+        ("12 %", (12.0, Unit("%", spaced=True))),
+        ("about 5", None),
+        ("nan", None),
+        ("1_000", None),
+        ("", None),
+    ],
+)
+def test_a_cell_is_read_as_a_number_and_its_unit(
+    written: str, read: tuple[float, Unit] | None
+) -> None:
+    assert number(written) == read
+
+
+def test_a_unit_is_written_back_on_the_axis() -> None:
+    assert Unit("%").written(60) == "60%"
+    assert Unit("s", spaced=True).written(2.5) == "2.5 s"
+    assert Unit().written(3) == "3"
+
+
+def test_a_table_with_no_chart_line_is_the_table_it_was() -> None:
+    doc = charted(ACTIONS, para("After the table."))
+    assert isinstance(doc.blocks[0], Table)
+    assert not any(isinstance(block, Chart) for block in doc.blocks)
+    assert not chart_warnings(doc)
+
+
+def test_a_chart_line_is_not_published() -> None:
+    doc = charted(ACTIONS, field("Chart: bar"), para("After the table."))
+    assert isinstance(doc.blocks[0], Chart)
+    [after] = doc.blocks[1:]
+    assert isinstance(after, Paragraph)
+    assert plain_text(after.content) == "After the table."
+
+
+def test_a_chart_kind_this_does_not_draw_is_warned_about_and_left_a_table() -> None:
+    doc = charted(ACTIONS, field("Chart: pie"))
+    assert isinstance(doc.blocks[0], Table)
+    [warning] = chart_warnings(doc)
+    assert warning == (
+        "the `Chart: pie` line under the table headed "
+        "`Passenger Action | Seconds per Passenger per Channel` names no chart this draws, "
+        "so it is published as a table; write `Chart: bar` or `Chart: line`"
+    )
+
+
+def test_a_cell_that_is_not_a_number_is_warned_about_and_left_a_table() -> None:
+    doc = charted(table(["Year", "Riders"], ["2024", "about 5"]), field("Chart: line"))
+    assert isinstance(doc.blocks[0], Table)
+    [warning] = chart_warnings(doc)
+    assert warning == (
+        "the table headed `Year | Riders` cannot be drawn as a chart, "
+        "so it is published as a table: the table has `about 5` in it, which is not a number; "
+        "write every cell after the first column as one, like `60%` or `2.36 s`"
+    )
+
+
+def test_numbers_in_different_units_are_warned_about_and_left_a_table() -> None:
+    doc = charted(table(["Year", "Share", "Time"], ["2024", "5%", "2 s"]), field("Chart: bar"))
+    assert isinstance(doc.blocks[0], Table)
+    [warning] = chart_warnings(doc)
+    assert "written with different units, `%, s`" in warning
+
+
+def test_a_chart_line_under_no_table_is_dropped_with_a_warning() -> None:
+    doc = charted(para("Prose."), field("Chart: bar"))
+    [prose] = doc.blocks
+    assert isinstance(prose, Paragraph)
+    assert plain_text(prose.content) == "Prose."
+    [warning] = chart_warnings(doc)
+    assert warning == "`Chart:` line not directly under a table, dropped: `Chart: bar`"
+
+
+def test_an_unchanged_table_names_the_same_file() -> None:
+    """Named by what it is drawn from, so a rebuild publishes it at the same URL."""
+    first = only_chart(charted(ACTIONS, field("Chart: bar"))).figure.image.filename
+    again = only_chart(charted(ACTIONS, field("Chart: bar"))).figure.image.filename
+    other = only_chart(charted(ACTIONS, field("Chart: line"))).figure.image.filename
+    assert first == again
+    assert first.startswith("chart-")
+    assert other != first
+
+
+EMITTERS = [
+    pytest.param(HtmlEmitter(inline_css=False, site_url=HOST), id="html"),
+    pytest.param(MarkdownEmitter(), id="markdown"),
+    pytest.param(TypstEmitter(site_url=HOST), id="typst"),
+]
+
+
+@pytest.mark.parametrize("emitter", EMITTERS)
+def test_every_format_shows_the_chart_then_its_table(emitter: Emitter) -> None:
+    doc = charted(ACTIONS, field("Chart: bar"))
+    image = only_chart(doc).figure.image
+    doc.image_files[image.object_id] = f"{image.filename}.svg"
+    out = emitter.emit(doc)
+    picture = out.index(f"{image.filename}.svg")
+    assert image.alt in out
+    assert out.index("Boarding with onboard contactless payment", picture) > picture
+
+
+def test_the_page_closes_the_table_under_the_chart() -> None:
+    doc = charted(ACTIONS, field("Chart: bar"))
+    image = only_chart(doc).figure.image
+    doc.image_files[image.object_id] = f"{image.filename}.svg"
+    out = HtmlEmitter(inline_css=False, site_url=HOST).emit(doc)
+    details = out.index('<details class="chart-data"><summary>Data</summary>')
+    assert out.index(f'<figure id="{image.filename}"') < details
+    assert out.index("<table>", details) > details
+    assert "<details open" not in out
+
+
+def test_a_chart_is_drawn_the_same_every_time(empty_build_cache: Path) -> None:
+    """Byte for byte, so a rebuild changes nothing: no date, and ids from a constant salt."""
+    plot = only_chart(charted(BUSIEST, field("Chart: line"))).plot
+    first = chart_svg(plot)
+    for kept in (empty_build_cache / CHARTS_KIND).glob("*.svg"):
+        kept.unlink()
+    assert chart_svg(plot) == first
+    svg = first.decode()
+    assert "<dc:date>" not in svg
+    assert "font-family: 'Yaldevi'" in svg
+    assert "@font-face{font-family:Yaldevi;src:url(data:font/woff2;base64," in svg
+    assert ">Boarding</text>" in svg
+    assert svg_description(first) == plot.description
+
+
+@pytest.mark.usefixtures("empty_build_cache")
+def test_a_chart_is_drawn_in_an_offline_build_that_skips_the_images(tmp_path: Path) -> None:
+    """A chart is drawn from the document, so no download or image index is needed to name it."""
+    publication = Publication(
+        url="https://docs.google.com/document/d/abc/edit?tab=t.1",
+        name="A Draft About Tunnels",
+        tab="",
+    )
+    site_dir = tmp_path / "site"
+    written = site_dir / "reports" / "a-draft"
+    written.mkdir(parents=True)
+    # What a fetch saved: the response, and the index of the one picture here,
+    # the social card, which is not a chart and so is named by what a download wrote.
+    (written / "doc.json").write_text(
+        json.dumps(
+            {
+                **drafted([BUSIEST, field("Chart: line")]),
+                "documentId": "abc",
+                "tabId": "t.1",
+                "suggestions": "rejected",
+            }
+        )
+    )
+    (written / "images.json").write_text(json.dumps({"io.card": {"file": "card.png"}}))
+    site = build_site(
+        [publication],
+        site_dir,
+        BuildOptions(
+            images=False,
+            offline=True,
+            comments=False,
+            archive=False,
+            unpublished_url=HOSTS.unpublished,
+            published_url=HOSTS.published,
+        ),
+    )
+    assert [failed.error for failed in site.failed] == []
+    [chart] = site_dir.rglob("chart-*.svg")
+    assert "<svg" in chart.read_text()

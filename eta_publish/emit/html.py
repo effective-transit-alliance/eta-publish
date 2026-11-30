@@ -42,6 +42,7 @@ from ..nodes import (
     Archived,
     Block,
     Card,
+    Chart,
     Document,
     Embed,
     Figure,
@@ -1424,6 +1425,18 @@ class HtmlEmitter(Emitter):
         return markup(
             tag.div(class_="table-scroll", id=anchor)[self.mark(anchor, "table"), tag.table[rows]]
         )
+
+    @override
+    def chart(self, node: Chart) -> str:
+        """The chart as a figure, with the table it is drawn from closed under it.
+
+        Closed, since the chart is what is read,
+        and the numbers are there for whoever wants them.
+        """
+        # Markup already, as everything an emitter writes is: placed as it is, not escaped again.
+        table = Markup(self.table(node.table))
+        data = tag.details(class_="chart-data")[tag.summary["Data"], table]
+        return self.join([self.figure(node.figure), markup(data)])
 
     # ---- inline -----------------------------------------------------
 

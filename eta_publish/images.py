@@ -33,6 +33,7 @@ lazy from PIL import ImageChops, ImageStat
 lazy from PIL.features import version as library_version
 
 from .build_cache import CacheKind, cache_bytes, cache_file, cached_path, code_hash, link_cached
+from .charts import chart_svg
 from .naming import (
     PNG_SIDE,
     WEB_DIR,
@@ -97,6 +98,28 @@ def _renamed(image: Image, outdir: Path) -> Path | None:
     new = outdir / f"{image.filename}{old.suffix}"
     shutil.copyfile(old, new)
     return new
+
+
+def draw_charts(doc: Document, outdir: Path, *, offline: bool = False) -> dict[str, Path]:
+    """Draw every chart in `doc`, returning object id to written path.
+
+    Drawn from the table, offline or not, with images or without,
+    since there is nothing to fetch and the `.svg` extension is known without fetching.
+    A build that skips the download still needs each chart's file name.
+    """
+    outdir.mkdir(parents=True, exist_ok=True)
+    written: dict[str, Path] = {}
+    for image in doc.images:
+        if image.plot is None:
+            continue
+        dest = outdir / f"{image.filename}.svg"
+        data = chart_svg(image.plot, offline=offline)
+        data = with_dark_mode(data, data)
+        if not dest.exists() or dest.read_bytes() != data:
+            replace_bytes(dest, data)
+        written[image.object_id] = dest
+        doc.image_files[image.object_id] = dest.name
+    return written
 
 
 def download(
@@ -180,8 +203,11 @@ def download(
     # them. A file on disk is used only where there is no URI to check it
     # against, which is a build from a saved response, because a `contentUri`
     # is never saved.
+    written.update(draw_charts(doc, outdir, offline=offline))
     wanted: list[tuple[Image, str]] = []
     for image in doc.images:
+        if image.plot is not None:
+            continue
         if image.vector is not None and _fetch_vector(
             image, outdir, doc, written, http, online=not offline
         ):

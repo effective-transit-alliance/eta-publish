@@ -2,11 +2,11 @@
 kept by what it is made from.
 
 What the image index finds in each picture, each picture's copies for the page and for the PDF,
-the `woff2` the pages load from each font, and the PDFs,
+each chart drawn from a table, the `woff2` the pages load from each font, and the PDFs,
 in the `CacheKind` folders under `build_cache_dir`:
 one file each, named by a hash of everything it is made from,
 its sources' bytes and what made it (the versions of Pillow and the libraries it encodes with,
-of `fontTools` and `brotli`, or of `typst`,
+of `fontTools` and `brotli`, of `matplotlib`, or of `typst`,
 what it is encoded at, and a hash of the code that makes it).
 So a file found under the name a build would give it is what that build would make,
 whichever build made it: this one's last, another publication's, or the drafts'.
@@ -50,7 +50,7 @@ not `fonts/`, `archive.json`, or `logo.json`, which are found where they always 
 or for the archive lookups where `archive.ARCHIVE_CACHE` says.
 """
 
-CacheKind = Literal["images/found", "images/web", "images/print", "woff2", "pdfs"]
+CacheKind = Literal["images/found", "images/web", "images/print", "charts", "woff2", "pdfs"]
 """The folders under `build_cache_dir` the files are kept in, one for each kind of file.
 The `woff2` folder is not under `fonts/`, which is `typst`'s font directory and holds only fonts.
 

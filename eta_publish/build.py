@@ -76,6 +76,7 @@ lazy from .fetch import fetch
 lazy from .fonts import fonts, woff2s
 lazy from .images import (
     download,
+    draw_charts,
     original_name,
     svg_description,
     write_print_copies,
@@ -1208,7 +1209,10 @@ def build_one(
             console.step("encoding the images for the page")
             write_web_copies(written_images, dest / IMAGE_DIR)
         else:
-            require_image_index(dest, doc)
+            # A chart is drawn from the document itself, so it needs no index to be named.
+            draw_charts(doc, dest / IMAGE_DIR, offline=options.offline)
+            if any(image.plot is None for image in doc.images):
+                require_image_index(dest, doc)
     read_image_index(dest, doc)
     check_described(doc)
     check_charts(doc)

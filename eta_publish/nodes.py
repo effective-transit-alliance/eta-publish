@@ -222,6 +222,95 @@ class Vector:
     uri: str = ""
 
 
+class ChartKind(Enum):
+    """What a `Chart:` line under a table asks for it to be drawn as."""
+
+    BAR = "bar"
+    LINE = "line"
+
+
+@dataclass(frozen=True)
+class Series:
+    """One column of a charted table: its name, and a value for each of the table's rows.
+
+    `None` for a cell left empty, which draws nothing there.
+    """
+
+    name: str
+    values: tuple[float | None, ...]
+
+
+@dataclass(frozen=True)
+class Unit:
+    """What a charted table's numbers are written with, as `60%` or `2.36 s` are.
+
+    Taken off to plot them, and put back on the axis they are read along.
+    """
+
+    symbol: str = ""
+    spaced: bool = False
+    """Whether a space comes between the number and the symbol: `2.36 s` but `60%`."""
+
+    def written(self, value: float) -> str:
+        """`value` as the table would write it, as an axis labels its ticks."""
+        number = f"{value:g}"
+        if not self.symbol:
+            return number
+        return f"{number} {self.symbol}" if self.spaced else f"{number}{self.symbol}"
+
+
+@dataclass(frozen=True)
+class Plot:
+    """A table read as the chart a `Chart:` line under it asks for.
+
+    Frozen, and nothing but values, because it is everything the chart is drawn from:
+    the drawing is cached by it, and the file is named by it.
+    """
+
+    kind: ChartKind
+    categories: tuple[str, ...]
+    """The first column below the header, as written: a bar's label, or a line's x value."""
+
+    xs: tuple[float, ...] | None
+    """The first column as numbers, for a line chart whose x values all are,
+    so unevenly spaced ones like 2, 3, 6, and 8 are placed by value.
+    `None` places the categories evenly, in the order the table has them."""
+
+    series: tuple[Series, ...]
+    category_title: str
+    """What the first column's header calls it, as the axis the categories are along."""
+
+    value_title: str
+    """What the values are, as the axis they are read along:
+    a header spanning every series, or the one series' own name."""
+
+    unit: Unit = field(default_factory=lambda: Unit())
+
+    @property
+    def description(self) -> str:
+        """The chart in a sentence, as alt text says what is in a picture.
+
+        What is plotted against what, not the numbers:
+        the table under the chart holds those, for whoever wants them.
+        """
+        names = [series.name for series in self.series if series.name]
+        if self.value_title and len(self.series) > 1:
+            plotted = f"{self.value_title} ({_listed(names)})" if names else self.value_title
+        else:
+            plotted = _listed(names) or self.value_title or "values"
+        across = self.category_title or "category"
+        if self.kind is ChartKind.BAR:
+            return f"Bar chart of {plotted} for each {across}."
+        return f"Line chart of {plotted} by {across}."
+
+
+def _listed(names: list[str]) -> str:
+    """Names joined as a sentence lists them, with the Oxford comma."""
+    if len(names) <= 2:
+        return " and ".join(names)
+    return f"{', '.join(names[:-1])}, and {names[-1]}"
+
+
 @dataclass(frozen=True)
 class Image:
     """An inline image.
@@ -254,6 +343,10 @@ class Image:
     Downloaded in place of the copy pasted into the document, which goes stale
     whenever the file is regenerated and nobody pastes it again.
     The document's crop is still applied to it."""
+
+    plot: Plot | None = None
+    """The table this is a chart of, for the picture of a `Chart`,
+    which is drawn from it rather than downloaded."""
 
 
 Inline = Text | LineBreak | FootnoteRef | Image
@@ -330,6 +423,27 @@ class Table:
     """Rows of cells; each cell holds blocks."""
 
     header: bool = False
+
+
+@dataclass
+class Chart:
+    """A table drawn as the chart the `Chart:` line under it asks for.
+
+    The picture is a figure like any other, drawn from `figure.image.plot`
+    rather than downloaded, so it is sized, opened larger, and given a dark mode
+    the way every figure is.
+    The table is kept as the document has it, under the chart, for its numbers.
+    """
+
+    figure: Figure
+    table: Table
+
+    @property
+    def plot(self) -> Plot:
+        plot = self.figure.image.plot
+        if plot is None:
+            raise ValueError(f"chart {self.figure.image.filename} has nothing to draw")
+        return plot
 
 
 class Platform(Enum):
@@ -456,7 +570,7 @@ VIDEO_TYPES = {"video/mp4": ".mp4", "video/webm": ".webm", "video/quicktime": ".
 records one, and refusing it would only send somebody off to convert it."""
 
 
-Block = Paragraph | Heading | List | Figure | Table | Embed
+Block = Paragraph | Heading | List | Figure | Table | Chart | Embed
 
 
 # ---- document ------------------------------------------------------
@@ -1161,6 +1275,9 @@ def _walk(blocks: list[Block]) -> Iterator[Block]:
     """Yield every block, descending into lists and table cells."""
     for block in blocks:
         yield block
+        if isinstance(block, Chart):
+            # Its table, whose cells are as much the document as any table's.
+            yield from _walk([block.table])
         if isinstance(block, Table):
             for row in block.rows:
                 for cell in row:
@@ -1405,6 +1522,8 @@ def _images_in(block: Block) -> list[Image]:
     match block:
         case Figure():
             return [block.image]
+        case Chart():
+            return [block.figure.image]
         case Paragraph() | Heading():
             return [i for i in block.content if isinstance(i, Image)]
         case List():
