@@ -12,6 +12,7 @@ from ..naming import Kind, path_kind
 from ..nodes import (
     Block,
     Card,
+    Chart,
     Cut,
     Document,
     Embed,
@@ -204,6 +205,8 @@ class Emitter(ABC):
                 return self.figure(node)
             case Table():
                 return self.table(node)
+            case Chart():
+                return self.chart(node)
             case Embed():
                 card = self.doc.playable(node)
                 if card is None:
@@ -265,6 +268,10 @@ class Emitter(ABC):
 
     @abstractmethod
     def table(self, node: Table) -> str: ...
+
+    def chart(self, node: Chart) -> str:
+        """The chart as a figure, and the table it is drawn from under it, for its numbers."""
+        return self.join([self.figure(node.figure), self.table(node.table)])
 
     @abstractmethod
     def embed(self, node: Embed, card: Card) -> str:

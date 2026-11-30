@@ -20,6 +20,7 @@ from dataclasses import dataclass, replace
 from datetime import datetime
 from urllib.parse import parse_qs, quote, unquote, urlsplit
 
+from .charts import CHART_LABEL, Unplottable, chart_id, chart_kind, plotted
 from .docs_json import JsonObject
 from .naming import (
     AnchorAllocator,
@@ -30,6 +31,7 @@ from .naming import (
 )
 from .nodes import (
     Block,
+    Chart,
     Crop,
     Cue,
     Document,
@@ -620,6 +622,11 @@ def starts_with_label(line: list[Inline], label: str) -> bool:
     return bool(colon) and head.strip().casefold() == label
 
 
+def is_chart_note(note: Labelled) -> bool:
+    """Whether `note` is a `Chart:` line, under a table, saying to draw it as a chart."""
+    return _written_as_a_label(note) and note.mark == ":" and note.label.casefold() == CHART_LABEL
+
+
 def is_credit_note(note: Labelled) -> bool:
     """Whether `note` is a `Credit:` note. Never bare, for the same reason."""
     return _written_as_a_label(note) and bool(note.mark) and note.label.casefold() == CREDIT_LABEL
@@ -665,6 +672,11 @@ def _clipped(line: str) -> str:
     if len(line) <= CLIP:
         return line
     return line[:CLIP].rsplit(" ", 1)[0] + "..."
+
+
+def _cell(cell: list[Block]) -> str:
+    """What a table cell says, as a warning quotes it."""
+    return " ".join(plain_text(b.content) for b in cell if isinstance(b, Paragraph)).strip()
 
 
 def source_name(source: list[Inline]) -> str:
@@ -1339,6 +1351,17 @@ class Parser:
             # Matching on length would swallow short body paragraphs,
             # and a publication with 50-odd figures has a great many.
             last = out[-1] if out else None
+            if is_chart_note(note):
+                self._check_label(inlines, note)
+                if isinstance(last, Table):
+                    out[-1] = self._charted(last, note)
+                    continue
+                self.doc.warn(
+                    "{} line not directly under a table, dropped: {}",
+                    Shown("Chart:"),
+                    Shown(_clipped(text.strip())),
+                )
+                continue
             if isinstance(last, Embed) and not last.warning and is_warning_note(note):
                 self._check_label(inlines, note)
                 kind = note.value.partition(":")[0].strip()
@@ -1488,6 +1511,35 @@ class Parser:
                 "text sharing a paragraph with an image was dropped: {}", Shown(prose[:80])
             )
         return images[0]
+
+    def _charted(self, table: Table, note: Labelled) -> Table | Chart:
+        """`table` as the chart its `Chart:` line asks for, or as itself, warning why,
+        where it cannot be drawn as one."""
+        kind = chart_kind(note.value)
+        first = Shown(_clipped(" | ".join(_cell(cell) for cell in next(iter(table.rows), []))))
+        if kind is None:
+            self.doc.warn(
+                "the {} line under the table headed {} names no chart this draws, "
+                "so it is published as a table; write {} or {}",
+                Shown(f"Chart: {note.value.strip()}"),
+                first,
+                Shown("Chart: bar"),
+                Shown("Chart: line"),
+            )
+            return table
+        try:
+            plot = plotted(table, kind)
+        except Unplottable as e:
+            self.doc.warn(
+                f"the table headed {{}} cannot be drawn as a chart, "
+                f"so it is published as a table: {e.template}",
+                first,
+                *e.values,
+            )
+            return table
+        name = chart_id(plot)
+        image = Image(object_id=name, filename=name, alt=plot.description, plot=plot)
+        return Chart(figure=Figure(image=image), table=table)
 
     def table(self, table: JsonObject) -> Table:
         return Table(
