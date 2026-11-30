@@ -49,6 +49,10 @@ a {
     opacity: 0.6;
     font-size: 0.85rem;
 }
+/* A name line's label, underlined as the document's header underlines its field names. */
+.role {
+    text-decoration: underline;
+}
 .failed {
     border-left: 3px solid #c60;
     padding: 0.4em 1em;

@@ -1057,6 +1057,16 @@ def newest_first(built: Built) -> tuple[bool, int]:
     return published is None, -(published or date.min).toordinal()
 
 
+def credited(role: str, names: list[str]) -> Piece:
+    """`names` after `role`, e.g. `Contributors: A, B`, or nothing when there are none."""
+    if not names:
+        return ""
+    return [
+        tag.span(class_="role")[f"{role}{'' if len(names) == 1 else 's'}"],
+        f": {', '.join(names)}",
+    ]
+
+
 def index_entry(built: Built) -> Piece:
     """`built` as a line of an index, linking it at its own path."""
     doc = built.doc
@@ -1066,8 +1076,8 @@ def index_entry(built: Built) -> Piece:
         for m in (
             tag.a(href=f"{built.path}/")[doc.slug] if doc.slug else "",
             doc.dateline,
-            ", ".join(doc.project_managers),
-            ", ".join(doc.contributors),
+            credited("Project Manager", doc.project_managers),
+            credited("Contributor", doc.contributors),
             warned,
         )
         if m
