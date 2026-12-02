@@ -53,6 +53,13 @@ def test_spacing_punctuation_and_the_initials(tmp_path: Path) -> None:
             "A 3-car train.",
             "Change at 47-50 Sts/6 Av for the F.",
             "See https://doi.org/10.1061/(ASCE)0733-9488(2007)133:4(242) there.",
+            "Two elevators per side platform–one of which leads out.",
+            "Ofsevit: Alon and Robert – ADA trumps it.",
+            "Trains every 5—10 minutes, or 5 — 10.",
+            "It is cheaper--and faster -- than that.",
+            "Run eta-publish --offline, see nyc.gov/a--b.",
+            "Hoboken–Newark, Lexington Av–53 St, New York–based, pre–Civil War.",
+            "A north–south line, $190–235 million.",
         ),
         # The initials.
         *paragraphs(
@@ -115,6 +122,18 @@ def test_spacing_punctuation_and_the_initials(tmp_path: Path) -> None:
         "every 5-10 minutes, from 2027-2031.`",
         "style: a range should use an en dash, `\u2013`, not a hyphen: `... every "
         "5-10 minutes, from 2027-2031.`",
+        "style: a dash setting off a phrase should be an em dash, `—`, not an en "
+        "dash: `...wo elevators per side platform–one of which leads out.`",
+        "style: a dash setting off a phrase should be an em dash, `—`, with no "
+        "spaces, not an en dash: `Ofsevit: Alon and Robert·–·ADA trumps it.`",
+        "style: a range should use an en dash, `–`, not an em dash: `Trains every "
+        "5—10 minutes, or 5 — 10.`",
+        "style: a range should use an en dash, `–`, with no spaces, not an em "
+        "dash: `...rains every 5—10 minutes, or 5·—·10.`",
+        "style: a dash should be an em dash, `—`, with no spaces, not `--`: `It is "
+        "cheaper--and faster -- than that.`",
+        "style: a dash should be an em dash, `—`, with no spaces, not `--`: `It is "
+        "cheaper--and faster·--·than that.`",
         "style: `ETA` is written `the ETA`; it is `ETA` on its own, and `the "
         "Effective Transit Alliance` spelled out: `For the same reason, the "
         "ETA recommended reducing the scop...`",

@@ -85,6 +85,8 @@ def style(doc: Document) -> None:
         _check_spacing(doc, text)
         _check_dash_spacing(doc, text)
         _check_ranges(doc, text)
+        _check_dash_kinds(doc, text)
+        _check_double_hyphens(doc, text)
         _check_apostrophes(doc, text)
         _check_organization_name(doc, text)
         _check_street_names(doc, text)
@@ -158,12 +160,127 @@ def _check_dash_spacing(doc: Document, text: str) -> None:
     for match in SPACED_DASH.finditer(text):
         dash = match.group("before") or match.group("after")
         start, end = match.span()
+        # The wrong dash altogether, which `_check_dash_kinds` says,
+        # spaces included, so the fix it gives is the whole fix.
+        if _wrong_dash(text, start, end, dash):
+            continue
         # The spaces drawn, as for a gap: quoted as spaces, they are invisible.
         drawn = match.group().replace(" ", SPACE)
         _warn(
             doc,
             f"{DASH_NAMES[dash]} should not have spaces: {{}}",
             Highlighted(_before(text, start), drawn, _after(text, end)),
+        )
+
+
+COMPASS = frozenset({"north", "south", "east", "west"})
+"""Words an en dash joins as a pair, `north–south`, rather than a phrase set off.
+
+The one connection between two lowercase words that transit writing makes
+often enough to name: a line or a corridor's direction.
+"""
+
+DASH_BETWEEN = re.compile(r"(?P<before>\S+?)(?P<dash> *[–—] *)(?P<after>\S+)")
+"""A dash with a word on either side of it, its spaces taken with it.
+
+A regex rather than string methods because the dash is either of two
+characters, with any number of spaces on either side, all taken as one span.
+"""
+
+EM_DASH = "—"
+EN_DASH = "–"
+
+
+def _wrong_dash(text: str, start: int, end: int, dash: str) -> bool:
+    """Whether `dash`, spanning `text[start:end]` with its spaces, is the wrong one.
+
+    An em dash between two numbers is a range, which takes an en dash.
+    An en dash with spaces around it, between anything but two numbers,
+    is a phrase set off, which takes an em dash: the spaced en dash is how
+    British and European typesetting sets the same thing.
+    Closed up between two lowercase words, `platform–one of which`,
+    it is the same mistake with the spaces taken out, since a lowercase
+    connection, `cost–benefit`, is rare outside `COMPASS`.
+    `New York–based`, `pre–Civil War`, and `Hoboken–Newark` all have
+    a capital in a word on one side, so they are left alone.
+    """
+    left = text[:start].rstrip()
+    right = text[end:].lstrip()
+    if not left or not right:
+        return False
+    numbers = left[-1].isdigit() and right[0].isdigit()
+    if dash == EM_DASH:
+        return numbers
+    if numbers:
+        return False
+    if text[start:end] != dash:
+        return True
+    before = left.split()[-1].strip("\"'“”‘’([*_")
+    after = right.split()[0].strip("\"'“”‘’)].,;:!?*_")
+    return before.islower() and after.islower() and not {before.lower(), after.lower()} <= COMPASS
+
+
+def _check_dash_kinds(doc: Document, text: str) -> None:
+    """An em dash where the house style has an en dash, or the other way around.
+
+    The two are one key apart on most keyboards and look alike in the doc,
+    and pasted text brings whichever dash the site it came from sets.
+    """
+    for match in DASH_BETWEEN.finditer(text):
+        start, end = match.span("dash")
+        dash = match.group("dash").strip()
+        if not _wrong_dash(text, start, end, dash):
+            continue
+        spaced = match.group("dash") != dash
+        spaces = ", with no spaces," if spaced else ","
+        drawn = match.group("dash").replace(" ", SPACE)
+        highlighted = Highlighted(_before(text, start), drawn, _after(text, end))
+        if dash == EM_DASH:
+            _warn(
+                doc,
+                f"a range should use an en dash, {{}}{spaces} not an em dash: {{}}",
+                Shown(EN_DASH),
+                highlighted,
+            )
+        else:
+            _warn(
+                doc,
+                f"a dash setting off a phrase should be an em dash, {{}}{spaces} "
+                "not an en dash: {}",
+                Shown(EM_DASH),
+                highlighted,
+            )
+
+
+DOUBLE_HYPHEN = re.compile(r"(?<!-) *--(?!-) *")
+"""Two hyphens standing in for a dash, as typed where no dash is to hand,
+with whatever spaces were typed around them."""
+
+
+def _check_double_hyphens(doc: Document, text: str) -> None:
+    """Two hyphens where the house style has an em dash.
+
+    Spaced or closed up, it is set on the page as two hyphens rather than a dash.
+    """
+    for match in DOUBLE_HYPHEN.finditer(text):
+        start, end = match.span()
+        hyphens = text.index("--", start)
+        # A URL, whose hyphens are part of an address.
+        token_start = max(text.rfind(" ", 0, hyphens), text.rfind("\n", 0, hyphens)) + 1
+        token_end = min(
+            (i for i in (text.find(" ", hyphens), text.find("\n", hyphens)) if i >= 0),
+            default=len(text),
+        )
+        if "/" in text[token_start:token_end]:
+            continue
+        # A command-line flag, `--offline`, which starts a word rather than joining two.
+        if token_start == hyphens and text[hyphens + 2 : hyphens + 3].isalpha():
+            continue
+        _warn(
+            doc,
+            "a dash should be an em dash, {}, with no spaces, not `--`: {}",
+            Shown(EM_DASH),
+            Highlighted(_before(text, start), match.group().replace(" ", SPACE), _after(text, end)),
         )
 
 

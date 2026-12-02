@@ -570,6 +570,13 @@ making the publications agree is the writer's, and the build only says where to 
 - **No space beside an em or en dash.**
   Every dash in the publications today is closed up;
   a spaced one arrives by pasting from somewhere that sets them open.
+- **An em dash sets off a phrase, an en dash joins a range or a pair**:
+  `the platform—one of which`, `10–15 minutes`, `Hoboken–Newark`.
+  A spaced en dash between words, `Robert – ADA`, is a phrase set off,
+  the way British typesetting writes one, and so is one closed up between
+  two lowercase words, `platform–one`, other than `north–south` and the like.
+  An em dash between two numbers is a range.
+  Two hyphens, `--`, are a dash typed where none was to hand.
 - **`ETA`, not `the ETA`**, the way one writes `NASA said`.
   Spelled out it does take the article: `the Effective Transit Alliance`.
 - **Stations and streets as the MTA writes them**:
