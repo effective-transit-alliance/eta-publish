@@ -86,6 +86,7 @@ def style(doc: Document) -> None:
         _check_dash_spacing(doc, text)
         _check_ranges(doc, text)
         _check_dash_kinds(doc, text)
+        _check_double_hyphens(doc, text)
         _check_apostrophes(doc, text)
         _check_organization_name(doc, text)
         _check_street_names(doc, text)
@@ -249,6 +250,38 @@ def _check_dash_kinds(doc: Document, text: str) -> None:
                 Shown(EM_DASH),
                 highlighted,
             )
+
+
+DOUBLE_HYPHEN = re.compile(r"(?<!-) *--(?!-) *")
+"""Two hyphens standing in for a dash, as typed where no dash is to hand,
+with whatever spaces were typed around them."""
+
+
+def _check_double_hyphens(doc: Document, text: str) -> None:
+    """Two hyphens where the house style has an em dash.
+
+    Spaced or closed up, it is set on the page as two hyphens rather than a dash.
+    """
+    for match in DOUBLE_HYPHEN.finditer(text):
+        start, end = match.span()
+        hyphens = text.index("--", start)
+        # A URL, whose hyphens are part of an address.
+        token_start = max(text.rfind(" ", 0, hyphens), text.rfind("\n", 0, hyphens)) + 1
+        token_end = min(
+            (i for i in (text.find(" ", hyphens), text.find("\n", hyphens)) if i >= 0),
+            default=len(text),
+        )
+        if "/" in text[token_start:token_end]:
+            continue
+        # A command-line flag, `--offline`, which starts a word rather than joining two.
+        if token_start == hyphens and text[hyphens + 2 : hyphens + 3].isalpha():
+            continue
+        _warn(
+            doc,
+            "a dash should be an em dash, {}, with no spaces, not `--`: {}",
+            Shown(EM_DASH),
+            Highlighted(_before(text, start), match.group().replace(" ", SPACE), _after(text, end)),
+        )
 
 
 RANGE = re.compile(

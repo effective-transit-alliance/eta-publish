@@ -576,6 +576,7 @@ making the publications agree is the writer's, and the build only says where to 
   the way British typesetting writes one, and so is one closed up between
   two lowercase words, `platform–one`, other than `north–south` and the like.
   An em dash between two numbers is a range.
+  Two hyphens, `--`, are a dash typed where none was to hand.
 - **`ETA`, not `the ETA`**, the way one writes `NASA said`.
   Spelled out it does take the article: `the Effective Transit Alliance`.
 - **Stations and streets as the MTA writes them**:
