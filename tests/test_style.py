@@ -70,6 +70,9 @@ def test_spacing_punctuation_and_the_initials(tmp_path: Path) -> None:
             "Relative to manual operation, trains and stations can be smaller.",
             "For the MBTA, infill and high platforms are the same.",
             "It runs between Boston, Providence and Newark.",
+            'Yu, 2016. "’I am like a deaf, dumb and blind person’: Mobility,” 54.',
+            "He said “an elevator, lift or ramp” would do.",
+            "He said “it is late” and left an elevator, lift or ramp.",
         ),
         # The initials.
         *paragraphs(
@@ -150,6 +153,8 @@ def test_spacing_punctuation_and_the_initials(tmp_path: Path) -> None:
         "bicycles and suitcases fill the space.`",
         "style: a list of three should have a comma before `and`: `It runs between "
         "Boston, Providence and Newark.`",
+        "style: a list of three should have a comma before `or`: `...said “it is "
+        "late” and left an elevator, lift or ramp.`",
         "style: `ETA` is written `the ETA`; it is `ETA` on its own, and `the "
         "Effective Transit Alliance` spelled out: `For the same reason, the "
         "ETA recommended reducing the scop...`",

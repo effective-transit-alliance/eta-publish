@@ -583,6 +583,7 @@ making the publications agree is the writer's, and the build only says where to 
   an article, or a preposition, since a comma before two words joined by
   `and` is as often a phrase ending as a list starting:
   `With the increased frequency, frequent and reliable transfers`.
+  A list inside double quotes is left as its source wrote it.
 - **`ETA`, not `the ETA`**, the way one writes `NASA said`.
   Spelled out it does take the article: `the Effective Transit Alliance`.
 - **Stations and streets as the MTA writes them**:

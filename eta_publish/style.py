@@ -13,6 +13,7 @@ rather than quietly making the publications agree.
 """
 
 import re
+from bisect import bisect_left
 from collections.abc import Iterator
 from typing import Literal
 
@@ -395,6 +396,37 @@ def _words_before(text: str, start: int) -> list[str]:
     return words
 
 
+def _quotes(text: str) -> list[int]:
+    """Where each double quote in `text` is, in order, for `_quoted` to look up."""
+    quotes: list[int] = []
+    for mark in '"“”':
+        quote = text.find(mark)
+        while quote >= 0:
+            quotes.append(quote)
+            quote = text.find(mark, quote + 1)
+    return sorted(quotes)
+
+
+def _quoted(text: str, quotes: list[int], start: int) -> bool:
+    """Whether `text[start]` is inside a double quote opened before it.
+
+    The last double quote before it decides: `“` opens and `”` closes,
+    and a straight `"` opens after a space, a bracket, or the start of the line,
+    and closes anywhere else. Single quotes are left out,
+    since one is as often an apostrophe.
+    `quotes` is `_quotes(text)`, found once for the whole line
+    rather than searched back for again before every list in it.
+    """
+    before = bisect_left(quotes, start)
+    if before == 0:
+        return False
+    quote = quotes[before - 1]
+    mark = text[quote]
+    if mark == '"':
+        return quote == 0 or text[quote - 1].isspace() or text[quote - 1] in "([{"
+    return mark == "“"
+
+
 def _check_oxford_commas(doc: Document, text: str) -> None:
     """A list of three with no comma before its `and` or `or`.
 
@@ -409,7 +441,11 @@ def _check_oxford_commas(doc: Document, text: str) -> None:
     opens a list: `an elevator, lift or ramp`, but not
     `relative to manual operation, trains and stations can be smaller`.
     """
+    quotes = _quotes(text)
     for match in LIST_OF_THREE.finditer(text):
+        # A quotation is set as its source wrote it, house style or not.
+        if _quoted(text, quotes, match.start()):
+            continue
         words = _words_before(text, match.start())
         starts_sentence = not words or words[0][-1] in ENDS_A_SENTENCE_BEFORE
         previous = words[0].lower() if words else ""
