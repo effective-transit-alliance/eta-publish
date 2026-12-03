@@ -17,6 +17,7 @@ from bisect import bisect_left
 from collections.abc import Iterator
 from typing import Literal
 
+from .check_names import Check
 from .nodes import SPACE, Document, Highlighted, Shown, plain_text
 
 CONTEXT = 30
@@ -55,10 +56,10 @@ should be able to tell the two apart without reading to the end of the line.
 """
 
 
-def _warn(doc: Document, template: str, *values: Shown | Highlighted) -> None:
+def _warn(doc: Document, check: Check, template: str, *values: Shown | Highlighted) -> None:
     """Warn about how something is written, said as one of these rather than
     as one of the document's other warnings."""
-    doc.warn(PREFIX + template, *values)
+    doc.warn(check, PREFIX + template, *values)
 
 
 def _prose(doc: Document) -> Iterator[str]:
@@ -134,9 +135,19 @@ def _check_spacing(doc: Document, text: str) -> None:
         start, end = match.span("gap")
         drawn = Highlighted(_before(text, start), SPACE * len(gap), _after(text, end))
         if ENDS_A_SENTENCE.search(text[: match.start("gap")]):
-            _warn(doc, f"a sentence should end with 1 space, not {len(gap)}: {{}}", drawn)
+            _warn(
+                doc,
+                Check.EXTRA_SPACE_AFTER_SENTENCE,
+                f"a sentence should end with 1 space, not {len(gap)}: {{}}",
+                drawn,
+            )
         else:
-            _warn(doc, f"two words should be separated by 1 space, not {len(gap)}: {{}}", drawn)
+            _warn(
+                doc,
+                Check.EXTRA_SPACE_BETWEEN_WORDS,
+                f"two words should be separated by 1 space, not {len(gap)}: {{}}",
+                drawn,
+            )
 
 
 DASHES = "—–"
@@ -171,6 +182,7 @@ def _check_dash_spacing(doc: Document, text: str) -> None:
         drawn = match.group().replace(" ", SPACE)
         _warn(
             doc,
+            Check.SPACED_DASH,
             f"{DASH_NAMES[dash]} should not have spaces: {{}}",
             Highlighted(_before(text, start), drawn, _after(text, end)),
         )
@@ -267,6 +279,7 @@ def _check_dash_kinds(doc: Document, text: str) -> None:
         if dash == EM_DASH:
             _warn(
                 doc,
+                Check.EM_DASH_IN_RANGE,
                 f"a range should use an en dash, {{}}{spaces} not an em dash: {{}}",
                 Shown(EN_DASH),
                 highlighted,
@@ -274,6 +287,7 @@ def _check_dash_kinds(doc: Document, text: str) -> None:
         else:
             _warn(
                 doc,
+                Check.EN_DASH_SETTING_OFF_PHRASE,
                 f"a dash setting off a phrase should be an em dash, {{}}{spaces} "
                 "not an en dash: {}",
                 Shown(EM_DASH),
@@ -307,6 +321,7 @@ def _check_double_hyphens(doc: Document, text: str) -> None:
             continue
         _warn(
             doc,
+            Check.DOUBLE_HYPHEN_DASH,
             "a dash should be an em dash, {}, with no spaces, not `--`: {}",
             Shown(EM_DASH),
             Highlighted(_before(text, start), match.group().replace(" ", SPACE), _after(text, end)),
@@ -348,6 +363,7 @@ def _check_ranges(doc: Document, text: str) -> None:
             continue
         _warn(
             doc,
+            Check.HYPHEN_IN_RANGE,
             "a range should use an en dash, {}, not a hyphen: {}",
             Shown("\u2013"),
             Highlighted(_before(text, start), "-", _after(text, end)),
@@ -491,6 +507,7 @@ def _check_oxford_commas(doc: Document, text: str) -> None:
         start, end = match.span()
         _warn(
             doc,
+            Check.LIST_WITHOUT_OXFORD_COMMA,
             "a list of three should have a comma before {}: {}",
             Shown(match["conjunction"]),
             Highlighted(_before(text, start), match.group(), _after(text, end)),
@@ -514,6 +531,7 @@ def _check_apostrophes(doc: Document, text: str) -> None:
     for match in STRAIGHT_APOSTROPHE.finditer(text):
         _warn(
             doc,
+            Check.STRAIGHT_APOSTROPHE,
             "an apostrophe should be {}, not {}: {}",
             Shown("\u2019"),
             Shown("'"),
@@ -550,6 +568,7 @@ def _check_organization_name(doc: Document, text: str) -> None:
     for match in ARTICLED.finditer(text):
         _warn(
             doc,
+            Check.ETA_WITH_ARTICLE,
             "{} is written {}; it is {} on its own, and {} spelled out: {}",
             Shown("ETA"),
             Shown(text[match.start() : match.end() + len("ETA")]),
@@ -811,6 +830,7 @@ def _check_street_names(doc: Document, text: str) -> None:
             continue
         _warn(
             doc,
+            Check.STATION_OR_STREET_NAME,
             "{} should be {}: {}",
             Shown(written),
             Shown(correct),
@@ -1013,6 +1033,7 @@ def _check_units(doc: Document, text: str, measurements: list[Measurement]) -> N
             continue
         _warn(
             doc,
+            Check.UNIT_NOT_ABBREVIATED,
             "{} should be {}: {}",
             Shown(text[start:end]),
             Shown(f"{amount}{gap}{symbol}"),
@@ -1038,6 +1059,7 @@ def _check_hyphenated_units(doc: Document, text: str, measurements: list[Measure
             continue
         _warn(
             doc,
+            Check.HYPHENATED_UNIT,
             "{} should be {}, with no hyphen: {}",
             Shown(text[start:end]),
             Shown(f"{amount} {unit if unit in TIME_UNITS else UNITS.get(unit, unit)}"),
@@ -1116,6 +1138,7 @@ def _check_spelled_out_symbols(doc: Document, text: str) -> None:
         start = _at(word, at)
         _warn(
             doc,
+            Check.SYMBOL_SPELLED_OUT,
             "{} should be {}: {}",
             Shown(text[start:end]),
             Shown(f"${amount}{scale}" if money else f"{amount}%"),
