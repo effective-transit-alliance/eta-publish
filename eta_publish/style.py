@@ -183,12 +183,37 @@ The one connection between two lowercase words that transit writing makes
 often enough to name: a line or a corridor's direction.
 """
 
-DASH_BETWEEN = re.compile(r"(?P<before>\S+?)(?P<dash> *[–—] *)(?P<after>\S+)")
-"""A dash with a word on either side of it, its spaces taken with it.
 
-A regex rather than string methods because the dash is either of two
-characters, with any number of spaces on either side, all taken as one span.
-"""
+def _dashes_between(text: str) -> Iterator[tuple[int, int, str]]:
+    """Each dash with a word on either side of it, with the spaces around it.
+
+    Yields where the dash and its spaces start and end, and the dash.
+    Found with `str.find` rather than a regex, so that two dashes sharing the
+    one word between them, `one – two – three`, are each found:
+    a regex match takes the word after the first dash with it,
+    and the next match starts after that word, past the second dash's word before.
+    """
+    dashes: list[int] = []
+    for dash in DASHES:
+        at = text.find(dash)
+        while at >= 0:
+            dashes.append(at)
+            at = text.find(dash, at + 1)
+    for at in sorted(dashes):
+        start = at
+        while start > 0 and text[start - 1] == " ":
+            start -= 1
+        end = at + 1
+        while end < len(text) and text[end] == " ":
+            end += 1
+        if (
+            start > 0
+            and end < len(text)
+            and not text[start - 1].isspace()
+            and not text[end].isspace()
+        ):
+            yield start, end, text[at]
+
 
 EM_DASH = "—"
 EN_DASH = "–"
@@ -207,19 +232,22 @@ def _wrong_dash(text: str, start: int, end: int, dash: str) -> bool:
     `New York–based`, `pre–Civil War`, and `Hoboken–Newark` all have
     a capital in a word on one side, so they are left alone.
     """
-    left = text[:start].rstrip()
-    right = text[end:].lstrip()
-    if not left or not right:
-        return False
-    numbers = left[-1].isdigit() and right[0].isdigit()
+    # `_dashes_between` found a word on either side, right up against the spaces.
+    numbers = text[start - 1].isdigit() and text[end].isdigit()
     if dash == EM_DASH:
         return numbers
     if numbers:
         return False
     if text[start:end] != dash:
         return True
-    before = left.split()[-1].strip("\"'“”‘’([*_")
-    after = right.split()[0].strip("\"'“”‘’)].,;:!?*_")
+    word_start = start
+    while word_start > 0 and not text[word_start - 1].isspace():
+        word_start -= 1
+    word_end = end
+    while word_end < len(text) and not text[word_end].isspace():
+        word_end += 1
+    before = text[word_start:start].strip("\"'“”‘’([*_")
+    after = text[end:word_end].strip("\"'“”‘’)].,;:!?*_")
     return before.islower() and after.islower() and not {before.lower(), after.lower()} <= COMPASS
 
 
@@ -229,14 +257,12 @@ def _check_dash_kinds(doc: Document, text: str) -> None:
     The two are one key apart on most keyboards and look alike in the doc,
     and pasted text brings whichever dash the site it came from sets.
     """
-    for match in DASH_BETWEEN.finditer(text):
-        start, end = match.span("dash")
-        dash = match.group("dash").strip()
+    for start, end, dash in _dashes_between(text):
         if not _wrong_dash(text, start, end, dash):
             continue
-        spaced = match.group("dash") != dash
+        spaced = text[start:end] != dash
         spaces = ", with no spaces," if spaced else ","
-        drawn = match.group("dash").replace(" ", SPACE)
+        drawn = text[start:end].replace(" ", SPACE)
         highlighted = Highlighted(_before(text, start), drawn, _after(text, end))
         if dash == EM_DASH:
             _warn(
