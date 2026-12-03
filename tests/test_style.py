@@ -56,6 +56,7 @@ def test_spacing_punctuation_and_the_initials(tmp_path: Path) -> None:
             "Two elevators per side platform–one of which leads out.",
             "Ofsevit: Alon and Robert – ADA trumps it.",
             "Trains every 5—10 minutes, or 5 — 10.",
+            "Alon – Robert – ADA trumps it, every 5—10—15 minutes.",
             "It is cheaper--and faster -- than that.",
             "Run eta-publish --offline, see nyc.gov/a--b.",
             "Hoboken–Newark, Lexington Av–53 St, New York–based, pre–Civil War.",
@@ -143,6 +144,14 @@ def test_spacing_punctuation_and_the_initials(tmp_path: Path) -> None:
         "5—10 minutes, or 5 — 10.`",
         "style: a range should use an en dash, `–`, with no spaces, not an em "
         "dash: `...rains every 5—10 minutes, or 5·—·10.`",
+        "style: a dash setting off a phrase should be an em dash, `—`, with no "
+        "spaces, not an en dash: `Alon·–·Robert – ADA trumps it, every ...`",
+        "style: a dash setting off a phrase should be an em dash, `—`, with no "
+        "spaces, not an en dash: `Alon – Robert·–·ADA trumps it, every 5—10—15 m...`",
+        "style: a range should use an en dash, `–`, not an em dash: `...obert – "
+        "ADA trumps it, every 5—10—15 minutes.`",
+        "style: a range should use an en dash, `–`, not an em dash: `...rt – ADA "
+        "trumps it, every 5—10—15 minutes.`",
         "style: a dash should be an em dash, `—`, with no spaces, not `--`: `It is "
         "cheaper--and faster -- than that.`",
         "style: a dash should be an em dash, `—`, with no spaces, not `--`: `It is "
