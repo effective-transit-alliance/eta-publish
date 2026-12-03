@@ -13,7 +13,9 @@ rather than quietly making the publications agree.
 """
 
 import re
+from bisect import bisect_left
 from collections.abc import Iterator
+from typing import Literal
 
 from .nodes import SPACE, Document, Highlighted, Shown, plain_text
 
@@ -87,6 +89,7 @@ def style(doc: Document) -> None:
         _check_ranges(doc, text)
         _check_dash_kinds(doc, text)
         _check_double_hyphens(doc, text)
+        _check_oxford_commas(doc, text)
         _check_apostrophes(doc, text)
         _check_organization_name(doc, text)
         _check_street_names(doc, text)
@@ -322,6 +325,149 @@ def _check_ranges(doc: Document, text: str) -> None:
             "a range should use an en dash, {}, not a hyphen: {}",
             Shown("\u2013"),
             Highlighted(_before(text, start), "-", _after(text, end)),
+        )
+
+
+LIST_OF_THREE = re.compile(
+    r"(?<![\w’'-])(?P<first>[\w’'-]+), (?P<middle>[\w’'-]+) (?P<conjunction>and|or) "
+    r"(?P<last>[\w’'-]+)"
+)
+"""Three one-word items with no comma before the `and` or `or`: `lift, ramp or stairs`.
+
+A regex rather than string methods because it is three words in a shape,
+each of which `_check_oxford_commas` then needs by name.
+One word each, since a comma before a longer phrase is as often
+a clause ending, `With the increased frequency, frequent and reliable transfers`,
+as a list starting, and only the words around it tell the two apart.
+"""
+
+OPENS_A_LIST = frozenset(
+    {
+        *("a", "an", "the", "this", "these", "those", "its", "their", "his", "her"),
+        *("our", "your", "my", "any", "some", "no", "every", "each", "all", "both"),
+        *("either", "neither", "more", "fewer", "less", "many", "few"),
+    }
+)
+"""Words that come right before a list's first item, `an elevator, lift or ramp`."""
+
+PREPOSITIONS = frozenset(
+    {
+        *("of", "with", "by", "for", "from", "like", "as", "in", "on", "at", "to"),
+        *("into", "about", "than", "including", "between", "among", "without", "via"),
+    }
+)
+"""Words that open a list too, `between Boston, Providence and New York`,
+except as a sentence's first word, where they open a phrase the comma closes:
+`In contrast, France and Italy`."""
+
+ENDS_A_SENTENCE_BEFORE = "\".!?“‘'"
+"""What sits right before a sentence's first word, after any space."""
+
+
+Case = Literal["digit", "capital", "lowercase"]
+"""Which of a digit, a capital, or a lowercase letter a word starts with."""
+
+
+def _case(word: str) -> Case:
+    """Which of a digit, a capital, or a lowercase letter `word` starts with."""
+    if word[0].isdigit():
+        return "digit"
+    return "capital" if word[0].isupper() else "lowercase"
+
+
+def _words_before(text: str, start: int) -> list[str]:
+    """The two words before `text[start]`, nearest first, or fewer at the start.
+
+    Walked back one character at a time rather than split from everything
+    before `start`, which would read the whole line again for every list in it.
+    """
+    words: list[str] = []
+    end = start
+    while len(words) < 2:
+        while end > 0 and text[end - 1].isspace():
+            end -= 1
+        if end == 0:
+            break
+        begin = end
+        while begin > 0 and not text[begin - 1].isspace():
+            begin -= 1
+        words.append(text[begin:end])
+        end = begin
+    return words
+
+
+def _quotes(text: str) -> list[int]:
+    """Where each double quote in `text` is, in order, for `_quoted` to look up."""
+    quotes: list[int] = []
+    for mark in '"“”':
+        quote = text.find(mark)
+        while quote >= 0:
+            quotes.append(quote)
+            quote = text.find(mark, quote + 1)
+    return sorted(quotes)
+
+
+def _quoted(text: str, quotes: list[int], start: int) -> bool:
+    """Whether `text[start]` is inside a double quote opened before it.
+
+    The last double quote before it decides: `“` opens and `”` closes,
+    and a straight `"` opens after a space, a bracket, or the start of the line,
+    and closes anywhere else. Single quotes are left out,
+    since one is as often an apostrophe.
+    `quotes` is `_quotes(text)`, found once for the whole line
+    rather than searched back for again before every list in it.
+    """
+    before = bisect_left(quotes, start)
+    if before == 0:
+        return False
+    quote = quotes[before - 1]
+    mark = text[quote]
+    if mark == '"':
+        return quote == 0 or text[quote - 1].isspace() or text[quote - 1] in "([{"
+    return mark == "“"
+
+
+def _check_oxford_commas(doc: Document, text: str) -> None:
+    """A list of three with no comma before its `and` or `or`.
+
+    A comma before two words joined by `and` is a list only some of the time,
+    so this warns only where the shape leaves little doubt.
+    Each item is one word, and the three start alike: all lowercase,
+    all capitals, or all digits, the first excused its capital
+    at the start of a sentence. `for the MBTA, infill and high platforms`
+    and `In contrast, France and Italy` are a phrase closed by the comma
+    and two things joined, and the change of case says so.
+    The first item comes at the start of a sentence or after a word that
+    opens a list: `an elevator, lift or ramp`, but not
+    `relative to manual operation, trains and stations can be smaller`.
+    """
+    quotes = _quotes(text)
+    for match in LIST_OF_THREE.finditer(text):
+        # A quotation is set as its source wrote it, house style or not.
+        if _quoted(text, quotes, match.start()):
+            continue
+        words = _words_before(text, match.start())
+        starts_sentence = not words or words[0][-1] in ENDS_A_SENTENCE_BEFORE
+        previous = words[0].lower() if words else ""
+        previous_starts = len(words) < 2 or words[1][-1] in ENDS_A_SENTENCE_BEFORE
+        opened = (
+            starts_sentence
+            or previous in OPENS_A_LIST
+            or (previous in PREPOSITIONS and not previous_starts)
+        )
+        if not opened:
+            continue
+        cases = {_case(match["middle"]), _case(match["last"])}
+        if not (starts_sentence and _case(match["first"]) == "capital"):
+            cases.add(_case(match["first"]))
+        if len(cases) != 1:
+            continue
+        start, end = match.span()
+        _warn(
+            doc,
+            "a list of three should have a comma before {}: {}",
+            Shown(match["conjunction"]),
+            Highlighted(_before(text, start), match.group(), _after(text, end)),
         )
 
 

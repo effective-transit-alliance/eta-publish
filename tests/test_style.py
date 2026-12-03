@@ -61,6 +61,19 @@ def test_spacing_punctuation_and_the_initials(tmp_path: Path) -> None:
             "Hoboken–Newark, Lexington Av–53 St, New York–based, pre–Civil War.",
             "A north–south line, $190–235 million.",
         ),
+        # Lists of three.
+        *paragraphs(
+            "It will need an elevator, lift or ramp to the platform.",
+            "Strollers, bicycles and suitcases fill the space.",
+            "It will need an elevator, lift, or ramp to the platform.",
+            "In contrast, France and Italy standardize.",
+            "Relative to manual operation, trains and stations can be smaller.",
+            "For the MBTA, infill and high platforms are the same.",
+            "It runs between Boston, Providence and Newark.",
+            'Yu, 2016. "’I am like a deaf, dumb and blind person’: Mobility,” 54.',
+            "He said “an elevator, lift or ramp” would do.",
+            "He said “it is late” and left an elevator, lift or ramp.",
+        ),
         # The initials.
         *paragraphs(
             "ETA recommended reducing the scope.",
@@ -134,6 +147,14 @@ def test_spacing_punctuation_and_the_initials(tmp_path: Path) -> None:
         "cheaper--and faster -- than that.`",
         "style: a dash should be an em dash, `—`, with no spaces, not `--`: `It is "
         "cheaper--and faster·--·than that.`",
+        "style: a list of three should have a comma before `or`: `It will need an "
+        "elevator, lift or ramp to the platform.`",
+        "style: a list of three should have a comma before `and`: `Strollers, "
+        "bicycles and suitcases fill the space.`",
+        "style: a list of three should have a comma before `and`: `It runs between "
+        "Boston, Providence and Newark.`",
+        "style: a list of three should have a comma before `or`: `...said “it is "
+        "late” and left an elevator, lift or ramp.`",
         "style: `ETA` is written `the ETA`; it is `ETA` on its own, and `the "
         "Effective Transit Alliance` spelled out: `For the same reason, the "
         "ETA recommended reducing the scop...`",
