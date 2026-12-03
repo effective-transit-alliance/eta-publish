@@ -2,6 +2,7 @@
 
     eta-publish all             every publication in `publications.toml`, into `site/unpublished/`,
                                 and in `drafts/publications.toml`, into `drafts/site/unpublished/`
+    eta-publish all --drafts    only the drafts' publications, as the daily pull does
     eta-publish one <doc>       one document, wherever you point it or by its listed name
     eta-publish add <url>       write that document's entry into the drafts' list
     eta-publish publish <name>  move a draft's entry into the list, as published
@@ -103,6 +104,13 @@ def build_all(
             help="build here instead, reading the last build from OUTDIR and leaving it as it is"
         ),
     ] = None,
+    only_drafts: Annotated[
+        bool,
+        Option(
+            "--drafts",
+            help="build only the drafts, from `drafts/publications.toml` into `drafts/site/`",
+        ),
+    ] = False,
 ) -> None:
     """Build every publication in a list, into a site with an index.
 
@@ -110,10 +118,26 @@ def build_all(
     so `eta-publish all` with no arguments rebuilds the site as it ships,
     and the drafts' site too, from a clone of `eta-drafts` in `drafts/`.
     Without a `drafts/`, as in CI, only the site; a `drafts/` without its list is an error.
+
+    `--drafts` builds only the drafts, which is what the daily pull of their documents does.
     """
-    lists = [(publications, outdir)]
-    if into is None and committed(publications, outdir) and DRAFTS.is_dir():
-        lists.append((DRAFTS / PUBLICATIONS, DRAFTS / SITE))
+    if only_drafts:
+        if not committed(publications, outdir):
+            raise BadParameter(
+                "the drafts are built from their own list into their own site, "
+                "so a different LIST or `-o` is a build of that, not of the drafts",
+                param_hint="--drafts",
+            )
+        if not DRAFTS.is_dir():
+            raise BadParameter(
+                f"no `{DRAFTS}/`: clone `eta-drafts` as `{DRAFTS}/` to build the drafts",
+                param_hint="--drafts",
+            )
+        lists = [(DRAFTS / PUBLICATIONS, DRAFTS / SITE)]
+    else:
+        lists = [(publications, outdir)]
+        if into is None and committed(publications, outdir) and DRAFTS.is_dir():
+            lists.append((DRAFTS / PUBLICATIONS, DRAFTS / SITE))
     # Every list read before anything is built,
     # so a mistake in the second is not found after minutes spent on the first.
     loaded = []

@@ -81,6 +81,8 @@ which `eta-publish` ignores. It's a separate repository with its own commits.
    and they are built into `drafts/site/`.
    Only `eta-publish all` with its default list and output does,
    not with another list, `-o`, or `--into`.
+   `eta-publish all --drafts` builds only the drafts, with no other list or `-o`,
+   and is an error with no `drafts/`.
    A `drafts/` without its `publications.toml` is an error;
    a list with no entries is fine, and builds nothing.
    With no `drafts/` at all, as in this repository's CI, the drafts are skipped.
