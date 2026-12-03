@@ -30,6 +30,7 @@ from concurrent.futures import ThreadPoolExecutor
 from functools import cache
 from pathlib import Path
 from threading import Lock
+from typing import TypedDict
 from urllib.parse import parse_qs, urlparse
 lazy import subprocess
 
@@ -208,6 +209,13 @@ That is not something Drive can be asked about: the document did not change,
 the code did. So the response says which shape it is,
 and a build reuses only what it would have written itself.
 """
+
+
+class DocJson(TypedDict):
+    """The fields of a saved response, `doc.json`, that say which document it was built from."""
+
+    documentId: str
+    tabId: str | None
 
 
 def document_url(doc_id: str, tab: str = "") -> str:

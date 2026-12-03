@@ -789,6 +789,11 @@ def pdf_name(stem: str) -> str:
     return f"{stem.partition('.')[0]}.pdf"
 
 
+def markdown_name(stem: str) -> str:
+    """The Markdown written for the outputs named `stem`, `report.md` or `statement.md`."""
+    return f"{stem}.md"
+
+
 def media_base(path: str, site_url: str) -> str:
     """Where the site serves the images of the publication at `path`, as a URL."""
     return f"{site_url}/{path}/{IMAGE_DIR}"
@@ -829,7 +834,7 @@ def emit(
         partial_name(stem): fragment_emitter(
             images, linked, pdf, source_brackets, site_url=site_url
         ),
-        f"{stem}.md": MarkdownEmitter(),
+        markdown_name(stem): MarkdownEmitter(),
         f"{stem}.typ": TypstEmitter(site_url=site_url, page_url=page_url),
     }
     written: dict[str, Path] = {}

@@ -2,7 +2,9 @@
 
     eta-publish all             every publication in `publications.toml`, into `site/unpublished/`,
                                 and in `drafts/publications.toml`, into `drafts/site/unpublished/`
-    eta-publish all --drafts    only the drafts' publications, as the daily pull does
+    eta-publish all --drafts    only the drafts' publications
+    eta-publish all --drafts --commit
+                                the daily pull: those, then a commit in `drafts/` for each change
     eta-publish one <doc>       one document, wherever you point it or by its listed name
     eta-publish add <url>       write that document's entry into the drafts' list
     eta-publish publish <name>  move a draft's entry into the list, as published
@@ -53,6 +55,7 @@ from .publish import (
     publication_outcome,
     publish,
 )
+from .pull import Before, before_pull, commit_pull
 from .site import (
     DRAFTS,
     PUBLICATIONS,
@@ -60,6 +63,7 @@ from .site import (
     Publication,
     Published,
     add_publication,
+    label,
     listed_publication,
     load_hosts,
     load_publications,
@@ -111,6 +115,23 @@ def build_all(
             help="build only the drafts, from `drafts/publications.toml` into `drafts/site/`",
         ),
     ] = False,
+    commit: Annotated[
+        bool,
+        Option(
+            "--commit",
+            help="with `--drafts`, commit in `drafts/` each publication or other file "
+            "the pull changed",
+        ),
+    ] = False,
+    failed_list: Annotated[
+        Path | None,
+        Option(
+            "--failed",
+            metavar="FILE",
+            help="with `--commit`, once the commits are made, "
+            "write the name of each publication that failed to build, one to a line",
+        ),
+    ] = None,
 ) -> None:
     """Build every publication in a list, into a site with an index.
 
@@ -119,8 +140,28 @@ def build_all(
     and the drafts' site too, from a clone of `eta-drafts` in `drafts/`.
     Without a `drafts/`, as in CI, only the site; a `drafts/` without its list is an error.
 
-    `--drafts` builds only the drafts, which is what the daily pull of their documents does.
+    `--drafts` builds only the drafts, which is what the daily pull of their documents does,
+    and `--commit` commits what it changed in `drafts/`:
+    one commit for each publication, for each directory of a document with no entry,
+    and for each other file,
+    each taking only the files the build changed, whatever else is staged,
+    and none for a publication that failed to build, whose files go back as `HEAD` has them.
+    Nothing it finds in `drafts/` stops it: what can't be committed is warned of and left.
+    `--failed` is for a workflow to tell a publication failing apart from any other failure:
+    the file is removed first, and written only once the commits are made,
+    so a non-zero exit with names in it is publications failing, and nothing else.
     """
+    if commit and not only_drafts:
+        raise BadParameter("only the drafts' pull is committed", param_hint="--commit")
+    if commit and into is not None:
+        raise BadParameter(
+            "the commits are of `drafts/site/`, so a build elsewhere has nothing to commit",
+            param_hint="--commit",
+        )
+    if failed_list is not None and not commit:
+        raise BadParameter(
+            "it says which publications the commits leave out", param_hint="--failed"
+        )
     if only_drafts:
         if not committed(publications, outdir):
             raise BadParameter(
@@ -153,6 +194,10 @@ def build_all(
         except (OSError, ValueError) as e:
             # Typer's own wording for a bad argument, because that is what it is.
             raise BadParameter(str(e), param_hint="LIST") from e
+    if failed_list is not None:
+        failed_list.unlink(missing_ok=True)
+    # What the commits need from `drafts/` before the build changes it.
+    before: Before | None = before_pull(DRAFTS) if commit else None
     log = console.for_stream()
     sites = []
     for (path, site_dir), (listed, hosts) in zip(lists, loaded, strict=True):
@@ -180,6 +225,12 @@ def build_all(
                 hosts=hosts,
             )
         )
+    if before is not None:
+        (site,) = sites
+        failed = [f.publication for f in site.failed]
+        commit_pull(DRAFTS, site, before, log)
+        if failed_list is not None:
+            failed_list.write_text("".join(f"{label(publication)}\n" for publication in failed))
     publication_outcome(*sites)
 
 

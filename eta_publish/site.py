@@ -573,6 +573,18 @@ def saved_responses(outdir: Path) -> dict[tuple[str, str], Path]:
     a site is a directory of them, and each answer is the same walk.
     """
     found: dict[tuple[str, str], Path] = {}
+    for directory, key in saved_directories(outdir).items():
+        found.setdefault(key, directory)
+    return found
+
+
+def saved_directories(outdir: Path) -> dict[Path, tuple[str, str]]:
+    """Every directory under `outdir` holding a response a build wrote, with its document and tab.
+
+    Every one, where `saved_responses` keeps the first for each document:
+    a publication that moved, or failed partway into a new path, has two.
+    """
+    found: dict[Path, tuple[str, str]] = {}
     for saved in sorted(outdir.glob(f"*/*/{DOC_JSON}")) + sorted(outdir.glob(f"*/{DOC_JSON}")):
         try:
             document = json.loads(saved.read_text())
@@ -581,14 +593,19 @@ def saved_responses(outdir: Path) -> dict[tuple[str, str], Path]:
             continue
         key = (str(document.get("documentId", "")), str(document.get("tabId", "")))
         if all(key):
-            found.setdefault(key, saved.parent)
+            found[saved.parent] = key
     return found
+
+
+def response_key(publication: Publication) -> tuple[str, str]:
+    """What a saved response of `publication` records: its document and tab."""
+    doc_id, tab = parse_ref(publication.url)
+    return doc_id, tab or ""
 
 
 def saved_for(publication: Publication, saved: dict[tuple[str, str], Path]) -> Path | None:
     """Where the last build of `publication` wrote its response, if it is still there."""
-    doc_id, tab = parse_ref(publication.url)
-    return saved.get((doc_id, tab or ""))
+    return saved.get(response_key(publication))
 
 
 def reusable(previous: Path | None, options: BuildOptions) -> Path | None:
