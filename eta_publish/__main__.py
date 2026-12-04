@@ -11,7 +11,8 @@
     eta-publish publish <name>  move a draft's entry into the list, as published
     eta-publish logo            write the logo charts carry from the logo as drawn
     eta-publish fonts           download the fonts the publications are set in, if not yet cached
-    eta-publish suggest [doc]   say what the warnings would add to each document, or `--apply` it
+    eta-publish suggest all     say what the warnings would add to each document, or `--apply` it
+    eta-publish suggest <doc>   the same for one document, by its listed name or its URL
     eta-publish drafts site     build the drafts site, every publication labeled with its kind
     eta-publish drafts preview  build the drafts site, and upload it as this branch's preview
     eta-publish drafts deploy   the same from CI, for any branch, `main` included
@@ -29,12 +30,18 @@ Each publication lands under the path its own front matter gives it.
 """
 
 import signal
+import sys
+from contextlib import suppress
 from enum import StrEnum
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, override
 
+from rich.panel import Panel
+from rich.table import Table
 from rich.text import Text
 from typer import Argument, BadParameter, Exit, Option, Typer
+from typer._click import Context, HelpFormatter
+from typer.core import TyperCommand
 
 from . import console
 from .drafts import drafts
@@ -295,9 +302,7 @@ def build_one_publication(
     `-p` names the one list to look in, and `-o` the site, whichever list it is.
     """
     try:
-        lists = [publications] if publications else [PUBLICATIONS]
-        if not publications and DRAFTS.is_dir():
-            lists.append(DRAFTS / PUBLICATIONS)
+        lists = [publications] if publications else default_lists()
         found = next(
             (path for path in lists if listed_publication(doc, path).name is not None), lists[0]
         )
@@ -437,16 +442,70 @@ def publish_listed_draft(
     )
 
 
-@app.command()
+EVERY = "all"
+"""What `suggest` is given for every listed publication, as `eta-publish all` builds them all."""
+
+
+def default_lists() -> list[Path]:
+    """The lists `suggest` reads without `-p`: the public one, and the drafts' where cloned."""
+    return [PUBLICATIONS, *([DRAFTS / PUBLICATIONS] if DRAFTS.is_dir() else [])]
+
+
+def listed_names() -> list[tuple[str, Path]]:
+    """Each listed publication's name, with the list it is in, for help and completion.
+
+    A list that cannot be read is left out rather than failing:
+    this is read to say what could be typed, and a run given one says what is wrong with it.
+    """
+    names: list[tuple[str, Path]] = []
+    for path in default_lists():
+        with suppress(OSError, ValueError):
+            names += [(p.name, path) for p in load_publications(path) if p.name]
+    return names
+
+
+def complete_doc(incomplete: str) -> list[tuple[str, str]]:
+    """What `DOC` can be, for the shell to complete: `all`, then each listed name."""
+    offered = [(EVERY, "every listed publication")]
+    offered += [(name, str(path)) for name, path in listed_names()]
+    wanted = incomplete.casefold()
+    return [(name, about) for name, about in offered if name.casefold().startswith(wanted)]
+
+
+class NamingPublications(TyperCommand):
+    """A command whose help ends with the publications it can be given by name.
+
+    Read when the help is shown, so the help says what the lists say now,
+    not what they said when this was written.
+    """
+
+    @override
+    def format_help(self, ctx: Context, formatter: HelpFormatter) -> None:
+        super().format_help(ctx, formatter)
+        out = console.for_stream(sys.stdout)
+        grid = Table.grid(padding=(0, 2))
+        grid.add_column(style="bold cyan", no_wrap=True)
+        grid.add_column(style="dim")
+        grid.add_row(EVERY, "every publication below")
+        for name, path in listed_names():
+            grid.add_row(name, str(path))
+        panel = Panel(
+            grid, title="Publications", title_align="left", border_style="dim", expand=False
+        )
+        console.write(panel, out)
+
+
+@app.command(no_args_is_help=True, cls=NamingPublications)
 def suggest(
     doc: Annotated[
-        str | None,
+        str,
         Argument(
-            metavar="[DOC]",
-            help="a Google Doc URL (including its `?tab=` id), or a publication's `name`"
-            " in a list; every listed publication without one",
+            metavar="DOC",
+            help=f"`{EVERY}` for every listed publication, a publication's `name` in a list,"
+            " or a Google Doc URL (including its `?tab=` id)",
+            autocompletion=complete_doc,
         ),
-    ] = None,
+    ],
     publications: Annotated[
         list[Path] | None,
         Option(
@@ -471,6 +530,9 @@ def suggest(
 ) -> None:
     """Turn each publication's warnings into suggestions and comments in its document.
 
+    Given `all`, every publication in the lists; given a name or a URL, that one document.
+    Never every publication unasked, since that is a run over every document there is.
+
     A warning whose fix is known becomes a suggested edit where it is about,
     one only a person can fix becomes a comment there,
     and one about no place in the document stays in the build's report.
@@ -482,11 +544,13 @@ def suggest(
     Only says what it would do unless `--apply` is given: this writes into documents
     everyone works in, so writing is asked for each time, not assumed.
     """
-    lists = publications or [PUBLICATIONS, *([DRAFTS / PUBLICATIONS] if DRAFTS.is_dir() else [])]
+    lists = publications or default_lists()
+    every = doc == EVERY
     try:
-        chosen = suggested_publications(doc, lists)
+        chosen = suggested_publications(None if every else doc, lists)
     except (OSError, ValueError) as e:
-        raise BadParameter(str(e), param_hint="DOC" if doc else "'-p' / '--publications'") from e
+        hint = "'-p' / '--publications'" if every else "DOC"
+        raise BadParameter(str(e), param_hint=hint) from e
     try:
         api = DocsApi() if chosen else None
     except FetchFailed as e:

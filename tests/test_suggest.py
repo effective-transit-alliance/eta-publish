@@ -784,6 +784,49 @@ def test_one_document_is_chosen_by_its_name_in_either_list_or_by_its_url(tmp_pat
     assert cli.suggested_publications(URL, lists) == [Publication(url=URL)]
 
 
+def test_the_command_alone_is_its_help_naming_the_publications(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    public = _list(tmp_path / "publications.toml", "One", "Two")
+    drafts = _list(tmp_path / "drafts.toml", "Three")
+    monkeypatch.setattr(cli, "default_lists", lambda: [public, drafts])
+
+    def no_api() -> FakeDocs:
+        raise AssertionError("nothing is to be run")
+
+    monkeypatch.setattr(cli, "DocsApi", no_api)
+    result = CliRunner().invoke(cli.app, ["suggest"])
+    assert "Usage:" in result.output
+    names = {line.split("│")[1].split()[0] for line in result.output.splitlines() if "│" in line}
+    assert {"all", "One", "Two", "Three"} <= names
+
+
+def test_all_is_every_listed_publication(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    lists = [_list(tmp_path / "publications.toml", "One", "Two")]
+    chosen: list[list[str | None]] = []
+    choose = cli.suggested_publications
+
+    def suggested(doc: str | None, read: list[Path]) -> list[Publication]:
+        chosen.append([publication.name for publication in choose(doc, read)])
+        return []
+
+    monkeypatch.setattr(cli, "default_lists", lambda: lists)
+    monkeypatch.setattr(cli, "suggested_publications", suggested)
+    result = CliRunner().invoke(cli.app, ["suggest", "all"])
+    assert result.exit_code == 0, result.output
+    assert chosen == [["One", "Two"]]
+
+
+def test_the_shell_completes_all_and_the_listed_names(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    public = _list(tmp_path / "publications.toml", "One", "Two")
+    drafts = _list(tmp_path / "drafts.toml", "Three")
+    monkeypatch.setattr(cli, "default_lists", lambda: [public, drafts])
+    assert [name for name, _ in cli.complete_doc("")] == ["all", "One", "Two", "Three"]
+    assert cli.complete_doc("t") == [("Two", str(public)), ("Three", str(drafts))]
+
+
 def test_a_listed_document_that_is_not_the_one_named_is_not_written_to() -> None:
     docs = FakeDocs(BODY)
     publication = Publication(url=URL, name="Another", tab="Tab")

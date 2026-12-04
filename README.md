@@ -244,8 +244,11 @@ Flags worth knowing:
 ## Suggesting fixes in the documents
 
 ```sh
-# Say what each listed publication's warnings would add to its document. Writes nothing.
+# Its help, ending with `all` and each listed publication's name, which the shell completes too.
 uv run eta-publish suggest
+
+# Say what each listed publication's warnings would add to its document. Writes nothing.
+uv run eta-publish suggest all
 
 # One document, by its name in `publications.toml` or `drafts/publications.toml`, or its URL;
 # `--apply` writes it.
