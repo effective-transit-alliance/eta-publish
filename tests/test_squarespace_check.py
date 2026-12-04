@@ -5,6 +5,7 @@ written back the way the live page writes them,
 so it is the page the copies were taken from, changed only where a test changes it.
 """
 
+import io
 import json
 from pathlib import Path
 from typing import override
@@ -12,8 +13,9 @@ from typing import override
 import pytest
 import requests
 from paths import FIXTURE, FIXTURE_DIR, HOSTS
+from rich.console import Console
 
-from eta_publish import squarespace_check
+from eta_publish import console, squarespace_check
 from eta_publish.build import IMAGES_JSON
 from eta_publish.naming import LIVE_SITE, UNPUBLISHED_DIR
 from eta_publish.site import Publication
@@ -207,6 +209,22 @@ def test_the_check_writes_each_difference(capsys: pytest.CaptureFixture[str]) ->
     err = capsys.readouterr().err
     assert "links the site's script as" in err
     assert "could not read" not in err
+
+
+def test_the_pages_are_named_short_on_a_terminal_and_whole_in_a_log(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    page = live_page(site_script=SITE_SCRIPT.replace("4c177f", "000000"))
+    assert SOURCE in differences(page, COPY)[0].plain
+    monkeypatch.setattr(
+        console,
+        "for_stream",
+        lambda: Console(file=io.StringIO(), force_terminal=True, no_color=False),
+    )
+    warning = differences(page, COPY)[0]
+    assert warning.plain.startswith("! etany.org/reports/ibx-automation ")
+    assert "https://" not in warning.plain
+    assert any(f"link {SOURCE}" in str(span.style) for span in warning.spans)
 
 
 def test_a_matching_page_writes_nothing(capsys: pytest.CaptureFixture[str]) -> None:

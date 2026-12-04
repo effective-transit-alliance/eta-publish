@@ -248,6 +248,16 @@ class Linked:
     """
 
     value: str
+    short: bool = False
+    """Show it without `https://` and `www.` where it is a link (a terminal), still opening `value`.
+
+    Off a terminal there is no link to open it by, so the text itself stays the whole URL.
+    """
+
+
+def _without_prefix(url: str) -> str:
+    """`url` without its scheme and a leading `www.`, as a reader would type it."""
+    return url.removeprefix("https://").removeprefix("http://").removeprefix("www.")
 
 
 def _spans(spans: tuple[Span | Linked, ...], console: Console, plain: str = "") -> Text:
@@ -274,11 +284,15 @@ def _spans(spans: tuple[Span | Linked, ...], console: Console, plain: str = "") 
                     text.append(after, style=SHOWN)
                 else:
                     text.append(f"`{span.value}`", style=SHOWN)
-            case Linked(value):
-                # Left exactly as written either way: a URL is already the
-                # thing it names, so there is nothing to take out on a
-                # terminal and nothing to put back off one.
-                text.append(value, style=f"{LINK} link {value}" if console.is_terminal else plain)
+            case Linked(value, short):
+                # Written whole unless asked to be short, and short only where
+                # the link target keeps the whole URL: a terminal.
+                # Off one the text is all there is, so it is never cut.
+                if console.is_terminal:
+                    shown = _without_prefix(value) if short else value
+                    text.append(shown, style=f"{LINK} link {value}")
+                else:
+                    text.append(value, style=plain)
             case _:
                 text.append(span, style=plain)
     return text
