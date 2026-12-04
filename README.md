@@ -210,6 +210,10 @@ so anything built once rebuilds with no network and no credentials.
 A publication already in `publications.toml` can be named instead, in any case,
 as in `eta-publish one 'IBX Automation' -o out`,
 and is then checked against its entry as `all` checks it.
+A name not in `publications.toml` is looked up in `drafts/publications.toml`
+when `drafts/` is there, and a draft found is built with that list into `drafts/site/`,
+as in `eta-publish one 'Three Door Buses'`.
+`-p` names the one list to look in instead, and `-o` where the site goes.
 
 Pass the full URL including its `?tab=` id.
 ETA publications live in multi-tab documents,

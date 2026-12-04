@@ -5,7 +5,8 @@
     eta-publish all --drafts    only the drafts' publications
     eta-publish all --drafts --commit
                                 the daily pull: those, then a commit in `drafts/` for each change
-    eta-publish one <doc>       one document, wherever you point it or by its listed name
+    eta-publish one <doc>       one document, wherever you point it or by its listed name,
+                                in either list; a draft's name builds into `drafts/site/`
     eta-publish add <url>       write that document's entry into the drafts' list
     eta-publish publish <name>  move a draft's entry into the list, as published
     eta-publish logo            write the logo charts carry from the logo as drawn
@@ -19,7 +20,8 @@
 
 `all` is what the workflow runs and what the committed site is built from.
 `one` is for a document before it is on the list, or one publication off it,
-and takes a Docs URL, a bare id, a saved Docs response, or a name from the list.
+and takes a Docs URL, a bare id, a saved Docs response,
+or a name from `publications.toml` or `drafts/publications.toml`.
 
 Both build the same way and write the same index,
 so the common case and the real case stay on the same code.
@@ -251,14 +253,27 @@ def build_one_publication(
         Argument(
             metavar="DOC",
             help="a Google Doc URL (including its `?tab=` id), an id, saved Docs API JSON,"
-            " or a publication's `name` in the list",
+            " or a publication's `name` in `publications.toml` or `drafts/publications.toml`",
         ),
     ],
     publications: Annotated[
-        Path,
-        Option("-p", "--publications", help="the list a name is looked up in"),
-    ] = PUBLICATIONS,
-    outdir: Outdir = SITE,
+        Path | None,
+        Option(
+            "-p",
+            "--publications",
+            help="the only list a name is looked up in; without it, `publications.toml`,"
+            " then `drafts/publications.toml`",
+        ),
+    ] = None,
+    outdir: Annotated[
+        Path | None,
+        Option(
+            "-o",
+            "--outdir",
+            help="where the site is written; `site/` is the committed one,"
+            " and `drafts/site/` for a name found in the drafts' list",
+        ),
+    ] = None,
     suggestions: Suggested = Suggestions.REJECTED,
     split: Split = False,
     hosted_media: HostedMedia = True,
@@ -273,13 +288,26 @@ def build_one_publication(
     Named by its entry, it is checked against that entry as `all` checks it.
     Otherwise the publication has no entry, so there is nothing saying what it should be called
     and nothing to hold it up against: what the document says, it publishes as.
+
+    A name is looked up in `publications.toml`,
+    then in `drafts/publications.toml` if `drafts/` is there;
+    one found in the drafts' list is built with that list, into `drafts/site/`.
+    `-p` names the one list to look in, and `-o` the site, whichever list it is.
     """
     try:
-        publication = listed_publication(doc, publications)
+        lists = [publications] if publications else [PUBLICATIONS]
+        if not publications and DRAFTS.is_dir():
+            lists.append(DRAFTS / PUBLICATIONS)
+        found = next(
+            (path for path in lists if listed_publication(doc, path).name is not None), lists[0]
+        )
+        publication = listed_publication(doc, found)
+        if outdir is None:
+            outdir = DRAFTS / SITE if found != lists[0] else SITE
         # The whole list, since what is hosted is every `automated` publication there is,
         # and one publication built is not the others taken off the host.
-        listed = load_publications(publications) if publications.exists() else []
-        hosts = load_hosts(publications)
+        listed = load_publications(found) if found.exists() else []
+        hosts = load_hosts(found)
     except (OSError, ValueError) as e:
         raise BadParameter(str(e), param_hint="DOC") from e
     site = publish(
@@ -484,7 +512,7 @@ def suggest(
 def suggested_publications(doc: str | None, lists: list[Path]) -> list[Publication]:
     """The publications `suggest` is about: the one `doc` names, or every one in `lists`.
 
-    A name is looked up in each list in turn, as `one` looks it up in its one;
+    A name is looked up in each list in turn, as `one` looks it up;
     anything else is a document named on the command line, with nothing to check it against.
     """
     if doc is None:
