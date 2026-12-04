@@ -102,8 +102,8 @@ def test_the_real_copy_matches_itself_as_the_live_page_marks_it() -> None:
 
 
 def test_a_page_that_has_drifted_names_each_difference() -> None:
-    newer_sheet = STYLESHEETS[1].replace("/1858/", "/1859/")
-    newer_script = SITE_SCRIPT.replace("4c177f", "000000")
+    newer_sheet = STYLESHEETS[1].replace("/site.css", "0/site.css")
+    newer_script = SITE_SCRIPT.replace("site-bundle.", "site-bundle.0")
     first = FONTS.index("font-weight: 400;")
     fonts = f"{FONTS[:first]}font-weight: 500;{FONTS[first + len('font-weight: 400;') :]}"
     fonts = fonts.replace('font-ids="', 'font-ids="0', 1)
@@ -203,7 +203,10 @@ class Unreachable(requests.Session):
 
 
 def test_the_check_writes_each_difference(capsys: pytest.CaptureFixture[str]) -> None:
-    check_copy(Serving(200, live_page(site_script=SITE_SCRIPT.replace("4c177f", "000000"))), COPY)
+    check_copy(
+        Serving(200, live_page(site_script=SITE_SCRIPT.replace("site-bundle.", "site-bundle.0"))),
+        COPY,
+    )
     err = capsys.readouterr().err
     assert "links the site's script as" in err
     assert "could not read" not in err

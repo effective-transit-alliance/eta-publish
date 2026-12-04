@@ -53,9 +53,9 @@ SITE_NAME = "Effective Transit Alliance New York"
 """What Squarespace puts after a page's title in the window's title."""
 
 STYLESHEETS = (
-    "https://definitions.sqspcdn.com/website-component-definition/static-assets/website.components.embed/d35130ff-2453-47a4-ae7e-04e216687bcc_825/website.components.embed.styles.css",
-    "https://static1.squarespace.com/static/versioned-site-css/6172f286c4e030728d09f143/77/5c5a519771c10ba3470d8101/6172f287c4e030728d09f15c/1858/site.css?nocustom=true",
-    "https://static1.squarespace.com/static/vta/5c5a519771c10ba3470d8101/versioned-assets/1795537239873-O0102358Z9KFIY0MJ4HS/static.css",
+    "https://definitions.sqspcdn.com/website-component-definition/static-assets/website.components.embed/cdcaf29d-8194-486f-8626-f27bb59cd81c_831/website.components.embed.styles.css",
+    "https://static1.squarespace.com/static/versioned-site-css/6172f286c4e030728d09f143/77/5c5a519771c10ba3470d8101/6172f287c4e030728d09f15c/1860/site.css?nocustom=true",
+    "https://static1.squarespace.com/static/vta/5c5a519771c10ba3470d8101/versioned-assets/1796314645933-P1LX388GC1EH9KYPH1IK/static.css",
     "https://static1.squarespace.com/static/custom-css/6172f286c4e030728d09f143/6172f287c4e030728d09f15c/11/custom.css",
     # The site's Custom CSS sets every block of text in Yaldevi,
     # which Squarespace's own page imports from Google Fonts.
@@ -65,7 +65,7 @@ STYLESHEETS = (
 the Embed block's, the site's, the template's, the site's Custom CSS, and its font.
 Not the Typekit fonts the template loads, which the Custom CSS overrides everywhere."""
 
-SITE_SCRIPT = "https://static1.squarespace.com/static/vta/5c5a519771c10ba3470d8101/scripts/site-bundle.4c177f2548c0ae761c916578d1ab1ff8.js"
+SITE_SCRIPT = "https://static1.squarespace.com/static/vta/5c5a519771c10ba3470d8101/scripts/site-bundle.7959109a5c6d3e0af0063b79c461e552.js"
 """The site's own script, as a live page links it:
 what hides the header on the way down, shows it on the way back up, and opens the phone's menu."""
 
