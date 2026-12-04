@@ -35,7 +35,7 @@ from enum import StrEnum
 from pathlib import Path
 from typing import Protocol
 
-from rich.console import Console
+from rich.console import Console, RenderableType
 from rich.text import Text
 lazy from googleapiclient.discovery import build
 lazy from googleapiclient.errors import HttpError
@@ -79,6 +79,8 @@ from .nodes import (
     Notice,
     ParagraphStyle,
     Replace,
+    Shown,
+    Span,
     Underline,
     key_line,
 )
@@ -290,6 +292,9 @@ class Step:
     """The warning's key; for a suggestion no warning asks for, what Docs sums it up as."""
     why: str = ""
     mark: Mark | None = None
+    notice: Notice | None = None
+    """The warning it is for, as the build found it; `None` for a step no warning asks for:
+    a comment resolved now that its warning is gone, or a suggestion withdrawn."""
     content: str = ""
     """A comment's text, for one created or updated."""
     comment_id: str = ""
@@ -297,6 +302,8 @@ class Step:
     suggestion_id: str = ""
     made: str = ""
     """The id of the thread a write made, once it is made."""
+    on: str = ""
+    """The text a comment of ours is on, for one with no mark to say: one whose warning is gone."""
     done: bool = False
     """Whether its write was sent and taken. A step a failed batch was to make is not."""
 
@@ -397,7 +404,11 @@ def plan(
     suggesting, instead = _plan_suggestions(
         [p for p in placed if p.mark.fix], document, lives, seen, overlap
     )
-    suggested = {step.key for step in suggesting if step.verb in (Verb.CREATE, Verb.KEEP)}
+    suggested = {
+        step.key: step.notice
+        for step in suggesting
+        if step.verb in (Verb.CREATE, Verb.KEEP) and step.notice is not None
+    }
     commenting = [p for p in placed if not p.mark.fix] + instead
     return [*_plan_comments(commenting, document, content, tab, lives, suggested), *suggesting]
 
@@ -442,9 +453,10 @@ def _plan_comments(
     content: JsonObject,
     tab: str,
     lives: dict[str | None, Live],
-    suggested: set[str],
+    suggested: dict[str, Notice],
 ) -> list[Step]:
-    """`suggested` is the keys suggested as a fix, whose comments are resolved as that."""
+    """`suggested` is the keys suggested as a fix, whose comments are resolved as that,
+    each with the warning it is suggested for."""
     here = content.get("commentAnchors", {})
     elsewhere = {
         anchor
@@ -500,12 +512,30 @@ def _plan_comments(
             if one is None:
                 if thread.get("status") != "RESOLVED":
                     why = "suggested as a fix now" if key in suggested else "no longer warned"
-                    steps.append(Step(Verb.RESOLVE, Thing.COMMENT, key, why, **ids))
+                    on = _live_text(lives, where)
+                    steps.append(
+                        Step(
+                            Verb.RESOLVE,
+                            Thing.COMMENT,
+                            key,
+                            why,
+                            notice=suggested.get(key),
+                            on=on,
+                            **ids,
+                        )
+                    )
                 continue
             text = comment_text(one.notice, one.mark, key, one.fix)
             if where is None:
                 steps.append(
-                    Step(Verb.DELETE, Thing.COMMENT, key, "the text it was on is gone", **ids)
+                    Step(
+                        Verb.DELETE,
+                        Thing.COMMENT,
+                        key,
+                        "the text it was on is gone",
+                        notice=one.notice,
+                        **ids,
+                    )
                 )
                 steps.append(_create_comment(one, lives, "where the warning now is"))
                 continue
@@ -518,6 +548,7 @@ def _plan_comments(
                         key,
                         "the warning says something else now",
                         mark=one.mark,
+                        notice=one.notice,
                         content=text,
                         **ids,
                     )
@@ -531,23 +562,36 @@ def _plan_comments(
                         key,
                         "resolved while the warning is still there",
                         mark=one.mark,
+                        notice=one.notice,
                         **ids,
                     )
                 )
                 kept = False
             if kept:
-                steps.append(Step(Verb.KEEP, Thing.COMMENT, key, mark=one.mark, **ids))
+                steps.append(
+                    Step(Verb.KEEP, Thing.COMMENT, key, mark=one.mark, notice=one.notice, **ids)
+                )
     return steps
+
+
+def _live_text(lives: dict[str | None, Live], where: Location | None) -> str:
+    """The text at `where` in the document as read for writing, or nothing if it is not there."""
+    live = lives.get(where.segment_id) if where is not None else None
+    if where is None or live is None or where.end > len(live.units.chars):
+        return ""
+    return live.units.text(where.start, where.end)
 
 
 def _create_comment(one: Placed, lives: dict[str | None, Live], why: str = "") -> Step:
     reason = _placeable(one.mark, lives)
     if reason:
-        return Step(Verb.SKIP, Thing.COMMENT, one.key, reason, mark=one.mark)
+        return Step(Verb.SKIP, Thing.COMMENT, one.key, reason, mark=one.mark, notice=one.notice)
     if one.fix and not why:
         why = "its fix would overlap someone else's suggestion"
     text = comment_text(one.notice, one.mark, one.key, one.fix)
-    return Step(Verb.CREATE, Thing.COMMENT, one.key, why, mark=one.mark, content=text)
+    return Step(
+        Verb.CREATE, Thing.COMMENT, one.key, why, mark=one.mark, notice=one.notice, content=text
+    )
 
 
 def _plan_suggestions(
@@ -582,9 +626,12 @@ def _plan_suggestions(
         if all(open_changes.get(change) for change in changes):
             for change in changes:
                 claimed.add(open_changes[change].pop(0))
-            steps.append(Step(Verb.KEEP, Thing.SUGGESTION, one.key, mark=one.mark))
+            steps.append(
+                Step(Verb.KEEP, Thing.SUGGESTION, one.key, mark=one.mark, notice=one.notice)
+            )
             continue
-        creating.append((Step(Verb.CREATE, Thing.SUGGESTION, one.key, mark=one.mark), one))
+        step = Step(Verb.CREATE, Thing.SUGGESTION, one.key, mark=one.mark, notice=one.notice)
+        creating.append((step, one))
         steps.append(creating[-1][0])
     deleting: set[str] = set()
     for sid in sorted(set(on_tab) - claimed):
@@ -617,7 +664,9 @@ def _plan_suggestions(
     for step, one in creating:
         unplaceable = _fixable(one.mark, after, mine, Overlap.SKIP)
         if _theirs(unplaceable, mine) and overlap is Overlap.COMMENT:
-            fix = "; ".join(_edit_said(edit, seen, width=None) for edit in one.mark.fix)
+            fix = "; ".join(
+                _comment_text(_edit_said(edit, seen, width=None)) for edit in one.mark.fix
+            )
             instead.append(replace(one, fix=fix))
             commented.add(id(step))
             continue
@@ -1012,6 +1061,8 @@ class Outcome:
     steps: list[Step] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
     error: str = ""
+    warnings: list[Notice] = field(default_factory=list)
+    """Every warning the build found, in the order it lists them, as the output shows them."""
     seen: dict[str | None, Units] = field(default_factory=dict)
     """The tab as the build read it, for quoting what a step is on."""
 
@@ -1050,6 +1101,7 @@ def suggest(
             raise SuggestFailed(wrong)
         tab = str(document.get("tabId", ""))
         outcome.seen = read_units(document)
+        outcome.warnings = list(doc.warnings)
         notices = [notice for notice in doc.warnings if notice.marks]
         outcome.steps = plan(notices, outcome.seen, inline, tab, overlap)
         if not commenter:
@@ -1063,84 +1115,231 @@ def suggest(
     return outcome
 
 
-def _quoted(text: str, width: int | None = 40) -> str:
-    """`text` in quotes, exactly, so each space in it shows; a line break is `↵`.
+IMAGE = "\ufffc"
+"""What a unit that is not text, such as an image, is in a comment's quote of the text.
 
-    Text of nothing but spaces has each written `·`, which a quote would otherwise hide.
-    A unit that is not text, such as an image, is `\ufffc`, the character Unicode has for one,
-    so a comment on an image does not read as one on a space.
+The character Unicode has for one, so a comment on an image does not read as one on a space.
+"""
+
+
+def _shown(text: str, width: int | None = 40, image: str = IMAGE) -> Shown:
+    """`text` as a value to show, exactly, so each space in it shows; a line break is `↵`.
+
+    Text of nothing but spaces has each written `·`, which nothing else would show.
+    A unit that is not text is `image`: `IMAGE` in a comment, a word on the command line.
     """
-    text = text.replace(PLACEHOLDER, "\ufffc").replace("\n", "↵")
+    text = text.replace(PLACEHOLDER, image).replace("\n", "↵")
     if not text.strip(" "):
         text = text.replace(" ", "·")
-    return f"“{text if width is None or len(text) <= width else text[: width - 1] + '…'}”"
+    return Shown(text if width is None or len(text) <= width else text[: width - 1] + "…")
 
 
-def describe(step: Step, seen: dict[str | None, Units]) -> str:
-    """One step as a line of the run's account of itself: what, on what text, and why."""
-    line = f"{step.thing} {step.key}"
-    if step.mark is not None and step.verb in (Verb.CREATE, Verb.SKIP):
+def _quoted(text: str, width: int | None = 40, image: str = IMAGE) -> str:
+    """`text` in quotes, as a comment written into a document says it."""
+    return f"“{_shown(text, width, image).value}”"
+
+
+def _comment_text(spans: tuple[Span, ...]) -> str:
+    """Spans as a comment says them: a value in quotes, where the command line colours it."""
+    return "".join(f"“{span.value}”" if isinstance(span, Shown) else str(span) for span in spans)
+
+
+def _joined(parts: Sequence[tuple[Span, ...]], between: str = "; ") -> tuple[Span, ...]:
+    """Each run of spans one after another, with `between` in between."""
+    spans: list[Span] = []
+    for number, part in enumerate(parts):
+        if number:
+            spans.append(between)
+        spans.extend(part)
+    return tuple(spans)
+
+
+SAID_IMAGE = "[image]"
+"""An image inside text the command line quotes: a terminal draws `IMAGE` as a box or nothing."""
+
+
+def _said_on(text: str) -> tuple[Span, ...]:
+    """The text a step is on, as the command line says it: an image alone is `the image`."""
+    if not text:
+        return ("a point",)
+    if set(text) == {PLACEHOLDER}:
+        return ("the image",)
+    return (_shown(text, image=SAID_IMAGE),)
+
+
+PHRASES: dict[tuple[Verb, Thing], tuple[str, str]] = {
+    (Verb.CREATE, Thing.COMMENT): ("comment on {}", "commented on {}"),
+    (Verb.CREATE, Thing.SUGGESTION): ("suggest {}", "suggested {}"),
+    (Verb.UPDATE, Thing.COMMENT): ("reword the comment on {}", "reworded the comment on {}"),
+    (Verb.REOPEN, Thing.COMMENT): ("reopen the comment on {}", "reopened the comment on {}"),
+    (Verb.RESOLVE, Thing.COMMENT): ("resolve the comment on {}", "resolved the comment on {}"),
+    (Verb.DELETE, Thing.COMMENT): ("delete the comment", "deleted the comment"),
+    (Verb.DELETE, Thing.SUGGESTION): ("withdraw the suggestion {}", "withdrew the suggestion {}"),
+    (Verb.SKIP, Thing.COMMENT): ("skip the comment on {}", "skipped the comment on {}"),
+    (Verb.SKIP, Thing.SUGGESTION): ("skip suggesting {}", "skipped suggesting {}"),
+}
+"""Each step in words, as a plan and as done; `{}` is what it is on or what it changes."""
+
+ARROW = "→"
+"""The mark in front of each step: what is done with the warning above it, or on its own,
+with what no warning asks for. One mark for every kind, coloured by kind, so it never
+reads as another warning's `!` or another item of a warning's list."""
+
+COLOURS = {
+    Verb.CREATE: "bold green",
+    Verb.UPDATE: "bold blue",
+    Verb.REOPEN: "bold blue",
+    Verb.RESOLVE: "bold green",
+    Verb.DELETE: "bold red",
+    Verb.KEEP: "dim",
+    Verb.SKIP: "bold yellow",
+}
+"""What colour each kind of step's mark is, so the eye can run down them."""
+
+KEPT = {Thing.COMMENT: "already commented", Thing.SUGGESTION: "already suggested"}
+"""A warning's mark left as it is, by what it already is in the document."""
+
+
+def describe(step: Step, seen: dict[str | None, Units], log: Console, done: bool = False) -> Text:
+    """One step in words: the warning it is for, what it does, and why.
+
+    The warning by its check alone, which is what a reader knows it by.
+    Not by the rest of its key, which is what a later run knows it by:
+    an image's file name there is one nobody has seen.
+    `done` says it as done rather than as a plan.
+    What the document says is a value, written as `log` writes one.
+    A step under its warning goes without the check, which the warning above it is.
+    """
+    what: tuple[Span, ...] = ()
+    if step.mark is not None:
         where = step.mark.location
         units = seen.get(where.segment_id)
-        if units is not None:
-            on = _quoted(units.text(where.start, where.end)) if not where.empty else "a point"
-            line += f" on {on}" + (" in a footnote" if where.segment_id else "")
-        if step.thing is Thing.SUGGESTION and units is not None:
-            line += ", " + "; ".join(_edit_said(edit, seen) for edit in step.mark.fix)
+        if step.thing is Thing.SUGGESTION:
+            what = _joined(
+                [
+                    _edit_said(edit, seen, image=SAID_IMAGE, suggesting=True)
+                    for edit in step.mark.fix
+                ]
+            )
+        elif units is not None:
+            what = _said_on("" if where.empty else units.text(where.start, where.end))
+            what += (" in a footnote",) if where.segment_id else ()
+    elif step.thing is Thing.SUGGESTION:
+        what = (_shown(step.key, image=SAID_IMAGE),)
+    else:
+        what = _said_on(step.on) if step.on else ("text that is gone",)
+    plan, past = PHRASES[step.verb, step.thing]
+    before, _, after = (past if done else plan).partition("{}")
+    line = Text()
+    if step.notice is None and (step.thing is Thing.COMMENT or step.mark is not None):
+        check = step.key.partition(": ")[0]
+        line.append(check, style=console.SHOWN).append(": ")
+    spans = (before, *what, after) if "{}" in plan else (before,)
+    line.append_text(console.spoken(spans, log))
     if step.why:
-        line += f": {step.why}"
-    if step.made:
-        line += f" ({step.made})"
+        line.append(f": {step.why}", style="dim")
     return line
 
 
-def _edit_said(edit: Edit, seen: dict[str | None, Units], width: int | None = 40) -> str:
-    """One edit in words, its text cut to `width`; `None` writes it out whole."""
+def _edit_said(
+    edit: Edit,
+    seen: dict[str | None, Units],
+    width: int | None = 40,
+    image: str = IMAGE,
+    suggesting: bool = False,
+) -> tuple[Span, ...]:
+    """One edit in words, its text cut to `width`; `None` writes it out whole.
+
+    As a comment writes a fix out, or `suggesting`, as what to suggest:
+    `suggest inserting`, where a comment says `insert`.
+    The text it names is a value, left for the caller to quote or colour.
+    """
     where = edit.location
     units = seen.get(where.segment_id)
     old = units.text(where.start, where.end) if units is not None else ""
+
+    def quoted(text: str) -> Shown:
+        return _shown(text, width, image)
+
+    def doing(plain: str, ing: str) -> str:
+        return ing if suggesting else plain
+
     match edit:
         case Replace(text=text):
             if not old:
-                return f"insert {_quoted(text, width)}"
+                return (f"{doing('insert', 'inserting')} ", quoted(text))
             if not text:
-                return f"delete {_quoted(old, width)}"
-            return f"{_quoted(old, width)} to {_quoted(text, width)}"
+                return (f"{doing('delete', 'deleting')} ", quoted(old))
+            return (doing("", "changing "), quoted(old), " to ", quoted(text))
         case Underline(underline=underline):
-            return f"{'underline' if underline else 'take the underline off'} {_quoted(old, width)}"
+            if underline:
+                return (f"{doing('underline', 'underlining')} ", quoted(old))
+            return (f"{doing('take', 'taking')} the underline off ", quoted(old))
         case Link(url=url):
-            return f"link {_quoted(old, width)} to {url}"
+            return (f"{doing('link', 'linking')} ", quoted(old), f" to {url}")
         case ParagraphStyle(style=named):
-            return f"make the paragraph {named}"
+            return (f"{doing('make', 'making')} the paragraph {named}",)
 
 
 def write(outcome: Outcome, apply: bool, log: Console) -> None:
-    """What was done to one publication's document, or would be."""
+    """What was done to one publication's document, or would be.
+
+    Laid out as a build lays out a publication: its heading, then each warning
+    exactly as the build writes it, each with a line under it for what is done with it.
+    Then a line for each step no warning asks for, which has no warning to show.
+    The heading has no `✓` and no path: this builds no page and puts it nowhere.
+    """
     heading = Text(outcome.publication.name or outcome.publication.url, style="bold")
     if outcome.publication.tab:
-        heading.append(f", tab {outcome.publication.tab}")
+        heading.append(" · ", style="dim").append(f"tab {outcome.publication.tab}")
+    if outcome.warnings:
+        count = len(outcome.warnings)
+        heading.append(" · ", style="dim")
+        heading.append(f"{count} warning{'' if count == 1 else 's'}", "yellow")
     console.write(heading, log)
     for note in outcome.notes:
         console.write(console.note("{}", note), log)
-    kept = Counter(step.thing for step in outcome.steps if step.verb is Verb.KEEP)
+    under: dict[int, list[Step]] = defaultdict(list)
+    alone: list[Step] = []
     for step in outcome.steps:
-        if step.verb is Verb.KEEP:
-            continue
-        if not apply or step.verb is Verb.SKIP:
-            verb = DONE[step.verb] if step.verb is Verb.SKIP else f"would {step.verb}"
+        if step.notice is None:
+            alone.append(step)
         else:
-            verb = DONE[step.verb] if step.done else f"not {DONE[step.verb]}"
-        line = Text("  ")
-        line.append(f"{verb:<20}", style="yellow" if step.verb is Verb.SKIP else "")
-        line.append(describe(step, outcome.seen))
-        console.write(line, log)
-    if kept:
-        said = ", ".join(
-            f"{count} {thing}{'' if count == 1 else 's'}" for thing, count in sorted(kept.items())
-        )
-        console.write(Text(f"  {'unchanged':<20}{said}", style="dim"), log)
+            under[id(step.notice)].append(step)
+    for notice in outcome.warnings:
+        console.write(console.notice(notice, log), log)
+        steps = under[id(notice)]
+        for step in steps:
+            if step.verb is not Verb.KEEP:
+                console.write(_step_line(step, outcome.seen, apply, log, "    "), log)
+        kept = Counter(step.thing for step in steps if step.verb is Verb.KEEP)
+        if kept:
+            said = "; ".join(
+                KEPT[thing] + ("" if count == 1 else f" in {count} places")
+                for thing, count in sorted(kept.items())
+            )
+            line = Text(f"{said}, unchanged", style="dim")
+            console.write(console.item(Text(ARROW, COLOURS[Verb.KEEP]), line, "    "), log)
+        if not notice.marks:
+            line = Text("nothing to write: it is about no place in the document", style="dim")
+            console.write(console.item(Text(ARROW, COLOURS[Verb.KEEP]), line, "    "), log)
+    for step in alone:
+        if step.verb is not Verb.KEEP:
+            console.write(_step_line(step, outcome.seen, apply, log), log)
     if outcome.error:
-        console.write(Text(f"  failed: {outcome.error}", style="bold red"), log)
+        console.write(console.item(Text("✗", "bold red"), Text(outcome.error, "red")), log)
+
+
+def _step_line(
+    step: Step, seen: dict[str | None, Units], apply: bool, log: Console, indent: str = "  "
+) -> RenderableType:
+    """One step behind its mark: `ARROW` in its kind's colour, or `✗` for a write not made."""
+    said = describe(step, seen, log, done=apply and step.done)
+    sign = Text(ARROW, COLOURS[step.verb])
+    if apply and not step.done and step.verb is not Verb.SKIP:
+        sign = Text("✗", "bold red")
+        said = Text("not done: ", style="red").append_text(said)
+    return console.item(sign, said, indent)
 
 
 def tally(outcomes: Sequence[Outcome], apply: bool) -> Text:
