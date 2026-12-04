@@ -125,7 +125,7 @@ class Tag(Element):
     # A parameter narrowed on purpose, which is worth saying out loud twice
     # rather than turning either checker off over.
     # pyrefly: ignore[bad-override]
-    def __getitem__(self, children: Piece) -> Tag:  # ty: ignore[invalid-method-override]
+    def __getitem__(self, children: Piece) -> Tag:  # ty: ignore[incompatible-method-override]
         return super().__getitem__(cast(Node, children))
 
 
