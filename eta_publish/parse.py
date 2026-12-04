@@ -23,6 +23,7 @@ from urllib.parse import parse_qs, quote, unquote, urlsplit
 from .charts import CHART_LABEL, Unplottable, chart_id, chart_kind, plotted
 from .check_names import Check
 from .docs_json import JsonObject
+from .json_values import json_str
 from .naming import (
     AnchorAllocator,
     image_filename,
@@ -1009,7 +1010,7 @@ class Parser:
         lines: list[str] = [""]
         for el in para.get("elements", []):
             # Text runs only, as the warning reads the lines.
-            content: str = el.get("textRun", {}).get("content", "")
+            content = json_str(el.get("textRun", {}).get("content", ""))
             if SOFT_BREAK not in content:
                 lines[-1] += content
                 continue

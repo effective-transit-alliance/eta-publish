@@ -73,6 +73,7 @@ missing-type-argument = "warn"
 possibly-missing-attribute = "warn"
 possibly-missing-import = "warn"
 possibly-unresolved-reference = "warn"
+unsound-assignment = "error"
 unsupported-dynamic-base = "warn"
 
 [tool.pytest.ini_options]

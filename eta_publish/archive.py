@@ -42,6 +42,7 @@ from . import PACKAGE_NAME, repository
 from .check_names import Check
 from .checks import plural
 from .console import Rows
+from .json_values import json_list
 from .nodes import (
     UNREWRITTEN,
     Archived,
@@ -1276,10 +1277,10 @@ def _index_answer(http: requests.Session, url: str, *, pdf: bool = False) -> Arc
     )
     # A page with no capture answers with nothing at all rather than with an
     # empty list, and the first row of an answer names the fields.
-    rows: list[list[str]] = response.json() if response.text.strip() else []
+    rows = json_list(response.json()) if response.text.strip() else []
     if len(rows) < 2:
         return None
-    stamp = str(rows[1][0])
+    stamp = str(json_list(rows[1])[0])
     # Built here rather than taken as given: the record is committed and
     # compared against a fresh build byte for byte.
     return Archived(snapshot=f"https://web.archive.org/web/{stamp}/{url}", timestamp=stamp)

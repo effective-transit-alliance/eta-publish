@@ -25,6 +25,7 @@ import pytest
 from paths import ROOT, SITE, UNPUBLISHED
 
 from eta_publish.emit.html import CODE_BLOCK_LIMIT
+from eta_publish.json_values import json_object
 from eta_publish.minify import min_name
 from eta_publish.naming import (
     IMAGE_DIR,
@@ -192,8 +193,8 @@ def publication_with_images(request: pytest.FixtureRequest, built_with_images: P
 def test_every_image_is_served_and_has_a_print_copy(publication_with_images: Path) -> None:
     """What `images.json` records is on disk, and so is the copy the PDF embeds."""
     index = publication_with_images / "images.json"
-    entries: dict[str, dict[str, object]] = json.loads(index.read_text()) if index.exists() else {}
-    files = [str(entry["file"]) for entry in entries.values() if "file" in entry]
+    entries = json_object(json.loads(index.read_text())) if index.exists() else {}
+    files = [str(entry["file"]) for entry in map(json_object, entries.values()) if "file" in entry]
     for file in files:
         assert (publication_with_images / IMAGE_DIR / file).is_file(), file
         assert (publication_with_images / PRINT_DIR / print_href(file)).is_file(), file

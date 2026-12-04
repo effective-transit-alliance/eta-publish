@@ -4,7 +4,7 @@ import glob
 import hashlib
 import json
 import threading
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field, replace
 from pathlib import Path, PurePosixPath
 from typing import TypedDict, TypeIs, cast, get_type_hints
@@ -385,7 +385,7 @@ class Found(TypedDict, total=False):
     flatness: float
 
 
-FOUND_TYPES: dict[str, object] = get_type_hints(Found)
+FOUND_TYPES: Mapping[str, object] = get_type_hints(Found)
 """Each of `Found`'s keys and the type its value has, to check a record read back against.
 
 Read off `Found` itself, so a field added there is checked without being listed twice.
