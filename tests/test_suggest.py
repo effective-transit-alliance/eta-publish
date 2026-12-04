@@ -18,6 +18,7 @@ from rich.console import Console
 from typer.testing import CliRunner
 
 from eta_publish import __main__ as cli
+from eta_publish import console
 from eta_publish import suggest as suggest_module
 from eta_publish.check_names import Check
 from eta_publish.docs_json import JsonObject
@@ -25,11 +26,14 @@ from eta_publish.nodes import (
     Document,
     Edit,
     Link,
+    Listed,
     Location,
     Mark,
     Notice,
     ParagraphStyle,
+    Quoted,
     Replace,
+    Shown,
     Underline,
     key_line,
 )
@@ -490,12 +494,15 @@ def test_the_command_writes_nothing_without_apply(monkeypatch: pytest.MonkeyPatc
     monkeypatch.setattr(suggest_module, "warnings_of", warnings)
     result = CliRunner().invoke(cli.app, ["suggest", URL])
     assert result.exit_code == 0, result.output
-    assert "would create" in result.output
+    assert result.output.splitlines()[1:3] == [
+        "  ! unit-not-abbreviated here",
+        "    → suggest changing `feet` to `ft`",
+    ]
     assert "`--apply` writes it" in result.output
     assert docs.batches == []
     result = CliRunner().invoke(cli.app, ["suggest", URL, "--apply"])
     assert result.exit_code == 0, result.output
-    assert "created" in result.output
+    assert "    → suggested changing `feet` to `ft`\n" in result.output
     assert len(docs.open_suggestions()) == 1
 
 
@@ -568,11 +575,11 @@ def test_the_command_fails_a_viewer_document_with_apply_only(
     monkeypatch.setattr(suggest_module, "warnings_of", given(notice))
     result = CliRunner().invoke(cli.app, ["suggest", URL])
     assert result.exit_code == 0, result.output
-    assert "would create" in result.output
+    assert "  ! eta-with-article here\n    → comment on `the ETA`\n" in result.output
     assert "could not write it" in result.output
     result = CliRunner().invoke(cli.app, ["suggest", URL, "--apply"])
     assert result.exit_code == 1
-    assert "would create" not in result.output
+    assert "  ! eta-with-article here\n    ✗ not done: comment on `the ETA`\n" in result.output
     assert "as a Commenter" in result.output
     assert docs.batches == []
 
@@ -650,8 +657,24 @@ def test_a_comment_on_spaces_says_them() -> None:
     outcome = run(docs, *notices, apply=False)
     log = StringIO()
     write(outcome, False, Console(file=log, width=200))
-    assert "on “···”" in log.getvalue()
-    assert "on “-foot rails”" in log.getvalue()
+    assert "on `···`" in log.getvalue()
+    assert "on `-foot rails`" in log.getvalue()
+
+
+def test_a_comment_on_an_image_says_the_image_and_not_its_name() -> None:
+    docs = FakeDocs("A chart: \0 and \0 more.\n")
+    notices = (
+        warned(Mark(docs.at("\0"), subject="img-159b2c77"), check=Check.CHART_WITHOUT_SVG),
+        warned(Mark(docs.at("\0 more"), subject="img-0"), check=Check.ETA_WITH_ARTICLE),
+    )
+    outcome = run(docs, *notices, apply=False)
+    log = StringIO()
+    write(outcome, False, Console(file=log, width=200))
+    said = log.getvalue()
+    assert "  ! chart-without-svg here\n    → comment on the image\n" in said
+    assert "comment on `[image] more`" in said
+    assert "img-" not in said
+    assert "\ufffc" not in said
 
 
 def test_a_suggestion_to_add_a_space_and_one_to_delete_spaces_say_them() -> None:
@@ -665,16 +688,16 @@ def test_a_suggestion_to_add_a_space_and_one_to_delete_spaces_say_them() -> None
     outcome = run(docs, *notices, apply=False)
     log = StringIO()
     write(outcome, False, Console(file=log, width=200))
-    assert "“-foot” to “ ft”" in log.getvalue()
-    assert "on “···”, delete “···”" in log.getvalue()
+    assert "`-foot` to ` ft`" in log.getvalue()
+    assert "suggest deleting `···`" in log.getvalue()
 
 
 @pytest.mark.parametrize(
     ("options", "said"),
     [
-        ([], "would create comment"),
-        (["--overlap", "suggest"], "would create suggestion"),
-        (["--overlap", "skip"], "skipped suggestion"),
+        ([], "→ comment on `feet`"),
+        (["--overlap", "suggest"], "→ suggest changing"),
+        (["--overlap", "skip"], "→ skip suggesting"),
     ],
 )
 def test_the_command_does_with_an_overlapping_fix_what_it_is_told(
@@ -687,8 +710,36 @@ def test_the_command_does_with_an_overlapping_fix_what_it_is_told(
     monkeypatch.setattr(suggest_module, "warnings_of", given(notice))
     result = CliRunner().invoke(cli.app, ["suggest", URL, *options])
     assert result.exit_code == 0, result.output
-    (line,) = [line for line in result.output.splitlines() if notice.key(notice.marks[0]) in line]
-    assert " ".join(line.split()).startswith(said)
+    lines = result.output.splitlines()
+    assert lines[1] == f"  ! {notice}"
+    assert lines[2].startswith(f"    {said}")
+
+
+def test_each_warning_is_written_as_a_build_writes_it_with_what_is_done_under_it() -> None:
+    docs = FakeDocs(BODY)
+    notice = Notice(
+        Check.ETA_WITH_ARTICLE,
+        (
+            "Two places say ",
+            Shown("the ETA"),
+            ":",
+            Quoted("A ", Shown("quoted"), " part"),
+            Listed(("the ETA",), ("A last",)),
+        ),
+        (
+            Mark(docs.at("the ETA"), text=("the ETA",), subject="the ETA"),
+            Mark(docs.at("A last"), text=("A last",), subject="last"),
+        ),
+    )
+    built = StringIO()
+    building = Console(file=built, width=200)
+    console.write(console.notice(notice, building), building)
+    run(docs, notice)
+    log = StringIO()
+    write(run(docs, notice, apply=False), False, Console(file=log, width=200))
+    assert log.getvalue() == (
+        f"{URL} · 1 warning\n{built.getvalue()}    → already commented in 2 places, unchanged\n"
+    )
 
 
 class FailingSuggestions(FakeDocs):
@@ -714,10 +765,13 @@ def test_what_a_failed_batch_was_to_make_is_said_to_be_not_done() -> None:
     write(outcome, True, Console(file=log, width=200))
     lines = log.getvalue().splitlines()
     # The comments went out before the failure; the suggestion did not.
-    assert sorted(" ".join(line.split()[:3]) for line in lines[1:4]) == [
-        "created comment eta-with-article:",
-        "not created suggestion",
-        "resolved comment eta-with-article:",
+    assert lines[1:] == [
+        "  ! eta-with-article here",
+        "    → commented on `A last`",
+        "  ! unit-not-abbreviated here",
+        "    ✗ not done: suggest changing `feet` to `ft`",
+        "  → eta-with-article: resolved the comment on `the ETA`: no longer warned",
+        "  ✗ the API returned 400: invalid range",
     ]
     assert str(tally([outcome], True)) == "1 created · 1 resolved · 1 not done · 1 failed"
 

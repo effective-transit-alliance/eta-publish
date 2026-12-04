@@ -298,6 +298,11 @@ def _spans(spans: tuple[Span | Linked, ...], console: Console, plain: str = "") 
     return text
 
 
+def spoken(spans: tuple[Span, ...], console: Console) -> Text:
+    """Spans as one line, each value written as `console` writes a value."""
+    return _spans(spans, console)
+
+
 def _hanging(prefix: Text, body: Text) -> Table:
     """`prefix`, then `body` wrapped in the column the prefix leaves.
 
@@ -315,6 +320,14 @@ def _hanging(prefix: Text, body: Text) -> Table:
     grid.add_column(overflow="fold")
     grid.add_row(prefix, body)
     return grid
+
+
+def item(sign: Text, body: Text, indent: str = "  ") -> Table:
+    """One line under a heading, behind the mark that says what kind of line it is.
+
+    Laid out as a warning is, so one too long for the terminal wraps under its own words.
+    """
+    return _hanging(Text(indent).append_text(sign).append(" "), body)
 
 
 def notice(about: Notice, console: Console, indent: str = "  ") -> RenderableType:
