@@ -23,7 +23,7 @@ from urllib.parse import parse_qs, quote, unquote, urlsplit
 from .charts import CHART_LABEL, Unplottable, chart_id, chart_kind, plotted
 from .check_names import Check
 from .docs_json import JsonObject
-from .json_values import json_str
+from .json_values import json_number, json_str
 from .naming import (
     AnchorAllocator,
     image_filename,
@@ -281,7 +281,7 @@ def cue(text: str) -> Cue | None:
 
 def indented(para: JsonObject) -> bool:
     """Whether a paragraph is indented, by its style or by a tab or spaces before its text."""
-    start = para.get("paragraphStyle", {}).get("indentStart", {}).get("magnitude", 0)
+    start = json_number(para.get("paragraphStyle", {}).get("indentStart", {}).get("magnitude", 0))
     text = "".join(element_text(el) for el in para.get("elements", []))
     return start > 0 or text[:1] in ("\t", " ")
 
@@ -783,7 +783,7 @@ def video_title(link: list[Inline]) -> str:
 
 def date_text(chip: JsonObject) -> str:
     """A date smart chip as the document shows it, e.g. `Aug 19, 2026`."""
-    stamp = chip.get("dateElementProperties", {}).get("timestamp", "")
+    stamp = json_str(chip.get("dateElementProperties", {}).get("timestamp", ""))
     try:
         # Docs writes the `Z` form, which `fromisoformat` has read since 3.11.
         moment = datetime.fromisoformat(stamp)
@@ -803,14 +803,14 @@ def element_text(el: JsonObject) -> str:
     """
     if "textRun" in el:
         # A soft break is a line break, so it reads as one here too.
-        return el["textRun"].get("content", "").replace(SOFT_BREAK, "\n")
+        return json_str(el["textRun"].get("content", "")).replace(SOFT_BREAK, "\n")
     if "person" in el:
         props = el["person"].get("personProperties", {})
-        return props.get("name") or props.get("email", "")
+        return json_str(props.get("name") or props.get("email", ""))
     if "dateElement" in el:
         return date_text(el["dateElement"])
     if "richLink" in el:
-        return el["richLink"].get("richLinkProperties", {}).get("title", "")
+        return json_str(el["richLink"].get("richLinkProperties", {}).get("title", ""))
     return ""
 
 
@@ -856,7 +856,7 @@ def plain(para: JsonObject) -> str:
 
 
 def style_of(para: JsonObject) -> str:
-    return para.get("paragraphStyle", {}).get("namedStyleType", "NORMAL_TEXT")
+    return json_str(para.get("paragraphStyle", {}).get("namedStyleType", "NORMAL_TEXT"))
 
 
 def has_image(para: JsonObject) -> bool:
@@ -2132,7 +2132,7 @@ class Parser:
                 self.doc.headline = self.inlines(para)
                 return plain(para)
 
-        filename = self.json.get("title", "")
+        filename = json_str(self.json.get("title", ""))
         self.doc.warn(
             Check.NO_TITLE,
             "no {}-styled paragraph, so the document name {} is being used as the "

@@ -42,7 +42,7 @@ from . import PACKAGE_NAME, repository
 from .check_names import Check
 from .checks import plural
 from .console import Rows
-from .json_values import json_list
+from .json_values import json_list, json_object
 from .nodes import (
     UNREWRITTEN,
     Archived,
@@ -345,11 +345,10 @@ answered with a job or not."""
 def _section(name: str) -> dict[str, object]:
     """One of the cache's records, or nothing where the cache cannot be read."""
     try:
-        loaded = json.loads(archive_cache_path().read_text())
+        loaded = json_object(json.loads(archive_cache_path().read_text()))
+        return json_object(loaded.get(name, {}))
     except OSError, ValueError:
         return {}
-    section = loaded.get(name) if isinstance(loaded, dict) else None
-    return section if isinstance(section, dict) else {}
 
 
 def _jobs() -> dict[str, dict[str, str]]:
@@ -1543,7 +1542,11 @@ def _sorry(page: str) -> str | None:
     """The reason on Save Page Now's error page, if it gives one."""
     text = " ".join(re.sub(r"<[^>]+>", " ", html.unescape(page)).split())
     found = re.search(r"Sorry (.+?) Return to Save Page Now", text)
-    return found.group(1) if found else None
+    if found is None:
+        return None
+    # `None` only for a group outside the match, which this one never is.
+    reason = found.group(1)
+    return reason if isinstance(reason, str) else None
 
 
 PDF_TYPE = "application/pdf"

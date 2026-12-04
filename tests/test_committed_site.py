@@ -115,7 +115,9 @@ def publications() -> list[str]:
 
 @pytest.fixture(params=publications())
 def publication(request: pytest.FixtureRequest, built_site: Path) -> Path:
-    return built_site / UNPUBLISHED_DIR / request.param
+    name = request.param
+    assert isinstance(name, str)
+    return built_site / UNPUBLISHED_DIR / name
 
 
 def without_warnings(html: str) -> str:
@@ -187,7 +189,9 @@ def test_every_figure_is_described(publication: Path) -> None:
 
 @pytest.fixture(params=publications())
 def publication_with_images(request: pytest.FixtureRequest, built_with_images: Path) -> Path:
-    return built_with_images / UNPUBLISHED_DIR / request.param
+    name = request.param
+    assert isinstance(name, str)
+    return built_with_images / UNPUBLISHED_DIR / name
 
 
 def test_every_image_is_served_and_has_a_print_copy(publication_with_images: Path) -> None:

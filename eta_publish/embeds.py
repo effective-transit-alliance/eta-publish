@@ -24,6 +24,7 @@ lazy from yt_dlp import YoutubeDL
 from . import console
 from .check_names import Check
 from .docs_json import JsonObject
+from .json_values import json_str
 from .naming import CAPTIONS_LANGUAGE, IMAGE_DIR, VIDEO_DIR, media_stem, replace_bytes
 from .nodes import (
     VIDEO_TYPES,
@@ -264,13 +265,13 @@ def _describe(embed: Embed, http: requests.Session) -> Card:
 def _bluesky_thumbnail(embed: JsonObject) -> str:
     """The picture a Bluesky post shows first, wherever in the embed it is kept."""
     if embed.get("thumbnail"):
-        return embed["thumbnail"]
+        return json_str(embed["thumbnail"])
     for image in embed.get("images") or []:
-        return image.get("thumb", "")
+        return json_str(image.get("thumb", ""))
     if "media" in embed:
         return _bluesky_thumbnail(embed["media"])
     external = embed.get("external") or {}
-    return external.get("thumb", "")
+    return json_str(external.get("thumb", ""))
 
 
 def _json(http: requests.Session, url: str) -> JsonObject:

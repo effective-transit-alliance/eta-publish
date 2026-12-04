@@ -18,6 +18,7 @@ from dataclasses import dataclass, field
 from itertools import count, groupby
 
 from eta_publish.docs_json import JsonObject
+from eta_publish.json_values import json_str
 from eta_publish.nodes import Location
 from eta_publish.suggest import RevisionChanged, SuggestFailed
 
@@ -149,7 +150,7 @@ class FakeDocs:
         """A comment of someone else's, which `suggest` must leave alone."""
         where = self.at(on)
         thread = self._insert_comment({"content": content, "range": _range(where)}, me=False)
-        return thread["commentId"]
+        return json_str(thread["commentId"])
 
     def _preview_units(self, segment: str | None) -> list[Unit]:
         return [u for u in self.segments[segment] if u.inserted is None]
@@ -314,6 +315,7 @@ class FakeDocs:
         place = body.get("range") or body.get("location") or {}
         assert place.get("tabId") == TAB
         segment = place.get("segmentId")
+        assert segment is None or isinstance(segment, str)
         units = self.segments[segment]
         if name == "deleteContentRange":
             start, end = self._span(segment, place)

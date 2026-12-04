@@ -418,7 +418,11 @@ def _fetch_one(uri: str, http: requests.Session) -> tuple[str, bytes]:
     """
     response = http.get(uri, timeout=60)
     response.raise_for_status()
-    return response.headers.get("content-type", "").split(";")[0].strip(), response.content
+    content = response.content
+    # `None` only for a response whose body was streamed away, which this one is not.
+    if not isinstance(content, bytes):
+        raise ValueError(f"{uri} gave no body")
+    return response.headers.get("content-type", "").split(";")[0].strip(), content
 
 
 ORIGINALS = ".vectors"
