@@ -33,6 +33,12 @@ from .squarespace import FONTS, SCRIPT_SETUP, SHELL, SITE_SCRIPT, STYLESHEETS, m
 SOURCE = f"{LIVE_SITE}/reports/ibx-automation"
 """The live page `report.squarespace.html` is a copy of."""
 
+
+def _linked(url: str) -> Linked:
+    """A URL these warnings name: a terminal shows it without `https://` and `www.`."""
+    return Linked(url, short=True)
+
+
 HEADER_SETTINGS = ("tweak-fixed-header", "tweak-fixed-header-style")
 """The two of the site's settings `assets/squarespace.js` copies, from `tweakJSON`."""
 
@@ -207,7 +213,7 @@ def _shell(live: list[Token], copied: list[Token], warn: Warn) -> None:
         here = _part(live, name)
         there = _part(copied, name)
         if here is None:
-            warn("{} has no {}, which {} copies", Linked(SOURCE), Shown(f"<{name}>"), _SHELL_FILE)
+            warn("{} has no {}, which {} copies", _linked(SOURCE), Shown(f"<{name}>"), _SHELL_FILE)
             continue
         assert there is not None, f"`squarespace.html` has no <{name}>"
         changes = [
@@ -220,7 +226,7 @@ def _shell(live: list[Token], copied: list[Token], warn: Warn) -> None:
             after = next((t for t in reversed(here[:i1]) if t[0] == "start"), here[0])
             warn(
                 "{}'s {} has {} where {} has {}, after {}",
-                Linked(SOURCE),
+                _linked(SOURCE),
                 Shown(f"<{name}>"),
                 Shown(_pieces(here[i1:i2])),
                 _SHELL_FILE,
@@ -230,7 +236,7 @@ def _shell(live: list[Token], copied: list[Token], warn: Warn) -> None:
         if len(changes) > SHOWN_DIFFERENCES:
             warn(
                 "{}'s {} has {} more differences from {}",
-                Linked(SOURCE),
+                _linked(SOURCE),
                 Shown(f"<{name}>"),
                 str(len(changes) - SHOWN_DIFFERENCES),
                 _SHELL_FILE,
@@ -286,13 +292,13 @@ def _assets(page: _Page, copy: Copy, warn: Warn) -> None:
         if instead:
             warn(
                 "{} links {} where {} links {}",
-                Linked(SOURCE),
-                Linked(instead[0]),
+                _linked(SOURCE),
+                _linked(instead[0]),
                 _PY_FILE,
-                Linked(href),
+                _linked(href),
             )
         else:
-            warn("{} no longer links {}, which {} links", Linked(SOURCE), Linked(href), _PY_FILE)
+            warn("{} no longer links {}, which {} links", _linked(SOURCE), _linked(href), _PY_FILE)
 
     scripts = [
         _absolute(e.attrs["src"]) for e in page.elements if e.name == "script" and "src" in e.attrs
@@ -303,18 +309,18 @@ def _assets(page: _Page, copy: Copy, warn: Warn) -> None:
     if bundles:
         warn(
             "{} links the site's script as {} where {} links {}",
-            Linked(SOURCE),
-            Linked(bundles[0]),
+            _linked(SOURCE),
+            _linked(bundles[0]),
             _PY_FILE,
-            Linked(copy.site_script),
+            _linked(copy.site_script),
         )
     else:
         warn(
             "{} links no site script, {}, where {} links {}",
-            Linked(SOURCE),
+            _linked(SOURCE),
             Shown("site-bundle.js"),
             _PY_FILE,
-            Linked(copy.site_script),
+            _linked(copy.site_script),
         )
 
 
@@ -337,7 +343,7 @@ def _settings(page: _Page, copy: Copy, warn: Warn) -> None:
     if found is None:
         warn(
             "{} sets no {}, which {} copies its header settings from",
-            Linked(SOURCE),
+            _linked(SOURCE),
             Shown(CONTEXT.split(" ")[0]),
             _JS_FILE,
         )
@@ -349,7 +355,7 @@ def _settings(page: _Page, copy: Copy, warn: Warn) -> None:
         if name not in tweaks:
             warn(
                 "{} no longer sets {}, which {} sets to {}",
-                Linked(SOURCE),
+                _linked(SOURCE),
                 Shown(name),
                 _JS_FILE,
                 Shown(copied),
@@ -357,7 +363,7 @@ def _settings(page: _Page, copy: Copy, warn: Warn) -> None:
         elif str(tweaks[name]) != copied:
             warn(
                 "{} sets {} to {} where {} sets it to {}",
-                Linked(SOURCE),
+                _linked(SOURCE),
                 Shown(name),
                 Shown(str(tweaks[name])),
                 _JS_FILE,
@@ -371,7 +377,7 @@ def _fonts(page: _Page, copy: Copy, warn: Warn) -> None:
     if live is None:
         warn(
             "{} has no {}, which {} copies",
-            Linked(SOURCE),
+            _linked(SOURCE),
             Shown(f"<style {FONT_IDS}>"),
             _FONTS_FILE,
         )
@@ -379,7 +385,7 @@ def _fonts(page: _Page, copy: Copy, warn: Warn) -> None:
     if live.attrs != copied.attrs:
         warn(
             "{}'s fonts {} is {} where {} has {}",
-            Linked(SOURCE),
+            _linked(SOURCE),
             Shown("<style>"),
             Shown(_quoted(("start", "style", tuple(live.attrs.items())))),
             _FONTS_FILE,
@@ -392,7 +398,7 @@ def _fonts(page: _Page, copy: Copy, warn: Warn) -> None:
     for rule in added[:SHOWN_DIFFERENCES]:
         warn(
             "{}'s {} has {}, which {} does not",
-            Linked(SOURCE),
+            _linked(SOURCE),
             Shown(f"<style {FONT_IDS}>"),
             Shown(rule),
             _FONTS_FILE,
@@ -400,7 +406,7 @@ def _fonts(page: _Page, copy: Copy, warn: Warn) -> None:
     for rule in removed[:SHOWN_DIFFERENCES]:
         warn(
             "{}'s {} no longer has {}, which {} does",
-            Linked(SOURCE),
+            _linked(SOURCE),
             Shown(f"<style {FONT_IDS}>"),
             Shown(rule),
             _FONTS_FILE,
@@ -409,7 +415,7 @@ def _fonts(page: _Page, copy: Copy, warn: Warn) -> None:
     if more:
         warn(
             "{}'s {} has {} more rules changed from {}",
-            Linked(SOURCE),
+            _linked(SOURCE),
             Shown(f"<style {FONT_IDS}>"),
             str(more),
             _FONTS_FILE,
@@ -480,7 +486,7 @@ def _unchecked(why: str) -> None:
     console.write(
         console.warning(
             "could not read {} ({}); whether {}'s copy of it is current was not checked",
-            Linked(SOURCE),
+            _linked(SOURCE),
             why,
             _PAGE_FILE,
         )

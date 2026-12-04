@@ -220,6 +220,19 @@ def test_a_url_on_a_terminal_is_underlined_and_made_a_link() -> None:
     assert _visible(written) == f"· set them from {KEYS}\n"
 
 
+def test_a_short_url_loses_its_scheme_and_www_only_where_it_is_a_link() -> None:
+    """On a terminal the text is only a label for the link, so the prefix is dropped
+    and the whole URL is still what a click opens.
+    Off one the text is all there is, so it stays whole to be searched and pasted."""
+    url = "https://www.etany.org/reports/ibx-automation?a=1#top"
+    plain_log = rendered(log.note("see {}", log.Linked(url, short=True)), plain())
+    assert plain_log == f"· see {url}\n"
+    console = terminal(width=log.UNWRAPPED)
+    written = rendered(log.note("see {}", log.Linked(url, short=True), console=console), console)
+    assert _visible(written) == "· see etany.org/reports/ibx-automation?a=1#top\n"
+    assert f"{url}\x1b\\" in written
+
+
 def test_what_was_added_is_read_back() -> None:
     """Both values were read off the document rather than typed,
     so reading them back is the only way anybody sees what they are."""
