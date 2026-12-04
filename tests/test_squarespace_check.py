@@ -217,7 +217,7 @@ def test_the_check_writes_each_difference(capsys: pytest.CaptureFixture[str]) ->
 def test_the_pages_are_named_short_on_a_terminal_and_whole_in_a_log(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    page = live_page(site_script=SITE_SCRIPT.replace("4c177f", "000000"))
+    page = live_page(site_script=SITE_SCRIPT.replace("site-bundle.", "site-bundle.0"))
     assert SOURCE in differences(page, COPY)[0].plain
     monkeypatch.setattr(
         console,
