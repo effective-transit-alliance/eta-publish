@@ -198,7 +198,7 @@ def link_mark(anchor: str, what: str = "section") -> Tag:
 def credited(name: str, staff: tuple[str, ...]) -> Piece:
     """A contributor's name, linked to their entry on ETA's staff page if `staff` lists them."""
     href = about_us_url(name, staff)
-    return tag.a(href=href)[name] if href else name
+    return tag.a(href=href)[name] if bool(href) else name
 
 
 BANNER_CSS = read("banner.css")
@@ -1308,7 +1308,7 @@ class HtmlEmitter(Emitter):
         def parts() -> tuple[Piece, Piece, Piece, Piece]:
             # A copy is ETA's to show, so nothing points back at the post it came from.
             ref = None if node.copy else self.source_ref(node.url)
-            cited = tag.span(class_="cited")[ref] if ref else None
+            cited = tag.span(class_="cited")[ref] if bool(ref) else None
             caption = (
                 tag.figcaption(class_="figure-caption")[node.title, cited] if node.title else None
             )
@@ -1455,9 +1455,9 @@ class HtmlEmitter(Emitter):
             out = tag.u[out]
         if node.strike:
             out = tag.s[out]
-        if node.color:
+        if bool(node.color):
             out = tag.span(style=f"color: {node.color}")[out]
-        if node.href:
+        if bool(node.href):
             link = self.link(node.href)[out]
             ref = self.source_ref(node.href)
             # Held together in one element rather than set side by side: a

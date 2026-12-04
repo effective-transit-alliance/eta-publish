@@ -899,7 +899,7 @@ ORDINALS = ("st", "nd", "rd", "th")
 def _counted(word: str) -> str | None:
     """A number with its ordinal ending taken off: `125th` is `125`."""
     for ending in ORDINALS:
-        if word.endswith(ending) and _number(word[: -len(ending)]):
+        if word.endswith(ending) and _number(word[: -len(ending)]) is not None:
             return word[: -len(ending)]
     return None
 
@@ -1027,7 +1027,7 @@ def _street_name(word: str) -> str | None:
     A number, written as digits or as the word for one, or a capitalized
     word. `Fordham Road` and `125th Street` are named; `the Road` is not.
     """
-    if _number(word) or _counted(word) or word in NUMBERED:
+    if _number(word) is not None or _counted(word) is not None or word in NUMBERED:
         return word
     return word if word[:1].isupper() and word[1:].islower() else None
 
@@ -1085,7 +1085,7 @@ def _check_street_names(doc: Document, prose: Prose) -> None:
             continue
         # A spelled-out number or a digit ends the name whatever led up to it:
         # the street in `The Second Avenue Subway` is `Second Avenue`.
-        counted = last in NUMBERED or _number(last) or _counted(last)
+        counted = last in NUMBERED or _number(last) is not None or _counted(last) is not None
         name = last if counted else " ".join(_bare(word) for word, _ in words[first:i])
         start = _at(*words[i - 1 if counted else first])
         written = f"{name} {kind}"
@@ -1109,7 +1109,7 @@ def _check_street_names(doc: Document, prose: Prose) -> None:
         # And only where the document's text is exactly what was read,
         # which it is not if the words are spaced or punctuated differently:
         # a suggestion would replace something other than what was found.
-        sure = bool(counted) or named is not None
+        sure = counted or named is not None
         fix = correct if sure and text[start:stop] == written else None
         _warn(
             doc,

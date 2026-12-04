@@ -21,7 +21,7 @@ def _summary(inlines: list[Inline]) -> list[tuple[str, str | None]]:
     return [
         (i.text, "bold" if i.bold else i.href)
         for i in inlines
-        if isinstance(i, Text) and (i.bold or i.href)
+        if isinstance(i, Text) and (i.bold or bool(i.href))
     ]
 
 

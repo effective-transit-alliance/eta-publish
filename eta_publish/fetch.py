@@ -370,7 +370,7 @@ def _ambient_credentials(scopes: list[str] = SCOPES) -> Credentials | None:
     A service account reaches only what has been shared with it,
     which is why CI can be given one.
     """
-    if not os.environ.get("GOOGLE_APPLICATION_CREDENTIALS"):
+    if not os.environ.get("GOOGLE_APPLICATION_CREDENTIALS", ""):
         return None
 
     try:
@@ -548,7 +548,7 @@ def open_comments_on_tab(doc_id: str, tab: str | None) -> int | None:
     session = AuthorizedSession(_credentials())
     url = f"https://docs.google.com/document/d/{doc_id}/export"
     params = {"format": "txt"}
-    if tab:
+    if bool(tab):
         params["tab"] = tab
 
     for _ in range(EXPORT_ATTEMPTS):
@@ -653,7 +653,7 @@ def fetch(
             # it was in flight reads as changed next time rather than as current.
             document["suggestions"] = suggestions
             current = modified_time(doc_id)
-            if current:
+            if bool(current):
                 document["modifiedTime"] = current
         # Recorded into the response rather than warned about here, so a build from
         # a saved response writes the same page as the build that fetched it.

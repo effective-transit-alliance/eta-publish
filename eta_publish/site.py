@@ -721,7 +721,7 @@ def named(publication: Publication, listed: Path | None = None) -> str:
 
     The tab and the list in parentheses, so that two of these joined by "and"
     still read as two publications."""
-    said = [f"tab `{publication.tab}`"] if publication.tab else []
+    said = [f"tab `{publication.tab}`"] if bool(publication.tab) else []
     if listed is not None:
         said.append(f"in `{listed}`")
     return f"`{label(publication)}`" + (f" ({', '.join(said)})" if said else "")
@@ -1096,7 +1096,7 @@ def index_entry(built: Built) -> Piece:
             credited("Contributor", doc.contributors) if doc.contributors else "",
             warned,
         )
-        if m
+        if bool(m)
     ]
     # The phase above the title, as the publication itself carries it:
     # a draft has to say so wherever it is read, and this list is where

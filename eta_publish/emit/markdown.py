@@ -230,7 +230,7 @@ class MarkdownEmitter(Emitter):
     def credited(self, name: str) -> str:
         """A contributor's name, linked to their entry on ETA's staff page if they have one."""
         href = about_us_url(name, self.doc.staff)
-        return f"[{escape(name)}]({url(href)})" if href else name
+        return f"[{escape(name)}]({url(href)})" if bool(href) else name
 
     def sources(self, doc: Document) -> str:
         """Every source the publication cites, with the archived copy beside it.
@@ -456,9 +456,9 @@ class MarkdownEmitter(Emitter):
             out = f"{mark}{out}{mark}"
         if node.strike:
             out = f"~~{out}~~"
-        if node.color:
+        if bool(node.color):
             out = f'<span style="color: {node.color}">{out}</span>'
-        if node.href:
+        if bool(node.href):
             out = f"[{out}]({url(node.href)}){self.source_ref(node.href)}"
         return f"{lead}{out}{rest}"
 

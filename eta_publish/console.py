@@ -232,7 +232,7 @@ def _sentence(
     console = console or for_stream()
     name = _ABOUT.get()
     spans = filled(template, values)
-    if name:
+    if bool(name):
         spans = (Shown(name), ": ", *spans)
     return _spans(spans, console, plain)
 
@@ -578,7 +578,7 @@ def progress(
     console = console or for_stream()
     counted = 0
     lock = Lock()
-    said = f"{_ABOUT.get()} · {template}" if _ABOUT.get() else template
+    said = f"{_ABOUT.get()} · {template}" if bool(_ABOUT.get()) else template
     if not console.is_terminal and quiet:
         yield lambda: None
         return

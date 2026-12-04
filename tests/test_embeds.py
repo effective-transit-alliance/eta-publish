@@ -52,7 +52,7 @@ def linked(*runs: tuple[str, str | None], underline: str = "") -> JsonObject:
     if underline:
         elements.append({"textRun": {"content": underline, "textStyle": {"underline": True}}})
     for text, href in runs:
-        style: JsonObject = {"link": {"url": href}} if href else {}
+        style: JsonObject = {"link": {"url": href}} if bool(href) else {}
         elements.append({"textRun": {"content": text, "textStyle": style}})
     elements[-1]["textRun"]["content"] += "\n"
     return {

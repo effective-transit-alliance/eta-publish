@@ -191,7 +191,7 @@ class FakeDocs:
                     start = units.index(first) + self.offset(segment)
                     end = units.index(last) + 1 + self.offset(segment)
                     found: JsonObject = {"startIndex": start, "endIndex": end}
-                    if segment:
+                    if bool(segment):
                         found["segmentId"] = segment
                     anchors[anchor] = {"anchorId": anchor, "ranges": [found]}
             document["comments"] = [dict(c) for c in self.comments]
@@ -205,7 +205,7 @@ class FakeDocs:
         paragraph: list[Unit] = []
         for unit in units:
             paragraph.append(unit)
-            if unit.char == "\n" and not (not inline and unit.inserted):
+            if unit.char == "\n" and not (not inline and bool(unit.inserted)):
                 content.append(self._paragraph(paragraph, at, inline))
                 at += len(paragraph)
                 paragraph = []
@@ -227,7 +227,7 @@ class FakeDocs:
             text_run: JsonObject = {"content": "".join(u.char for u in run), "textStyle": {}}
             first = run[0]
             if inline:
-                if first.inserted:
+                if bool(first.inserted):
                     text_run["suggestedInsertionIds"] = [first.inserted]
                 if first.deleted:
                     text_run["suggestedDeletionIds"] = sorted(first.deleted)
@@ -413,6 +413,6 @@ class FakeDocs:
 
 def _range(where: Location) -> JsonObject:
     found: JsonObject = {"startIndex": where.start, "endIndex": where.end, "tabId": TAB}
-    if where.segment_id:
+    if bool(where.segment_id):
         found["segmentId"] = where.segment_id
     return found

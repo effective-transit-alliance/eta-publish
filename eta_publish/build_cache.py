@@ -74,7 +74,7 @@ def build_cache_dir() -> Path:
 
     Read on each call rather than resolved once, so a test can point it somewhere else.
     """
-    override = environ.get(BUILD_CACHE)
+    override = environ.get(BUILD_CACHE, "")
     if override:
         return Path(override)
     return user_cache_path(PACKAGE_NAME)

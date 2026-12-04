@@ -217,7 +217,7 @@ def download(
             # From where the file is kept, with the document's copy to fall back on.
             wanted.append((image, image.live_uri))
             continue
-        if image.source_uri:
+        if bool(image.source_uri):
             # Carried along rather than read again where it is used:
             # only here is it known not to be `None`.
             wanted.append((image, image.source_uri))
@@ -279,7 +279,7 @@ def check_pictures(doc: Document, *, session: requests.Session | None = None) ->
     wanted: list[tuple[Image, str]] = []
     for image in doc.images:
         uri = image.live_uri or image.source_uri
-        if image.vector is None and (image.live_uri or image.crop.trims) and uri:
+        if image.vector is None and (image.live_uri or image.crop.trims) and bool(uri):
             wanted.append((image, uri))
     for image, _, body, live_failure, stale in _fetch_all(wanted, session or requests.Session()):
         _said_of_source(image, live_failure, stale, doc)
@@ -348,10 +348,10 @@ def _fetch_image(image: Image, uri: str, http: requests.Session) -> tuple[str, b
         if content_type not in EXTENSIONS:
             raise ValueError("it is not an image type this knows how to name")
     except (OSError, ValueError, requests.RequestException) as e:
-        if not image.source_uri:
+        if not bool(image.source_uri):
             raise
         return (*_fetch_one(image.source_uri, http), str(e), False)
-    if not image.source_uri:
+    if not bool(image.source_uri):
         return content_type, body, "", False
     try:
         pasted_type, pasted = _fetch_one(image.source_uri, http)

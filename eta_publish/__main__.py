@@ -460,7 +460,7 @@ def listed_names() -> list[tuple[str, Path]]:
     names: list[tuple[str, Path]] = []
     for path in default_lists():
         with suppress(OSError, ValueError):
-            names += [(p.name, path) for p in load_publications(path) if p.name]
+            names += [(p.name, path) for p in load_publications(path) if bool(p.name)]
     return names
 
 

@@ -312,7 +312,7 @@ def without_trailing(inlines: list[Inline]) -> list[Inline]:
     end = len(inlines)
     while end:
         last = inlines[end - 1]
-        if not isinstance(last, Text) or last.href or not TRAILING.fullmatch(last.text):
+        if not isinstance(last, Text) or bool(last.href) or not TRAILING.fullmatch(last.text):
             break
         end -= 1
     return inlines[:end]
@@ -726,7 +726,7 @@ def source_name(source: list[Inline]) -> str:
 
 def source_href(source: list[Inline]) -> str:
     """Where a source line links, if it links anywhere."""
-    return next((i.href for i in source if isinstance(i, Text) and i.href), "")
+    return next((i.href for i in source if isinstance(i, Text) and bool(i.href)), "")
 
 
 LIVE_OWNERS = frozenset({"effective-transit-alliance", "kkysen"})
@@ -1517,7 +1517,7 @@ class Parser:
                 embed.copy = is_copied_video_note(note)
                 embed.title = video_title(after_label(inlines))
                 embed.name = video_title(
-                    [i for i in after_label(inlines) if isinstance(i, Text) and i.href]
+                    [i for i in after_label(inlines) if isinstance(i, Text) and bool(i.href)]
                 )
                 drop_pending()
                 caption_slot = 0
@@ -2142,7 +2142,7 @@ class Parser:
             Shown("Title"),
             marks=[self.tab_start()],
         )
-        if self.doc.meta.get("Title"):
+        if self.doc.meta.get("Title", ""):
             # Said separately, because it is a different thing to fix:
             # the headline is written down, in a line that does not set it.
             self.doc.warn(

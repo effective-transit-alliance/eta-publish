@@ -182,7 +182,7 @@ class TypstEmitter(Emitter):
     def credited(self, name: str) -> str:
         """One contributor as an element of that array."""
         href = about_us_url(name, self.doc.staff)
-        return f"[#link({string(href)})[{escape(name)}]]" if href else string(name)
+        return f"[#link({string(href)})[{escape(name)}]]" if bool(href) else string(name)
 
     # ---- blocks -----------------------------------------------------
 
@@ -344,9 +344,9 @@ class TypstEmitter(Emitter):
             out = f"#underline[{out}]"
         if node.strike:
             out = f"#strike[{out}]"
-        if node.color:
+        if bool(node.color):
             out = f"#text(fill: rgb({string(node.color)}))[{out}]"
-        if node.href:
+        if bool(node.href):
             out = f"#link({string(node.href)})[{out}]{self.source_ref(node.href)}"
         return out
 

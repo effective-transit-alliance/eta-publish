@@ -270,7 +270,7 @@ def archive_cache_path() -> Path:
     Read on each call rather than resolved once, so a test can point it
     somewhere else.
     """
-    override = os.environ.get(ARCHIVE_CACHE)
+    override = os.environ.get(ARCHIVE_CACHE, "")
     if override:
         return Path(override)
     return platformdirs.user_cache_path(PACKAGE_NAME) / "archive.json"
@@ -735,7 +735,7 @@ WIKIMEDIA_HOSTS = (".wikipedia.org", ".wikimedia.org")
 def versionable(url: str) -> str | None:
     """The page title in a Wikipedia or Wikimedia Commons `/wiki/` URL, or `None`."""
     parts = urlsplit(url)
-    if not parts.hostname or not parts.hostname.endswith(WIKIMEDIA_HOSTS):
+    if not bool(parts.hostname) or not parts.hostname.endswith(WIKIMEDIA_HOSTS):
         return None
     if not parts.path.startswith("/wiki/"):
         return None
@@ -824,7 +824,7 @@ def _keys() -> dict[str, str] | None:
     not. So this is a question rather than a refusal, and a build without keys
     does the half of the work that is open to it.
     """
-    access, secret = os.environ.get(ACCESS_KEY), os.environ.get(SECRET_KEY)
+    access, secret = os.environ.get(ACCESS_KEY, ""), os.environ.get(SECRET_KEY, "")
     if not access or not secret:
         access, secret = _ia_keys()
     if not access or not secret:
@@ -832,8 +832,8 @@ def _keys() -> dict[str, str] | None:
     return {"Accept": "application/json", "Authorization": f"LOW {access}:{secret}"}
 
 
-def _ia_keys() -> tuple[str | None, str | None]:
-    """The keys `ia configure` saved, or `None`s where it saved none."""
+def _ia_keys() -> tuple[str, str]:
+    """The keys `ia configure` saved, or empty strings where it saved none."""
     path = os.environ.get(IA_CONFIG) or (
         platformdirs.user_config_path("internetarchive") / "ia.ini"
     )
@@ -841,8 +841,8 @@ def _ia_keys() -> tuple[str | None, str | None]:
     try:
         config.read(path)
     except configparser.Error:
-        return None, None
-    return config.get("s3", "access", fallback=None), config.get("s3", "secret", fallback=None)
+        return "", ""
+    return config.get("s3", "access", fallback=""), config.get("s3", "secret", fallback="")
 
 
 def have_keys() -> bool:
@@ -1495,7 +1495,7 @@ def anonymous_allowed() -> bool:
     new sources is minutes of a runner sitting still, and a source that fails
     there fails the Pages run. A build somebody is watching can be stopped.
     """
-    return not os.environ.get(CI)
+    return not os.environ.get(CI, "")
 
 
 def _submit_anonymously(http: requests.Session, url: str) -> Archived:
@@ -1650,7 +1650,7 @@ def count_pages(
             if unchanging(url):
                 _status("downloading the live file")
                 live = _pages(http, url)
-                if live:
+                if bool(live):
                     return live
             if archived.snapshot and not archived.error:
                 _status("downloading the capture")
@@ -1673,11 +1673,11 @@ def count_pages(
     with ThreadPoolExecutor(max_workers=COUNT_AT_ONCE) as pool:
         counted = list(pool.map(count, wanted))
     for url, pages in zip(wanted, counted, strict=True):
-        if pages:
+        if bool(pages):
             doc.archives[url] = replace(doc.archives[url], pages=pages)
         elif pages == 0 and doc.archives[url].snapshot:
             del doc.archives[url]
-    return sum(1 for pages in counted if pages)
+    return sum(1 for pages in counted if bool(pages))
 
 
 PDF_MAGIC = b"%PDF"
