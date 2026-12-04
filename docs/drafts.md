@@ -81,6 +81,8 @@ which `eta-publish` ignores. It's a separate repository with its own commits.
    and they are built into `drafts/site/`.
    Only `eta-publish all` with its default list and output does,
    not with another list, `-o`, or `--into`.
+   `eta-publish all --drafts` builds only the drafts, with no other list or `-o`,
+   and is an error with no `drafts/`.
    A `drafts/` without its `publications.toml` is an error;
    a list with no entries is fine, and builds nothing.
    With no `drafts/` at all, as in this repository's CI, the drafts are skipped.
@@ -173,8 +175,71 @@ so `eta-publish` is pushed first.
 A `pre-push` hook in `drafts/` refuses to push a commit
 whose pinned code commit isn't on GitHub yet, and says so.
 
-Pulling new content from the Google Docs is its own step and its own commit in `drafts/`,
+Pulling new content from the Google Docs is its own step and its own commits in `drafts/`,
 which leaves the pin as it is.
+It is `eta-publish all --drafts --commit`, which saves each draft's document
+and rebuilds its files from it,
+then makes one commit for each publication whose committed files changed, and none for one that didn't.
+A publication's files are those in its directory,
+and in any other directory holding a response saved from its document before or after the build,
+such as the one it was in before its `URL:` line moved it.
+A directory holding a response saved from a document with no entry is one commit of its own, for the whole directory:
+`<path in the drafts site>: removed, as its document has no entry` when it is gone,
+as the build removes one whose entry was taken out,
+and otherwise `added` or `changed`, `though its document has no entry`, with a warning,
+since the build writes only what has an entry.
+Anything else the pull changes is one more commit for each file,
+`<path in the drafts site>: changes from the documents`, such as `staff.json: changes from the documents`.
+Only files `eta-drafts` tracks count; a generated one it ignores, such as `index.html`, is never committed.
+
+Only what the build changed is committed.
+A file under `site/` that already differed from the last commit before the pull, staged or not,
+and that the build leaves as it was, stays as it was, uncommitted,
+and each commit takes only its own files, whatever else is staged.
+A staged file the pull does change is committed as the pull wrote it, and is staged as that afterwards,
+with a warning naming the blob that was staged, which `git show` still gives.
+Nothing the pull finds in `drafts/` stops it:
+a commit that fails, such as one a hook refuses, is warned of, its files left staged as the build wrote them,
+and the others are made.
+
+The commits are made by the bot, with a subject of `<name>: changes from its document`,
+the `name` the publication has in `drafts/publications.toml`.
+The body lists what can be read from the change,
+and every message ends with `Pulled-by: pull.yml`,
+so `git log --grep '^Pulled-by: pull.yml$'` finds them, to be reworded by hand:
+
+- `Sections changed:` names the `##` headings of its Markdown, `report.md` or `statement.md`,
+  whose text differs from the last commit's at the same path,
+  counting one added or removed as changed.
+  A change under a `###` heading counts toward the `##` section it is in.
+  The text before the first one, with the header lines and the warnings, isn't looked at.
+
+`eta-drafts`'s `pull.yml` does this every day at 5 a.m. Eastern, on `main`, and can be started by hand.
+It checks out the `eta-publish` commit `main` pins and sets up with that commit's `build-setup`,
+signs in to Google as the other workflows do, and pulls and commits,
+then pushes only over the `main` it fetched,
+so if `main` moved meanwhile, it starts itself again, up to 3 tries in all, each pulling from the new `main`.
+Once it has pushed, it starts `deploy.yml` for `main`,
+since a push made with `GITHUB_TOKEN` starts no workflow.
+
+A document that fails to build doesn't stop the others.
+`eta-publish all` writes every publication that built and exits non-zero,
+and `--commit` puts what the pull changed in a failed publication's directories back as the last commit has it,
+so it gets no commit and is tried again at the next pull.
+With `--failed <file>`, it writes the name of each publication that failed to the file, one to a line,
+only once the commits are made, and removes the file before it starts,
+so a non-zero exit with names in the file is a document failing, and anything else is some other failure.
+The workflow reads the names from that file.
+The run pushes and deploys the publications that built, and then fails with an error naming each one that didn't.
+Nothing else fails a run that way:
+a failure to set up, sign in, or run the pull stops it where it is, and nothing is pushed.
+A run that ends with a failed publication, or with its push refused on the last try,
+also comments on the one open `eta-drafts` issue titled `Daily pull failed`, assigned to `kkysen`,
+and opens it if none is open: GitHub's own email for a failed run goes to whoever last changed the schedule,
+and not at all for the runs a workflow starts itself.
+The workflow never closes the issue; it is closed by hand.
+It has its own concurrency group, so neither it nor `sync.yml` replaces a waiting run of the other;
+whichever pushes second is refused and starts over from the new `main`.
 
 ## Branches mirror
 

@@ -774,6 +774,47 @@ def test_all_builds_the_drafts_when_the_committed_list_and_site_are_named(
     assert (tmp_path / "drafts" / "site" / UNPUBLISHED_DIR / SLUG / "report.html").is_file()
 
 
+def test_all_with_drafts_builds_only_the_drafts(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    result = build_everything(tmp_path, monkeypatch, "--drafts")
+
+    assert result.exit_code == 0, result.output
+    assert (tmp_path / "drafts" / "site" / UNPUBLISHED_DIR / SLUG / "report.html").is_file()
+    assert not (tmp_path / "site" / UNPUBLISHED_DIR / SLUG / "report.html").exists()
+
+
+@pytest.mark.parametrize("args", [["other.toml"], ["-o", "out"]])
+def test_all_with_drafts_and_a_list_or_site_is_an_error_and_builds_nothing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, args: list[str]
+) -> None:
+    """The drafts have their own list and site, so naming another is a contradiction."""
+    result = build_everything(tmp_path, monkeypatch, "--drafts", *args)
+
+    assert result.exit_code != 0
+    assert "--drafts" in result.output
+    assert not (tmp_path / "drafts" / "site" / UNPUBLISHED_DIR / SLUG / "report.html").exists()
+
+
+def test_all_with_drafts_but_no_drafts_directory_is_an_error(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    result = build_everything(tmp_path, monkeypatch, "--drafts", drafts_dir=False)
+
+    assert result.exit_code != 0
+    assert "no `drafts/`" in " ".join(result.output.split())
+    assert not (tmp_path / "site" / UNPUBLISHED_DIR / SLUG / "report.html").exists()
+
+
+def test_all_with_drafts_but_no_drafts_list_is_an_error(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    result = build_everything(tmp_path, monkeypatch, "--drafts", drafts=False)
+
+    assert result.exit_code != 0
+    assert "drafts/publications.toml" in result.output
+
+
 def test_a_publication_failing_in_the_site_does_not_keep_the_drafts_from_being_built(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
