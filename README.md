@@ -596,6 +596,12 @@ so adding a field to a future publication is safe.
   rather than published as the PNG Docs holds of it.
   Column, bar, and line charts are drawn, with the chart's title above it and its axes' titles on its axes,
   each series read along its row or down its column, whichever the chart's ranges are.
+  Each series is named as the chart's legend names it, which only the spreadsheet's `.xlsx` export from Drive says,
+  in the chart's own words or by a cell;
+  the export has no chart ids, so the chart in it is the one that plots the same ranges.
+  Where no chart in it does, more than one does, or it cannot be read,
+  the cells at the start of each series name it, with a warning saying so;
+  where Drive fails to export it in a way that may pass, the chart in the export the last build read is used.
   The fetch asks Sheets for the chart and its values on every build, edited document or not,
   since editing the sheet does not edit the document,
   and saves them in `doc.json`, so a build offline draws the same chart.
