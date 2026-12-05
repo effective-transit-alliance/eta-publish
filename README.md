@@ -570,7 +570,7 @@ so adding a field to a future publication is safe.
   The chart is drawn with `resvg` to see which,
   with DejaVu standing in for whatever fonts it names.
 - **A table can be drawn as a chart.**
-  A `Chart: bar` or `Chart: line` line directly under a table, its `Chart` underlined as every label is,
+  A `Chart: bar`, `Chart: column`, or `Chart: line` line directly under a table, its `Chart` underlined as every label is,
   draws the table as a chart, with the table itself under it, closed under `Data` on the page.
   The first column is what each row is for: a bar's label, or a line's x value,
   placed by value where every one is a number, so 2, 3, 6, and 8 are spaced as they are,
@@ -581,7 +581,8 @@ so adding a field to a future publication is safe.
   Every other cell is a number, written with its unit if it has one, like `60%`, `2.36 s`, or `$1,500`;
   the unit labels the axis, a currency before the number and commas between its thousands as the cells have them.
   Bars run sideways, since what they are for is often a phrase,
-  grouped where there are several series,
+  and columns stand upright, for what is short enough to label under one,
+  both grouped where there are several series,
   and lines have a marker on every value and a legend where there are several.
   A chart it cannot draw, a kind it does not know, a cell that is not a number,
   or numbers in different units, is warned about and published as the table.

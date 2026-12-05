@@ -1,6 +1,7 @@
 """A table drawn as a chart, where the line under it asks for one.
 
-`Chart: bar` or `Chart: line`, underlined as every label is, directly under a table.
+`Chart: bar`, `Chart: column`, or `Chart: line`, underlined as every label is,
+directly under a table.
 Its first column is what the values are for: a bar's label, or a line's x value.
 The header row names the series, one to a column;
 a second header row, with its first cell empty, names them instead,
@@ -309,7 +310,9 @@ def chart_svg(plot: Plot, *, offline: bool = False) -> bytes:
 
 def _chart_code() -> str:
     """A hash of the code that decides a chart's bytes."""
-    return code_hash(_drawn, _height, _bars, _lines, _ticks, _legend, _titled, _font_face, _wrapped)
+    return code_hash(
+        _drawn, _height, _bars, _columns, _lines, _ticks, _legend, _titled, _font_face, _wrapped
+    )
 
 
 def _titled(data: bytes, title: str, font: Path) -> bytes:
@@ -415,6 +418,8 @@ def _drawn(plot: Plot, font: Path) -> bytes:
             drawing = Drawing(figsize=(WIDTH, _height(plot)), layout="constrained")
             if plot.kind is ChartKind.BAR:
                 _bars(drawing, plot)
+            elif plot.kind is ChartKind.COLUMN:
+                _columns(drawing, plot)
             else:
                 _lines(drawing, plot)
             out = BytesIO()
@@ -424,7 +429,7 @@ def _drawn(plot: Plot, font: Path) -> bytes:
 
 def _height(plot: Plot) -> float:
     """How tall the chart is drawn, in inches: a bar chart by how many bars it has."""
-    if plot.kind is ChartKind.LINE:
+    if plot.kind is not ChartKind.BAR:
         return 4.0
     rows = len(plot.categories) * (0.35 + 0.25 * len(plot.series))
     return max(2.5, rows + 1.2)
@@ -466,6 +471,39 @@ def _bars(drawing: Drawing, plot: Plot) -> None:
         axes.set_xlabel(plot.value_title)
     if plot.category_title:
         axes.set_ylabel(plot.category_title)
+    _legend(axes, plot)
+
+
+def _columns(drawing: Drawing, plot: Plot) -> None:
+    """Upright bars, one group to a category, left to right in the table's order.
+
+    Not labeled with their values, as sideways bars are:
+    a value like `$1,400,000` is wider than a column, so the gridlines say what each is.
+    """
+    axes = drawing.add_subplot()
+    count = len(plot.series)
+    thickness = 0.8 / count
+    for index, series in enumerate(plot.series):
+        offset = (index - (count - 1) / 2) * thickness
+        positions = [column + offset for column in range(len(plot.categories))]
+        axes.bar(
+            positions,
+            [nan if value is None else value for value in series.values],
+            width=thickness * 0.9,
+            color=SERIES_COLORS[index],
+            label=series.name,
+        )
+    axes.set_xticks(range(len(plot.categories)), [_wrapped(c) for c in plot.categories])
+    axes.tick_params(axis="x", length=0)
+    axes.yaxis.set_major_formatter(_ticks(plot.unit))
+    axes.grid(axis="y")
+    axes.set_axisbelow(True)
+    if all(v is None or v >= 0 for series in plot.series for v in series.values):
+        axes.set_ylim(bottom=0)
+    if plot.value_title:
+        axes.set_ylabel(_wrapped(plot.value_title))
+    if plot.category_title:
+        axes.set_xlabel(plot.category_title)
     _legend(axes, plot)
 
 

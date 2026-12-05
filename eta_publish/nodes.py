@@ -309,6 +309,11 @@ class ChartKind(Enum):
     """What a `Chart:` line under a table asks for it to be drawn as."""
 
     BAR = "bar"
+    """Bars running sideways."""
+
+    COLUMN = "column"
+    """Bars standing upright."""
+
     LINE = "line"
 
 
@@ -407,6 +412,8 @@ class Plot:
         across = self.category_title or "category"
         if self.kind is ChartKind.BAR:
             return f"Bar chart of {plotted} for each {across}."
+        if self.kind is ChartKind.COLUMN:
+            return f"Column chart of {plotted} for each {across}."
         return f"Line chart of {plotted} by {across}."
 
 

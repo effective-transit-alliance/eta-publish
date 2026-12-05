@@ -1734,10 +1734,11 @@ class Parser:
             self.doc.warn(
                 Check.CHART_KIND_UNKNOWN,
                 "the {} line under the table headed {} names no chart this draws, "
-                "so it is published as a table; write {} or {}",
+                "so it is published as a table; write {}, {}, or {}",
                 Shown(f"Chart: {note.value.strip()}"),
                 first,
                 Shown("Chart: bar"),
+                Shown("Chart: column"),
                 Shown("Chart: line"),
                 marks=[where],
             )

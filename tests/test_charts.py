@@ -209,7 +209,7 @@ def test_a_chart_kind_this_does_not_draw_is_warned_about_and_left_a_table() -> N
     assert warning == (
         "the `Chart: pie` line under the table headed "
         "`Passenger Action | Seconds per Passenger per Channel` names no chart this draws, "
-        "so it is published as a table; write `Chart: bar` or `Chart: line`"
+        "so it is published as a table; write `Chart: bar`, `Chart: column`, or `Chart: line`"
     )
 
 
@@ -304,6 +304,24 @@ def test_a_line_chart_labels_the_x_values_between_its_rows_evenly() -> None:
     for text in texts:
         rows.setdefault(text.get("y"), []).append(text.text)
     assert ["2", "3", "4", "5", "6", "7", "8"] in rows.values()
+
+
+@pytest.mark.usefixtures("empty_build_cache")
+def test_a_column_chart_stands_its_categories_along_the_bottom() -> None:
+    """Upright, unlike a bar chart: its categories in one row, left to right."""
+    costs = table(
+        ["Fuel Type", "Europe", "North America"],
+        ["BEB", "$1,000,000", "$1,400,000"],
+        ["CNG", "$500,000", "$900,000"],
+        ["Diesel", "$400,000", ""],
+    )
+    plot = only_chart(charted(costs, field("Chart: column"))).plot
+    assert plot.kind is ChartKind.COLUMN
+    texts = list(ElementTree.fromstring(chart_svg(plot)).iter(f"{{{SVG_NAMESPACE}}}text"))
+    rows: dict[str | None, list[str | None]] = {}
+    for text in texts:
+        rows.setdefault(text.get("y"), []).append(text.text)
+    assert ["BEB", "CNG", "Diesel"] in rows.values()
 
 
 @pytest.mark.usefixtures("empty_build_cache")
