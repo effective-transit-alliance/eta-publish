@@ -409,14 +409,26 @@ def test_a_chart_is_drawn_in_an_offline_build_that_skips_the_images(tmp_path: Pa
 
 
 @pytest.mark.usefixtures("empty_build_cache")
-def test_a_chart_drawn_from_a_table_carries_the_logo_whatever_the_line_under_it_says(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+@pytest.mark.parametrize(
+    ("credit", "logo"),
+    [
+        pytest.param("Credit: Someone Else", False, id="someone-else"),
+        pytest.param("Credit: ETA", True, id="eta"),
+    ],
+)
+def test_a_credit_under_a_charted_table_is_the_charts_and_decides_the_logo(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, credit: str, logo: bool
 ) -> None:
     monkeypatch.setattr(branding, "_fonts_draw", lambda: True)
-    doc = charted(ACTIONS, field("Chart: bar"), field("Credit: Someone Else"))
+    doc = charted(ACTIONS, field("Chart: bar"), field(credit))
+    assert [block for block in doc.blocks if not isinstance(block, Chart)] == []
     [written] = draw_charts(doc, tmp_path).values()
-    data = written.read_bytes()
-    assert b'<svg x="' in data
-    assert b"etany.org" in data
-    assert b"prefers-color-scheme: dark" in data
-    assert [str(w) for w in doc.warnings if "logo" in str(w)] == []
+    assert (b"etany.org" in written.read_bytes()) is logo
+    image = only_chart(doc).figure.image
+    doc.image_files[image.object_id] = written.name
+    for emitter in (HtmlEmitter(inline_css=False, site_url=HOST), MarkdownEmitter()):
+        out = emitter.emit(doc)
+        assert out.index(credit) > out.index(written.name)
+    typst = TypstEmitter(site_url=HOST).emit(doc)
+    assert credit in typst
+    assert [str(w) for w in doc.warnings if "credit" in str(w).casefold()] == []

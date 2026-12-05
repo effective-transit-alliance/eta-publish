@@ -86,7 +86,7 @@ def drawn_chart_is_eta(doc: Document, image: Image) -> bool:
     A drawn chart defaults to ETA's, unlike an `SVG:` vector,
     since ETA draws it itself, from its own tables and sheets;
     only a `Credit:` line naming someone other than ETA says otherwise.
-    A `Chart:` table's figure is not in `doc.figures`, so it never has one.
+    A `Chart:` table's figure is in `doc.figures` too, so a `Credit:` line under the table counts.
     """
     return all(
         _credits_eta(figure) or not plain_text(figure.credit).strip()
