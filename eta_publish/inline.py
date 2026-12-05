@@ -114,7 +114,7 @@ class Units:
 
     def suggesting(self, start: int, end: int) -> frozenset[str]:
         """The suggestions inserting or deleting any of the units `start` to `end`."""
-        return frozenset().union(*self.by[start:end])
+        return frozenset[str]().union(*self.by[start:end])
 
     def paragraph_at(self, index: int) -> tuple[int, int] | None:
         return next(((s, e) for s, e in self.paragraphs if s <= index < e), None)

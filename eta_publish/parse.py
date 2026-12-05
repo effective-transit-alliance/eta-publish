@@ -23,6 +23,7 @@ from urllib.parse import parse_qs, quote, unquote, urlsplit
 from .charts import CHART_LABEL, Unplottable, chart_id, chart_kind, plotted
 from .check_names import Check
 from .docs_json import JsonObject
+from .json_values import json_number, json_str
 from .naming import (
     AnchorAllocator,
     image_filename,
@@ -280,7 +281,7 @@ def cue(text: str) -> Cue | None:
 
 def indented(para: JsonObject) -> bool:
     """Whether a paragraph is indented, by its style or by a tab or spaces before its text."""
-    start = para.get("paragraphStyle", {}).get("indentStart", {}).get("magnitude", 0)
+    start = json_number(para.get("paragraphStyle", {}).get("indentStart", {}).get("magnitude", 0))
     text = "".join(element_text(el) for el in para.get("elements", []))
     return start > 0 or text[:1] in ("\t", " ")
 
@@ -311,7 +312,7 @@ def without_trailing(inlines: list[Inline]) -> list[Inline]:
     end = len(inlines)
     while end:
         last = inlines[end - 1]
-        if not isinstance(last, Text) or last.href or not TRAILING.fullmatch(last.text):
+        if not isinstance(last, Text) or bool(last.href) or not TRAILING.fullmatch(last.text):
             break
         end -= 1
     return inlines[:end]
@@ -725,7 +726,7 @@ def source_name(source: list[Inline]) -> str:
 
 def source_href(source: list[Inline]) -> str:
     """Where a source line links, if it links anywhere."""
-    return next((i.href for i in source if isinstance(i, Text) and i.href), "")
+    return next((i.href for i in source if isinstance(i, Text) and bool(i.href)), "")
 
 
 LIVE_OWNERS = frozenset({"effective-transit-alliance", "kkysen"})
@@ -782,7 +783,7 @@ def video_title(link: list[Inline]) -> str:
 
 def date_text(chip: JsonObject) -> str:
     """A date smart chip as the document shows it, e.g. `Aug 19, 2026`."""
-    stamp = chip.get("dateElementProperties", {}).get("timestamp", "")
+    stamp = json_str(chip.get("dateElementProperties", {}).get("timestamp", ""))
     try:
         # Docs writes the `Z` form, which `fromisoformat` has read since 3.11.
         moment = datetime.fromisoformat(stamp)
@@ -802,14 +803,14 @@ def element_text(el: JsonObject) -> str:
     """
     if "textRun" in el:
         # A soft break is a line break, so it reads as one here too.
-        return el["textRun"].get("content", "").replace(SOFT_BREAK, "\n")
+        return json_str(el["textRun"].get("content", "")).replace(SOFT_BREAK, "\n")
     if "person" in el:
         props = el["person"].get("personProperties", {})
-        return props.get("name") or props.get("email", "")
+        return json_str(props.get("name") or props.get("email", ""))
     if "dateElement" in el:
         return date_text(el["dateElement"])
     if "richLink" in el:
-        return el["richLink"].get("richLinkProperties", {}).get("title", "")
+        return json_str(el["richLink"].get("richLinkProperties", {}).get("title", ""))
     return ""
 
 
@@ -855,7 +856,7 @@ def plain(para: JsonObject) -> str:
 
 
 def style_of(para: JsonObject) -> str:
-    return para.get("paragraphStyle", {}).get("namedStyleType", "NORMAL_TEXT")
+    return json_str(para.get("paragraphStyle", {}).get("namedStyleType", "NORMAL_TEXT"))
 
 
 def has_image(para: JsonObject) -> bool:
@@ -1009,7 +1010,7 @@ class Parser:
         lines: list[str] = [""]
         for el in para.get("elements", []):
             # Text runs only, as the warning reads the lines.
-            content: str = el.get("textRun", {}).get("content", "")
+            content = json_str(el.get("textRun", {}).get("content", ""))
             if SOFT_BREAK not in content:
                 lines[-1] += content
                 continue
@@ -1516,7 +1517,7 @@ class Parser:
                 embed.copy = is_copied_video_note(note)
                 embed.title = video_title(after_label(inlines))
                 embed.name = video_title(
-                    [i for i in after_label(inlines) if isinstance(i, Text) and i.href]
+                    [i for i in after_label(inlines) if isinstance(i, Text) and bool(i.href)]
                 )
                 drop_pending()
                 caption_slot = 0
@@ -2131,7 +2132,7 @@ class Parser:
                 self.doc.headline = self.inlines(para)
                 return plain(para)
 
-        filename = self.json.get("title", "")
+        filename = json_str(self.json.get("title", ""))
         self.doc.warn(
             Check.NO_TITLE,
             "no {}-styled paragraph, so the document name {} is being used as the "
@@ -2141,7 +2142,7 @@ class Parser:
             Shown("Title"),
             marks=[self.tab_start()],
         )
-        if self.doc.meta.get("Title"):
+        if self.doc.meta.get("Title", ""):
             # Said separately, because it is a different thing to fix:
             # the headline is written down, in a line that does not set it.
             self.doc.warn(

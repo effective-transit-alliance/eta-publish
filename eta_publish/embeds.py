@@ -24,6 +24,7 @@ lazy from yt_dlp import YoutubeDL
 from . import console
 from .check_names import Check
 from .docs_json import JsonObject
+from .json_values import json_str
 from .naming import CAPTIONS_LANGUAGE, IMAGE_DIR, VIDEO_DIR, media_stem, replace_bytes
 from .nodes import (
     VIDEO_TYPES,
@@ -89,7 +90,7 @@ def write_embed_index(dest: Path, doc: Document) -> None:
         entry = {k: v for k, v in card.__dict__.items() if v}
         if embed.url in doc.media_files:
             entry["file"] = doc.media_files[embed.url]
-        if sha256 := doc.media_hashes.get(embed.url):
+        if sha256 := doc.media_hashes.get(embed.url, ""):
             entry["sha256"] = sha256
         if captions := doc.media_captions.get(embed.url):
             entry["captions"] = captions.file
@@ -161,9 +162,9 @@ def check_embeds(doc: Document) -> None:
                 marks=[embed.location],
                 about=embed.url,
             )
-        elif not doc.served_video(embed):
+        elif not bool(doc.served_video(embed)):
             # A platform's own player shows the platform's captions, and only those.
-            if embed.captions:
+            if bool(embed.captions):
                 doc.warn(
                     Check.VIDEO_CAPTIONS_NOT_SHOWN,
                     "the video {} plays in its platform's player, which shows none of "
@@ -264,13 +265,13 @@ def _describe(embed: Embed, http: requests.Session) -> Card:
 def _bluesky_thumbnail(embed: JsonObject) -> str:
     """The picture a Bluesky post shows first, wherever in the embed it is kept."""
     if embed.get("thumbnail"):
-        return embed["thumbnail"]
+        return json_str(embed["thumbnail"])
     for image in embed.get("images") or []:
-        return image.get("thumb", "")
+        return json_str(image.get("thumb", ""))
     if "media" in embed:
         return _bluesky_thumbnail(embed["media"])
     external = embed.get("external") or {}
-    return external.get("thumb", "")
+    return json_str(external.get("thumb", ""))
 
 
 def _json(http: requests.Session, url: str) -> JsonObject:
@@ -319,7 +320,7 @@ def download(
             kept = doc.media_files.get(embed.url)
             sha256 = doc.media_hashes.get(embed.url)
             served = f"{hosted}/{folder}/{kept}" if hosted else ""
-            if kept and (
+            if bool(kept) and (
                 _is_recorded(dest / folder / kept, sha256)
                 or _fetch_served(dest / folder / kept, served, sha256, http)
             ):
@@ -394,7 +395,7 @@ def write_captions(doc: Document, dest: Path) -> None:
     """
     stems = _stems(doc.embeds)
     for embed in doc.embeds:
-        if embed.captions is None or not doc.served_video(embed):
+        if embed.captions is None or not bool(doc.served_video(embed)):
             continue
         name = f"{stems[embed.url]}.vtt"
         if not embed.captions:

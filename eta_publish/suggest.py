@@ -191,7 +191,7 @@ class DocsApi:
         control: JsonObject = {}
         if suggest:
             control["writeMode"] = "SUGGEST"
-        if revision:
+        if bool(revision):
             control["requiredRevisionId"] = revision
         body: JsonObject = {"requests": requests}
         if control:
@@ -200,7 +200,7 @@ class DocsApi:
         try:
             answer = request.execute()
         except HttpError as e:
-            if revision and e.status_code == 400 and "revision" in str(e.reason).lower():
+            if bool(revision) and e.status_code == 400 and "revision" in str(e.reason).lower():
                 raise RevisionChanged(str(e.reason)) from e
             raise SuggestFailed(_explain(e)) from e
         # A comment write can fail with the batch still answered 200: only this says so.
@@ -721,7 +721,7 @@ def _overlap(one: tuple[int, int], other: tuple[int, int]) -> bool:
 
 def _range(tab: str, segment: str | None, start: int, end: int) -> JsonObject:
     found: JsonObject = {"startIndex": start, "endIndex": end}
-    if segment:
+    if bool(segment):
         found["segmentId"] = segment
     if tab:
         found["tabId"] = tab
@@ -730,7 +730,7 @@ def _range(tab: str, segment: str | None, start: int, end: int) -> JsonObject:
 
 def _point(tab: str, segment: str | None, index: int) -> JsonObject:
     found: JsonObject = {"index": index}
-    if segment:
+    if bool(segment):
         found["segmentId"] = segment
     if tab:
         found["tabId"] = tab
@@ -1223,7 +1223,7 @@ def describe(step: Step, seen: dict[str | None, Units], log: Console, done: bool
             )
         elif units is not None:
             what = _said_on("" if where.empty else units.text(where.start, where.end))
-            what += (" in a footnote",) if where.segment_id else ()
+            what += (" in a footnote",) if bool(where.segment_id) else ()
     elif step.thing is Thing.SUGGESTION:
         what = (_shown(step.key, image=SAID_IMAGE),)
     else:
@@ -1290,7 +1290,7 @@ def write(outcome: Outcome, apply: bool, log: Console) -> None:
     The heading has no `✓` and no path: this builds no page and puts it nowhere.
     """
     heading = Text(outcome.publication.name or outcome.publication.url, style="bold")
-    if outcome.publication.tab:
+    if bool(outcome.publication.tab):
         heading.append(" · ", style="dim").append(f"tab {outcome.publication.tab}")
     if outcome.warnings:
         count = len(outcome.warnings)

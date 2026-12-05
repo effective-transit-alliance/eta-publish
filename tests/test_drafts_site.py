@@ -164,7 +164,7 @@ def write_list(path: Path, url: str | None, published: str) -> None:
             'tab = "Draft 2"\n'
             f'url = "{url}"\n'
             f'published = "{published}"\n'
-            if url
+            if bool(url)
             else ""
         )
     )

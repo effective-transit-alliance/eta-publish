@@ -281,7 +281,11 @@ def slugify(text: str) -> str:
     a heading is a sentence, and a filename is a name somebody chose,
     which `_ascii_name` keeps.
     """
-    return _github_slug(text, "-") or "section"
+    slug = _github_slug(text, "-")
+    # `pymdown-extensions` states no types, so its answer is checked here.
+    if not isinstance(slug, str):
+        raise TypeError(f"the slug of {text!r} is {type(slug).__name__}, not a string")
+    return slug or "section"
 
 
 # What a filename may keep: a dot is as much a part of a name as a letter,

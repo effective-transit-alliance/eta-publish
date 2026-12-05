@@ -66,14 +66,7 @@ search-path = ["tests"]
 replace-imports-with-any = ["pymdownx.slugs", "tinycss2"]
 
 [tool.ty.rules]
-blanket-ignore-comment = "warn"
-division-by-zero = "warn"
-missing-override-decorator = "warn"
-missing-type-argument = "warn"
-possibly-missing-attribute = "warn"
-possibly-missing-import = "warn"
-possibly-unresolved-reference = "warn"
-unsupported-dynamic-base = "warn"
+all = "error"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

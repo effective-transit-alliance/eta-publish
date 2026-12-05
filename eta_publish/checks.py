@@ -508,7 +508,7 @@ def _links(doc: Document) -> dict[str, list[tuple[list[Text], Location]]]:
         for href, linked in groupby(runs, key=_href):
             texts = [run for run in linked if isinstance(run, Text)]
             located = span(list(texts))
-            if href and located is not None:
+            if bool(href) and located is not None:
                 found.setdefault(href, []).append((texts, located))
     return found
 
@@ -586,7 +586,7 @@ def _check_bare_urls(doc: Document) -> None:
     for runs, _ in doc.text_runs():
         stretch: list[Inline] = []
         for run in [*runs, None]:
-            if isinstance(run, Text) and not run.href:
+            if isinstance(run, Text) and not bool(run.href):
                 stretch.append(run)
                 continue
             # Each linked to itself where it is, which is what the warning asks for.
@@ -629,7 +629,7 @@ def _check_url_text(doc: Document) -> None:
     marks: list[Mark] = []
     for runs, _ in doc.text_runs():
         for href, linked in groupby(runs, key=_href):
-            if not href:
+            if not bool(href):
                 continue
             texts: list[Inline] = [run for run in linked if isinstance(run, Text)]
             text = plain_text(texts).strip()

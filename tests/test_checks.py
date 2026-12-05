@@ -48,7 +48,7 @@ def figure(
     figure's credit would be read as that figure's)."""
     return [
         para(heading, "HEADING_2"),
-        *([field(f"Source: {source}.png")] if source else []),
+        *([field(f"Source: {source}.png")] if bool(source) else []),
         image(object_id),
         *under,
     ]

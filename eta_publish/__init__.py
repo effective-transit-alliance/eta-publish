@@ -17,7 +17,8 @@ def repository() -> str:
     so moving the repository is that one line.
     """
     for entry in metadata(PACKAGE_NAME).get_all("Project-URL") or []:
-        label, _, url = entry.partition(", ")
+        # Typed as anything, though a metadata header's value is text.
+        label, _, url = str(entry).partition(", ")
         if label == "Repository":
             return url
     raise LookupError(f"`pyproject.toml` names no `Repository` for {PACKAGE_NAME}")

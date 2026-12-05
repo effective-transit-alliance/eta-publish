@@ -14,6 +14,7 @@ from typing import override
 import requests
 
 from . import console
+from .json_values import json_list, json_str
 from .naming import ABOUT_US
 from .nodes import Shown
 
@@ -86,7 +87,7 @@ def read_staff(directory: Path) -> tuple[str, ...]:
     saved = directory / STAFF_JSON
     if not saved.exists():
         return ()
-    return tuple(json.loads(saved.read_text()))
+    return tuple(json_str(name) for name in json_list(json.loads(saved.read_text())))
 
 
 def write_staff(directory: Path, names: tuple[str, ...]) -> None:

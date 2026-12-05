@@ -1821,7 +1821,7 @@ def is_source(href: str | None) -> bool:
 
     An anchor is a place in this page and `mailto:` is a person, not a source.
     """
-    if not href:
+    if not bool(href):
         return False
     return href.startswith(("http://", "https://"))
 
@@ -1891,7 +1891,7 @@ def _links_in(block: Block) -> list[str]:
 
 
 def _hrefs(content: list[Inline]) -> list[str]:
-    return [i.href for i in content if isinstance(i, Text) and i.href]
+    return [i.href for i in content if isinstance(i, Text) and bool(i.href)]
 
 
 def _images_in(block: Block) -> list[Image]:

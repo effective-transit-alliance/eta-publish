@@ -18,6 +18,7 @@ from dataclasses import dataclass, field
 from itertools import count, groupby
 
 from eta_publish.docs_json import JsonObject
+from eta_publish.json_values import json_str
 from eta_publish.nodes import Location
 from eta_publish.suggest import RevisionChanged, SuggestFailed
 
@@ -149,7 +150,7 @@ class FakeDocs:
         """A comment of someone else's, which `suggest` must leave alone."""
         where = self.at(on)
         thread = self._insert_comment({"content": content, "range": _range(where)}, me=False)
-        return thread["commentId"]
+        return json_str(thread["commentId"])
 
     def _preview_units(self, segment: str | None) -> list[Unit]:
         return [u for u in self.segments[segment] if u.inserted is None]
@@ -190,7 +191,7 @@ class FakeDocs:
                     start = units.index(first) + self.offset(segment)
                     end = units.index(last) + 1 + self.offset(segment)
                     found: JsonObject = {"startIndex": start, "endIndex": end}
-                    if segment:
+                    if bool(segment):
                         found["segmentId"] = segment
                     anchors[anchor] = {"anchorId": anchor, "ranges": [found]}
             document["comments"] = [dict(c) for c in self.comments]
@@ -204,7 +205,7 @@ class FakeDocs:
         paragraph: list[Unit] = []
         for unit in units:
             paragraph.append(unit)
-            if unit.char == "\n" and not (not inline and unit.inserted):
+            if unit.char == "\n" and not (not inline and bool(unit.inserted)):
                 content.append(self._paragraph(paragraph, at, inline))
                 at += len(paragraph)
                 paragraph = []
@@ -226,7 +227,7 @@ class FakeDocs:
             text_run: JsonObject = {"content": "".join(u.char for u in run), "textStyle": {}}
             first = run[0]
             if inline:
-                if first.inserted:
+                if bool(first.inserted):
                     text_run["suggestedInsertionIds"] = [first.inserted]
                 if first.deleted:
                     text_run["suggestedDeletionIds"] = sorted(first.deleted)
@@ -314,6 +315,7 @@ class FakeDocs:
         place = body.get("range") or body.get("location") or {}
         assert place.get("tabId") == TAB
         segment = place.get("segmentId")
+        assert segment is None or isinstance(segment, str)
         units = self.segments[segment]
         if name == "deleteContentRange":
             start, end = self._span(segment, place)
@@ -411,6 +413,6 @@ class FakeDocs:
 
 def _range(where: Location) -> JsonObject:
     found: JsonObject = {"startIndex": where.start, "endIndex": where.end, "tabId": TAB}
-    if where.segment_id:
+    if bool(where.segment_id):
         found["segmentId"] = where.segment_id
     return found

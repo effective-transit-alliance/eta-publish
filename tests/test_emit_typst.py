@@ -6,6 +6,7 @@ import shutil
 from collections.abc import Callable
 from pathlib import Path
 from shutil import copyfile, copytree
+from typing import Literal
 
 import pytest
 from paths import FIXTURE_DIR, HOST
@@ -140,7 +141,7 @@ def counted_compiles(monkeypatch: pytest.MonkeyPatch) -> list[list[str]]:
     run = subprocess.run
 
     def counting(
-        command: list[str], *, capture_output: bool, text: bool, check: bool
+        command: list[str], *, capture_output: bool, text: Literal[True], check: bool
     ) -> subprocess.CompletedProcess[str]:
         if "compile" in command:
             compiles.append(command)

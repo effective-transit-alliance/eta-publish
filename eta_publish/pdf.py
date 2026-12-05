@@ -18,6 +18,7 @@ from typing import TypedDict
 
 from .assets import read
 from .build_cache import CacheKind, cache_bytes, cache_file, cached_path, link_cached, read_cached
+from .json_values import json_list
 
 TEMPLATE = "template.typ"
 
@@ -217,5 +218,5 @@ def _input_name(path: Path, root: Path) -> str:
 def _strings(value: object) -> list[str] | None:
     if not isinstance(value, list):
         return None
-    strings = [item for item in value if isinstance(item, str)]
+    strings = [item for item in json_list(value) if isinstance(item, str)]
     return strings if len(strings) == len(value) else None

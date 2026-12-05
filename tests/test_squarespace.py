@@ -111,7 +111,7 @@ def test_the_publication_is_where_the_embed_block_puts_it() -> None:
     for expected in ("page-section", "fluid-engine", "fe-block", "embed-block"):
         assert expected in names
     assert "embed-block-wrapper" in around[-1][2]
-    order = [attrs.get("id") for _, attrs, _ in found if attrs.get("id")]
+    order = [attrs.get("id") for _, attrs, _ in found if bool(attrs.get("id"))]
     assert order.index("header") < order.index("lede") < order.index("footer-sections")
 
 

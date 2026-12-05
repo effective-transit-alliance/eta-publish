@@ -45,6 +45,7 @@ lazy from googleapiclient.errors import HttpError
 
 from . import console
 from .docs_json import JsonObject
+from .json_values import json_str
 from .nodes import Shown
 
 SCOPES = [
@@ -126,8 +127,8 @@ def parse_ref(ref: str) -> tuple[str, str | None]:
         return ref, None
     url = urlparse(ref)
     doc_id = url.path.split("/d/", 1)[1].split("/", 1)[0]
-    tab_id = parse_qs(url.query).get("tab", [None])[0]
-    return doc_id, tab_id
+    tabs = parse_qs(url.query).get("tab", [])
+    return doc_id, tabs[0] if tabs else None
 
 
 # ---- tabs ----------------------------------------------------------
@@ -141,11 +142,11 @@ def iter_tabs(tabs: list[JsonObject], depth: int = 0) -> Iterator[tuple[int, Jso
 
 
 def tab_title(tab: JsonObject) -> str:
-    return tab.get("tabProperties", {}).get("title", "(untitled)")
+    return json_str(tab.get("tabProperties", {}).get("title", "(untitled)"))
 
 
 def tab_id(tab: JsonObject) -> str:
-    return tab.get("tabProperties", {}).get("tabId", "")
+    return json_str(tab.get("tabProperties", {}).get("tabId", ""))
 
 
 def describe_tabs(document: JsonObject) -> str:
@@ -354,6 +355,9 @@ def _sign_in() -> Credentials:
             creds = flow.run_local_server(port=0)
         TOKEN_PATH.parent.mkdir(parents=True, exist_ok=True)
         TOKEN_PATH.write_text(creds.to_json())
+    # Neither library this comes from states what it returns.
+    if not isinstance(creds, Credentials):
+        raise TypeError(f"signing in gave {type(creds).__name__}, not credentials")
     return creds
 
 
@@ -366,7 +370,7 @@ def _ambient_credentials(scopes: list[str] = SCOPES) -> Credentials | None:
     A service account reaches only what has been shared with it,
     which is why CI can be given one.
     """
-    if not os.environ.get("GOOGLE_APPLICATION_CREDENTIALS"):
+    if not os.environ.get("GOOGLE_APPLICATION_CREDENTIALS", ""):
         return None
 
     try:
@@ -376,6 +380,8 @@ def _ambient_credentials(scopes: list[str] = SCOPES) -> Credentials | None:
             "$GOOGLE_APPLICATION_CREDENTIALS is set but the credentials it "
             f"names could not be loaded: {e}"
         ) from e
+    if not isinstance(creds, Credentials):
+        raise TypeError(f"`google.auth.default` gave {type(creds).__name__}, not credentials")
     return creds
 
 
@@ -542,7 +548,7 @@ def open_comments_on_tab(doc_id: str, tab: str | None) -> int | None:
     session = AuthorizedSession(_credentials())
     url = f"https://docs.google.com/document/d/{doc_id}/export"
     params = {"format": "txt"}
-    if tab:
+    if bool(tab):
         params["tab"] = tab
 
     for _ in range(EXPORT_ATTEMPTS):
@@ -573,7 +579,8 @@ def modified_time(doc_id: str) -> str | None:
     try:
         service = build("drive", "v3", credentials=_credentials())
         files = service.files()  # pyrefly: ignore[missing-attribute]
-        return files.get(fileId=doc_id, fields="modifiedTime").execute().get("modifiedTime")
+        modified = files.get(fileId=doc_id, fields="modifiedTime").execute().get("modifiedTime")
+        return modified if isinstance(modified, str) else None
     except Exception:
         # Broad on purpose, and building the client is inside it:
         # every way of not getting an answer is the same answer here,
@@ -646,7 +653,7 @@ def fetch(
             # it was in flight reads as changed next time rather than as current.
             document["suggestions"] = suggestions
             current = modified_time(doc_id)
-            if current:
+            if bool(current):
                 document["modifiedTime"] = current
         # Recorded into the response rather than warned about here, so a build from
         # a saved response writes the same page as the build that fetched it.
@@ -684,7 +691,10 @@ def download_drive_file(file_id: str) -> bytes:
     service = build("drive", "v3", credentials=_credentials())
     files = service.files()  # pyrefly: ignore[missing-attribute]
     try:
-        return files.get_media(fileId=file_id).execute()
+        content = files.get_media(fileId=file_id).execute()
+        if not isinstance(content, bytes):
+            raise ValueError(f"expected a file's bytes, not {type(content).__name__}")
+        return content
     except Exception as e:
         raise FetchFailed(_explain(e)) from e
 
@@ -698,6 +708,6 @@ def drive_file_type(file_id: str) -> str:
     service = build("drive", "v3", credentials=_credentials())
     files = service.files()  # pyrefly: ignore[missing-attribute]
     try:
-        return files.get(fileId=file_id, fields="mimeType").execute()["mimeType"]
+        return json_str(files.get(fileId=file_id, fields="mimeType").execute()["mimeType"])
     except Exception as e:
         raise FetchFailed(_explain(e)) from e
