@@ -569,6 +569,10 @@ so adding a field to a future publication is safe.
   and the logo goes there, so it never covers anything the chart draws.
   The chart is drawn with `resvg` to see which,
   with DejaVu standing in for whatever fonts it names.
+  A chart the build draws itself, from a `Chart:` table or from a Sheets chart linked in Docs,
+  gets it too unless its figure's `Credit:` line names anyone but ETA,
+  since ETA draws those from its own tables and sheets.
+  A `Credit:` line under a `Chart:` table is not part of its figure, so that chart always gets it.
 - **A table can be drawn as a chart.**
   A `Chart: bar`, `Chart: column`, or `Chart: line` line directly under a table, its `Chart` underlined as every label is,
   draws the table as a chart, with the table itself under it, closed under `Data` on the page.

@@ -12,6 +12,7 @@ import pytest
 from docs_json import drafted, field, para
 from paths import HOST, HOSTS
 
+from eta_publish import branding
 from eta_publish.build import BuildOptions
 from eta_publish.charts import CHARTS_KIND, FONT_SIZE, MIN_LABEL_SIZE, chart_svg, number
 from eta_publish.docs_json import JsonObject
@@ -19,7 +20,7 @@ from eta_publish.emit.base import Emitter
 from eta_publish.emit.html import HtmlEmitter
 from eta_publish.emit.markdown import MarkdownEmitter
 from eta_publish.emit.typst import TypstEmitter
-from eta_publish.images import svg_description
+from eta_publish.images import draw_charts, svg_description
 from eta_publish.nodes import (
     Chart,
     ChartKind,
@@ -405,3 +406,17 @@ def test_a_chart_is_drawn_in_an_offline_build_that_skips_the_images(tmp_path: Pa
     assert [failed.error for failed in site.failed] == []
     [chart] = site_dir.rglob("chart-*.svg")
     assert "<svg" in chart.read_text()
+
+
+@pytest.mark.usefixtures("empty_build_cache")
+def test_a_chart_drawn_from_a_table_carries_the_logo_whatever_the_line_under_it_says(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(branding, "_fonts_draw", lambda: True)
+    doc = charted(ACTIONS, field("Chart: bar"), field("Credit: Someone Else"))
+    [written] = draw_charts(doc, tmp_path).values()
+    data = written.read_bytes()
+    assert b'<svg x="' in data
+    assert b"etany.org" in data
+    assert b"prefers-color-scheme: dark" in data
+    assert [str(w) for w in doc.warnings if "logo" in str(w)] == []

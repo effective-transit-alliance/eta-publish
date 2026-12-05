@@ -99,6 +99,7 @@ class Check(StrEnum):
     VECTOR_DOWNLOAD_FAILED = "vector-download-failed"
     VECTOR_CROP_FAILED = "vector-crop-failed"
     VECTOR_LOGO_FAILED = "vector-logo-failed"
+    CHART_LOGO_FAILED = "chart-logo-failed"
     IMAGE_CROPS_TO_NOTHING = "image-crops-to-nothing"
     IMAGE_CROP_FAILED = "image-crop-failed"
 
