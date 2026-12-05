@@ -25,7 +25,7 @@ import hashlib
 import json
 import os
 import re
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from concurrent.futures import ThreadPoolExecutor
 from functools import cache, partial
 from pathlib import Path
@@ -49,8 +49,10 @@ from .docs_json import JsonObject
 from .json_values import json_str
 from .linked_charts import (
     LINKED_CHARTS,
+    ExportedChart,
     LinkedChart,
     chart_reference,
+    exported_charts,
     failed,
     read_chart,
     saved_chart,
@@ -726,6 +728,11 @@ def linked_charts(document: JsonObject, previous: JsonObject) -> dict[str, Linke
     that is not shaped as Sheets shapes them, is how the chart is, and is recorded unread.
     A failure that may pass must not write "could not be read" over a good record,
     which would swap a drawn chart for Docs' picture of it until the next build that could read it.
+
+    The spreadsheet's `.xlsx` export, which names the series, is read once for all its charts,
+    and only where one of them is a kind this draws.
+    Where it cannot be read in a way that may pass, each chart is matched
+    to the chart in the export the last build matched it to, as `previous` saved it.
     """
     wanted: dict[str, list[tuple[str, int]]] = {}
     for object_id, inline in sorted(document.get("inlineObjects", {}).items()):
@@ -745,12 +752,62 @@ def linked_charts(document: JsonObject, previous: JsonObject) -> dict[str, Linke
             continue
         values = partial(formatted_values, spreadsheet_id)
         hidden = partial(hidden_dimensions, spreadsheet_id)
+        export = cache(partial(_read_export, spreadsheet_id))
         for object_id, chart_id in linked:
+            exported = partial(_export_for, export, spreadsheet_id, chart_id, object_id, previous)
             try:
-                charts[object_id] = read_chart(spreadsheet_id, chart_id, book, values, hidden)
+                charts[object_id] = read_chart(
+                    spreadsheet_id, chart_id, book, values, hidden, exported
+                )
             except Exception as e:
                 charts[object_id] = _unread(e, spreadsheet_id, chart_id, object_id, previous)
     return charts
+
+
+def _read_export(spreadsheet_id: str) -> list[ExportedChart] | Exception:
+    """The charts in the spreadsheet's `.xlsx` export, or why they could not be read."""
+    try:
+        return exported_charts(spreadsheet_export(spreadsheet_id))
+    except Exception as e:
+        # Broad, as the spreadsheet's own is: the chart is drawn either way, named by its cells.
+        return e
+
+
+def _export_for(
+    export: Callable[[], list[ExportedChart] | Exception],
+    spreadsheet_id: str,
+    chart_id: int,
+    object_id: str,
+    previous: JsonObject,
+) -> list[ExportedChart] | str:
+    """The charts in the spreadsheet's export to match the chart `object_id` to,
+    or why there are none, as the end of a sentence about the export.
+
+    Where the export cannot be read in a way that may pass, the chart the last build matched,
+    so a moment Drive cannot answer does not rename the series.
+    """
+    got = export()
+    if not isinstance(got, Exception):
+        return got
+    if _may_pass(got) and object_id in previous:
+        try:
+            kept = saved_chart(previous[object_id])
+        except ValueError:
+            kept = None
+        if (
+            kept is not None
+            and (kept["spreadsheetId"], kept["chartId"]) == (spreadsheet_id, chart_id)
+            and kept["exported"] is not None
+        ):
+            told = console.note(
+                "could not read the export of the spreadsheet the chart {} is linked from, "
+                "so matching it to what the last build read of it: {}",
+                Shown(object_id),
+                _explain(got),
+            )
+            console.write(told)
+            return [kept["exported"]]
+    return f"could not be read: {_explain(got)}"
 
 
 def _unread(
@@ -846,6 +903,24 @@ def hidden_dimensions(spreadsheet_id: str, ranges: list[str]) -> object:
         "rowMetadata(hiddenByUser,hiddenByFilter),columnMetadata(hiddenByUser,hiddenByFilter)))"
     )
     return spreadsheets.get(spreadsheetId=spreadsheet_id, ranges=ranges, fields=fields).execute()
+
+
+XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+"""The MIME type of an `.xlsx` file, which Drive exports a spreadsheet as."""
+
+
+def spreadsheet_export(spreadsheet_id: str) -> bytes:
+    """The spreadsheet as an `.xlsx` file, as Drive's `files.export` makes it.
+
+    Read for its charts, which name their series where the Sheets API does not.
+    With `drive.readonly`, as the spreadsheet's own reads are.
+    """
+    service = build("drive", "v3", credentials=_credentials())
+    files = service.files()  # pyrefly: ignore[missing-attribute]
+    content = files.export(fileId=spreadsheet_id, mimeType=XLSX).execute()
+    if not isinstance(content, bytes):
+        raise ValueError(f"expected a file's bytes, not {type(content).__name__}")
+    return content
 
 
 def download_drive_file(file_id: str) -> bytes:

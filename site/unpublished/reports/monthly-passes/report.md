@@ -4,7 +4,6 @@
 
 - the `Header` section has an unrecognized `Description:` line; check it for a typo
 - no `Title`-styled paragraph, so the document name `Monthly Passes` is being used as the headline; style the headline as `Title` in the doc
-- the chart `img-6b5eb7d1` from Sheets cannot be drawn, so the picture Docs has of it is published: it is a `combo` chart, and this draws only column, bar, and line charts
 - the image `img-ae6ddd33` has no caption
 - the image `img-ae6ddd33` has no `Credit:` line
 - the image `img-cf3f2056` has a `Credit:` line under it that is not read as its credit, because `Credit` is not underlined; underline it in the doc
@@ -33,7 +32,6 @@
 - style: a range should use an en dash, `–`, not a hyphen: `...rch Record (2000, 1745(1), 101-112). https://doi.org/10.3141/...`
 - the image `img-ae6ddd33` has no alt text and no caption; add a description to it in the doc
 - the alt text of image `img-cf3f2056` says `Image`, which a screen reader already says; give the image alt text without it in the doc (right-click, Alt text)
-- the image `img-6b5eb7d1` has no credit, so is taken to be ETA's, and looks like a chart, but has no `SVG:` line; link the chart's SVG on one under it, so the SVG publishes instead of the raster
 
 ![](images/img-ae6ddd33.jpg)
 
@@ -104,7 +102,7 @@ To put that number in perspective, there are on average only 21 or 22 workdays i
 That means that a full-time worker commuting to and from their job every day would have only taken a maximum of 44 rides, not breaking even on an unlimited-ride MetroCard.
 Things are even worse under the current weekly fare capping scheme: at $35 per week, the equivalent of an unlimited pass now breaks even at **50 rides per month, the highest ratio in the world**.
 
-![Worldwide Monthly Pass Ratios](images/img-6b5eb7d1.png)\
+![Worldwide Monthly Pass Ratios: Column and line chart of Pass Ratio and Average for each City.](images/img-6b5eb7d1.svg)\
 _A comparison of monthly fare pass ratios. Note: for cities with multiple zones, only an inner zone pass is used._
 
 Other cities across both the country and the globe have taken a very different approach: they keep the cost of their monthly pass comparatively low in order to encourage as many riders as possible to use them.
