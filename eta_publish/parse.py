@@ -24,6 +24,7 @@ from .charts import CHART_LABEL, Unplottable, chart_id, chart_kind, plotted
 from .check_names import Check
 from .docs_json import JsonObject
 from .json_values import json_number, json_str
+from .linked_charts import LINKED_CHARTS, chart_reference, linked_plot, saved_chart
 from .naming import (
     AnchorAllocator,
     image_filename,
@@ -56,6 +57,7 @@ from .nodes import (
     Mark,
     Paragraph,
     ParagraphStyle,
+    Part,
     Platform,
     Replace,
     Shown,
@@ -863,6 +865,19 @@ def has_image(para: JsonObject) -> bool:
     return any("inlineObjectElement" in el for el in para.get("elements", []))
 
 
+@dataclass(frozen=True)
+class _Undrawn:
+    """A chart linked from Sheets that is published as Docs' picture of it, and why."""
+
+    object_id: str
+    check: Check
+    template: str
+    """What the warning says, with `{}` first for the picture's name."""
+
+    values: tuple[Part, ...]
+    where: Location | None
+
+
 class Parser:
     def __init__(self, doc_json: JsonObject) -> None:
         self.json = doc_json
@@ -870,6 +885,9 @@ class Parser:
         self.segment: str | None = None
         """The footnote being read, or `None` while the body is."""
         self.inline_objects: JsonObject = doc_json.get("inlineObjects", {})
+        self.linked_charts: JsonObject = doc_json.get(LINKED_CHARTS, {})
+        self._undrawn: list[_Undrawn] = []
+        """The linked charts that keep Docs' picture, warned about once they are named."""
         self.lists: JsonObject = doc_json.get("lists", {})
         self.footnote_defs: JsonObject = doc_json.get("footnotes", {})
         self.doc = Document()
@@ -1220,7 +1238,7 @@ class Parser:
         # than committed, and everything but the download still works.
         uri = image_props.get("contentUri")
         crop = self._crop(object_id, image_props.get("cropProperties", {}), where)
-        return Image(
+        image = Image(
             object_id=object_id,
             filename=image_filename(object_id, crop_key=crop.key),
             alt=embedded.get("description") or embedded.get("title") or "",
@@ -1228,6 +1246,75 @@ class Parser:
             crop=crop,
             location=where,
         )
+        if chart_reference(embedded) is None:
+            return image
+        return self._linked_chart(image, embedded.get("description") or "", where)
+
+    def _linked_chart(self, image: Image, written: str, where: Location | None) -> Image:
+        """`image`, a chart linked from Sheets, drawn from what the fetch recorded of it,
+        or the picture Docs has of it, warning why, where it cannot be drawn.
+
+        `written` is the alt text the writer gave it in Docs: its `description` alone,
+        since Docs titles a linked chart "Chart", which says nothing of it.
+        Warned once the images are named, by the name the picture is published under.
+        """
+        saved = self.linked_charts.get(image.object_id)
+        if saved is None:
+            self._undrawn.append(
+                _Undrawn(
+                    image.object_id,
+                    Check.LINKED_CHART_UNSAVED,
+                    "the chart {} is linked from Sheets, but nothing was saved of it "
+                    "to draw it from, so the picture Docs has of it is published; "
+                    "build it online to read the chart",
+                    (),
+                    where,
+                )
+            )
+            return image
+        try:
+            chart = saved_chart(saved)
+        except ValueError as e:
+            # A record that is not the shape `read_chart` writes cannot be drawn from.
+            self._undrawn.append(
+                _Undrawn(
+                    image.object_id,
+                    Check.LINKED_CHART_UNREAD,
+                    "the chart {} could not be read from Sheets, "
+                    "so the picture Docs has of it is published: {}",
+                    (f"the record saved of it is damaged: {e}",),
+                    where,
+                )
+            )
+            return image
+        if chart["failed"]:
+            self._undrawn.append(
+                _Undrawn(
+                    image.object_id,
+                    Check.LINKED_CHART_UNREAD,
+                    "the chart {} could not be read from Sheets, "
+                    "so the picture Docs has of it is published: {}",
+                    (chart["failed"],),
+                    where,
+                )
+            )
+            return image
+        try:
+            plot = linked_plot(chart)
+        except Unplottable as e:
+            self._undrawn.append(
+                _Undrawn(
+                    image.object_id,
+                    Check.LINKED_CHART_NOT_DRAWN,
+                    f"the chart {{}} from Sheets cannot be drawn, "
+                    f"so the picture Docs has of it is published: {e.template}",
+                    e.values,
+                    where,
+                )
+            )
+            return image
+        # The writer's own alt text wins where Docs has it, as for any picture.
+        return replace(image, alt=written or plot.description, source_uri=None, plot=plot)
 
     # Where a Drive link keeps the file id, in either shape Docs produces.
     DRIVE_PATH = "/file/d/"
@@ -1734,10 +1821,11 @@ class Parser:
             self.doc.warn(
                 Check.CHART_KIND_UNKNOWN,
                 "the {} line under the table headed {} names no chart this draws, "
-                "so it is published as a table; write {} or {}",
+                "so it is published as a table; write {}, {}, or {}",
                 Shown(f"Chart: {note.value.strip()}"),
                 first,
                 Shown("Chart: bar"),
+                Shown("Chart: column"),
                 Shown("Chart: line"),
                 marks=[where],
             )
@@ -2264,6 +2352,19 @@ class Parser:
         # Last, because a name is only known to be unambiguous
         # once every image in the document has claimed one.
         self._name_images()
+        names = {image.object_id: image.filename for image in self.doc.images}
+        for undrawn in self._undrawn:
+            if undrawn.object_id not in names:
+                # Not published: a paragraph's second image is left out, and warned about as such.
+                continue
+            self.doc.warn(
+                undrawn.check,
+                undrawn.template,
+                Shown(names[undrawn.object_id]),
+                *undrawn.values,
+                marks=[undrawn.where],
+                about=undrawn.object_id,
+            )
         return self.doc
 
     def _name_images(self) -> None:

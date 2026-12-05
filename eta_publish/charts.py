@@ -1,12 +1,14 @@
 """A table drawn as a chart, where the line under it asks for one.
 
-`Chart: bar` or `Chart: line`, underlined as every label is, directly under a table.
+`Chart: bar`, `Chart: column`, or `Chart: line`, underlined as every label is,
+directly under a table.
 Its first column is what the values are for: a bar's label, or a line's x value.
 The header row names the series, one to a column;
 a second header row, with its first cell empty, names them instead,
 and what the row above it says across them is what the values are.
-Every other cell is a number, written with its unit if it has one, like `60%` or `2.36 s`,
-which is taken off to plot it and put back on the axis.
+Every other cell is a number, written with its unit if it has one,
+like `60%`, `2.36 s`, or `$1,500`,
+which is taken off to plot it and put back on the axis, its commas included.
 
 A table that cannot be drawn is published as the table it is, with a warning saying why.
 
@@ -18,15 +20,18 @@ and the ids `matplotlib` makes up are salted with a constant.
 """
 
 from base64 import b64encode
+from dataclasses import replace
 from hashlib import sha256
 from html import escape
 from importlib.metadata import version as distribution_version
 from io import BytesIO
+from itertools import takewhile
 from json import dumps
 from math import isfinite, nan
 from pathlib import Path
 from textwrap import fill
 from threading import Lock
+from unicodedata import category
 lazy from xml.etree import ElementTree
 
 lazy from fontTools import version as fonttools_version
@@ -91,6 +96,12 @@ FONT_SIZE = 11.0
 WEIGHT = 400
 """The weight a chart's text is set in: Yaldevi's regular, as the page's own text is."""
 
+TITLE_SIZE = 13.0
+"""How large a chart's own title is set, a little above its labels, as a heading is."""
+
+TITLE_WRAP = 60
+"""How many characters a chart's title runs to before it wraps, about the chart's width."""
+
 LABEL_WRAP = 28
 """How many characters a bar's label or an axis title runs to before it wraps."""
 
@@ -137,6 +148,10 @@ def _cell_text(cell: list[Block]) -> str:
     )
 
 
+SIGNS = "-−"
+"""A minus, as typed or as typeset."""
+
+
 def _float(text: str) -> float | None:
     """`text` as a number, if it is written as nothing but one.
 
@@ -154,9 +169,22 @@ def _float(text: str) -> float | None:
 
 
 def number(text: str) -> tuple[float, Unit] | None:
-    """A cell's number and the unit it is written with, as `60%` or `2.36 s`, if it is one."""
+    """A cell's number and the unit it is written with, as `60%`, `2.36 s`, or `$1,500`,
+    if it is one.
+
+    A currency is any symbol Unicode calls one, written before the number,
+    after a minus if there is one, as in `-$5`.
+    Commas between the thousands are read past, and kept in the unit,
+    so the axis writes its ticks with them too.
+    """
     written = text.strip()
-    if written.endswith("%"):
+    unsigned = written[1:] if written[:1] in SIGNS else written
+    currency = "".join(takewhile(lambda c: category(c) == "Sc", unsigned))
+    if currency:
+        rest = unsigned.removeprefix(currency)
+        body = written[: len(written) - len(unsigned)] + rest.lstrip()
+        unit = Unit(currency, spaced=rest != rest.lstrip(), before=True)
+    elif written.endswith("%"):
         body = written.removesuffix("%")
         unit = Unit("%", spaced=body != body.rstrip())
     else:
@@ -166,7 +194,7 @@ def number(text: str) -> tuple[float, Unit] | None:
         else:
             body, unit = written, Unit()
     value = _float(body)
-    return None if value is None else (value, unit)
+    return None if value is None else (value, replace(unit, grouped="," in body))
 
 
 def plotted(table: Table, kind: ChartKind) -> Plot:
@@ -202,6 +230,7 @@ def plotted(table: Table, kind: ChartKind) -> Plot:
             )
 
     units: set[Unit] = set()
+    grouped = False
     series: list[Series] = []
     for column in range(1, width):
         values: list[float | None] = []
@@ -220,7 +249,9 @@ def plotted(table: Table, kind: ChartKind) -> Plot:
                     Shown("2.36 s"),
                 )
             values.append(read[0])
-            units.add(read[1])
+            # `900` and `1,500` are in one unit; only one of them needed a comma.
+            units.add(replace(read[1], grouped=False))
+            grouped = grouped or read[1].grouped
         # The name nearest the values: the second header row's, if it has one.
         name = next((row[column] for row in reversed(header) if row[column]), "")
         if name or any(value is not None for value in values):
@@ -257,7 +288,7 @@ def plotted(table: Table, kind: ChartKind) -> Plot:
         series=tuple(series),
         category_title=next((row[0] for row in header if row[0]), ""),
         value_title=value_title,
-        unit=next(iter(units), Unit()),
+        unit=replace(next(iter(units), Unit()), grouped=grouped),
     )
 
 
@@ -271,9 +302,10 @@ def chart_svg(plot: Plot, *, offline: bool = False) -> bytes:
     the plot, `matplotlib` and `fontTools`, the font, how it is styled, and the code.
     So a build that has drawn it once never imports `matplotlib` for it again.
     """
-    style = [SERIES_COLORS, MARKERS, SURFACE, TEXT, MUTED, GRID, WIDTH, FONT_SIZE, WEIGHT]
+    colors = [SERIES_COLORS, MARKERS, SURFACE, TEXT, MUTED, GRID]
+    sizes = [WIDTH, FONT_SIZE, TITLE_SIZE, TITLE_WRAP, WEIGHT]
     versions = [distribution_version(name) for name in ("matplotlib", "fonttools")]
-    key = dumps([repr(plot), versions, YALDEVI.sha256, style, LABEL_WRAP, _chart_code()])
+    key = dumps([repr(plot), versions, YALDEVI.sha256, colors, sizes, LABEL_WRAP, _chart_code()])
     kept = cached_path(CHARTS_KIND, key, ".svg")
     data = read_cached(kept)
     if data is None:
@@ -285,7 +317,9 @@ def chart_svg(plot: Plot, *, offline: bool = False) -> bytes:
 
 def _chart_code() -> str:
     """A hash of the code that decides a chart's bytes."""
-    return code_hash(_drawn, _height, _bars, _lines, _ticks, _legend, _titled, _font_face, _wrapped)
+    return code_hash(
+        _drawn, _height, _bars, _columns, _lines, _ticks, _legend, _titled, _font_face, _wrapped
+    )
 
 
 def _titled(data: bytes, title: str, font: Path) -> bytes:
@@ -389,8 +423,12 @@ def _drawn(plot: Plot, font: Path) -> bytes:
             _registered.add(str(font))
         with rc_context(settings):
             drawing = Drawing(figsize=(WIDTH, _height(plot)), layout="constrained")
+            if plot.title:
+                drawing.suptitle(fill(plot.title, TITLE_WRAP), fontsize=TITLE_SIZE, color=TEXT)
             if plot.kind is ChartKind.BAR:
                 _bars(drawing, plot)
+            elif plot.kind is ChartKind.COLUMN:
+                _columns(drawing, plot)
             else:
                 _lines(drawing, plot)
             out = BytesIO()
@@ -400,7 +438,7 @@ def _drawn(plot: Plot, font: Path) -> bytes:
 
 def _height(plot: Plot) -> float:
     """How tall the chart is drawn, in inches: a bar chart by how many bars it has."""
-    if plot.kind is ChartKind.LINE:
+    if plot.kind is not ChartKind.BAR:
         return 4.0
     rows = len(plot.categories) * (0.35 + 0.25 * len(plot.series))
     return max(2.5, rows + 1.2)
@@ -442,6 +480,39 @@ def _bars(drawing: Drawing, plot: Plot) -> None:
         axes.set_xlabel(plot.value_title)
     if plot.category_title:
         axes.set_ylabel(plot.category_title)
+    _legend(axes, plot)
+
+
+def _columns(drawing: Drawing, plot: Plot) -> None:
+    """Upright bars, one group to a category, left to right in the table's order.
+
+    Not labeled with their values, as sideways bars are:
+    a value like `$1,400,000` is wider than a column, so the gridlines say what each is.
+    """
+    axes = drawing.add_subplot()
+    count = len(plot.series)
+    thickness = 0.8 / count
+    for index, series in enumerate(plot.series):
+        offset = (index - (count - 1) / 2) * thickness
+        positions = [column + offset for column in range(len(plot.categories))]
+        axes.bar(
+            positions,
+            [nan if value is None else value for value in series.values],
+            width=thickness * 0.9,
+            color=SERIES_COLORS[index],
+            label=series.name,
+        )
+    axes.set_xticks(range(len(plot.categories)), [_wrapped(c) for c in plot.categories])
+    axes.tick_params(axis="x", length=0)
+    axes.yaxis.set_major_formatter(_ticks(plot.unit))
+    axes.grid(axis="y")
+    axes.set_axisbelow(True)
+    if all(v is None or v >= 0 for series in plot.series for v in series.values):
+        axes.set_ylim(bottom=0)
+    if plot.value_title:
+        axes.set_ylabel(_wrapped(plot.value_title))
+    if plot.category_title:
+        axes.set_xlabel(plot.category_title)
     _legend(axes, plot)
 
 

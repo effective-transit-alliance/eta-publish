@@ -1,0 +1,592 @@
+"""A chart linked from Google Sheets, fetched with its values and drawn as a `Chart:` table is.
+
+One document with a chart of each kind of layout, and one of each kind that cannot be drawn,
+fetched against a fake Sheets, saved, and built offline from what was saved,
+as `eta-publish all` and then `eta-publish all --offline` would.
+Then the same document fetched again, as Drive says it is unedited,
+while Sheets has edited some charts and cannot answer for others.
+"""
+
+import json
+from itertools import takewhile
+from pathlib import Path
+from xml.etree import ElementTree
+
+import pytest
+from docs_json import build, drafted, field, image, para, warned
+from googleapiclient.errors import HttpError
+from httplib2 import Response
+
+from eta_publish.docs_json import JsonObject
+from eta_publish.fetch import RESPONSE_FORMAT, fetch
+
+SVG_NAMESPACE = "http://www.w3.org/2000/svg"
+
+COSTS = "costs-spreadsheet"
+LOCKED = "locked-spreadsheet"
+
+
+def grid(sheet: int, rows: tuple[int, int], columns: tuple[int, int]) -> JsonObject:
+    return {
+        "sheetId": sheet,
+        "startRowIndex": rows[0],
+        "endRowIndex": rows[1],
+        "startColumnIndex": columns[0],
+        "endColumnIndex": columns[1],
+    }
+
+
+def down(sheet: int, first_row: int, column: int) -> JsonObject:
+    """A column from `first_row` to the bottom of the sheet, which has no `endRowIndex`."""
+    return {
+        "sheetId": sheet,
+        "startRowIndex": first_row,
+        "startColumnIndex": column,
+        "endColumnIndex": column + 1,
+    }
+
+
+def basic(
+    kind: str,
+    domain: JsonObject,
+    *series: JsonObject,
+    headers: int | None = 1,
+    axes: dict[str, str] | None = None,
+    title: str = "",
+    stacked: str | None = None,
+    right_axis: bool = False,
+    hidden: str | None = None,
+) -> JsonObject:
+    """A chart's spec, as `spreadsheets.get` answers it."""
+    chart: JsonObject = {
+        "chartType": kind,
+        "axis": [{"position": p, "title": t} for p, t in (axes or {}).items()],
+        "domains": [{"domain": {"sourceRange": {"sources": [domain]}}}],
+        "series": [
+            {
+                "series": {"sourceRange": {"sources": [s]}},
+                **({"targetAxis": "RIGHT_AXIS"} if right_axis else {}),
+            }
+            for s in series
+        ],
+    }
+    if headers is not None:
+        chart["headerCount"] = headers
+    if stacked is not None:
+        chart["stackedType"] = stacked
+    spec: JsonObject = {"title": title, "basicChart": chart}
+    if hidden is not None:
+        spec["hiddenDimensionStrategy"] = hidden
+    return spec
+
+
+BOOK = {
+    "sheets": [
+        {
+            "properties": {"sheetId": 7, "title": "Sheet2"},
+            "charts": [
+                {
+                    # Series along rows, as the real one is.
+                    "chartId": 101,
+                    "spec": basic(
+                        "COLUMN",
+                        grid(7, (0, 1), (0, 4)),
+                        grid(7, (1, 2), (0, 4)),
+                        grid(7, (2, 3), (0, 4)),
+                        axes={"BOTTOM_AXIS": "Fuel Type", "LEFT_AXIS": "Median Cost per Bus"},
+                        title="Cost of 12 Meter Buses by Fuel Type",
+                    ),
+                },
+                {
+                    "chartId": 103,
+                    "spec": {
+                        "title": "Share by Mode",
+                        "pieChart": {"legendPosition": "RIGHT_LEGEND"},
+                    },
+                },
+                {
+                    "chartId": 104,
+                    "spec": basic(
+                        "COLUMN", grid(7, (5, 6), (0, 3)), grid(7, (6, 7), (0, 3)), title="Fares"
+                    ),
+                },
+                {
+                    "chartId": 105,
+                    "spec": basic(
+                        "LINE", grid(7, (9, 10), (0, 3)), grid(7, (10, 12), (0, 3)), title="Block"
+                    ),
+                },
+                {
+                    "chartId": 106,
+                    "spec": basic(
+                        "COLUMN",
+                        grid(7, (13, 14), (0, 3)),
+                        grid(7, (14, 15), (0, 3)),
+                        stacked="STACKED",
+                        title="Stacked",
+                    ),
+                },
+                {
+                    "chartId": 107,
+                    "spec": basic(
+                        "COLUMN",
+                        grid(7, (15, 16), (0, 3)),
+                        grid(7, (16, 17), (0, 3)),
+                        stacked="NOT_STACKED",
+                        right_axis=True,
+                        title="Right",
+                    ),
+                },
+                {
+                    # The series' row, the one after the domain's, is hidden in the sheet.
+                    "chartId": 108,
+                    "spec": basic(
+                        "COLUMN", grid(7, (17, 18), (0, 3)), grid(7, (18, 19), (0, 3)), title="Hid"
+                    ),
+                },
+                {
+                    # The same ranges, but the chart plots hidden rows too.
+                    "chartId": 111,
+                    "spec": basic(
+                        "COLUMN",
+                        grid(7, (17, 18), (0, 3)),
+                        grid(7, (18, 19), (0, 3)),
+                        hidden="SHOW_ALL",
+                        title="Shown",
+                    ),
+                },
+                {
+                    "chartId": 109,
+                    "spec": basic(
+                        "BAR",
+                        grid(7, (19, 20), (0, 3)),
+                        grid(7, (20, 21), (0, 3)),
+                        axes={"LEFT_AXIS": "Mode", "BOTTOM_AXIS": "Riders"},
+                        title="Riders by Mode",
+                    ),
+                },
+                {
+                    "chartId": 110,
+                    "spec": basic(
+                        "COLUMN",
+                        grid(7, (21, 22), (0, 3)),
+                        grid(7, (22, 23), (0, 3)),
+                        title="Mixed",
+                    ),
+                },
+            ],
+        },
+        {
+            # A title that has to be quoted in A1 notation, its quote doubled.
+            "properties": {"sheetId": 8, "title": "Riders' Log"},
+            "charts": [
+                {
+                    # Series down columns, with no `headerCount`, so the header is guessed.
+                    "chartId": 102,
+                    "spec": basic(
+                        "LINE",
+                        grid(8, (0, 4), (0, 1)),
+                        grid(8, (0, 4), (1, 2)),
+                        grid(8, (0, 4), (2, 3)),
+                        headers=None,
+                    ),
+                },
+                {
+                    # Columns that run to the bottom of the sheet, past the four rows they fill,
+                    # where a row, far below, is hidden.
+                    "chartId": 112,
+                    "spec": basic("LINE", down(8, 0, 0), down(8, 0, 1), title="Open"),
+                },
+                {
+                    # A row for the domain and a column for the series, both starting at `A30`;
+                    # the column has a hidden row and the row has none.
+                    "chartId": 113,
+                    "spec": basic(
+                        "COLUMN",
+                        grid(8, (29, 30), (0, 3)),
+                        grid(8, (29, 32), (0, 1)),
+                        title="Turned",
+                    ),
+                },
+            ],
+        },
+    ]
+}
+
+VALUES = {
+    "'Sheet2'!A1:D1": [["Cost/Meter", "BEB", "CNG", "Diesel"]],
+    "'Sheet2'!A2:D2": [["EU", "$802,293", "$457,044", "$352,615"]],
+    # Sheets leaves off the empty cell at the end of a row.
+    "'Sheet2'!A3:D3": [["NA", "$1,168,006", "$703,618"]],
+    "'Sheet2'!A6:C6": [["Year", "2024", "2025"]],
+    "'Sheet2'!A7:C7": [["Fare", "$2.90", "n/a"]],
+    "'Sheet2'!A14:C14": [["Year", "2024", "2025"]],
+    "'Sheet2'!A15:C15": [["Fare", "$2.90", "$3.10"]],
+    "'Sheet2'!A16:C16": [["Year", "2024", "2025"]],
+    "'Sheet2'!A17:C17": [["Fare", "$2.90", "$3.10"]],
+    "'Sheet2'!A18:C18": [["Year", "2024", "2025"]],
+    "'Sheet2'!A19:C19": [["Fare", "$2.90", "$3.10"]],
+    "'Sheet2'!A20:C20": [["Mode", "Bus", "Rail"]],
+    "'Sheet2'!A21:C21": [["Riders", "1,200", "3,400"]],
+    "'Sheet2'!A22:C22": [["Kind", "Share", "Growth"]],
+    "'Sheet2'!A23:C23": [["Fare", "$5", "7%"]],
+    "'Riders'' Log'!A1:A4": [["Year"], ["2022"], ["2023"], ["2025"]],
+    "'Riders'' Log'!B1:B4": [["Weekday"], ["1,200"], ["1,350"], ["1,500"]],
+    # And the empty rows at the end of a column.
+    "'Riders'' Log'!C1:C4": [["Weekend"], ["800"], ["950"]],
+    "'Riders'' Log'!A1:A": [["Year"], ["2022"], ["2023"], ["2025"]],
+    "'Riders'' Log'!B1:B": [["Weekday"], ["1,200"], ["1,350"], ["1,500"]],
+    "'Riders'' Log'!A30:C30": [["Year", "2024", "2025"]],
+    "'Riders'' Log'!A30:A32": [["Fare"], ["$3"], ["$4"]],
+}
+
+
+HIDDEN_ROWS = {("Sheet2", 18), ("Riders' Log", 30), ("Riders' Log", 50)}
+"""The rows of the sheets, from 0, that the user hid."""
+
+GRID_ROWS = 100
+"""How many rows the sheets have, where a range runs to the bottom."""
+
+
+def spreadsheet_charts(spreadsheet_id: str) -> object:
+    if spreadsheet_id == LOCKED:
+        raise HttpError(Response({"status": "403"}), b"", uri="https://sheets.example")
+    assert spreadsheet_id == COSTS
+    return BOOK
+
+
+def formatted_values(spreadsheet_id: str, ranges: list[str]) -> object:
+    assert spreadsheet_id == COSTS
+    return {"valueRanges": [{"range": r, "values": VALUES[r]} for r in ranges]}
+
+
+def column_index(letters: str) -> int:
+    index = 0
+    for letter in letters:
+        index = index * 26 + ord(letter) - ord("A") + 1
+    return index - 1
+
+
+def hidden_dimensions(spreadsheet_id: str, ranges: list[str]) -> object:
+    """Which rows and columns are hidden, as Sheets answers: a block per range, by sheet."""
+    assert spreadsheet_id == COSTS
+    ids = {"Sheet2": 7, "Riders' Log": 8}
+    answer: dict[int, list[JsonObject]] = {}
+    for where in ranges:
+        quoted, cells = where.rsplit("!", 1)
+        title = quoted[1:-1].replace("''", "'")
+        corners = []
+        for cell in cells.split(":"):
+            letters = "".join(takewhile(str.isalpha, cell))
+            digits = cell.removeprefix(letters)
+            # A range with no last row runs to the edge of the sheet, and Sheets answers to there.
+            corners.append((int(digits) - 1 if digits else GRID_ROWS - 1, column_index(letters)))
+        (first_row, first_column), (last_row, last_column) = corners
+        rows = [
+            {"hiddenByUser": True} if (title, row) in HIDDEN_ROWS else {}
+            for row in range(first_row, last_row + 1)
+        ]
+        columns: list[JsonObject] = [{} for _ in range(first_column, last_column + 1)]
+        block: JsonObject = {"rowMetadata": rows, "columnMetadata": columns}
+        # Sheets leaves off a start of 0.
+        if first_row:
+            block["startRow"] = first_row
+        if first_column:
+            block["startColumn"] = first_column
+        answer.setdefault(ids[title], []).append(block)
+    return {
+        "sheets": [
+            {"properties": {"sheetId": sheet}, "data": data} for sheet, data in answer.items()
+        ]
+    }
+
+
+LINKED = {
+    "io.cost": (COSTS, 101),
+    "io.riders": (COSTS, 102),
+    "io.pie": (COSTS, 103),
+    "io.fares": (COSTS, 104),
+    "io.block": (COSTS, 105),
+    "io.gone": (COSTS, 999),
+    "io.locked": (LOCKED, 1),
+    "io.old": (COSTS, 101),
+    "io.stacked": (COSTS, 106),
+    "io.right": (COSTS, 107),
+    "io.hid": (COSTS, 108),
+    "io.shown": (COSTS, 111),
+    "io.mode": (COSTS, 109),
+    "io.mixed": (COSTS, 110),
+    "io.open": (COSTS, 112),
+    "io.turned": (COSTS, 113),
+}
+
+ALT = {"io.riders": "Weekday and weekend riders by year"}
+"""What the writer described a picture as in Docs; the rest of the charts have no alt text."""
+
+
+def second_image() -> JsonObject:
+    """A paragraph of two pictures, the second a chart that cannot be drawn."""
+    return {
+        "paragraph": {
+            "paragraphStyle": {"namedStyleType": "NORMAL_TEXT"},
+            "elements": [
+                {"inlineObjectElement": {"inlineObjectId": "io.beside"}},
+                {"inlineObjectElement": {"inlineObjectId": "io.second"}},
+            ],
+        }
+    }
+
+
+def linked_document() -> JsonObject:
+    """A draft with a figure for each linked chart, each named, captioned, and credited."""
+    content: list[JsonObject] = []
+    for object_id in LINKED:
+        name = object_id.removeprefix("io.")
+        content += [
+            para(f"About {name}", "HEADING_2"),
+            field(f"Source: {name}.png"),
+            image(object_id),
+            para(f"What {name} shows."),
+            field("Credit: ETA"),
+        ]
+    content += [
+        para("About two", "HEADING_2"),
+        field("Source: two.png"),
+        second_image(),
+        para("What two shows."),
+        field("Credit: ETA"),
+    ]
+    objects = {object_id: ALT.get(object_id, "") for object_id in LINKED}
+    document = drafted(
+        content, objects={**objects, "io.beside": "A tram at a stop", "io.second": ""}
+    )
+    linked = {**LINKED, "io.second": (COSTS, 103)}
+    for object_id, (spreadsheet_id, chart_id) in linked.items():
+        embedded = document["inlineObjects"][object_id]["inlineObjectProperties"]
+        embedded["embeddedObject"]["linkedContentReference"] = {
+            "sheetsChartReference": {"spreadsheetId": spreadsheet_id, "chartId": chart_id}
+        }
+        # Docs titles every chart it links "Chart", which is not the writer's alt text.
+        embedded["embeddedObject"]["title"] = "Chart"
+    return document
+
+
+def texts(svg: Path) -> list[str]:
+    return [t.text or "" for t in ElementTree.parse(svg).iter(f"{{{SVG_NAMESPACE}}}text")]
+
+
+@pytest.mark.usefixtures("empty_build_cache")
+def test_linked_charts_are_fetched_saved_and_drawn_offline(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Each drawable chart is drawn from the sheet, its rows or its columns alike,
+    and each other keeps Docs' picture, with a warning saying why.
+
+    Built offline from the saved response alone, so the saved record is all a rebuild needs.
+    The pictures are recorded as flat as a chart, as Docs' PNGs of these are,
+    so the drawn ones are not then asked for an `SVG:` line, and the rest still are.
+
+    Then fetched again with Drive saying the document is unedited, and the sheet changed:
+    the charts are read again anyway, a chart Sheets answers for with a 404 is recorded unread,
+    and one it cannot answer for at all, a timeout, keeps what the last fetch saved.
+    """
+    document = linked_document()
+    document["format"] = RESPONSE_FORMAT
+
+    def whole_document(doc_id: str, suggestions: str = "rejected") -> JsonObject:
+        return {"tabs": []}
+
+    def one_tab(whole: JsonObject, wanted: str | None) -> JsonObject:
+        return document
+
+    def unasked(doc_id: str) -> str | None:
+        return "2026-01-01T00:00:00Z"
+
+    monkeypatch.setattr("eta_publish.fetch._ambient_credentials", lambda: object())
+    monkeypatch.setattr("eta_publish.fetch.fetch_document", whole_document)
+    monkeypatch.setattr("eta_publish.fetch.select_tab", one_tab)
+    monkeypatch.setattr("eta_publish.fetch.modified_time", unasked)
+    monkeypatch.setattr("eta_publish.fetch.spreadsheet_charts", spreadsheet_charts)
+    monkeypatch.setattr("eta_publish.fetch.formatted_values", formatted_values)
+    monkeypatch.setattr("eta_publish.fetch.hidden_dimensions", hidden_dimensions)
+    capsys.readouterr()
+    fetched = fetch("https://docs.google.com/document/d/abc/edit")
+    # A refusal is how the chart is, so it is recorded unread without a word about it.
+    assert "`io.locked`" not in capsys.readouterr().err
+    saved = tmp_path / "saved-doc.json"
+    saved.write_text(json.dumps(fetched))
+    # As a response saved before charts were read from Sheets has nothing of one.
+    del fetched["linkedCharts"]["io.old"]
+
+    images: dict[str, dict[str, object]] = {
+        object_id: {"file": f"{object_id.removeprefix('io.')}.png", "flatness": 0.99}
+        for object_id in LINKED
+    }
+    images["io.beside"] = {"file": "two.png"}
+    site, dest = build(tmp_path, fetched, images=images)
+
+    published = "so the picture Docs has of it is published"
+    refused = (
+        "access denied. Either the account you authorized cannot open this, "
+        "or an API is not enabled for the OAuth project.\nOk"
+    )
+
+    def no_svg(name: str) -> str:
+        return (
+            f"the image `{name}` is credited to ETA and looks like a chart, "
+            "but has no `SVG:` line; link the chart's SVG on one under it, "
+            "so the SVG publishes instead of the raster"
+        )
+
+    assert warned(site) == [
+        "2 images share one paragraph; only the first becomes a figure",
+        f"the chart `pie` from Sheets cannot be drawn, {published}: "
+        "it is a `pie` chart, and this draws only column, bar, and line charts",
+        f"the chart `fares` from Sheets cannot be drawn, {published}: "
+        "`n/a` in `'Sheet2'!A7:C7` is not a number",
+        f"the chart `block` could not be read from Sheets, {published}: "
+        "the range 'Sheet2'!A11:C12 the chart plots is neither one row nor one column",
+        f"the chart `gone` could not be read from Sheets, {published}: "
+        "the spreadsheet has no such chart any more",
+        f"the chart `locked` could not be read from Sheets, {published}: {refused}",
+        "the chart `old` is linked from Sheets, but nothing was saved of it to draw it from, "
+        f"{published}; build it online to read the chart",
+        f"the chart `stacked` from Sheets cannot be drawn, {published}: "
+        "it is stacked, and this draws only charts that are not",
+        f"the chart `right` from Sheets cannot be drawn, {published}: "
+        "it plots a series against its right axis, and this draws only one axis",
+        f"the chart `hid` from Sheets cannot be drawn, {published}: "
+        "it leaves out the hidden rows or columns of `'Sheet2'!A19:C19`, "
+        "which this does not know to do",
+        f"the chart `mixed` from Sheets cannot be drawn, {published}: "
+        "its numbers are written with different units, `$, %`, which one axis cannot show",
+        f"the chart `turned` from Sheets cannot be drawn, {published}: "
+        "it leaves out the hidden rows or columns of `'Riders'' Log'!A30:A32`, "
+        "which this does not know to do",
+        *[
+            no_svg(name)
+            for name in ("pie", "fares", "block", "gone", "locked", "old", "stacked", "right")
+            + ("hid", "mixed", "turned")
+        ],
+    ]
+    markdown = (dest / "report.md").read_text()
+    for drawn in ("cost", "riders", "shown", "mode", "open"):
+        assert f"](images/{drawn}.svg)" in markdown
+    kept_as_pictures = ("pie", "fares", "block", "gone", "locked", "old", "stacked", "right")
+    for kept in (*kept_as_pictures, "hid", "turned"):
+        assert f"](images/{kept}.png)" in markdown
+    # The writer's own alt text where Docs has it, and what is plotted where it has none,
+    # even though Docs titles every linked chart "Chart".
+    assert "![Weekday and weekend riders by year](images/riders.svg)" in markdown
+    assert (
+        "![Cost of 12 Meter Buses by Fuel Type: Column chart of Median Cost per Bus (EU and NA) "
+        "for each Fuel Type.](images/cost.svg)"
+    ) in markdown
+
+    cost = texts(dest / "images" / "cost.svg")
+    assert "Cost of 12 Meter Buses by Fuel Type" in cost
+    assert [t for t in cost if t and not t.startswith("$") and "Cost of" not in t] == [
+        "BEB",
+        "CNG",
+        "Diesel",
+        "Fuel Type",
+        "Median Cost per Bus",
+        "EU",
+        "NA",
+    ]
+    assert {"$0", "$1,000,000"} <= set(cost)
+
+    riders = texts(dest / "images" / "riders.svg")
+    # Placed by year, so 2024, which has no row, is labeled between 2023 and 2025;
+    # and the riders' commas are on the axis.
+    assert {"Weekday", "Weekend", "Year", "2023", "2024", "2025", "1,000"} <= set(riders)
+
+    # Bars lie flat: the categories are down the left axis, titled `Mode`, and the numbers across.
+    mode = texts(dest / "images" / "mode.svg")
+    assert {"Riders by Mode", "Mode", "Riders", "Bus", "Rail", "0", "3,000"} <= set(mode)
+    assert "![Riders by Mode: Bar chart of Riders for each Mode.](images/mode.svg)" in markdown
+
+    # Hidden rows do not matter to a chart that plots them.
+    assert {"Shown", "Fare", "2024", "2025"} <= set(texts(dest / "images" / "shown.svg"))
+
+    # Drive says it is unedited, and the fares were corrected in the sheet since.
+    def unedited(doc_id: str, suggestions: str = "rejected") -> JsonObject:
+        raise AssertionError("a document Drive says is unedited is not fetched again")
+
+    def edited_values(spreadsheet_id: str, ranges: list[str]) -> object:
+        if "'Sheet2'!A1:D1" in ranges:
+            raise HttpError(Response({"status": "404"}), b"", uri="https://sheets.example")
+        if "'Riders'' Log'!A1:A4" in ranges:
+            raise TimeoutError("timed out")
+        if "'Sheet2'!A18:C18" in ranges:
+            raise HttpError(Response({"status": "503"}), b"", uri="https://sheets.example")
+        if "'Sheet2'!A20:C20" in ranges:
+            # An answer that is not the one asked for will not be a better one next time.
+            nothing: list[JsonObject] = []
+            return {"valueRanges": nothing}
+        return formatted_values(spreadsheet_id, ranges)
+
+    monkeypatch.setattr("eta_publish.fetch.fetch_document", unedited)
+    monkeypatch.setattr("eta_publish.fetch.formatted_values", edited_values)
+
+    def flaky_charts(spreadsheet_id: str) -> object:
+        # The spreadsheet the account was refused is down, which may pass, unlike the refusal.
+        if spreadsheet_id == LOCKED:
+            raise HttpError(Response({"status": "503"}), b"", uri="https://sheets.example")
+        return spreadsheet_charts(spreadsheet_id)
+
+    monkeypatch.setattr("eta_publish.fetch.spreadsheet_charts", flaky_charts)
+    monkeypatch.setitem(VALUES, "'Sheet2'!A7:C7", [["Fare", "$2.90", "$3.20"]])
+    capsys.readouterr()
+    again = fetch("https://docs.google.com/document/d/abc/edit", cached=saved)
+    told = capsys.readouterr().err
+    assert (
+        "could not read the chart `io.riders` from Sheets, so keeping what the last build "
+        "read of it: timed out"
+    ) in told
+    assert "the chart `io.shown` from Sheets, so keeping what the last build read of it" in told
+    # A chart the last build could not read either is not said to have been read.
+    assert (
+        "could not read the chart `io.locked` from Sheets, and the last build could not "
+        "either, so it stays unread: the API returned 503"
+    ) in told
+    assert "`io.mode`" not in told
+
+    (tmp_path / "again").mkdir()
+    site, dest = build(tmp_path / "again", again, images=images)
+    unread = f"{published}: not found, or the account you authorized cannot open it."
+    assert warned(site) == [
+        "2 images share one paragraph; only the first becomes a figure",
+        f"the chart `cost` could not be read from Sheets, {unread}",
+        f"the chart `pie` from Sheets cannot be drawn, {published}: "
+        "it is a `pie` chart, and this draws only column, bar, and line charts",
+        f"the chart `block` could not be read from Sheets, {published}: "
+        "the range 'Sheet2'!A11:C12 the chart plots is neither one row nor one column",
+        f"the chart `gone` could not be read from Sheets, {published}: "
+        "the spreadsheet has no such chart any more",
+        f"the chart `locked` could not be read from Sheets, {published}: {refused}",
+        f"the chart `old` could not be read from Sheets, {unread}",
+        f"the chart `stacked` from Sheets cannot be drawn, {published}: "
+        "it is stacked, and this draws only charts that are not",
+        f"the chart `right` from Sheets cannot be drawn, {published}: "
+        "it plots a series against its right axis, and this draws only one axis",
+        f"the chart `hid` from Sheets cannot be drawn, {published}: "
+        "it leaves out the hidden rows or columns of `'Sheet2'!A19:C19`, "
+        "which this does not know to do",
+        f"the chart `mode` could not be read from Sheets, {published}: "
+        "asked for 2 ranges of values and was given 0",
+        f"the chart `mixed` from Sheets cannot be drawn, {published}: "
+        "its numbers are written with different units, `$, %`, which one axis cannot show",
+        f"the chart `turned` from Sheets cannot be drawn, {published}: "
+        "it leaves out the hidden rows or columns of `'Riders'' Log'!A30:A32`, "
+        "which this does not know to do",
+        *[
+            no_svg(name)
+            for name in ("cost", "pie", "block", "gone", "locked", "old", "stacked", "right")
+            + ("hid", "mode", "mixed", "turned")
+        ],
+    ]
+    # The sheet's edit reached a chart it was read for, though the document was reused.
+    assert "](images/fares.svg)" in (dest / "report.md").read_text()
+    # And the one that could not be read is the chart the last fetch saved, drawn as before.
+    assert texts(dest / "images" / "riders.svg") == riders

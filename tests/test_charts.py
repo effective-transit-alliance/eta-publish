@@ -149,7 +149,10 @@ def test_a_second_header_row_names_the_series_under_the_header_spanning_them() -
     [
         ("60%", (60.0, Unit("%"))),
         ("2.36 s", (2.36, Unit("s", spaced=True))),
-        ("1,250", (1250.0, Unit())),
+        ("1,250", (1250.0, Unit(grouped=True))),
+        ("$1,500,000", (1500000.0, Unit("$", before=True, grouped=True))),
+        ("-$5", (-5.0, Unit("$", before=True))),
+        ("€ 12.50", (12.5, Unit("€", spaced=True, before=True))),
         ("-0.5", (-0.5, Unit())),
         ("12 %", (12.0, Unit("%", spaced=True))),
         ("about 5", None),
@@ -168,6 +171,20 @@ def test_a_unit_is_written_back_on_the_axis() -> None:
     assert Unit("%").written(60) == "60%"
     assert Unit("s", spaced=True).written(2.5) == "2.5 s"
     assert Unit().written(3) == "3"
+
+
+@pytest.mark.usefixtures("empty_build_cache")
+def test_a_chart_of_dollars_is_labeled_in_dollars() -> None:
+    """Read past the `$` and the commas, and written back with both,
+    the commas on `$900` too, since it is in the same unit as `$1,500,000`:
+    not `1.5e+06`, nor `900` beside `$1,500,000`."""
+    costs = table(["Bus", "Cost"], ["Diesel", "$900"], ["Battery", "$1,500,000"])
+    plot = only_chart(charted(costs, field("Chart: bar"))).plot
+    assert plot.series[0].values == (900.0, 1500000.0)
+    texts = ElementTree.fromstring(chart_svg(plot)).iter(f"{{{SVG_NAMESPACE}}}text")
+    written = [text.text or "" for text in texts]
+    assert {"$900", "$1,500,000", "$0", "$1,000,000"} <= set(written)
+    assert not [text for text in written if "e+" in text]
 
 
 def test_a_table_with_no_chart_line_is_the_table_it_was() -> None:
@@ -192,7 +209,7 @@ def test_a_chart_kind_this_does_not_draw_is_warned_about_and_left_a_table() -> N
     assert warning == (
         "the `Chart: pie` line under the table headed "
         "`Passenger Action | Seconds per Passenger per Channel` names no chart this draws, "
-        "so it is published as a table; write `Chart: bar` or `Chart: line`"
+        "so it is published as a table; write `Chart: bar`, `Chart: column`, or `Chart: line`"
     )
 
 
@@ -287,6 +304,24 @@ def test_a_line_chart_labels_the_x_values_between_its_rows_evenly() -> None:
     for text in texts:
         rows.setdefault(text.get("y"), []).append(text.text)
     assert ["2", "3", "4", "5", "6", "7", "8"] in rows.values()
+
+
+@pytest.mark.usefixtures("empty_build_cache")
+def test_a_column_chart_stands_its_categories_along_the_bottom() -> None:
+    """Upright, unlike a bar chart: its categories in one row, left to right."""
+    costs = table(
+        ["Fuel Type", "Europe", "North America"],
+        ["BEB", "$1,000,000", "$1,400,000"],
+        ["CNG", "$500,000", "$900,000"],
+        ["Diesel", "$400,000", ""],
+    )
+    plot = only_chart(charted(costs, field("Chart: column"))).plot
+    assert plot.kind is ChartKind.COLUMN
+    texts = list(ElementTree.fromstring(chart_svg(plot)).iter(f"{{{SVG_NAMESPACE}}}text"))
+    rows: dict[str | None, list[str | None]] = {}
+    for text in texts:
+        rows.setdefault(text.get("y"), []).append(text.text)
+    assert ["BEB", "CNG", "Diesel"] in rows.values()
 
 
 @pytest.mark.usefixtures("empty_build_cache")

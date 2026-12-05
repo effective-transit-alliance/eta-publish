@@ -27,7 +27,7 @@ import os
 import re
 from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
-from functools import cache
+from functools import cache, partial
 from pathlib import Path
 from threading import Lock
 from typing import TypedDict
@@ -36,16 +36,25 @@ lazy import subprocess
 
 lazy import google.auth
 lazy from google.auth.credentials import Credentials
-lazy from google.auth.exceptions import DefaultCredentialsError, RefreshError
+lazy from google.auth.exceptions import DefaultCredentialsError, RefreshError, TransportError
 lazy from google.auth.transport.requests import AuthorizedSession, Request
 lazy from google.oauth2.credentials import Credentials as UserCredentials
 lazy from google_auth_oauthlib.flow import InstalledAppFlow
 lazy from googleapiclient.discovery import build
 lazy from googleapiclient.errors import HttpError
+lazy from httplib2 import HttpLib2Error
 
 from . import console
 from .docs_json import JsonObject
 from .json_values import json_str
+from .linked_charts import (
+    LINKED_CHARTS,
+    LinkedChart,
+    chart_reference,
+    failed,
+    read_chart,
+    saved_chart,
+)
 from .nodes import Shown
 
 SCOPES = [
@@ -53,6 +62,7 @@ SCOPES = [
     # Charts are linked as Drive files rather than embedded, since Docs cannot
     # place an SVG. Downloading one needs Drive read access, and Drive offers
     # nothing narrower for a file this application did not create.
+    # It covers reading a spreadsheet too, which a chart linked from Sheets is drawn from.
     "https://www.googleapis.com/auth/drive.readonly",
 ]
 
@@ -197,7 +207,7 @@ fails the moment `select_tab` writes a key this does not list,
 and updating this is what invalidates the responses saved in the old shape.
 
 Not the keys added afterwards. `modifiedTime`, `suggestions`, `openComments`,
-and `openSuggestions` are written by `fetch` and some of them only sometimes,
+`openSuggestions`, and `linkedCharts` are written by `fetch` and some of them only sometimes,
 so a `--no-comments` run would otherwise look like a different shape.
 """
 
@@ -655,6 +665,12 @@ def fetch(
             current = modified_time(doc_id)
             if bool(current):
                 document["modifiedTime"] = current
+        # Asked whether or not the document was edited: editing the sheet does not edit it.
+        charts = linked_charts(document, saved_charts(cached) if cached is not None else {})
+        if charts:
+            document[LINKED_CHARTS] = charts
+        else:
+            document.pop(LINKED_CHARTS, None)
         # Recorded into the response rather than warned about here, so a build from
         # a saved response writes the same page as the build that fetched it.
         # Only what could actually be read: a key left out is one the last answer
@@ -684,6 +700,152 @@ def fetch(
             if open_threads is not None:
                 document["openComments"] = open_threads
     return document
+
+
+def saved_charts(cached: Path) -> JsonObject:
+    """The records of linked charts the last build saved in `cached`, by the inline object's id.
+
+    Empty where there is no saved response, or it is unreadable or has none.
+    """
+    try:
+        saved = json.loads(cached.read_text())
+    except OSError, ValueError:
+        return {}
+    records = saved.get(LINKED_CHARTS) if isinstance(saved, dict) else None
+    return records if isinstance(records, dict) else {}
+
+
+def linked_charts(document: JsonObject, previous: JsonObject) -> dict[str, LinkedChart]:
+    """What Sheets says of each chart the document links from it, by the inline object's id.
+
+    A chart that cannot be read is recorded as such, saying why,
+    rather than failing the fetch: the document still has its picture of it.
+    Only a failure that may pass keeps the record the last build saved, `previous`:
+    a timeout, a server error, or a connection that dropped.
+    Anything else, the spreadsheet or chart gone, the account refused, or an answer
+    that is not shaped as Sheets shapes them, is how the chart is, and is recorded unread.
+    A failure that may pass must not write "could not be read" over a good record,
+    which would swap a drawn chart for Docs' picture of it until the next build that could read it.
+    """
+    wanted: dict[str, list[tuple[str, int]]] = {}
+    for object_id, inline in sorted(document.get("inlineObjects", {}).items()):
+        embedded = inline.get("inlineObjectProperties", {}).get("embeddedObject", {})
+        reference = chart_reference(embedded)
+        if reference is not None:
+            wanted.setdefault(reference[0], []).append((object_id, reference[1]))
+    charts: dict[str, LinkedChart] = {}
+    for spreadsheet_id, linked in wanted.items():
+        try:
+            book = spreadsheet_charts(spreadsheet_id)
+        except Exception as e:
+            # Broad on purpose, as `modified_time`'s is: every way of not reading it
+            # is the same answer, a chart drawn from nothing, which keeps its picture.
+            for object_id, chart_id in linked:
+                charts[object_id] = _unread(e, spreadsheet_id, chart_id, object_id, previous)
+            continue
+        values = partial(formatted_values, spreadsheet_id)
+        hidden = partial(hidden_dimensions, spreadsheet_id)
+        for object_id, chart_id in linked:
+            try:
+                charts[object_id] = read_chart(spreadsheet_id, chart_id, book, values, hidden)
+            except Exception as e:
+                charts[object_id] = _unread(e, spreadsheet_id, chart_id, object_id, previous)
+    return charts
+
+
+def _unread(
+    error: Exception, spreadsheet_id: str, chart_id: int, object_id: str, previous: JsonObject
+) -> LinkedChart:
+    """The record of a chart that could not be read, for the reason `error`.
+
+    The last build's record of it where the failure is one that may pass, and there is one.
+    """
+    if _may_pass(error) and object_id in previous:
+        try:
+            kept = saved_chart(previous[object_id])
+        except ValueError:
+            kept = None
+        if kept is not None and (kept["spreadsheetId"], kept["chartId"]) == (
+            spreadsheet_id,
+            chart_id,
+        ):
+            if kept["failed"]:
+                told = console.note(
+                    "could not read the chart {} from Sheets, and the last build could not "
+                    "either, so it stays unread: {}",
+                    Shown(object_id),
+                    _explain(error),
+                )
+            else:
+                told = console.note(
+                    "could not read the chart {} from Sheets, so keeping what the last build "
+                    "read of it: {}",
+                    Shown(object_id),
+                    _explain(error),
+                )
+            console.write(told)
+            return kept
+    return failed(spreadsheet_id, chart_id, _explain(error))
+
+
+def _may_pass(error: Exception) -> bool:
+    """Whether `error` is a failure that may pass on its own, so a later build may read the chart.
+
+    A timeout, a dropped connection, a rate limit, or a server error is.
+    Anything else is not, and is how the chart is: a refusal, a missing sheet,
+    or an answer from Sheets that is not shaped as it shapes them, a `ValueError`.
+    """
+    if isinstance(error, HttpError):
+        status = int(error.status_code)
+        return status in TRANSIENT_STATUSES or status >= 500
+    return isinstance(error, OSError | HttpLib2Error | TransportError)
+
+
+TRANSIENT_STATUSES = frozenset({408, 429})
+"""The answers from Sheets other than a server error that a later request may not get."""
+
+
+def spreadsheet_charts(spreadsheet_id: str) -> object:
+    """Every sheet's title and id and every chart's spec, as `spreadsheets.get` answers.
+
+    With `drive.readonly`, which covers reading a spreadsheet, so no new consent.
+    """
+    service = build("sheets", "v4", credentials=_credentials())
+    spreadsheets = service.spreadsheets()  # pyrefly: ignore[missing-attribute]
+    fields = "sheets(properties(sheetId,title),charts(chartId,spec))"
+    return spreadsheets.get(spreadsheetId=spreadsheet_id, fields=fields).execute()
+
+
+def formatted_values(spreadsheet_id: str, ranges: list[str]) -> object:
+    """What each cell of `ranges` shows, as the sheet formats it, as `values.batchGet` answers.
+
+    Formatted, so a currency and its commas reach the chart's axis as the sheet writes them.
+    `batchGet` rather than `spreadsheets.get` with its grid data,
+    which would carry every cell's formatting as well, for the values alone.
+    """
+    service = build("sheets", "v4", credentials=_credentials())
+    spreadsheets = service.spreadsheets()  # pyrefly: ignore[missing-attribute]
+    request = spreadsheets.values().batchGet(
+        spreadsheetId=spreadsheet_id,
+        ranges=ranges,
+        valueRenderOption="FORMATTED_VALUE",
+        majorDimension="ROWS",
+    )
+    return request.execute()
+
+
+def hidden_dimensions(spreadsheet_id: str, ranges: list[str]) -> object:
+    """Which rows and columns of each of `ranges` are hidden, as `spreadsheets.get` answers.
+
+    The field mask asks for nothing but that, so no cell comes back with it.
+    """
+    service = build("sheets", "v4", credentials=_credentials())
+    spreadsheets = service.spreadsheets()  # pyrefly: ignore[missing-attribute]
+    fields = (
+        "sheets(properties(sheetId),data(startRow,startColumn,"
+        "rowMetadata(hiddenByUser,hiddenByFilter),columnMetadata(hiddenByUser,hiddenByFilter)))"
+    )
+    return spreadsheets.get(spreadsheetId=spreadsheet_id, ranges=ranges, fields=fields).execute()
 
 
 def download_drive_file(file_id: str) -> bytes:

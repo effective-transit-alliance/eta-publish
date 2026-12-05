@@ -3329,6 +3329,22 @@
             "objectId": "kix.a8pybogzdcax"
         }
     },
+    "linkedCharts": {
+        "kix.6iv6rxu0joqi": {
+            "axes": {},
+            "chartId": 1785471308,
+            "chartType": "COMBO",
+            "domains": [],
+            "failed": "",
+            "headerCount": null,
+            "hidden": [],
+            "rightAxis": false,
+            "series": [],
+            "spreadsheetId": "1IkyhOlTbbe0gCmGfinfuEwzyP9auDtfzjJuL15LlGEs",
+            "stackedType": "",
+            "title": "Worldwide Monthly Pass Ratios"
+        }
+    },
     "lists": {
         "kix.16aglsw21ike": {
             "listProperties": {

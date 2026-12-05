@@ -311,7 +311,8 @@ So a flat graphic credited to ETA, like a sign, is warned about too, and should 
 
 
 def check_charts(doc: Document) -> None:
-    """Warn about ETA's chart that publishes as a raster, with no `SVG:` line by it.
+    """Warn about ETA's chart that publishes as a raster, with no `SVG:` line by it,
+    and not drawn from the sheet it is linked from.
 
     ETA draws its charts as SVGs, which stay sharp at any size, carry their own description,
     and get the logo and a dark mode drawn into them,
@@ -324,7 +325,8 @@ def check_charts(doc: Document) -> None:
     for figure in doc.figures:
         image = figure.image
         flatness = doc.image_flatness.get(image.object_id)
-        if image.vector is not None or flatness is None or flatness < CHART_FLATNESS:
+        drawn = image.vector is not None or image.plot is not None
+        if drawn or flatness is None or flatness < CHART_FLATNESS:
             continue
         if figure.credit:
             if not credited_to_eta(doc, image):
