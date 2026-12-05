@@ -3427,6 +3427,23 @@
             "failed": "",
             "headerCount": null,
             "hidden": [],
+            "labels": [
+                {
+                    "bold": true,
+                    "placement": "OUTSIDE_END",
+                    "type": "DATA"
+                },
+                {
+                    "bold": false,
+                    "placement": "",
+                    "type": "NONE"
+                },
+                {
+                    "bold": false,
+                    "placement": "",
+                    "type": "NONE"
+                }
+            ],
             "names": ["Pass Ratio", "Average", ""],
             "rightAxis": false,
             "series": [

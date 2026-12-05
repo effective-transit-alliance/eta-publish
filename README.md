@@ -599,6 +599,8 @@ so adding a field to a future publication is safe.
   and so are combinations of columns and lines, each series drawn as the chart says, in one plot.
   A bar or point the chart sets apart in a color of its own is drawn in that color,
   and rows at the end that are empty in every range are left out.
+  A series the chart turns value labels on for has each value written above its column or beside its point, in the color of its mark,
+  and a chart that places them inside its columns, or labels them with other text, keeps the PNG with a warning.
   Labels along the bottom that would run into each other are slanted at 45°, reading up to the right,
   or, where that still has them run together, turned upright,
   and where neither keeps them apart, slanted and set smaller until they are, down to 6 points;

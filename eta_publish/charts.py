@@ -45,7 +45,7 @@ lazy from matplotlib.axes import Axes
 lazy from matplotlib.container import BarContainer
 lazy from matplotlib.figure import Figure as Drawing
 lazy from matplotlib.path import Path as Outline
-lazy from matplotlib.text import Text
+lazy from matplotlib.text import Annotation, Text
 lazy from matplotlib.textpath import TextPath
 lazy from matplotlib.ticker import FuncFormatter, MaxNLocator
 lazy from matplotlib.transforms import ScaledTranslation, Transform
@@ -55,6 +55,7 @@ from .build_cache import CacheKind, cache_bytes, cached_path, code_hash, read_ca
 from .nodes import (
     Block,
     ChartKind,
+    Labels,
     Paragraph,
     Part,
     Plot,
@@ -514,7 +515,8 @@ def _columns(drawing: Drawing, plot: Plot) -> None:
     and a line across them for each series a linked chart draws as one.
 
     Not labeled with their values, as sideways bars are:
-    a value like `$1,400,000` is wider than a column, so the gridlines say what each is.
+    a value like `$1,400,000` is wider than a column, so the gridlines say what each is,
+    but for a series a linked chart sets to write them, above each column.
     """
     axes = drawing.add_subplot()
     count = max(1, sum(series.mark is None for series in plot.series))
@@ -525,7 +527,7 @@ def _columns(drawing: Drawing, plot: Plot) -> None:
         if series.mark is ChartKind.LINE:
             # Without markers: the columns mark each category already,
             # and a marker on each of many reads as a dashed line rather than a line.
-            _line(axes, columns, series, index, markers=False)
+            _line(axes, columns, series, index, plot.unit, markers=False)
             continue
         offset = (group - (count - 1) / 2) * thickness
         group += 1
@@ -537,11 +539,15 @@ def _columns(drawing: Drawing, plot: Plot) -> None:
             label=series.name,
         )
         _set_apart(bars, series)
+        if series.labels is not None:
+            _label_columns(axes, bars, plot, series, index)
     axes.set_xticks(columns, [_wrapped(c) for c in plot.categories])
     axes.tick_params(axis="x", length=0)
     axes.yaxis.set_major_formatter(_ticks(plot.unit))
     axes.grid(axis="y")
     axes.set_axisbelow(True)
+    _leave_room_for_labels(axes, plot)
+    _fit_values(drawing, axes)
     if all(v is None or v >= 0 for series in plot.series for v in series.values):
         axes.set_ylim(bottom=0)
     if plot.value_title:
@@ -558,7 +564,7 @@ def _lines(drawing: Drawing, plot: Plot) -> None:
     axes = drawing.add_subplot()
     xs = plot.xs if plot.xs is not None else tuple(range(len(plot.categories)))
     for index, series in enumerate(plot.series):
-        _line(axes, xs, series, index)
+        _line(axes, xs, series, index, plot.unit)
     if plot.xs is None:
         axes.set_xticks(xs, list(plot.categories))
     else:
@@ -574,6 +580,8 @@ def _lines(drawing: Drawing, plot: Plot) -> None:
     axes.yaxis.set_major_formatter(_ticks(plot.unit))
     axes.grid(axis="y")
     axes.set_axisbelow(True)
+    _leave_room_for_labels(axes, plot)
+    _fit_values(drawing, axes)
     if all(v is None or v >= 0 for series in plot.series for v in series.values):
         axes.set_ylim(bottom=0)
     if plot.value_title:
@@ -586,10 +594,11 @@ def _lines(drawing: Drawing, plot: Plot) -> None:
 
 
 def _line(
-    axes: Axes, xs: Sequence[float], series: Series, index: int, *, markers: bool = True
+    axes: Axes, xs: Sequence[float], series: Series, index: int, unit: Unit, *, markers: bool = True
 ) -> None:
     """`series` as a line through `xs`, with a marker on each value where `markers` says,
-    and on a value the chart sets apart, in its color, where it sets one apart."""
+    and on a value the chart sets apart, in its color, where it sets one apart,
+    and each value written beside its point where the series' `labels` say."""
     values = [nan if value is None else value for value in series.values]
     axes.plot(
         xs,
@@ -614,6 +623,8 @@ def _line(
                 markeredgecolor=SURFACE,
                 markeredgewidth=1.5,
             )
+    if series.labels is not None:
+        _label_points(axes, xs, series, index, series.labels, unit)
 
 
 def _set_apart(bars: BarContainer, series: Series) -> None:
@@ -623,9 +634,102 @@ def _set_apart(bars: BarContainer, series: Series) -> None:
             bars.patches[at].set_facecolor(color)
 
 
+VALUE_LABEL_PLACEMENTS = {
+    ChartKind.COLUMN: ("", "OUTSIDE_END"),
+    ChartKind.BAR: ("", "OUTSIDE_END"),
+    ChartKind.LINE: ("", "OUTSIDE_END", "ABOVE", "BELOW", "LEFT", "RIGHT", "CENTER"),
+}
+"""Where a linked chart's series of each kind may set its value labels, as Sheets names them,
+for the ones this draws: a column's only above it, since inside it would need a color
+that reads on the column's own, and a sideways bar's already written beside it."""
+
+LABEL_ROOM = 0.12
+"""How much of a plot's height is left above its tallest mark, for a label above it."""
+
+LABEL_PADDING = 3.0
+"""How far, in points, a value's label stands from its mark."""
+
+LINE_LABEL_OFFSETS = {
+    "": (0.0, 6.0, "center", "bottom"),
+    "OUTSIDE_END": (0.0, 6.0, "center", "bottom"),
+    "ABOVE": (0.0, 6.0, "center", "bottom"),
+    "BELOW": (0.0, -6.0, "center", "top"),
+    "LEFT": (-8.0, 0.0, "right", "center"),
+    "RIGHT": (8.0, 0.0, "left", "center"),
+    "CENTER": (0.0, 0.0, "center", "center"),
+}
+"""Where each of a line's label placements puts it from its point:
+across and up in points, then its horizontal and vertical alignment."""
+
+
+def _leave_room_for_labels(axes: Axes, plot: Plot) -> None:
+    """Room above the tallest mark, where any series writes its values above its marks."""
+    if any(series.labels is not None for series in plot.series):
+        axes.margins(y=LABEL_ROOM)
+
+
 MIN_LABEL_SIZE = 6.0
 """The smallest a value's label, or a label along the bottom, is set, in points,
 to keep from running into the next."""
+
+
+def _fit_values(drawing: Drawing, axes: Axes) -> None:
+    """The values written beside the marks, all set smaller, by half a point at a time,
+    until none runs into the next, as far as `MIN_LABEL_SIZE` allows:
+    a chart of many columns, each labeled, has them no wider than their columns."""
+    written = sorted(
+        (text for text in axes.texts if isinstance(text, Annotation) and text.get_text()),
+        key=_across,
+    )
+    if not written:
+        return
+    size = FONT_SIZE
+    while size > MIN_LABEL_SIZE and _crowded(drawing, written):
+        size -= 0.5
+        for text in written:
+            text.set_fontsize(size)
+
+
+def _across(text: Annotation) -> float:
+    """Where along the axis the value `text` is written for is."""
+    return float(text.xy[0])
+
+
+def _label_columns(axes: Axes, bars: BarContainer, plot: Plot, series: Series, index: int) -> None:
+    """Each of `bars` with its value written at its end, bold where `series` says,
+    in the color of its bar, so the value is read with the bar it belongs to."""
+    colors = dict(series.colors)
+    labels = axes.bar_label(
+        bars,
+        labels=["" if value is None else plot.unit.written(value) for value in series.values],
+        padding=LABEL_PADDING,
+        fontweight="bold" if series.labels is not None and series.labels.bold else "normal",
+    )
+    for at, label in enumerate(labels):
+        label.set_color(colors.get(at, SERIES_COLORS[index]))
+
+
+def _label_points(
+    axes: Axes, xs: Sequence[float], series: Series, index: int, labels: Labels, unit: Unit
+) -> None:
+    """Each value of `series` written beside its point on the line, as `labels` place it,
+    in the color of the point."""
+    colors = dict(series.colors)
+    across, up, horizontal, vertical = LINE_LABEL_OFFSETS[labels.placement]
+    for at, value in enumerate(series.values):
+        if value is None:
+            continue
+        axes.annotate(
+            unit.written(value),
+            (xs[at], value),
+            xytext=(across, up),
+            textcoords="offset points",
+            ha=horizontal,
+            va=vertical,
+            color=colors.get(at, SERIES_COLORS[index]),
+            fontweight="bold" if labels.bold else "normal",
+        )
+
 
 LABEL_GAP = 2.0
 """How far apart, in pixels, two labels along the bottom must be not to run into each other."""
