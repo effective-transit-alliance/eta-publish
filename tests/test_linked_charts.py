@@ -84,7 +84,7 @@ def basic(
     return spec
 
 
-def combo(*types: str, column: int = 5, title: str) -> JsonObject:
+def combo(*types: str, column: int = 5, title: str, placement: str = "OUTSIDE_END") -> JsonObject:
     """A combination chart's spec, with no domain, a series of each of `types`
     down the column `column` and those after it, the first setting two columns apart."""
     series: list[JsonObject] = [
@@ -92,6 +92,14 @@ def combo(*types: str, column: int = 5, title: str) -> JsonObject:
         for at, kind in enumerate(types, start=column)
     ]
     empty: JsonObject = {}
+    # The columns write their values in bold, above each; the line, as Sheets says, none.
+    series[0]["dataLabel"] = {
+        "type": "DATA",
+        "textFormat": {"fontFamily": "Roboto", "bold": True},
+        "placement": placement,
+    }
+    for each in series[1:]:
+        each["dataLabel"] = {"type": "NONE"}
     series[0]["styleOverrides"] = [
         {"index": 1, "colorStyle": {"rgbColor": {"red": 0.6}}},
         # With the deprecated `color` Sheets also writes, empty where the theme sets the color.
@@ -201,6 +209,10 @@ BOOK = {
                 {"chartId": 114, "spec": combo("COLUMN", "LINE", title="Monthly Passes")},
                 {"chartId": 115, "spec": combo("COLUMN", "AREA", title="Area")},
                 {"chartId": 116, "spec": combo("COLUMN", column=7, title="Unlabeled")},
+                {
+                    "chartId": 117,
+                    "spec": combo("COLUMN", "LINE", title="Centered", placement="CENTER"),
+                },
             ],
         },
         {
@@ -464,6 +476,7 @@ LINKED = {
     "io.turned": (COSTS, 113),
     "io.combo": (COSTS, 114),
     "io.area": (COSTS, 115),
+    "io.centered": (COSTS, 117),
     "io.unlabeled": (COSTS, 116),
 }
 
@@ -595,6 +608,12 @@ def test_linked_charts_are_fetched_saved_and_drawn_offline(
         "is drawn as `area`, and this draws a combination chart's series only as columns or lines"
     )
 
+    centered = (
+        f"the chart `centered` from Sheets cannot be drawn, {published}: its series "
+        "`'Sheet2'!F1:F8` places its value labels `center`, "
+        "which this does not draw for a `column` chart's series"
+    )
+
     def unlabeled(why: str) -> str:
         return (
             f"the chart `unlabeled` from Sheets cannot be drawn, {published}: "
@@ -641,18 +660,19 @@ def test_linked_charts_are_fetched_saved_and_drawn_offline(
         "it leaves out the hidden rows or columns of `'Riders'' Log'!A30:A32`, "
         "which this does not know to do",
         area,
+        centered,
         unlabeled("has no chart that plots the ranges this one does"),
         *[
             no_svg(name)
             for name in ("pie", "fares", "block", "gone", "locked", "old", "stacked", "right")
-            + ("hid", "mixed", "turned", "area", "unlabeled")
+            + ("hid", "mixed", "turned", "area", "centered", "unlabeled")
         ],
     ]
     markdown = (dest / "report.md").read_text()
     for drawn in ("cost", "riders", "shown", "mode", "open"):
         assert f"](images/{drawn}.svg)" in markdown
     kept_as_pictures = ("pie", "fares", "block", "gone", "locked", "old", "stacked", "right")
-    for kept in (*kept_as_pictures, "hid", "turned", "area", "unlabeled"):
+    for kept in (*kept_as_pictures, "hid", "turned", "area", "centered", "unlabeled"):
         assert f"](images/{kept}.png)" in markdown
     # The writer's own alt text where Docs has it, and what is plotted where it has none,
     # even though Docs titles every linked chart "Chart".
@@ -710,6 +730,25 @@ def test_linked_charts_are_fetched_saved_and_drawn_offline(
     drawn = combo_svg.read_text()
     assert "fill: #990000" in drawn
     assert "fill: #ff0000" in drawn
+    # Each column's value written above it in bold, in the color of its bar: the two set apart
+    # in theirs, the rest in the series'; and none on the line, which says it has none.
+    labels = [
+        (text.text, text.get("style", ""))
+        for text in ElementTree.parse(combo_svg).iter(f"{{{SVG_NAMESPACE}}}text")
+        if "text-anchor: middle" in text.get("style", "") and (text.text or "").isdigit()
+    ]
+    assert [(value, "font-weight: 700" in style) for value, style in labels] == [
+        (value, True) for value in ("12", "16", "18", "50", "50")
+    ]
+    assert [style.rpartition("fill: ")[2] for _, style in labels] == [
+        "#257de0",
+        "#990000",
+        "#257de0",
+        "#ff0000",
+        "#257de0",
+    ]
+    # And none beside the line's points, which write no values.
+    assert "29" not in texts(combo_svg)
     # The average a line, in the second series' color, not a column, which has no stroke.
     assert "stroke: #f47230" in drawn
 
@@ -801,12 +840,13 @@ def test_linked_charts_are_fetched_saved_and_drawn_offline(
         "it leaves out the hidden rows or columns of `'Riders'' Log'!A30:A32`, "
         "which this does not know to do",
         area,
+        centered,
         # Matched to nothing the last time either, so the export's failure is why this time.
         unlabeled("could not be read: timed out"),
         *[
             no_svg(name)
             for name in ("cost", "pie", "block", "gone", "locked", "old", "stacked", "right")
-            + ("hid", "mode", "mixed", "turned", "area", "unlabeled")
+            + ("hid", "mode", "mixed", "turned", "area", "centered", "unlabeled")
         ],
     ]
     # The sheet's edit reached a chart it was read for, though the document was reused.

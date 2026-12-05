@@ -318,6 +318,17 @@ class ChartKind(Enum):
 
 
 @dataclass(frozen=True)
+class Labels:
+    """How a series writes each of its values beside its mark: a linked Sheets chart's setting."""
+
+    placement: str
+    """Where, as Sheets names it, such as `OUTSIDE_END`, or nothing where the chart does not say."""
+
+    bold: bool
+    """Whether they are written in bold."""
+
+
+@dataclass(frozen=True, repr=False)
 class Series:
     """One column of a charted table: its name, and a value for each of the table's rows.
 
@@ -334,6 +345,20 @@ class Series:
     colors: tuple[tuple[int, str], ...] = ()
     """The values the chart sets apart in a color of their own, as `#990000`, by index from 0:
     a linked Sheets chart's own setting. A table's chart sets none apart."""
+
+    labels: Labels | None = None
+    """How it writes its values beside its marks, where it does: a linked Sheets chart's own
+    setting. `None` writes none, as a table's chart does for a column or a line."""
+
+    @override
+    def __repr__(self) -> str:
+        """As a dataclass writes it, but for `labels`, left out where `None`,
+        so a chart that has none is named and cached as it was before they were drawn."""
+        fields = f"name={self.name!r}, values={self.values!r}, mark={self.mark!r}, "
+        fields += f"colors={self.colors!r}"
+        if self.labels is not None:
+            fields += f", labels={self.labels!r}"
+        return f"Series({fields})"
 
 
 @dataclass(frozen=True)

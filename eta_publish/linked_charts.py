@@ -41,10 +41,10 @@ from typing import TypedDict
 from xml.etree.ElementTree import Element, ParseError, fromstring
 from zipfile import BadZipFile, ZipFile
 
-from .charts import SERIES_COLORS, Unplottable, number
+from .charts import SERIES_COLORS, VALUE_LABEL_PLACEMENTS, Unplottable, number
 from .docs_json import JsonObject
 from .json_values import json_list, json_number, json_object, json_str
-from .nodes import ChartKind, Plot, Series, Shown, Unit
+from .nodes import ChartKind, Labels, Plot, Series, Shown, Unit
 
 LINKED_CHARTS = "linkedCharts"
 """The key of the saved response the charts' records are under."""
@@ -94,6 +94,19 @@ class ExportedSeries(TypedDict):
     colors: dict[str, str]
     """The color of each value the chart sets apart, by its index from 0 among the values,
     as `#990000`: each `<c:dPt>` with a color of its own."""
+
+
+class SeriesLabels(TypedDict):
+    """A series' `dataLabel`: whether and how it writes its values beside its marks."""
+
+    type: str
+    """What it writes, such as `DATA` for each value or `NONE`, or nothing where it says none."""
+
+    placement: str
+    """Where, such as `OUTSIDE_END`, or nothing where the series does not say."""
+
+    bold: bool
+    """Whether its `textFormat` is bold."""
 
 
 class ExportedChart(TypedDict):
@@ -154,6 +167,10 @@ class LinkedChart(TypedDict):
     """The color of each value each series sets apart, by its index from 0 among the values,
     as `#990000`, in `series`' order: its `styleOverrides`."""
 
+    labels: list[SeriesLabels]
+    """Each series' value labels, in `series`' order: its `dataLabel`.
+    Empty in a record saved before they were read, which is read as none having them."""
+
 
 type Values = Callable[[list[str]], object]
 """What Sheets says the cells of each range show, as `spreadsheets.values.batchGet` answers."""
@@ -164,6 +181,9 @@ type Hidden = Callable[[list[str]], object]
 type Exported = Callable[[], list[ExportedChart] | str]
 """The charts in the spreadsheet's `.xlsx` export, read only when asked for,
 or why they cannot be, as the end of a sentence about the export."""
+
+NO_LABELS = {"", "NONE", "DATA_LABEL_TYPE_UNSPECIFIED"}
+"""What a series' `dataLabel.type` says where it writes no labels on its values."""
 
 UNSAID_STRATEGIES = {"", "CHART_HIDDEN_DIMENSION_STRATEGY_UNSPECIFIED"}
 """Where the chart does not say which hidden rows and columns it skips.
@@ -201,6 +221,7 @@ def failed(spreadsheet_id: str, chart_id: int, why: str) -> LinkedChart:
         names=[],
         types=[],
         colors=[],
+        labels=[],
     )
 
 
@@ -343,9 +364,21 @@ def read_chart(
         _overrides(series, record["exported"]["series"][index] if record["exported"] else None)
         for index, series in enumerate(all_series)
     ]
+    record["labels"] = [_labels(series) for series in all_series]
     record["domains"] = ranges[:domains]
     record["series"] = ranges[domains:]
     return record
+
+
+def _labels(series: dict[str, object]) -> SeriesLabels:
+    """What a series' `dataLabel` says of the labels on its values."""
+    label = json_object(series.get("dataLabel", {}))
+    format_ = json_object(label.get("textFormat", {}))
+    return SeriesLabels(
+        type=json_str(label.get("type", "")),
+        placement=json_str(label.get("placement", "")),
+        bold=format_.get("bold") is True,
+    )
 
 
 def _sheet_id(grid: dict[str, object]) -> int:
@@ -799,6 +832,17 @@ def saved_chart(value: object) -> LinkedChart:
             {json_str(index): json_str(color) for index, color in json_object(each).items()}
             for each in json_list(record.get("colors", []))
         ],
+        labels=[_saved_labels(each) for each in json_list(record.get("labels", []))],
+    )
+
+
+def _saved_labels(value: object) -> SeriesLabels:
+    """A series' labels read back from `doc.json`, `ValueError` where they are not."""
+    item = json_object(value)
+    return SeriesLabels(
+        type=json_str(_required(item, "type")),
+        placement=json_str(_required(item, "placement")),
+        bold=_required(item, "bold") is True,
     )
 
 
@@ -820,6 +864,31 @@ def _saved_export(value: object) -> ExportedChart:
             )
         )
     return ExportedChart(series=series)
+
+
+def _drawn_labels(
+    chart: LinkedChart, index: int, each: ChartRange, mark: ChartKind
+) -> Labels | None:
+    """How series `index`, drawn as `mark`, writes its values, or `None` where it writes none,
+    `Unplottable` where it writes them somewhere or as something this does not draw."""
+    if index >= len(chart["labels"]) or chart["labels"][index]["type"] in NO_LABELS:
+        return None
+    wanted = chart["labels"][index]
+    if wanted["type"] != "DATA":
+        raise Unplottable(
+            "its series {} labels its values as {}, and this draws only the values themselves",
+            Shown(each["range"]),
+            Shown(wanted["type"].replace("_", " ").lower()),
+        )
+    if wanted["placement"] not in VALUE_LABEL_PLACEMENTS[mark]:
+        raise Unplottable(
+            "its series {} places its value labels {}, which this does not draw "
+            "for a {} chart's series",
+            Shown(each["range"]),
+            Shown(wanted["placement"].replace("_", " ").lower()),
+            Shown(mark.value),
+        )
+    return Labels(placement=wanted["placement"], bold=wanted["bold"])
 
 
 def linked_plot(chart: LinkedChart) -> Plot:
@@ -918,6 +987,7 @@ def linked_plot(chart: LinkedChart) -> Plot:
                 values=tuple(values),
                 mark=None if marks[index] is kind else marks[index],
                 colors=tuple(sorted((int(at), color) for at, color in colors.items())),
+                labels=_drawn_labels(chart, index, each, marks[index]),
             )
         )
     if len(units) > 1:
