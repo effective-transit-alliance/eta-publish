@@ -522,10 +522,13 @@ def has_its_figures(dest: Path, doc: Document) -> bool:
     The extension is not known until the download, so any one will do.
     """
     images = dest / IMAGE_DIR
+    drawn = [chart.figure for chart in doc.charts]
     return all(
         any(images.glob(f"{glob.escape(figure.image.filename)}.*"))
         for figure in doc.figures
-        if figure.image.filename and not figure.image.vector
+        if figure.image.filename
+        and not figure.image.vector
+        and not any(figure is chart for chart in drawn)
     )
 
 

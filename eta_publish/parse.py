@@ -1688,6 +1688,11 @@ class Parser:
                 self._check_label(inlines, note)
                 last.credit = unmarked(inlines)
                 continue
+            if isinstance(last, Chart) and not last.figure.credit and is_credit_note(note):
+                # Credited the way a chart's figure is, by the line right under its table.
+                self._check_label(inlines, note)
+                last.figure.credit = unmarked(inlines)
+                continue
             if isinstance(last, Figure):
                 # A caption and its credit are often one paragraph split by a soft line break,
                 # so each line is classified separately.
@@ -2394,7 +2399,11 @@ class Parser:
             (image.object_id, image.crop.key, self._source_names.get(image.object_id, ""))
             for image in self.doc.images
         )
+        drawn = [chart.figure for chart in self.doc.charts]
         for figure in self.doc.figures:
+            if any(figure is chart for chart in drawn):
+                # Named by its plot, and nothing names a source file for it.
+                continue
             claimed = self._source_names.get(figure.image.object_id, "")
             figure.image = replace(
                 figure.image,
