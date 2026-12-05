@@ -1,16 +1,20 @@
 """A chart linked from Google Sheets, fetched with its values and drawn as a `Chart:` table is.
 
 One document with a chart of each kind of layout, and one of each kind that cannot be drawn,
-fetched against a fake Sheets, saved, and built offline from what was saved,
+fetched against a fake Sheets and a fake `.xlsx` export from Drive, which names the series,
+saved, and built offline from what was saved,
 as `eta-publish all` and then `eta-publish all --offline` would.
 Then the same document fetched again, as Drive says it is unedited,
 while Sheets has edited some charts and cannot answer for others.
 """
 
 import json
+from io import BytesIO
 from itertools import takewhile
 from pathlib import Path
 from xml.etree import ElementTree
+from xml.sax.saxutils import escape
+from zipfile import ZipFile
 
 import pytest
 from docs_json import build, drafted, field, image, para, warned
@@ -238,6 +242,9 @@ VALUES = {
     "'Riders'' Log'!B1:B": [["Weekday"], ["1,200"], ["1,350"], ["1,500"]],
     "'Riders'' Log'!A30:C30": [["Year", "2024", "2025"]],
     "'Riders'' Log'!A30:A32": [["Fare"], ["$3"], ["$4"]],
+    # The cells the export names the series by: one the series' own first cell, one not.
+    "'Riders'' Log'!C1": [["Weekend"]],
+    "'Riders'' Log'!E1:F1": [["Weekday", "riders"]],
 }
 
 
@@ -299,6 +306,85 @@ def hidden_dimensions(spreadsheet_id: str, ranges: list[str]) -> object:
             {"properties": {"sheetId": sheet}, "data": data} for sheet, data in answer.items()
         ]
     }
+
+
+def exported_series(
+    order: int, values: str, categories: str, name: str = "", name_cell: str = ""
+) -> str:
+    """A series as the `.xlsx` export writes it, named in its own words or by a cell, or not."""
+    if name:
+        tx = f"<c:tx><c:v>{escape(name)}</c:v></c:tx>"
+    elif name_cell:
+        tx = f"<c:tx><c:strRef><c:f>{escape(name_cell)}</c:f></c:strRef></c:tx>"
+    else:
+        tx = ""
+    return (
+        f'<c:ser><c:idx val="{order}"/><c:order val="{order}"/>{tx}'
+        f"<c:cat><c:strRef><c:f>{escape(categories)}</c:f></c:strRef></c:cat>"
+        f"<c:val><c:numRef><c:f>{escape(values)}</c:f><c:numCache/></c:numRef></c:val></c:ser>"
+    )
+
+
+def exported_chart(*series: str) -> str:
+    return (
+        '<c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart">'
+        f"<c:chart><c:plotArea><c:barChart>{''.join(series)}</c:barChart></c:plotArea></c:chart>"
+        "</c:chartSpace>"
+    )
+
+
+EXPORTED_CHARTS = [
+    # The bus chart's legend, typed in the chart editor, in place of its cells' `EU` and `NA`;
+    # each series without the cell at its start, which the export writes as its name instead.
+    exported_chart(
+        exported_series(0, "Sheet2!$B$2:$D$2", "Sheet2!$B$1:$D$1", name="Europe"),
+        exported_series(1, "Sheet2!$B$3:$D$3", "Sheet2!$B$1:$D$1", name="North America"),
+    ),
+    # Written in the order it plots them, which is not the order of the file.
+    exported_chart(
+        exported_series(
+            1,
+            "'Riders'' Log'!$C$2:$C$4",
+            "'Riders'' Log'!$A$2:$A$4",
+            name_cell="'Riders'' Log'!$C$1",
+        ),
+        exported_series(
+            0,
+            "'Riders'' Log'!$B$2:$B$4",
+            "'Riders'' Log'!$A$2:$A$4",
+            # Two cells, which name it together.
+            name_cell="'Riders'' Log'!$E$1:$F$1",
+        ),
+    ),
+    # Another chart, of the last column of the bus chart's rows, starting 3 cells after them,
+    # not the 1 its `headerCount` says: it would match the bus chart, were any offset enough.
+    exported_chart(
+        exported_series(0, "Sheet2!$D$2:$D$2", "Sheet2!$D$1:$D$1", name="Diesel in Europe"),
+        exported_series(1, "Sheet2!$D$3:$D$3", "Sheet2!$D$1:$D$1", name="Diesel in North America"),
+    ),
+    exported_chart(
+        exported_series(0, "Sheet2!$B$7:$C$7", "Sheet2!$B$6:$C$6", name="Fare in dollars")
+    ),
+    # Two charts of the same ranges, `hid` and `shown`, which the export cannot tell apart.
+    exported_chart(exported_series(0, "Sheet2!$B$19:$C$19", "Sheet2!$B$18:$C$18", name="Old")),
+    exported_chart(exported_series(0, "Sheet2!$B$19:$C$19", "Sheet2!$B$18:$C$18", name="New")),
+    # A range that runs to the bottom of the sheet, which the export ends somewhere, unnamed.
+    exported_chart(
+        exported_series(0, "'Riders'' Log'!$B$2:$B$1000", "'Riders'' Log'!$A$2:$A$1000")
+    ),
+]
+"""The charts in the costs spreadsheet's export; it has none of `mode`'s ranges."""
+
+
+def spreadsheet_export(spreadsheet_id: str) -> bytes:
+    """The spreadsheet as Drive exports it, an `.xlsx` file with each chart in its own part."""
+    assert spreadsheet_id == COSTS
+    out = BytesIO()
+    with ZipFile(out, "w") as book:
+        book.writestr("xl/workbook.xml", "<workbook/>")
+        for number, chart in enumerate(EXPORTED_CHARTS, start=1):
+            book.writestr(f"xl/charts/chart{number}.xml", chart)
+    return out.getvalue()
 
 
 LINKED = {
@@ -409,6 +495,7 @@ def test_linked_charts_are_fetched_saved_and_drawn_offline(
     monkeypatch.setattr("eta_publish.fetch.spreadsheet_charts", spreadsheet_charts)
     monkeypatch.setattr("eta_publish.fetch.formatted_values", formatted_values)
     monkeypatch.setattr("eta_publish.fetch.hidden_dimensions", hidden_dimensions)
+    monkeypatch.setattr("eta_publish.fetch.spreadsheet_export", spreadsheet_export)
     capsys.readouterr()
     fetched = fetch("https://docs.google.com/document/d/abc/edit")
     # A refusal is how the chart is, so it is recorded unread without a word about it.
@@ -417,6 +504,9 @@ def test_linked_charts_are_fetched_saved_and_drawn_offline(
     saved.write_text(json.dumps(fetched))
     # As a response saved before charts were read from Sheets has nothing of one.
     del fetched["linkedCharts"]["io.old"]
+    # And one saved before the spreadsheet's export was read has nothing of that.
+    for key in ("exported", "exportFailed", "names"):
+        del fetched["linkedCharts"]["io.open"][key]
 
     images: dict[str, dict[str, object]] = {
         object_id: {"file": f"{object_id.removeprefix('io.')}.png", "flatness": 0.99}
@@ -429,6 +519,14 @@ def test_linked_charts_are_fetched_saved_and_drawn_offline(
     refused = (
         "access denied. Either the account you authorized cannot open this, "
         "or an API is not enabled for the OAuth project.\nOk"
+    )
+
+    by_cells = (
+        "is drawn with each series named by its cells, which may not be the names its legend has"
+    )
+    ambiguous = (
+        f"the chart `shown` from Sheets {by_cells}, since the spreadsheet's export "
+        "has 2 charts that plot the ranges this one does, so which of them is this one is not known"
     )
 
     def no_svg(name: str) -> str:
@@ -458,8 +556,13 @@ def test_linked_charts_are_fetched_saved_and_drawn_offline(
         f"the chart `hid` from Sheets cannot be drawn, {published}: "
         "it leaves out the hidden rows or columns of `'Sheet2'!A19:C19`, "
         "which this does not know to do",
+        ambiguous,
+        f"the chart `mode` from Sheets {by_cells}, since the spreadsheet's export "
+        "has no chart that plots the ranges this one does",
         f"the chart `mixed` from Sheets cannot be drawn, {published}: "
         "its numbers are written with different units, `$, %`, which one axis cannot show",
+        f"the chart `open` from Sheets {by_cells}, since the spreadsheet's export "
+        "was not read when this was saved; build it online to read it",
         f"the chart `turned` from Sheets cannot be drawn, {published}: "
         "it leaves out the hidden rows or columns of `'Riders'' Log'!A30:A32`, "
         "which this does not know to do",
@@ -479,8 +582,8 @@ def test_linked_charts_are_fetched_saved_and_drawn_offline(
     # even though Docs titles every linked chart "Chart".
     assert "![Weekday and weekend riders by year](images/riders.svg)" in markdown
     assert (
-        "![Cost of 12 Meter Buses by Fuel Type: Column chart of Median Cost per Bus (EU and NA) "
-        "for each Fuel Type.](images/cost.svg)"
+        "![Cost of 12 Meter Buses by Fuel Type: Column chart of Median Cost per Bus "
+        "(Europe and North America) for each Fuel Type.](images/cost.svg)"
     ) in markdown
 
     cost = texts(dest / "images" / "cost.svg")
@@ -491,15 +594,19 @@ def test_linked_charts_are_fetched_saved_and_drawn_offline(
         "Diesel",
         "Fuel Type",
         "Median Cost per Bus",
-        "EU",
-        "NA",
+        "Europe",
+        "North America",
     ]
     assert {"$0", "$1,000,000"} <= set(cost)
 
     riders = texts(dest / "images" / "riders.svg")
     # Placed by year, so 2024, which has no row, is labeled between 2023 and 2025;
     # and the riders' commas are on the axis.
-    assert {"Weekday", "Weekend", "Year", "2023", "2024", "2025", "1,000"} <= set(riders)
+    # Named as the export says, the one by a cell that is not the series' own first cell.
+    assert {"Weekday riders", "Weekend", "Year", "2023", "2024", "2025", "1,000"} <= set(riders)
+    assert "Weekday" not in riders
+    # Named by its cell, as the export would, which has it unnamed.
+    assert {"Open", "Weekday", "Year"} <= set(texts(dest / "images" / "open.svg"))
 
     # Bars lie flat: the categories are down the left axis, titled `Mode`, and the numbers across.
     mode = texts(dest / "images" / "mode.svg")
@@ -536,6 +643,13 @@ def test_linked_charts_are_fetched_saved_and_drawn_offline(
         return spreadsheet_charts(spreadsheet_id)
 
     monkeypatch.setattr("eta_publish.fetch.spreadsheet_charts", flaky_charts)
+
+    def slow_export(spreadsheet_id: str) -> bytes:
+        raise TimeoutError("timed out")
+
+    # Drive cannot answer for the export, which may pass, so each chart is matched again
+    # to the chart in the export the last fetch matched it to.
+    monkeypatch.setattr("eta_publish.fetch.spreadsheet_export", slow_export)
     monkeypatch.setitem(VALUES, "'Sheet2'!A7:C7", [["Fare", "$2.90", "$3.20"]])
     capsys.readouterr()
     again = fetch("https://docs.google.com/document/d/abc/edit", cached=saved)
@@ -551,6 +665,10 @@ def test_linked_charts_are_fetched_saved_and_drawn_offline(
         "either, so it stays unread: the API returned 503"
     ) in told
     assert "`io.mode`" not in told
+    assert (
+        "could not read the export of the spreadsheet the chart `io.fares` is linked from, "
+        "so matching it to what the last build read of it: timed out"
+    ) in told
 
     (tmp_path / "again").mkdir()
     site, dest = build(tmp_path / "again", again, images=images)
@@ -573,6 +691,7 @@ def test_linked_charts_are_fetched_saved_and_drawn_offline(
         f"the chart `hid` from Sheets cannot be drawn, {published}: "
         "it leaves out the hidden rows or columns of `'Sheet2'!A19:C19`, "
         "which this does not know to do",
+        ambiguous,
         f"the chart `mode` could not be read from Sheets, {published}: "
         "asked for 2 ranges of values and was given 0",
         f"the chart `mixed` from Sheets cannot be drawn, {published}: "
@@ -588,5 +707,7 @@ def test_linked_charts_are_fetched_saved_and_drawn_offline(
     ]
     # The sheet's edit reached a chart it was read for, though the document was reused.
     assert "](images/fares.svg)" in (dest / "report.md").read_text()
+    # Named as the export the last fetch read says, though it could not be read this time.
+    assert "Fare in dollars" in texts(dest / "images" / "fares.svg")
     # And the one that could not be read is the chart the last fetch saved, drawn as before.
     assert texts(dest / "images" / "riders.svg") == riders

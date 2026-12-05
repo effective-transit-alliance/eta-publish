@@ -62,6 +62,7 @@ class Check(StrEnum):
     LINKED_CHART_UNSAVED = "linked-chart-unsaved"
     LINKED_CHART_UNREAD = "linked-chart-unread"
     LINKED_CHART_NOT_DRAWN = "linked-chart-not-drawn"
+    LINKED_CHART_NAMED_BY_CELLS = "linked-chart-named-by-cells"
 
     # What a publication should have: `checks.py`.
     HEADER_FIELD_MISSING = "header-field-missing"

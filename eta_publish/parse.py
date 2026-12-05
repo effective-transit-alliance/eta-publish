@@ -866,8 +866,9 @@ def has_image(para: JsonObject) -> bool:
 
 
 @dataclass(frozen=True)
-class _Undrawn:
-    """A chart linked from Sheets that is published as Docs' picture of it, and why."""
+class _ChartWarning:
+    """A warning about a chart linked from Sheets: why it is published as Docs' picture of it,
+    or how what is drawn of it may differ from that picture."""
 
     object_id: str
     check: Check
@@ -886,8 +887,8 @@ class Parser:
         """The footnote being read, or `None` while the body is."""
         self.inline_objects: JsonObject = doc_json.get("inlineObjects", {})
         self.linked_charts: JsonObject = doc_json.get(LINKED_CHARTS, {})
-        self._undrawn: list[_Undrawn] = []
-        """The linked charts that keep Docs' picture, warned about once they are named."""
+        self._chart_warnings: list[_ChartWarning] = []
+        """What to warn about the linked charts, once the pictures are named."""
         self.lists: JsonObject = doc_json.get("lists", {})
         self.footnote_defs: JsonObject = doc_json.get("footnotes", {})
         self.doc = Document()
@@ -1260,8 +1261,8 @@ class Parser:
         """
         saved = self.linked_charts.get(image.object_id)
         if saved is None:
-            self._undrawn.append(
-                _Undrawn(
+            self._chart_warnings.append(
+                _ChartWarning(
                     image.object_id,
                     Check.LINKED_CHART_UNSAVED,
                     "the chart {} is linked from Sheets, but nothing was saved of it "
@@ -1276,8 +1277,8 @@ class Parser:
             chart = saved_chart(saved)
         except ValueError as e:
             # A record that is not the shape `read_chart` writes cannot be drawn from.
-            self._undrawn.append(
-                _Undrawn(
+            self._chart_warnings.append(
+                _ChartWarning(
                     image.object_id,
                     Check.LINKED_CHART_UNREAD,
                     "the chart {} could not be read from Sheets, "
@@ -1288,8 +1289,8 @@ class Parser:
             )
             return image
         if chart["failed"]:
-            self._undrawn.append(
-                _Undrawn(
+            self._chart_warnings.append(
+                _ChartWarning(
                     image.object_id,
                     Check.LINKED_CHART_UNREAD,
                     "the chart {} could not be read from Sheets, "
@@ -1302,8 +1303,8 @@ class Parser:
         try:
             plot = linked_plot(chart)
         except Unplottable as e:
-            self._undrawn.append(
-                _Undrawn(
+            self._chart_warnings.append(
+                _ChartWarning(
                     image.object_id,
                     Check.LINKED_CHART_NOT_DRAWN,
                     f"the chart {{}} from Sheets cannot be drawn, "
@@ -1313,6 +1314,17 @@ class Parser:
                 )
             )
             return image
+        if chart["exportFailed"]:
+            self._chart_warnings.append(
+                _ChartWarning(
+                    image.object_id,
+                    Check.LINKED_CHART_NAMED_BY_CELLS,
+                    "the chart {} from Sheets is drawn with each series named by its cells, "
+                    "which may not be the names its legend has, since the spreadsheet's export {}",
+                    (chart["exportFailed"],),
+                    where,
+                )
+            )
         # The writer's own alt text wins where Docs has it, as for any picture.
         return replace(image, alt=written or plot.description, source_uri=None, plot=plot)
 
@@ -2353,17 +2365,17 @@ class Parser:
         # once every image in the document has claimed one.
         self._name_images()
         names = {image.object_id: image.filename for image in self.doc.images}
-        for undrawn in self._undrawn:
-            if undrawn.object_id not in names:
+        for warning in self._chart_warnings:
+            if warning.object_id not in names:
                 # Not published: a paragraph's second image is left out, and warned about as such.
                 continue
             self.doc.warn(
-                undrawn.check,
-                undrawn.template,
-                Shown(names[undrawn.object_id]),
-                *undrawn.values,
-                marks=[undrawn.where],
-                about=undrawn.object_id,
+                warning.check,
+                warning.template,
+                Shown(names[warning.object_id]),
+                *warning.values,
+                marks=[warning.where],
+                about=warning.object_id,
             )
         return self.doc
 
