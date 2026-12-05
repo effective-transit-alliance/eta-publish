@@ -149,7 +149,10 @@ def test_a_second_header_row_names_the_series_under_the_header_spanning_them() -
     [
         ("60%", (60.0, Unit("%"))),
         ("2.36 s", (2.36, Unit("s", spaced=True))),
-        ("1,250", (1250.0, Unit())),
+        ("1,250", (1250.0, Unit(grouped=True))),
+        ("$1,500,000", (1500000.0, Unit("$", before=True, grouped=True))),
+        ("-$5", (-5.0, Unit("$", before=True))),
+        ("€ 12.50", (12.5, Unit("€", spaced=True, before=True))),
         ("-0.5", (-0.5, Unit())),
         ("12 %", (12.0, Unit("%", spaced=True))),
         ("about 5", None),
@@ -168,6 +171,20 @@ def test_a_unit_is_written_back_on_the_axis() -> None:
     assert Unit("%").written(60) == "60%"
     assert Unit("s", spaced=True).written(2.5) == "2.5 s"
     assert Unit().written(3) == "3"
+
+
+@pytest.mark.usefixtures("empty_build_cache")
+def test_a_chart_of_dollars_is_labeled_in_dollars() -> None:
+    """Read past the `$` and the commas, and written back with both,
+    the commas on `$900` too, since it is in the same unit as `$1,500,000`:
+    not `1.5e+06`, nor `900` beside `$1,500,000`."""
+    costs = table(["Bus", "Cost"], ["Diesel", "$900"], ["Battery", "$1,500,000"])
+    plot = only_chart(charted(costs, field("Chart: bar"))).plot
+    assert plot.series[0].values == (900.0, 1500000.0)
+    texts = ElementTree.fromstring(chart_svg(plot)).iter(f"{{{SVG_NAMESPACE}}}text")
+    written = [text.text or "" for text in texts]
+    assert {"$900", "$1,500,000", "$0", "$1,000,000"} <= set(written)
+    assert not [text for text in written if "e+" in text]
 
 
 def test_a_table_with_no_chart_line_is_the_table_it_was() -> None:

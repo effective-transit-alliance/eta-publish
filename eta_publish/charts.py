@@ -5,8 +5,9 @@ Its first column is what the values are for: a bar's label, or a line's x value.
 The header row names the series, one to a column;
 a second header row, with its first cell empty, names them instead,
 and what the row above it says across them is what the values are.
-Every other cell is a number, written with its unit if it has one, like `60%` or `2.36 s`,
-which is taken off to plot it and put back on the axis.
+Every other cell is a number, written with its unit if it has one,
+like `60%`, `2.36 s`, or `$1,500`,
+which is taken off to plot it and put back on the axis, its commas included.
 
 A table that cannot be drawn is published as the table it is, with a warning saying why.
 
@@ -18,15 +19,18 @@ and the ids `matplotlib` makes up are salted with a constant.
 """
 
 from base64 import b64encode
+from dataclasses import replace
 from hashlib import sha256
 from html import escape
 from importlib.metadata import version as distribution_version
 from io import BytesIO
+from itertools import takewhile
 from json import dumps
 from math import isfinite, nan
 from pathlib import Path
 from textwrap import fill
 from threading import Lock
+from unicodedata import category
 lazy from xml.etree import ElementTree
 
 lazy from fontTools import version as fonttools_version
@@ -137,6 +141,10 @@ def _cell_text(cell: list[Block]) -> str:
     )
 
 
+SIGNS = "-−"
+"""A minus, as typed or as typeset."""
+
+
 def _float(text: str) -> float | None:
     """`text` as a number, if it is written as nothing but one.
 
@@ -154,9 +162,22 @@ def _float(text: str) -> float | None:
 
 
 def number(text: str) -> tuple[float, Unit] | None:
-    """A cell's number and the unit it is written with, as `60%` or `2.36 s`, if it is one."""
+    """A cell's number and the unit it is written with, as `60%`, `2.36 s`, or `$1,500`,
+    if it is one.
+
+    A currency is any symbol Unicode calls one, written before the number,
+    after a minus if there is one, as in `-$5`.
+    Commas between the thousands are read past, and kept in the unit,
+    so the axis writes its ticks with them too.
+    """
     written = text.strip()
-    if written.endswith("%"):
+    unsigned = written[1:] if written[:1] in SIGNS else written
+    currency = "".join(takewhile(lambda c: category(c) == "Sc", unsigned))
+    if currency:
+        rest = unsigned.removeprefix(currency)
+        body = written[: len(written) - len(unsigned)] + rest.lstrip()
+        unit = Unit(currency, spaced=rest != rest.lstrip(), before=True)
+    elif written.endswith("%"):
         body = written.removesuffix("%")
         unit = Unit("%", spaced=body != body.rstrip())
     else:
@@ -166,7 +187,7 @@ def number(text: str) -> tuple[float, Unit] | None:
         else:
             body, unit = written, Unit()
     value = _float(body)
-    return None if value is None else (value, unit)
+    return None if value is None else (value, replace(unit, grouped="," in body))
 
 
 def plotted(table: Table, kind: ChartKind) -> Plot:
@@ -202,6 +223,7 @@ def plotted(table: Table, kind: ChartKind) -> Plot:
             )
 
     units: set[Unit] = set()
+    grouped = False
     series: list[Series] = []
     for column in range(1, width):
         values: list[float | None] = []
@@ -220,7 +242,9 @@ def plotted(table: Table, kind: ChartKind) -> Plot:
                     Shown("2.36 s"),
                 )
             values.append(read[0])
-            units.add(read[1])
+            # `900` and `1,500` are in one unit; only one of them needed a comma.
+            units.add(replace(read[1], grouped=False))
+            grouped = grouped or read[1].grouped
         # The name nearest the values: the second header row's, if it has one.
         name = next((row[column] for row in reversed(header) if row[column]), "")
         if name or any(value is not None for value in values):
@@ -257,7 +281,7 @@ def plotted(table: Table, kind: ChartKind) -> Plot:
         series=tuple(series),
         category_title=next((row[0] for row in header if row[0]), ""),
         value_title=value_title,
-        unit=next(iter(units), Unit()),
+        unit=replace(next(iter(units), Unit()), grouped=grouped),
     )
 
 
