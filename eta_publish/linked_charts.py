@@ -19,8 +19,15 @@ The export has no chart ids, so the chart in it is found by the ranges it plots,
 and where no chart there, or more than one, plots the linked chart's ranges,
 or the export cannot be read, the cells name the series, with a warning saying so.
 
+A combination chart draws each series as its own mark, columns or lines, in one plot.
+Where its spec says nothing of what the values are for, as a combination chart's may not,
+the export's chart does, and so does the color of a single bar or point the chart sets apart,
+where the spec says it only as a color of the spreadsheet's theme.
+Rows at the end with nothing in them, of a range running past the sheet's values, are not drawn.
+
 A chart this cannot draw keeps the picture Docs has of it, with a warning saying why:
-a kind other than columns, bars, or lines, a spreadsheet or chart that cannot be read,
+a kind other than columns, bars, lines, or a combination of columns and lines,
+a spreadsheet or chart that cannot be read,
 a range that is neither a row nor a column, a cell that is not a number,
 numbers in different units, or a setting it does not draw:
 stacked bars, a series on the right axis, or hidden rows or columns the chart leaves out.
@@ -43,7 +50,13 @@ LINKED_CHARTS = "linkedCharts"
 """The key of the saved response the charts' records are under."""
 
 KINDS = {"COLUMN": ChartKind.COLUMN, "BAR": ChartKind.BAR, "LINE": ChartKind.LINE}
-"""Each `basicChart.chartType` this draws, and what it draws it as."""
+"""Each `basicChart.chartType` this draws, and what it draws it as, but for `COMBO`."""
+
+COMBO = "COMBO"
+"""The `basicChart.chartType` of a chart whose series each say how they are drawn."""
+
+MARKS = {"COLUMN": ChartKind.COLUMN, "LINE": ChartKind.LINE}
+"""Each `BasicChartSeries.type` of a combination chart this draws, and what it draws it as."""
 
 VALUE_AXES = {ChartKind.BAR: "BOTTOM_AXIS"}
 """The axis the values are read along, where it is not the left one."""
@@ -77,6 +90,10 @@ class ExportedSeries(TypedDict):
 
     nameCell: str
     """The cell its name is read from, `<c:tx><c:strRef>`, or nothing where it has none."""
+
+    colors: dict[str, str]
+    """The color of each value the chart sets apart, by its index from 0 among the values,
+    as `#990000`: each `<c:dPt>` with a color of its own."""
 
 
 class ExportedChart(TypedDict):
@@ -129,6 +146,14 @@ class LinkedChart(TypedDict):
     """Each series' name as the export says it, in `series`' order; nothing where it says none.
     Empty where no chart in the export is this one."""
 
+    types: list[str]
+    """Each series' `type`, such as `LINE`, in `series`' order; nothing where it says none.
+    Only a combination chart's say how each is drawn."""
+
+    colors: list[dict[str, str]]
+    """The color of each value each series sets apart, by its index from 0 among the values,
+    as `#990000`, in `series`' order: its `styleOverrides`."""
+
 
 type Values = Callable[[list[str]], object]
 """What Sheets says the cells of each range show, as `spreadsheets.values.batchGet` answers."""
@@ -174,7 +199,13 @@ def failed(spreadsheet_id: str, chart_id: int, why: str) -> LinkedChart:
         exported=None,
         exportFailed="",
         names=[],
+        types=[],
+        colors=[],
     )
+
+
+UNREAD = "was not read when this was saved; build it online to read it"
+"""What a record saved before the spreadsheet's export was read says of it."""
 
 
 def _required(holder: dict[str, object], key: str) -> object:
@@ -229,7 +260,7 @@ def read_chart(
     if "headerCount" in basic:
         record["headerCount"] = int(json_number(basic["headerCount"]))
     record["stackedType"] = json_str(basic.get("stackedType", ""))
-    if record["chartType"] not in KINDS:
+    if record["chartType"] not in KINDS and record["chartType"] != COMBO:
         # Not drawn, so its values would be saved for nothing.
         return record
 
@@ -240,6 +271,7 @@ def read_chart(
 
     all_series = [json_object(series) for series in json_list(basic.get("series", []))]
     record["rightAxis"] = any(series.get("targetAxis") == "RIGHT_AXIS" for series in all_series)
+    record["types"] = [json_str(series.get("type", "")) for series in all_series]
     wanted = [sources(domain, "domain") for domain in json_list(basic.get("domains", []))]
     wanted += [sources(series, "series") for series in all_series]
     shapes: list[list[_Shape]] = []
@@ -267,6 +299,14 @@ def read_chart(
         record["exportFailed"] = match
     else:
         record["exported"] = match
+        if not domains:
+            # What the values are for, which a combination chart's spec may not say.
+            domain = _exported_domain(sheets, wanted[0][0], match) if wanted else None
+            shape = None if domain is None else _shape(sheets[_sheet_id(domain)], domain)
+            if domain is not None and shape is not None:
+                wanted.insert(0, [domain])
+                shapes.insert(0, [shape])
+                domains = 1
         for each in match["series"]:
             cell = None if each["name"] else _cells(each["nameCell"])
             if cell is not None:
@@ -299,9 +339,75 @@ def read_chart(
     # After the values, so that a range running to the sheet's edge is asked about
     # only as far as Sheets gave it cells, not for the empty rows after them.
     record["hidden"] = _hidden(spec, every, extents, hidden)
+    record["colors"] = [
+        _overrides(series, record["exported"]["series"][index] if record["exported"] else None)
+        for index, series in enumerate(all_series)
+    ]
     record["domains"] = ranges[:domains]
     record["series"] = ranges[domains:]
     return record
+
+
+def _sheet_id(grid: dict[str, object]) -> int:
+    return int(json_number(grid.get("sheetId", 0)))
+
+
+def _exported_domain(
+    sheets: dict[int, str], grid: dict[str, object], chart: ExportedChart
+) -> dict[str, object] | None:
+    """What the values are for, as a `GridRange`, where the export says and the spec does not:
+    its first series' `<c:cat>`, from as many cells before as the series starts after `grid`,
+    the spec's range of that series, so it has the cells that name the series too.
+
+    `None` where the export says nothing of them either.
+    """
+    [first, *_] = chart["series"]
+    cells = _cells(first["categories"])
+    offset = _offset(sheets[_sheet_id(grid)], grid, first["values"])
+    ids = {title: sheet_id for sheet_id, title in sheets.items()}
+    if cells is None or offset is None or cells.sheet not in ids:
+        return None
+    if _span(grid, "RowIndex") != 1:
+        rows = (cells.first_row - offset, cells.last_row + 1)
+        columns = (cells.first_column, cells.first_column + 1)
+    else:
+        rows = (cells.first_row, cells.first_row + 1)
+        columns = (cells.first_column - offset, cells.last_column + 1)
+    if rows[0] < 0 or columns[0] < 0:
+        return None
+    return {
+        "sheetId": ids[cells.sheet],
+        "startRowIndex": rows[0],
+        "endRowIndex": rows[1],
+        "startColumnIndex": columns[0],
+        "endColumnIndex": columns[1],
+    }
+
+
+def _overrides(series: dict[str, object], exported: ExportedSeries | None) -> dict[str, str]:
+    """The color of each value `series`, a `BasicChartSeries`, sets apart, by its index from 0.
+
+    Where the spec gives one only as a color of the spreadsheet's theme,
+    which it does not say the colors of, the export's color for that value, where it has one.
+    """
+    colors: dict[str, str] = {}
+    for each in json_list(series.get("styleOverrides", [])):
+        override = json_object(each)
+        index = str(int(json_number(override.get("index", 0))))
+        style = json_object(override.get("colorStyle", {}))
+        # The deprecated `color` is only for where `colorStyle` is not there at all.
+        rgb = style.get("rgbColor") if "colorStyle" in override else override.get("color")
+        if rgb is not None:
+            colors[index] = _hex(json_object(rgb))
+        elif exported is not None and index in exported["colors"]:
+            colors[index] = exported["colors"][index]
+    return colors
+
+
+def _hex(rgb: dict[str, object]) -> str:
+    """A `Color`, its red, green, and blue each from 0 to 1, or 0 where left out, as `#990000`."""
+    parts = (float(json_number(rgb.get(name, 0))) for name in ("red", "green", "blue"))
+    return "#" + "".join(f"{round(part * 255):02x}" for part in parts)
 
 
 def _match(
@@ -452,6 +558,9 @@ def _column_index(letters: str) -> int:
 CHART = "{http://schemas.openxmlformats.org/drawingml/2006/chart}"
 """The namespace of a chart's XML in an `.xlsx` file, as `ElementTree` writes it in a tag."""
 
+DRAWING = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
+"""The namespace of how a chart's XML says what its parts look like, their colors among them."""
+
 
 def exported_charts(data: bytes) -> list[ExportedChart]:
     """The charts in `data`, a spreadsheet's `.xlsx` export, in the order its files have them.
@@ -487,7 +596,15 @@ def _exported_chart(root: Element) -> ExportedChart:
             categories=_text(each.find(f"{CHART}cat/*/{CHART}f")),
             name=_text(each.find(f"{CHART}tx/{CHART}v")),
             nameCell=_text(each.find(f"{CHART}tx/{CHART}strRef/{CHART}f")),
+            colors={},
         )
+        for point in each.iter(f"{CHART}dPt"):
+            index = point.find(f"{CHART}idx")
+            color = point.find(f"{CHART}spPr/{DRAWING}solidFill/{DRAWING}srgbClr")
+            if index is not None and color is not None:
+                series["colors"][str(int(index.get("val", "")))] = (
+                    "#" + color.get("val", "").lower()
+                )
         found.append((len(found) if order is None else int(order.get("val", "")), series))
     found.sort(key=_first)
     return ExportedChart(series=[series for _, series in found])
@@ -584,22 +701,17 @@ class _Shape:
     """The sheet's id, which Sheets answers a question about its rows and columns by."""
 
     along_row: bool
-    length: int | None
-    """How many cells long it is, or `None` where it runs to the sheet's edge."""
 
     def cells(self, rows: list[list[str]]) -> list[str]:
         """The cells along the range, from `batchGet`'s rows of it.
 
         Sheets leaves off the empty cells at the end of a row and the empty rows at the end,
-        so they are put back, up to the range's length, where it has one.
+        which are left off here too: a range may run far past the sheet's values,
+        and `linked_plot` reads a cell past the end of one as empty.
         """
         if self.along_row:
-            cells = rows[0] if rows else []
-        else:
-            cells = [row[0] if row else "" for row in rows]
-        if self.length is not None:
-            cells = cells + [""] * (self.length - len(cells))
-        return cells
+            return rows[0] if rows else []
+        return [row[0] if row else "" for row in rows]
 
 
 def _shape(sheet: str, grid: dict[str, object]) -> _Shape | None:
@@ -607,14 +719,12 @@ def _shape(sheet: str, grid: dict[str, object]) -> _Shape | None:
 
     An end left out runs to the edge of the sheet.
     """
-    rows = _span(grid, "RowIndex")
-    columns = _span(grid, "ColumnIndex")
     where = _a1(sheet, grid)
     sheet_id = int(json_number(grid.get("sheetId", 0)))
-    if rows == 1:
-        return _Shape(where, sheet_id, along_row=True, length=columns)
-    if columns == 1:
-        return _Shape(where, sheet_id, along_row=False, length=rows)
+    if _span(grid, "RowIndex") == 1:
+        return _Shape(where, sheet_id, along_row=True)
+    if _span(grid, "ColumnIndex") == 1:
+        return _Shape(where, sheet_id, along_row=False)
     return None
 
 
@@ -666,7 +776,6 @@ def saved_chart(value: object) -> LinkedChart:
 
     count = _required(record, "headerCount")
     exported = record.get("exported")
-    unread = "was not read when this was saved; build it online to read it"
     return LinkedChart(
         spreadsheetId=json_str(_required(record, "spreadsheetId")),
         chartId=int(json_number(_required(record, "chartId"))),
@@ -683,8 +792,13 @@ def saved_chart(value: object) -> LinkedChart:
         domains=ranges("domains"),
         series=ranges("series"),
         exported=None if exported is None else _saved_export(exported),
-        exportFailed=json_str(record.get("exportFailed", unread)),
+        exportFailed=json_str(record.get("exportFailed", UNREAD)),
         names=[json_str(name) for name in json_list(record.get("names", []))],
+        types=[json_str(kind) for kind in json_list(record.get("types", []))],
+        colors=[
+            {json_str(index): json_str(color) for index, color in json_object(each).items()}
+            for each in json_list(record.get("colors", []))
+        ],
     )
 
 
@@ -699,6 +813,10 @@ def _saved_export(value: object) -> ExportedChart:
                 categories=json_str(_required(item, "categories")),
                 name=json_str(_required(item, "name")),
                 nameCell=json_str(_required(item, "nameCell")),
+                colors={
+                    json_str(index): json_str(color)
+                    for index, color in json_object(item.get("colors", {})).items()
+                },
             )
         )
     return ExportedChart(series=series)
@@ -706,11 +824,14 @@ def _saved_export(value: object) -> ExportedChart:
 
 def linked_plot(chart: LinkedChart) -> Plot:
     """The chart a record says to draw, or `Unplottable` saying why it cannot be."""
-    kind = KINDS.get(chart["chartType"])
+    combo = chart["chartType"] == COMBO
+    kind = ChartKind.COLUMN if combo else KINDS.get(chart["chartType"])
     if kind is None:
         named = chart["chartType"].removesuffix("Chart").replace("_", " ").lower()
         raise Unplottable(
-            "it is a {} chart, and this draws only column, bar, and line charts", Shown(named)
+            "it is a {} chart, and this draws only column, bar, and line charts, "
+            "and combinations of columns and lines",
+            Shown(named),
         )
     if chart["stackedType"] not in ("", "NOT_STACKED"):
         raise Unplottable("it is stacked, and this draws only charts that are not")
@@ -720,6 +841,17 @@ def linked_plot(chart: LinkedChart) -> Plot:
         raise Unplottable(
             "it leaves out the hidden rows or columns of {}, which this does not know to do",
             Shown(", ".join(chart["hidden"])),
+        )
+    if not chart["domains"] and chart["exportFailed"] == UNREAD:
+        raise Unplottable(
+            "it was saved before the spreadsheet's export was read, "
+            "which says what its values are for; build it online to read it"
+        )
+    if not chart["domains"] and chart["exportFailed"]:
+        raise Unplottable(
+            "Sheets does not say what its values are for, which the spreadsheet's export would, "
+            "but it {}",
+            chart["exportFailed"],
         )
     if len(chart["domains"]) != 1:
         raise Unplottable(
@@ -739,14 +871,34 @@ def linked_plot(chart: LinkedChart) -> Plot:
         # As Sheets guesses: a series whose first cell is no number is named by it.
         firsts = [series["cells"][0] for series in chart["series"] if series["cells"]]
         headers = int(any(cell and number(cell) is None for cell in firsts))
-    categories = tuple(domain["cells"][headers:])
+    marks: list[ChartKind] = []
+    for index, each in enumerate(chart["series"]):
+        written = chart["types"][index] if index < len(chart["types"]) else ""
+        mark = MARKS.get(written) if combo else kind
+        if mark is None:
+            raise Unplottable(
+                "its series {} is drawn as {}, "
+                "and this draws a combination chart's series only as columns or lines",
+                Shown(each["range"]),
+                Shown(written.replace("_", " ").lower() or "nothing it says"),
+            )
+        marks.append(mark)
+    if combo and ChartKind.COLUMN not in marks:
+        kind = ChartKind.LINE
+    # As long as the longest, since Sheets leaves off the empty cells at the end of each,
+    # but for the rows at the end with nothing in them, in every range.
+    rows = max(0, max(len(each["cells"]) for each in (domain, *chart["series"])) - headers)
+    categories = domain["cells"][headers:] + [""] * rows
+    columns = [each["cells"][headers:] + [""] * rows for each in chart["series"]]
+    while rows and not categories[rows - 1] and not any(cells[rows - 1] for cells in columns):
+        rows -= 1
+    categories = categories[:rows]
     units: set[Unit] = set()
     grouped = False
     series: list[Series] = []
     for index, each in enumerate(chart["series"]):
         values: list[float | None] = []
-        cells = each["cells"][headers:] + [""] * len(categories)
-        for cell in cells[: len(categories)]:
+        for cell in columns[index][:rows]:
             if not cell:
                 values.append(None)
                 continue
@@ -759,7 +911,15 @@ def linked_plot(chart: LinkedChart) -> Plot:
         # The export's name where it has one, as the chart's legend says it; else its cells'.
         name = chart["names"][index] if chart["names"] else ""
         name = name or " ".join(cell for cell in each["cells"][:headers] if cell)
-        series.append(Series(name=name, values=tuple(values)))
+        colors = chart["colors"][index] if index < len(chart["colors"]) else {}
+        series.append(
+            Series(
+                name=name,
+                values=tuple(values),
+                mark=None if marks[index] is kind else marks[index],
+                colors=tuple(sorted((int(at), color) for at, color in colors.items())),
+            )
+        )
     if len(units) > 1:
         raise Unplottable(
             "its numbers are written with different units, {}, which one axis cannot show",
@@ -779,7 +939,7 @@ def linked_plot(chart: LinkedChart) -> Plot:
             xs = tuple(r[0] for r in read_xs if r is not None)
     return Plot(
         kind=kind,
-        categories=categories,
+        categories=tuple(categories),
         xs=xs,
         series=tuple(series),
         category_title=category_title,

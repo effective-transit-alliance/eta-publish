@@ -595,17 +595,25 @@ so adding a field to a future publication is safe.
   from the values the sheet shows, its currency and commas included,
   rather than published as the PNG Docs holds of it.
   Column, bar, and line charts are drawn, with the chart's title above it and its axes' titles on its axes,
-  each series read along its row or down its column, whichever the chart's ranges are.
+  each series read along its row or down its column, whichever the chart's ranges are,
+  and so are combinations of columns and lines, each series drawn as the chart says, in one plot.
+  A bar or point the chart sets apart in a color of its own is drawn in that color,
+  and rows at the end that are empty in every range are left out.
+  Labels along the bottom that would run into each other are turned upright,
+  and where they still would, only every second, third, or so is kept, as Sheets does.
   Each series is named as the chart's legend names it, which only the spreadsheet's `.xlsx` export from Drive says,
   in the chart's own words or by a cell;
   the export has no chart ids, so the chart in it is the one that plots the same ranges.
   Where no chart in it does, more than one does, or it cannot be read,
   the cells at the start of each series name it, with a warning saying so;
   where Drive fails to export it in a way that may pass, the chart in the export the last build read is used.
+  The export also says what the values are for where the chart's spec does not, as a combination chart's may not,
+  and the color of a bar or point set apart in a color of the spreadsheet's theme.
   The fetch asks Sheets for the chart and its values on every build, edited document or not,
   since editing the sheet does not edit the document,
   and saves them in `doc.json`, so a build offline draws the same chart.
-  A chart of another kind, one that cannot be read from Sheets,
+  A chart of another kind, a combination chart with a series drawn as anything but columns or a line,
+  one that cannot be read from Sheets, one whose export cannot say what its values are for where its spec does not,
   one whose ranges are neither a row nor a column, one with a value that is not a number
   or numbers in different units, a stacked one, one with a series on the right axis,
   or one that leaves out hidden rows or columns

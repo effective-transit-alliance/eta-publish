@@ -20,12 +20,13 @@ and the ids `matplotlib` makes up are salted with a constant.
 """
 
 from base64 import b64encode
+from collections.abc import Sequence
 from dataclasses import replace
 from hashlib import sha256
 from html import escape
 from importlib.metadata import version as distribution_version
 from io import BytesIO
-from itertools import takewhile
+from itertools import pairwise, takewhile
 from json import dumps
 from math import isfinite, nan
 from pathlib import Path
@@ -41,7 +42,9 @@ lazy from fontTools.ttLib import TTFont
 lazy from fontTools.varLib.instancer import instantiateVariableFont
 lazy from matplotlib import font_manager, rc_context
 lazy from matplotlib.axes import Axes
+lazy from matplotlib.container import BarContainer
 lazy from matplotlib.figure import Figure as Drawing
+lazy from matplotlib.text import Text
 lazy from matplotlib.ticker import FuncFormatter, MaxNLocator
 lazy from matplotlib.typing import RcKeyType
 
@@ -318,7 +321,20 @@ def chart_svg(plot: Plot, *, offline: bool = False) -> bytes:
 def _chart_code() -> str:
     """A hash of the code that decides a chart's bytes."""
     return code_hash(
-        _drawn, _height, _bars, _columns, _lines, _ticks, _legend, _titled, _font_face, _wrapped
+        _drawn,
+        _height,
+        _bars,
+        _columns,
+        _lines,
+        _line,
+        _set_apart,
+        _fit_categories,
+        _crowded,
+        _ticks,
+        _legend,
+        _titled,
+        _font_face,
+        _wrapped,
     )
 
 
@@ -461,6 +477,7 @@ def _bars(drawing: Drawing, plot: Plot) -> None:
             color=SERIES_COLORS[index],
             label=series.name,
         )
+        _set_apart(bars, series)
         axes.bar_label(
             bars,
             labels=["" if value is None else plot.unit.written(value) for value in series.values],
@@ -484,25 +501,34 @@ def _bars(drawing: Drawing, plot: Plot) -> None:
 
 
 def _columns(drawing: Drawing, plot: Plot) -> None:
-    """Upright bars, one group to a category, left to right in the table's order.
+    """Upright bars, one group to a category, left to right in the table's order,
+    and a line across them for each series a linked chart draws as one.
 
     Not labeled with their values, as sideways bars are:
     a value like `$1,400,000` is wider than a column, so the gridlines say what each is.
     """
     axes = drawing.add_subplot()
-    count = len(plot.series)
+    count = max(1, sum(series.mark is None for series in plot.series))
     thickness = 0.8 / count
+    columns = range(len(plot.categories))
+    group = 0
     for index, series in enumerate(plot.series):
-        offset = (index - (count - 1) / 2) * thickness
-        positions = [column + offset for column in range(len(plot.categories))]
-        axes.bar(
-            positions,
+        if series.mark is ChartKind.LINE:
+            # Without markers: the columns mark each category already,
+            # and a marker on each of many reads as a dashed line rather than a line.
+            _line(axes, columns, series, index, markers=False)
+            continue
+        offset = (group - (count - 1) / 2) * thickness
+        group += 1
+        bars = axes.bar(
+            [column + offset for column in columns],
             [nan if value is None else value for value in series.values],
             width=thickness * 0.9,
             color=SERIES_COLORS[index],
             label=series.name,
         )
-    axes.set_xticks(range(len(plot.categories)), [_wrapped(c) for c in plot.categories])
+        _set_apart(bars, series)
+    axes.set_xticks(columns, [_wrapped(c) for c in plot.categories])
     axes.tick_params(axis="x", length=0)
     axes.yaxis.set_major_formatter(_ticks(plot.unit))
     axes.grid(axis="y")
@@ -514,6 +540,7 @@ def _columns(drawing: Drawing, plot: Plot) -> None:
     if plot.category_title:
         axes.set_xlabel(plot.category_title)
     _legend(axes, plot)
+    _fit_categories(drawing, axes)
 
 
 def _lines(drawing: Drawing, plot: Plot) -> None:
@@ -522,17 +549,7 @@ def _lines(drawing: Drawing, plot: Plot) -> None:
     axes = drawing.add_subplot()
     xs = plot.xs if plot.xs is not None else tuple(range(len(plot.categories)))
     for index, series in enumerate(plot.series):
-        axes.plot(
-            xs,
-            [nan if value is None else value for value in series.values],
-            color=SERIES_COLORS[index],
-            linewidth=2,
-            marker=MARKERS[index],
-            markersize=7,
-            markeredgecolor=SURFACE,
-            markeredgewidth=1.5,
-            label=series.name,
-        )
+        _line(axes, xs, series, index)
     if plot.xs is None:
         axes.set_xticks(xs, list(plot.categories))
     else:
@@ -555,6 +572,82 @@ def _lines(drawing: Drawing, plot: Plot) -> None:
     if plot.category_title:
         axes.set_xlabel(plot.category_title)
     _legend(axes, plot)
+    if plot.xs is None:
+        _fit_categories(drawing, axes)
+
+
+def _line(
+    axes: Axes, xs: Sequence[float], series: Series, index: int, *, markers: bool = True
+) -> None:
+    """`series` as a line through `xs`, with a marker on each value where `markers` says,
+    and on a value the chart sets apart, in its color, where it sets one apart."""
+    values = [nan if value is None else value for value in series.values]
+    axes.plot(
+        xs,
+        values,
+        color=SERIES_COLORS[index],
+        linewidth=2,
+        marker=MARKERS[index] if markers else "",
+        markersize=7,
+        markeredgecolor=SURFACE,
+        markeredgewidth=1.5,
+        label=series.name,
+    )
+    for at, color in series.colors:
+        if at < len(values) and series.values[at] is not None:
+            axes.plot(
+                [xs[at]],
+                [values[at]],
+                linestyle="none",
+                color=color,
+                marker=MARKERS[index],
+                markersize=7,
+                markeredgecolor=SURFACE,
+                markeredgewidth=1.5,
+            )
+
+
+def _set_apart(bars: BarContainer, series: Series) -> None:
+    """Each of `bars` whose value the chart sets apart in its own color, in that color."""
+    for at, color in series.colors:
+        if at < len(bars.patches):
+            bars.patches[at].set_facecolor(color)
+
+
+LABEL_GAP = 2.0
+"""How far apart, in pixels, two labels along the bottom must be not to run into each other."""
+
+
+def _fit_categories(drawing: Drawing, axes: Axes) -> None:
+    """The labels along the bottom turned upright where they run into each other,
+    and where they still do, only every second, third, or so of them kept, as Sheets does.
+    The chart is made taller by as much as the labels are, so the plot keeps its height.
+
+    Measured as laid out, so only a chart with too many of them, or too long,
+    has them turned or dropped.
+    The measuring lays every chart out once more, though, which can move another chart's SVG
+    by a fraction of a pixel.
+    """
+    labels = axes.get_xticklabels()
+    if not _crowded(drawing, labels):
+        return
+    across = max(label.get_window_extent().height for label in labels)
+    for label in labels:
+        label.set_rotation(90)
+    step = 1
+    while step < len(labels) and _crowded(drawing, labels[::step]):
+        step += 1
+        for at, label in enumerate(labels):
+            label.set_visible(at % step == 0)
+    upright = max(label.get_window_extent().height for label in labels if label.get_visible())
+    drawing.set_figheight(drawing.get_figheight() + (upright - across) / drawing.dpi)
+
+
+def _crowded(drawing: Drawing, labels: Sequence[Text]) -> bool:
+    """Whether any of `labels`, left to right, runs into the next, as `drawing` lays them out."""
+    drawing.draw_without_rendering()
+    boxes = [label.get_window_extent() for label in labels if label.get_text()]
+    return any(left.x1 + LABEL_GAP > right.x0 for left, right in pairwise(boxes))
 
 
 def _ticks(unit: Unit) -> FuncFormatter:
@@ -567,10 +660,16 @@ def _ticks(unit: Unit) -> FuncFormatter:
 
 
 def _legend(axes: Axes, plot: Plot) -> None:
-    """A legend above the chart, in a row, wherever there is more than one series to tell apart."""
+    """A legend above the chart, in a row, wherever there is more than one series to tell apart,
+    in the order of the series, which `matplotlib` would not keep for lines among columns."""
     if len(plot.series) < 2:
         return
+    names = [series.name for series in plot.series]
+    handles, labels = axes.get_legend_handles_labels()
+    ordered = sorted(zip(handles, labels, strict=True), key=lambda pair: names.index(pair[1]))
     axes.legend(
+        [handle for handle, _ in ordered],
+        [label for _, label in ordered],
         loc="lower left",
         bbox_to_anchor=(0, 1.02),
         ncols=len(plot.series),
