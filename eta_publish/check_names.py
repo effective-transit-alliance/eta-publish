@@ -59,6 +59,9 @@ class Check(StrEnum):
     CHART_LINE_NOT_UNDER_TABLE = "chart-line-not-under-table"
     CHART_KIND_UNKNOWN = "chart-kind-unknown"
     TABLE_NOT_A_CHART = "table-not-a-chart"
+    LINKED_CHART_UNSAVED = "linked-chart-unsaved"
+    LINKED_CHART_UNREAD = "linked-chart-unread"
+    LINKED_CHART_NOT_DRAWN = "linked-chart-not-drawn"
 
     # What a publication should have: `checks.py`.
     HEADER_FIELD_MISSING = "header-field-missing"

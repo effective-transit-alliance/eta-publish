@@ -309,6 +309,11 @@ class ChartKind(Enum):
     """What a `Chart:` line under a table asks for it to be drawn as."""
 
     BAR = "bar"
+    """Bars running sideways."""
+
+    COLUMN = "column"
+    """Bars standing upright."""
+
     LINE = "line"
 
 
@@ -325,7 +330,7 @@ class Series:
 
 @dataclass(frozen=True)
 class Unit:
-    """What a charted table's numbers are written with, as `60%` or `2.36 s` are.
+    """What a charted table's numbers are written with, as `60%`, `2.36 s`, or `$1,500` are.
 
     Taken off to plot them, and put back on the axis they are read along.
     """
@@ -334,12 +339,35 @@ class Unit:
     spaced: bool = False
     """Whether a space comes between the number and the symbol: `2.36 s` but `60%`."""
 
+    before: bool = False
+    """Whether the symbol is written before the number, as a currency's is: `$1,500`."""
+
+    grouped: bool = False
+    """Whether the thousands are separated by commas, as in `1,500,000`."""
+
     def written(self, value: float) -> str:
         """`value` as the table would write it, as an axis labels its ticks."""
-        number = f"{value:g}"
+        # A minus goes before a currency symbol, `-$5`, not between it and the digits.
+        sign = "-" if self.before and value < 0 else ""
+        number = self._digits(abs(value) if sign else value)
+        space = " " if self.spaced else ""
         if not self.symbol:
             return number
-        return f"{number} {self.symbol}" if self.spaced else f"{number}{self.symbol}"
+        if self.before:
+            return f"{sign}{self.symbol}{space}{number}"
+        return f"{number}{space}{self.symbol}"
+
+    def _digits(self, value: float) -> str:
+        """`value`'s digits, with commas between the thousands where the table has them.
+
+        Rounded to 12 significant digits first, which a value from a table never has more of,
+        so a tick's `0.30000000000000004` is written `0.3`,
+        and never in an exponent, which `1.5e+06` would otherwise be.
+        """
+        if not self.grouped:
+            return f"{value:g}"
+        rounded = float(f"{value:.12g}")
+        return f"{int(rounded):,}" if rounded.is_integer() else f"{rounded:,}"
 
 
 @dataclass(frozen=True)
@@ -369,6 +397,10 @@ class Plot:
 
     unit: Unit = field(default_factory=lambda: Unit())
 
+    title: str = ""
+    """What the chart is titled, drawn above it: a linked Sheets chart's own title.
+    A table's chart has none, since the document's caption and the table say what it is."""
+
     @property
     def description(self) -> str:
         """The chart in a sentence, as alt text says what is in a picture.
@@ -383,8 +415,12 @@ class Plot:
             plotted = _listed(names) or self.value_title or "values"
         across = self.category_title or "category"
         if self.kind is ChartKind.BAR:
-            return f"Bar chart of {plotted} for each {across}."
-        return f"Line chart of {plotted} by {across}."
+            sentence = f"Bar chart of {plotted} for each {across}."
+        elif self.kind is ChartKind.COLUMN:
+            sentence = f"Column chart of {plotted} for each {across}."
+        else:
+            sentence = f"Line chart of {plotted} by {across}."
+        return f"{self.title}: {sentence}" if self.title else sentence
 
 
 def _listed(names: list[str]) -> str:

@@ -4,6 +4,7 @@
 
 - the `Header` section has an unrecognized `Description:` line; check it for a typo
 - no `Title`-styled paragraph, so the document name `Monthly Passes` is being used as the headline; style the headline as `Title` in the doc
+- the chart `img-6b5eb7d1` from Sheets cannot be drawn, so the picture Docs has of it is published: it is a `combo` chart, and this draws only column, bar, and line charts
 - the image `img-ae6ddd33` has no caption
 - the image `img-ae6ddd33` has no `Credit:` line
 - the image `img-cf3f2056` has a `Credit:` line under it that is not read as its credit, because `Credit` is not underlined; underline it in the doc
