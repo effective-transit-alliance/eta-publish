@@ -397,6 +397,10 @@ class Plot:
 
     unit: Unit = field(default_factory=lambda: Unit())
 
+    title: str = ""
+    """What the chart is titled, drawn above it: a linked Sheets chart's own title.
+    A table's chart has none, since the document's caption and the table say what it is."""
+
     @property
     def description(self) -> str:
         """The chart in a sentence, as alt text says what is in a picture.
@@ -411,10 +415,12 @@ class Plot:
             plotted = _listed(names) or self.value_title or "values"
         across = self.category_title or "category"
         if self.kind is ChartKind.BAR:
-            return f"Bar chart of {plotted} for each {across}."
-        if self.kind is ChartKind.COLUMN:
-            return f"Column chart of {plotted} for each {across}."
-        return f"Line chart of {plotted} by {across}."
+            sentence = f"Bar chart of {plotted} for each {across}."
+        elif self.kind is ChartKind.COLUMN:
+            sentence = f"Column chart of {plotted} for each {across}."
+        else:
+            sentence = f"Line chart of {plotted} by {across}."
+        return f"{self.title}: {sentence}" if self.title else sentence
 
 
 def _listed(names: list[str]) -> str:

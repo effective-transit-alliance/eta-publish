@@ -96,6 +96,12 @@ FONT_SIZE = 11.0
 WEIGHT = 400
 """The weight a chart's text is set in: Yaldevi's regular, as the page's own text is."""
 
+TITLE_SIZE = 13.0
+"""How large a chart's own title is set, a little above its labels, as a heading is."""
+
+TITLE_WRAP = 60
+"""How many characters a chart's title runs to before it wraps, about the chart's width."""
+
 LABEL_WRAP = 28
 """How many characters a bar's label or an axis title runs to before it wraps."""
 
@@ -296,9 +302,10 @@ def chart_svg(plot: Plot, *, offline: bool = False) -> bytes:
     the plot, `matplotlib` and `fontTools`, the font, how it is styled, and the code.
     So a build that has drawn it once never imports `matplotlib` for it again.
     """
-    style = [SERIES_COLORS, MARKERS, SURFACE, TEXT, MUTED, GRID, WIDTH, FONT_SIZE, WEIGHT]
+    colors = [SERIES_COLORS, MARKERS, SURFACE, TEXT, MUTED, GRID]
+    sizes = [WIDTH, FONT_SIZE, TITLE_SIZE, TITLE_WRAP, WEIGHT]
     versions = [distribution_version(name) for name in ("matplotlib", "fonttools")]
-    key = dumps([repr(plot), versions, YALDEVI.sha256, style, LABEL_WRAP, _chart_code()])
+    key = dumps([repr(plot), versions, YALDEVI.sha256, colors, sizes, LABEL_WRAP, _chart_code()])
     kept = cached_path(CHARTS_KIND, key, ".svg")
     data = read_cached(kept)
     if data is None:
@@ -416,6 +423,8 @@ def _drawn(plot: Plot, font: Path) -> bytes:
             _registered.add(str(font))
         with rc_context(settings):
             drawing = Drawing(figsize=(WIDTH, _height(plot)), layout="constrained")
+            if plot.title:
+                drawing.suptitle(fill(plot.title, TITLE_WRAP), fontsize=TITLE_SIZE, color=TEXT)
             if plot.kind is ChartKind.BAR:
                 _bars(drawing, plot)
             elif plot.kind is ChartKind.COLUMN:

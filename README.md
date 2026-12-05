@@ -590,6 +590,29 @@ so adding a field to a future publication is safe.
   and published as a figure is, with a dark mode and a larger view;
   its alt text says what is plotted against what, and the table holds the numbers.
   It is named for a hash of what it is drawn from, so a changed number names a new file.
+- **A chart linked from Sheets is drawn from the sheet.**
+  A chart pasted from Google Sheets with its link kept is drawn the same way,
+  from the values the sheet shows, its currency and commas included,
+  rather than published as the PNG Docs holds of it.
+  Column, bar, and line charts are drawn, with the chart's title above it and its axes' titles on its axes,
+  each series read along its row or down its column, whichever the chart's ranges are.
+  The fetch asks Sheets for the chart and its values on every build, edited document or not,
+  since editing the sheet does not edit the document,
+  and saves them in `doc.json`, so a build offline draws the same chart.
+  A chart of another kind, one that cannot be read from Sheets,
+  one whose ranges are neither a row nor a column, one with a value that is not a number
+  or numbers in different units, a stacked one, one with a series on the right axis,
+  or one that leaves out hidden rows or columns
+  keeps the PNG, with a warning saying why.
+  A chart Sheets refuses or does not have, or answers for in a shape it does not expect,
+  is recorded as unread;
+  where it fails in a way that may pass, a timeout, a dropped connection, a rate limit, or a server error,
+  the last build's record of that chart is kept, with a note on the console.
+  CI reads the sheet as the service account,
+  which sees only what is shared with it,
+  so a spreadsheet a chart is linked from is shared with
+  `eta-publish-ci@eta-publish.iam.gserviceaccount.com` as a viewer,
+  or the deployed page keeps the PNG.
 - **A `Source:` in our GitHub repos is the picture.**
   When a `Source:` links a file in an `effective-transit-alliance` or `kkysen` repo on GitHub,
   or a release asset of one,
@@ -884,6 +907,7 @@ the document and two more for its suggestions, and reuses the response saved
 beside the last build when the answer has not moved. Editing is what moves it,
 and proposing or resolving a suggestion is editing, so both are safe to reuse.
 Commenting is not, so comments are counted every time.
+Nor is editing a spreadsheet a chart is linked from, so those charts are read every time too.
 A saved response also records how it read the document's suggestions
 and which shape a build wrote it in, and a build reuses only what it would
 have written itself: changing either is a change Drive cannot see,
