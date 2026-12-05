@@ -497,6 +497,10 @@ def second_image() -> JsonObject:
     }
 
 
+CREDITS = {"io.mode": "Somebody Else"}
+"""The charts credited to someone but ETA, which the others, credited to ETA, are not."""
+
+
 def linked_document() -> JsonObject:
     """A draft with a figure for each linked chart, each named, captioned, and credited."""
     content: list[JsonObject] = []
@@ -507,7 +511,7 @@ def linked_document() -> JsonObject:
             field(f"Source: {name}.png"),
             image(object_id),
             para(f"What {name} shows."),
-            field("Credit: ETA"),
+            field(f"Credit: {CREDITS.get(object_id, 'ETA')}"),
         ]
     content += [
         para("About two", "HEADING_2"),
@@ -692,6 +696,7 @@ def test_linked_charts_are_fetched_saved_and_drawn_offline(
         "Median Cost per Bus",
         "Europe",
         "North America",
+        "etany.org",
     ]
     assert {"$0", "$1,000,000"} <= set(cost)
 
@@ -707,6 +712,8 @@ def test_linked_charts_are_fetched_saved_and_drawn_offline(
     # Bars lie flat: the categories are down the left axis, titled `Mode`, and the numbers across.
     mode = texts(dest / "images" / "mode.svg")
     assert {"Riders by Mode", "Mode", "Riders", "Bus", "Rail", "0", "3,000"} <= set(mode)
+    # Credited to someone else, it is not given ETA's logo, as the ones credited to ETA are.
+    assert "etany.org" not in mode
     assert "![Riders by Mode: Bar chart of Riders for each Mode.](images/mode.svg)" in markdown
 
     # Columns and a line, for the cities the export says they are for, the empty rows left out;
@@ -726,6 +733,7 @@ def test_linked_charts_are_fetched_saved_and_drawn_offline(
         "Pass Ratio",
         "Average",
         "Monthly Passes",
+        "etany.org",
     ]
     drawn = combo_svg.read_text()
     assert "fill: #990000" in drawn
@@ -846,7 +854,7 @@ def test_linked_charts_are_fetched_saved_and_drawn_offline(
         *[
             no_svg(name)
             for name in ("cost", "pie", "block", "gone", "locked", "old", "stacked", "right")
-            + ("hid", "mode", "mixed", "turned", "area", "centered", "unlabeled")
+            + ("hid", "mixed", "turned", "area", "centered", "unlabeled")
         ],
     ]
     # The sheet's edit reached a chart it was read for, though the document was reused.

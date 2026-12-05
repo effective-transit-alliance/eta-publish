@@ -80,6 +80,21 @@ def credited_to_eta(doc: Document, image: Image) -> bool:
     )
 
 
+def drawn_chart_is_eta(doc: Document, image: Image) -> bool:
+    """Whether the chart drawn for `image` is ETA's: no figure of it credits anyone else.
+
+    A drawn chart defaults to ETA's, unlike an `SVG:` vector,
+    since ETA draws it itself, from its own tables and sheets;
+    only a `Credit:` line naming someone other than ETA says otherwise.
+    A `Chart:` table's figure is not in `doc.figures`, so it never has one.
+    """
+    return all(
+        _credits_eta(figure) or not plain_text(figure.credit).strip()
+        for figure in doc.figures
+        if figure.image.object_id == image.object_id
+    )
+
+
 def _credits_eta(figure: Figure) -> bool:
     credit = plain_text(figure.credit).strip()
     label, colon, said = credit.partition(":")
