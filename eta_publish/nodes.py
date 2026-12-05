@@ -1506,6 +1506,15 @@ class Document:
         """
         return [b for b in self._every_block() if isinstance(b, Figure)]
 
+    @property
+    def charts(self) -> list[Chart]:
+        """Every table drawn as a chart, in order, footnotes included.
+
+        Their figures are in `figures` too, but are drawn rather than downloaded,
+        and named by what they draw.
+        """
+        return [b for b in self._every_block() if isinstance(b, Chart)]
+
     def text_runs(self) -> Iterator[tuple[list[Inline], Where]]:
         """Every run of inline content in the publication, captions and footnotes included.
 
@@ -1724,8 +1733,8 @@ def _walk(blocks: list[Block]) -> Iterator[Block]:
     for block in blocks:
         yield block
         if isinstance(block, Chart):
-            # Its table, whose cells are as much the document as any table's.
-            yield from _walk([block.table])
+            # Its figure and its table, whose cells are as much the document as any table's.
+            yield from _walk([block.figure, block.table])
         if isinstance(block, Table):
             for row in block.rows:
                 for cell in row:
