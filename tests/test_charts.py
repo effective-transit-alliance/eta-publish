@@ -4,6 +4,7 @@ The tables are the three in Three Door Buses, as the document writes them.
 """
 
 import json
+from math import radians, sin
 from pathlib import Path
 from xml.etree import ElementTree
 
@@ -12,7 +13,7 @@ from docs_json import drafted, field, para
 from paths import HOST, HOSTS
 
 from eta_publish.build import BuildOptions
-from eta_publish.charts import CHARTS_KIND, chart_svg, number
+from eta_publish.charts import CHARTS_KIND, FONT_SIZE, MIN_LABEL_SIZE, chart_svg, number
 from eta_publish.docs_json import JsonObject
 from eta_publish.emit.base import Emitter
 from eta_publish.emit.html import HtmlEmitter
@@ -322,6 +323,47 @@ def test_a_column_chart_stands_its_categories_along_the_bottom() -> None:
     for text in texts:
         rows.setdefault(text.get("y"), []).append(text.text)
     assert ["BEB", "CNG", "Diesel"] in rows.values()
+
+
+CITIES = [
+    "Prague", "Berlin", "Lisbon", "Barcelona", "Porto", "Bologna", "Nuremberg", "Oslo", "Zurich",
+    "Linz", "Vienna", "Graz", "Turin", "Genoa", "Milan", "Helsinki", "Palermo", "Rome", "Naples",
+    "Salzburg", "Stockholm", "Warsaw", "Québec City", "Montréal", "Chicago", "San Francisco",
+    "Calgary", "The Hague", "Washington", "Boston", "Edmonton", "Lyon", "Bari", "Paris",
+    "Portland", "Seattle", "Tokyo", "Atlanta", "Amsterdam", "Philadelphia",
+    "New York (MetroCard Monthly)", "Vancouver", "Toronto", "New York", "London",
+]  # fmt: skip
+"""The 45 cities Monthly Passes compares, in its chart's order."""
+
+
+@pytest.mark.usefixtures("empty_build_cache")
+@pytest.mark.parametrize(("cities", "smaller"), [(CITIES[:15], False), (CITIES, True)])
+def test_crowded_categories_are_all_kept_slanted_and_apart(
+    cities: list[str], smaller: bool
+) -> None:
+    """Too many to fit side by side, every one is still labeled, slanted to read up to the right,
+    each line of text far enough from the next not to run into it:
+    15 cities fit slanted as they are, and Monthly Passes' 45 only set smaller."""
+    rows = [["City", "Pass Ratio"]] + [[city, str(12 + at)] for at, city in enumerate(cities)]
+    plot = only_chart(charted(table(*rows), field("Chart: column"))).plot
+    labels = [
+        text
+        for text in ElementTree.fromstring(chart_svg(plot)).iter(f"{{{SVG_NAMESPACE}}}text")
+        if text.text in cities
+    ]
+    assert [text.text for text in labels] == cities
+    assert {text.get("transform", "").split()[0] for text in labels} == {"rotate(-45"}
+    [size] = {
+        float(text.get("style", "").partition("font-size: ")[2].partition("px")[0])
+        for text in labels
+    }
+    assert (size < FONT_SIZE) is smaller
+    assert size >= MIN_LABEL_SIZE
+    # Parallel at 45°, each line is as far from the next as the evenly spaced ticks are apart
+    # times sin 45°, which must at least clear one line of text, a font size tall.
+    xs = [float(text.get("x", "")) for text in labels]
+    apart = (xs[-1] - xs[0]) / (len(xs) - 1) * sin(radians(45))
+    assert apart >= size
 
 
 @pytest.mark.usefixtures("empty_build_cache")

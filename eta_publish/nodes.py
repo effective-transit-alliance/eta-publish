@@ -327,6 +327,14 @@ class Series:
     name: str
     values: tuple[float | None, ...]
 
+    mark: ChartKind | None = None
+    """How it is drawn where it is not as the chart is, as a combination chart's lines are
+    among its columns: a linked Sheets chart's own setting. `None` draws it as the chart is."""
+
+    colors: tuple[tuple[int, str], ...] = ()
+    """The values the chart sets apart in a color of their own, as `#990000`, by index from 0:
+    a linked Sheets chart's own setting. A table's chart sets none apart."""
+
 
 @dataclass(frozen=True)
 class Unit:
@@ -414,7 +422,10 @@ class Plot:
         else:
             plotted = _listed(names) or self.value_title or "values"
         across = self.category_title or "category"
-        if self.kind is ChartKind.BAR:
+        marks = {series.mark or self.kind for series in self.series}
+        if marks == {ChartKind.COLUMN, ChartKind.LINE}:
+            sentence = f"Column and line chart of {plotted} for each {across}."
+        elif self.kind is ChartKind.BAR:
             sentence = f"Bar chart of {plotted} for each {across}."
         elif self.kind is ChartKind.COLUMN:
             sentence = f"Column chart of {plotted} for each {across}."

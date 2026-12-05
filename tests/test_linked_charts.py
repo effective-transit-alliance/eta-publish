@@ -84,6 +84,22 @@ def basic(
     return spec
 
 
+def combo(*types: str, column: int = 5, title: str) -> JsonObject:
+    """A combination chart's spec, with no domain, a series of each of `types`
+    down the column `column` and those after it, the first setting two columns apart."""
+    series: list[JsonObject] = [
+        {"series": {"sourceRange": {"sources": [grid(7, (0, 8), (at, at + 1))]}}, "type": kind}
+        for at, kind in enumerate(types, start=column)
+    ]
+    empty: JsonObject = {}
+    series[0]["styleOverrides"] = [
+        {"index": 1, "colorStyle": {"rgbColor": {"red": 0.6}}},
+        # With the deprecated `color` Sheets also writes, empty where the theme sets the color.
+        {"index": 3, "colorStyle": {"themeColor": "ACCENT2"}, "color": empty},
+    ]
+    return {"title": title, "basicChart": {"chartType": "COMBO", "series": series}}
+
+
 BOOK = {
     "sheets": [
         {
@@ -178,6 +194,13 @@ BOOK = {
                         title="Mixed",
                     ),
                 },
+                # Columns and lines, with no domain, as a combination chart's spec may have none,
+                # down columns that run past the rows they fill,
+                # and two columns set apart: one by its color, one by a color of the theme,
+                # which only the export says the color of.
+                {"chartId": 114, "spec": combo("COLUMN", "LINE", title="Monthly Passes")},
+                {"chartId": 115, "spec": combo("COLUMN", "AREA", title="Area")},
+                {"chartId": 116, "spec": combo("COLUMN", column=7, title="Unlabeled")},
             ],
         },
         {
@@ -234,6 +257,13 @@ VALUES = {
     "'Sheet2'!A21:C21": [["Riders", "1,200", "3,400"]],
     "'Sheet2'!A22:C22": [["Kind", "Share", "Growth"]],
     "'Sheet2'!A23:C23": [["Fare", "$5", "7%"]],
+    # The combination chart's, with nothing in their last two rows.
+    "'Sheet2'!E1:E8": [["City"], ["Prague"], ["Berlin"], ["Oslo"], ["New York"], ["London"]],
+    "'Sheet2'!F1:F8": [["Pass Ratio"], ["12"], ["16"], ["18"], ["50"], ["50"]],
+    "'Sheet2'!G1:G8": [["Average"], ["29"], ["29"], ["29"], ["29"], ["29"]],
+    "'Sheet2'!H1:H8": [["Riders"], ["5"]],
+    "'Sheet2'!F1": [["Pass Ratio"]],
+    "'Sheet2'!G1": [["Average"]],
     "'Riders'' Log'!A1:A4": [["Year"], ["2022"], ["2023"], ["2025"]],
     "'Riders'' Log'!B1:B4": [["Weekday"], ["1,200"], ["1,350"], ["1,500"]],
     # And the empty rows at the end of a column.
@@ -309,27 +339,42 @@ def hidden_dimensions(spreadsheet_id: str, ranges: list[str]) -> object:
 
 
 def exported_series(
-    order: int, values: str, categories: str, name: str = "", name_cell: str = ""
+    order: int,
+    values: str,
+    categories: str,
+    name: str = "",
+    name_cell: str = "",
+    colors: dict[int, str] | None = None,
 ) -> str:
-    """A series as the `.xlsx` export writes it, named in its own words or by a cell, or not."""
+    """A series as the `.xlsx` export writes it, named in its own words or by a cell, or not,
+    with the color of each value it sets apart."""
     if name:
         tx = f"<c:tx><c:v>{escape(name)}</c:v></c:tx>"
     elif name_cell:
         tx = f"<c:tx><c:strRef><c:f>{escape(name_cell)}</c:f></c:strRef></c:tx>"
     else:
         tx = ""
+    points = "".join(
+        f'<c:dPt><c:idx val="{at}"/><c:spPr><a:solidFill><a:srgbClr val="{color}"/>'
+        "</a:solidFill></c:spPr></c:dPt>"
+        for at, color in (colors or {}).items()
+    )
     return (
-        f'<c:ser><c:idx val="{order}"/><c:order val="{order}"/>{tx}'
+        f'<c:ser><c:idx val="{order}"/><c:order val="{order}"/>{tx}{points}'
         f"<c:cat><c:strRef><c:f>{escape(categories)}</c:f></c:strRef></c:cat>"
         f"<c:val><c:numRef><c:f>{escape(values)}</c:f><c:numCache/></c:numRef></c:val></c:ser>"
     )
 
 
-def exported_chart(*series: str) -> str:
+def exported_chart(*series: str, lines: tuple[str, ...] = ()) -> str:
+    """A chart as the export writes it, a combination chart's lines apart from its columns."""
+    plotted = f"<c:barChart>{''.join(series)}</c:barChart>"
+    if lines:
+        plotted += f"<c:lineChart>{''.join(lines)}</c:lineChart>"
     return (
-        '<c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart">'
-        f"<c:chart><c:plotArea><c:barChart>{''.join(series)}</c:barChart></c:plotArea></c:chart>"
-        "</c:chartSpace>"
+        '<c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" '
+        'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">'
+        f"<c:chart><c:plotArea>{plotted}</c:plotArea></c:chart></c:chartSpace>"
     )
 
 
@@ -368,6 +413,19 @@ EXPORTED_CHARTS = [
     # Two charts of the same ranges, `hid` and `shown`, which the export cannot tell apart.
     exported_chart(exported_series(0, "Sheet2!$B$19:$C$19", "Sheet2!$B$18:$C$18", name="Old")),
     exported_chart(exported_series(0, "Sheet2!$B$19:$C$19", "Sheet2!$B$18:$C$18", name="New")),
+    # The combination charts' columns and lines, and what they are for, which only this says.
+    exported_chart(
+        exported_series(
+            0,
+            "Sheet2!$F$2:$F$8",
+            "Sheet2!$E$2:$E$8",
+            name_cell="Sheet2!$F$1",
+            colors={1: "990000", 3: "FF0000"},
+        ),
+        lines=(
+            exported_series(1, "Sheet2!$G$2:$G$8", "Sheet2!$E$2:$E$8", name_cell="Sheet2!$G$1"),
+        ),
+    ),
     # A range that runs to the bottom of the sheet, which the export ends somewhere, unnamed.
     exported_chart(
         exported_series(0, "'Riders'' Log'!$B$2:$B$1000", "'Riders'' Log'!$A$2:$A$1000")
@@ -404,6 +462,9 @@ LINKED = {
     "io.mixed": (COSTS, 110),
     "io.open": (COSTS, 112),
     "io.turned": (COSTS, 113),
+    "io.combo": (COSTS, 114),
+    "io.area": (COSTS, 115),
+    "io.unlabeled": (COSTS, 116),
 }
 
 ALT = {"io.riders": "Weekday and weekend riders by year"}
@@ -529,6 +590,18 @@ def test_linked_charts_are_fetched_saved_and_drawn_offline(
         "has 2 charts that plot the ranges this one does, so which of them is this one is not known"
     )
 
+    area = (
+        f"the chart `area` from Sheets cannot be drawn, {published}: its series `'Sheet2'!G1:G8` "
+        "is drawn as `area`, and this draws a combination chart's series only as columns or lines"
+    )
+
+    def unlabeled(why: str) -> str:
+        return (
+            f"the chart `unlabeled` from Sheets cannot be drawn, {published}: "
+            "Sheets does not say what its values are for, which the spreadsheet's export would, "
+            f"but it {why}"
+        )
+
     def no_svg(name: str) -> str:
         return (
             f"the image `{name}` is credited to ETA and looks like a chart, "
@@ -539,7 +612,8 @@ def test_linked_charts_are_fetched_saved_and_drawn_offline(
     assert warned(site) == [
         "2 images share one paragraph; only the first becomes a figure",
         f"the chart `pie` from Sheets cannot be drawn, {published}: "
-        "it is a `pie` chart, and this draws only column, bar, and line charts",
+        "it is a `pie` chart, and this draws only column, bar, and line charts, "
+        "and combinations of columns and lines",
         f"the chart `fares` from Sheets cannot be drawn, {published}: "
         "`n/a` in `'Sheet2'!A7:C7` is not a number",
         f"the chart `block` could not be read from Sheets, {published}: "
@@ -566,17 +640,19 @@ def test_linked_charts_are_fetched_saved_and_drawn_offline(
         f"the chart `turned` from Sheets cannot be drawn, {published}: "
         "it leaves out the hidden rows or columns of `'Riders'' Log'!A30:A32`, "
         "which this does not know to do",
+        area,
+        unlabeled("has no chart that plots the ranges this one does"),
         *[
             no_svg(name)
             for name in ("pie", "fares", "block", "gone", "locked", "old", "stacked", "right")
-            + ("hid", "mixed", "turned")
+            + ("hid", "mixed", "turned", "area", "unlabeled")
         ],
     ]
     markdown = (dest / "report.md").read_text()
     for drawn in ("cost", "riders", "shown", "mode", "open"):
         assert f"](images/{drawn}.svg)" in markdown
     kept_as_pictures = ("pie", "fares", "block", "gone", "locked", "old", "stacked", "right")
-    for kept in (*kept_as_pictures, "hid", "turned"):
+    for kept in (*kept_as_pictures, "hid", "turned", "area", "unlabeled"):
         assert f"](images/{kept}.png)" in markdown
     # The writer's own alt text where Docs has it, and what is plotted where it has none,
     # even though Docs titles every linked chart "Chart".
@@ -612,6 +688,30 @@ def test_linked_charts_are_fetched_saved_and_drawn_offline(
     mode = texts(dest / "images" / "mode.svg")
     assert {"Riders by Mode", "Mode", "Riders", "Bus", "Rail", "0", "3,000"} <= set(mode)
     assert "![Riders by Mode: Bar chart of Riders for each Mode.](images/mode.svg)" in markdown
+
+    # Columns and a line, for the cities the export says they are for, the empty rows left out;
+    # the two columns set apart in their colors, the theme's one as the export says it.
+    assert (
+        "![Monthly Passes: Column and line chart of Pass Ratio and Average for each City.]"
+        "(images/combo.svg)"
+    ) in markdown
+    combo_svg = dest / "images" / "combo.svg"
+    assert [t for t in texts(combo_svg) if t and not t.isdigit()] == [
+        "Prague",
+        "Berlin",
+        "Oslo",
+        "New York",
+        "London",
+        "City",
+        "Pass Ratio",
+        "Average",
+        "Monthly Passes",
+    ]
+    drawn = combo_svg.read_text()
+    assert "fill: #990000" in drawn
+    assert "fill: #ff0000" in drawn
+    # The average a line, in the second series' color, not a column, which has no stroke.
+    assert "stroke: #f47230" in drawn
 
     # Hidden rows do not matter to a chart that plots them.
     assert {"Shown", "Fare", "2024", "2025"} <= set(texts(dest / "images" / "shown.svg"))
@@ -677,7 +777,8 @@ def test_linked_charts_are_fetched_saved_and_drawn_offline(
         "2 images share one paragraph; only the first becomes a figure",
         f"the chart `cost` could not be read from Sheets, {unread}",
         f"the chart `pie` from Sheets cannot be drawn, {published}: "
-        "it is a `pie` chart, and this draws only column, bar, and line charts",
+        "it is a `pie` chart, and this draws only column, bar, and line charts, "
+        "and combinations of columns and lines",
         f"the chart `block` could not be read from Sheets, {published}: "
         "the range 'Sheet2'!A11:C12 the chart plots is neither one row nor one column",
         f"the chart `gone` could not be read from Sheets, {published}: "
@@ -699,10 +800,13 @@ def test_linked_charts_are_fetched_saved_and_drawn_offline(
         f"the chart `turned` from Sheets cannot be drawn, {published}: "
         "it leaves out the hidden rows or columns of `'Riders'' Log'!A30:A32`, "
         "which this does not know to do",
+        area,
+        # Matched to nothing the last time either, so the export's failure is why this time.
+        unlabeled("could not be read: timed out"),
         *[
             no_svg(name)
             for name in ("cost", "pie", "block", "gone", "locked", "old", "stacked", "right")
-            + ("hid", "mode", "mixed", "turned")
+            + ("hid", "mode", "mixed", "turned", "area", "unlabeled")
         ],
     ]
     # The sheet's edit reached a chart it was read for, though the document was reused.

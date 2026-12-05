@@ -11,7 +11,6 @@
   warnings: (
     [the #raw("Header") section has an unrecognized #raw("Description:") line; check it for a typo],
     [no #raw("Title")-styled paragraph, so the document name #raw("Monthly Passes") is being used as the headline; style the headline as #raw("Title") in the doc],
-    [the chart #raw("img-6b5eb7d1") from Sheets cannot be drawn, so the picture Docs has of it is published: it is a #raw("combo") chart, and this draws only column, bar, and line charts],
     [the image #raw("img-ae6ddd33") has no caption],
     [the image #raw("img-ae6ddd33") has no #raw("Credit:") line],
     [the image #raw("img-cf3f2056") has a #raw("Credit:") line under it that is not read as its credit, because #raw("Credit") is not underlined; underline it in the doc],
@@ -32,7 +31,6 @@
     [style: a range should use an en dash, #raw("–"), not a hyphen: #raw("...rch Record (2000, 1745(1), 101-112). https://doi.org/10.3141/...")],
     [the image #raw("img-ae6ddd33") has no alt text and no caption; add a description to it in the doc],
     [the alt text of image #raw("img-cf3f2056") says #raw("Image"), which a screen reader already says; give the image alt text without it in the doc (right-click, Alt text)],
-    [the image #raw("img-6b5eb7d1") has no credit, so is taken to be ETA's, and looks like a chart, but has no #raw("SVG:") line; link the chart's SVG on one under it, so the SVG publishes instead of the raster],
   ),
   hero: [
 #figure(
@@ -111,7 +109,7 @@ That means that a full-time worker commuting to and from their job every day wou
 Things are even worse under the current weekly fare capping scheme: at \$35 per week, the equivalent of an unlimited pass now breaks even at #strong[50 rides per month, the highest ratio in the world].
 
 #figure(
-  link("https://effective-transit-alliance.github.io/eta-publish/reports/monthly-passes/#/media/File:img-6b5eb7d1.png")[#capped_image("print/img-6b5eb7d1.jpg", alt: "Worldwide Monthly Pass Ratios")],
+  link("https://effective-transit-alliance.github.io/eta-publish/reports/monthly-passes/#/media/File:img-6b5eb7d1.svg")[#capped_image("print/img-6b5eb7d1.svg", alt: "Worldwide Monthly Pass Ratios: Column and line chart of Pass Ratio and Average for each City.")],
   caption: [#emph[A comparison of monthly fare pass ratios. Note: for cities with multiple zones, only an inner zone pass is used.]],
 )
 
