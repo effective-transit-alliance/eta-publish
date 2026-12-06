@@ -10,6 +10,8 @@ Every other cell is a number, written with its unit if it has one,
 like `60%`, `2.36 s`, or `$1,500`,
 which is taken off to plot it and put back on the axis, its commas included.
 
+A `Title:` line under the table titles the chart, drawn above it.
+
 A table that cannot be drawn is published as the table it is, with a warning saying why.
 
 Drawn with `matplotlib`, as an SVG whose text is text, set in Yaldevi as the pages are.
@@ -296,6 +298,7 @@ def plotted(table: Table, kind: ChartKind) -> Plot:
         category_title=next((row[0] for row in header if row[0]), ""),
         value_title=value_title,
         unit=replace(next(iter(units), Unit()), grouped=grouped),
+        title=" ".join(plain_text(table.title).split()),
     )
 
 

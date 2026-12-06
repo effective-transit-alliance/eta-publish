@@ -1420,11 +1420,11 @@ class HtmlEmitter(Emitter):
                 [tag.tr[[tag.td[self.blocks(cell)] for cell in row]] for row in node.rows]
             ),
         )
+        caption = tag.caption[self.inlines(node.title)] if node.title else None
+        table = tag.table[caption, rows]
         if not anchor:
-            return markup(tag.div(class_="table-scroll")[tag.table[rows]])
-        return markup(
-            tag.div(class_="table-scroll", id=anchor)[self.mark(anchor, "table"), tag.table[rows]]
-        )
+            return markup(tag.div(class_="table-scroll")[table])
+        return markup(tag.div(class_="table-scroll", id=anchor)[self.mark(anchor, "table"), table])
 
     @override
     def chart(self, node: Chart) -> str:

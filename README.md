@@ -573,6 +573,13 @@ so adding a field to a future publication is safe.
   gets it too unless its figure's `Credit:` line names anyone but ETA,
   since ETA draws those from its own tables and sheets.
   A `Credit:` line directly under a `Chart:` table is its figure's, and decides it the same way.
+- **A table can be titled.**
+  A `Title:` line directly under a table, its `Title` underlined as every label is,
+  is the table's caption, set above it in every format:
+  a `<caption>` on the page, a line of its own above it in Markdown, and an unnumbered caption in the PDF.
+  Under a `Chart:` table, before or after its `Chart:` and `Credit:` lines,
+  it is the chart's title too, drawn above the chart, and the start of its alt text.
+  It is read only under a table, so it is never taken for the `Header` section's `Title:` field.
 - **A table can be drawn as a chart.**
   A `Chart: bar`, `Chart: column`, or `Chart: line` line directly under a table, its `Chart` underlined as every label is,
   draws the table as a chart, with the table itself under it, closed under `Data Table` on the page.

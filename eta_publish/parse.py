@@ -59,6 +59,7 @@ from .nodes import (
     ParagraphStyle,
     Part,
     Platform,
+    Plot,
     Replace,
     Shown,
     Table,
@@ -440,6 +441,10 @@ ASSET_LABELS = frozenset({"svg", "png", "pdf"})
 
 CREDIT_LABEL = "credit"
 
+TITLE_LABEL = "title"
+"""A table's title, on the line directly under it.
+Read only there, in the body: the `Header` section's `Title:` is a field, read as fields are."""
+
 # What ends a label: a colon where the line was typed,
 # a bracket where the label is the text of a link.
 LABEL_MARKS = ":]"
@@ -657,6 +662,25 @@ def is_chart_note(note: Labelled) -> bool:
 def is_credit_note(note: Labelled) -> bool:
     """Whether `note` is a `Credit:` note. Never bare, for the same reason."""
     return _written_as_a_label(note) and bool(note.mark) and note.label.casefold() == CREDIT_LABEL
+
+
+def is_title_note(note: Labelled) -> bool:
+    """Whether `note` is a `Title:` line, under a table, saying what the table is."""
+    return _written_as_a_label(note) and note.mark == ":" and note.label.casefold() == TITLE_LABEL
+
+
+def trimmed(line: list[Inline]) -> list[Inline]:
+    """`line` without the spaces at its two ends, which are the line's and not its words'."""
+    out = list(line)
+    while out and isinstance(first := out[0], Text) and not first.text.strip():
+        out.pop(0)
+    while out and isinstance(last := out[-1], Text) and not last.text.strip():
+        out.pop()
+    if out and isinstance(first := out[0], Text):
+        out[0] = sliced(first, len(first.text) - len(first.text.lstrip()))
+    if out and isinstance(last := out[-1], Text):
+        out[-1] = sliced(last, 0, len(last.text.rstrip()))
+    return out
 
 
 def key_line(field: Labelled) -> tuple[str, str] | None:
@@ -1656,6 +1680,22 @@ class Parser:
                     marks=[self.location(item)],
                 )
                 continue
+            if is_title_note(note) and (
+                (isinstance(last, Table) and not last.title)
+                or (isinstance(last, Chart) and not last.table.title)
+            ):
+                # Above or below its `Chart:` and `Credit:` lines, as long as it is among them.
+                self._check_label(inlines, note)
+                title = trimmed(unmarked(after_label(inlines)))
+                if isinstance(last, Table):
+                    last.title = title
+                else:
+                    # Read again, titled: drawn already, it reads the same but for that.
+                    last.table.title = title
+                    chart = self._chart(last.table, plotted(last.table, last.plot.kind))
+                    chart.figure.credit = last.figure.credit
+                    out[-1] = chart
+                continue
             if isinstance(last, Embed) and not last.warning and is_warning_note(note):
                 self._check_label(inlines, note)
                 kind = note.value.partition(":")[0].strip()
@@ -1859,6 +1899,11 @@ class Parser:
                 marks=[table.location],
             )
             return table
+        return self._chart(table, plot)
+
+    @staticmethod
+    def _chart(table: Table, plot: Plot) -> Chart:
+        """`table` drawn as `plot`, named by what it is drawn from."""
         name = chart_id(plot)
         image = Image(object_id=name, filename=name, alt=plot.description, plot=plot)
         return Chart(figure=Figure(image=image), table=table)

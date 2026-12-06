@@ -864,6 +864,15 @@ html:has(.eta-report .lightbox[open]) {
     width: 100%;
     font-size: 0.9rem;
 }
+/* A table's title, from the `Title:` line under it: set as a figure's caption
+   is, but above, where a table is titled, and ranged left as the text is. */
+.eta-report caption {
+    caption-side: top;
+    text-align: left;
+    font-size: 0.85rem;
+    opacity: 0.75;
+    margin-bottom: 0.6em;
+}
 .eta-report td {
     border: 1px solid currentColor;
     padding: 0.4em 0.6em;
