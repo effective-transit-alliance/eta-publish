@@ -48,7 +48,7 @@ from .naming import (
     web_widths,
 )
 from .nodes import Crop, Document, Image, Shown
-lazy from .branding import credited_to_eta, draw_svg, with_logo
+lazy from .branding import credited_to_eta, draw_svg, drawn_chart_is_eta, with_logo
 lazy from .build import IMAGES_JSON
 lazy from .dark import with_dark_mode
 lazy from .fetch import FetchFailed, download_drive_file
@@ -114,8 +114,19 @@ def draw_charts(doc: Document, outdir: Path, *, offline: bool = False) -> dict[s
         if image.plot is None:
             continue
         dest = outdir / f"{image.filename}.svg"
-        data = chart_svg(image.plot, offline=offline)
-        data = with_dark_mode(data, data)
+        drawn = chart_svg(image.plot, offline=offline)
+        data = drawn
+        if drawn_chart_is_eta(doc, image):
+            try:
+                data = with_logo(drawn, drawn, Crop(), svg_description(drawn))
+            except FetchFailed as e:
+                doc.warn(
+                    Check.CHART_LOGO_FAILED,
+                    f"could not put the ETA logo on the chart {{}} ({e}); "
+                    "it is published without it",
+                    Shown(image.alt or image.filename),
+                )
+        data = with_dark_mode(data, drawn)
         if not dest.exists() or dest.read_bytes() != data:
             replace_bytes(dest, data)
         written[image.object_id] = dest
