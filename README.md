@@ -575,7 +575,7 @@ so adding a field to a future publication is safe.
   A `Credit:` line directly under a `Chart:` table is its figure's, and decides it the same way.
 - **A table can be drawn as a chart.**
   A `Chart: bar`, `Chart: column`, or `Chart: line` line directly under a table, its `Chart` underlined as every label is,
-  draws the table as a chart, with the table itself under it, closed under `Data` on the page.
+  draws the table as a chart, with the table itself under it, closed under `Data Table` on the page.
   The first column is what each row is for: a bar's label, or a line's x value,
   placed by value where every one is a number, so 2, 3, 6, and 8 are spaced as they are,
   and labeled evenly, as the values are, so 4, 5, and 7 are labeled too.
