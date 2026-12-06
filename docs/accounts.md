@@ -35,7 +35,8 @@ The code, the tests, and the publications built here
 - **Variable `DRAFTS_CI_DISPATCH_CLIENT_ID` and secret `DRAFTS_CI_DISPATCH_APP_KEY`,** on the repository:
   the client ID and private key of the App `eta-drafts-ci-dispatch` (see [GitHub Apps](#github-apps)),
   for `.github/workflows/drafts.yml` to start `eta-drafts`'s sync on every push,
-  and to read which branch `eta-drafts`'s runs were for, on the commits a force-push drops
+  and to read which branch `eta-drafts`'s runs were for, on the commits a force-push drops,
+  and for `.github/workflows/drafts-pull-request.yml` to start a branch's deploy again for a pull request opened
   (see [`drafts.md`](drafts.md)).
 
 ### `effective-transit-alliance/eta-drafts` (private)
@@ -71,7 +72,7 @@ The token lasts an hour at most, and is revoked when the job ends.
 
 | App | Installed on | Permissions | Used by | Client ID and key |
 | --- | --- | --- | --- | --- |
-| `eta-drafts-ci-dispatch` | `eta-drafts` | Actions: Read and write | `eta-publish`'s `drafts.yml`, to start `eta-drafts`'s sync, and to read which branch its runs were for | variable `DRAFTS_CI_DISPATCH_CLIENT_ID` and secret `DRAFTS_CI_DISPATCH_APP_KEY` in `eta-publish` |
+| `eta-drafts-ci-dispatch` | `eta-drafts` | Actions: Read and write | `eta-publish`'s `drafts.yml`, to start `eta-drafts`'s sync, and to read which branch its runs were for; `drafts-pull-request.yml`, to start a deploy | variable `DRAFTS_CI_DISPATCH_CLIENT_ID` and secret `DRAFTS_CI_DISPATCH_APP_KEY` in `eta-publish` |
 | `eta-drafts-ci-status` | `eta-publish` | Commit statuses: Read and write | `eta-drafts`'s `sync.yml`, `deploy.yml`, and `sweep.yml`, to read and set commit statuses on `eta-publish`'s commits | variable `DRAFTS_CI_STATUS_CLIENT_ID` and secret `DRAFTS_CI_STATUS_APP_KEY` in `eta-drafts` |
 
 Every App can also read its repositories' metadata (Metadata: Read), as GitHub requires.
