@@ -319,6 +319,13 @@ with the run's own token, `$GITHUB_TOKEN`, which can read `eta-publish`, since i
 for a branch, the newest one open from it,
 and for `main`, the one merged by the nearest merge along first parents from the commit pinned.
 If the API fails, the deploy goes on with no pull request on the pages, and a warning.
+A pull request opened after that,
+or whose title changes,
+starts the branch's deploy again,
+from `eta-publish`'s `.github/workflows/drafts-pull-request.yml`,
+with the token `drafts.yml` uses,
+once the branch's last commit has `eta-drafts / deploy`:
+before that, its sync hasn't started the deploy, which will find the pull request then.
 Like the Pages workflow, it restores `~/.cache/eta-publish`,
 with what the last deploy made from the pictures in it,
 and saves it once it has succeeded, for the next,
