@@ -22,6 +22,8 @@ from . import console, drafts_site
 
 # As `pages`, since `preview` is the command: what it holds is the upload to Cloudflare Pages.
 from . import preview as pages
+from .emit.html import Piece
+from .provenance import deployed, local, says
 from .publish import (
     Archive,
     Comments,
@@ -83,7 +85,15 @@ def site(
         refuse(f"`{directory}` is there and not an empty directory, so nothing is written", what)
     with drafts_workspace(what) as work:
         sites = build_drafts_site(
-            work, branch, suggestions, images, archive, comments, offline, what=what
+            work,
+            branch,
+            suggestions,
+            images,
+            archive,
+            comments,
+            offline,
+            says(local()),
+            what=what,
         )
         if directory.exists():
             directory.rmdir()
@@ -121,6 +131,7 @@ def build_drafts_site(
     archive: bool,
     comments: bool,
     offline: bool,
+    built: Piece,
     *,
     what: str,
 ) -> list[Site]:
@@ -128,7 +139,8 @@ def build_drafts_site(
 
     `publications.toml` and `drafts/publications.toml`, each built as `all` builds it,
     reading what its last build saved in `site/` or `drafts/site/` and leaving that as it is,
-    with its links at the drafts site and a label on each page saying which kind it is,
+    with its links at the drafts site and a label on each page saying which kind it is
+    and what it was `built` from,
     each in a directory of its own in `work`, then laid out as one tree by `drafts_site`.
 
     Refused, with nothing laid out, when two publications are at one path:
@@ -165,6 +177,7 @@ def build_drafts_site(
             listed=publications,
             into=work / name,
             hosts=hosts,
+            built=built,
         )
         trees.append(drafts_site.Tree(listed=path, built=work / name, site=site))
     sites = [tree.site for tree in trees]
@@ -172,7 +185,7 @@ def build_drafts_site(
     if found:
         refuse("two publications at one path: " + "; ".join(found), what)
     try:
-        drafts_site.assemble(trees, work / SITE, drafts_site.index_page(sites))
+        drafts_site.assemble(trees, work / SITE, drafts_site.index_page(sites, built))
     except pages.Refused as e:
         refuse(str(e), what)
     return sites
@@ -205,11 +218,14 @@ def preview(
     """
     # Everything that can refuse, before minutes spent building.
     try:
-        branch = pages.local_name()
+        built = local()
+        branch = pages.local_name(built)
         token = pages.token()
     except pages.Refused as e:
         refuse(str(e))
-    build_and_upload(branch, token, suggestions, archive, comments, what="drafts preview")
+    build_and_upload(
+        branch, token, says(built), suggestions, archive, comments, what="drafts preview"
+    )
 
 
 @drafts.command()
@@ -237,22 +253,25 @@ def deploy(
         token = pages.ci_token()
     except pages.Refused as e:
         refuse(str(e), what)
-    build_and_upload(branch, token, suggestions, archive, comments, what=what)
+    built = deployed(branch, pages.PRODUCTION_BRANCH)
+    build_and_upload(branch, token, says(built), suggestions, archive, comments, what=what)
 
 
 def build_and_upload(
     branch: str,
     token: str,
+    built: Piece,
     suggestions: Suggestions,
     archive: bool,
     comments: bool,
     *,
     what: str,
 ) -> None:
-    """Build the drafts site for `branch`, and upload it there with `token`, if all of it built."""
+    """Build the drafts site for `branch`, saying it was `built` from that,
+    and upload it there with `token`, if all of it built."""
     with drafts_workspace(what) as work:
         sites = build_drafts_site(
-            work, branch, suggestions, True, archive, comments, offline=False, what=what
+            work, branch, suggestions, True, archive, comments, False, built, what=what
         )
         publication_outcome(*sites)
         log = console.for_stream()

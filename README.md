@@ -158,7 +158,8 @@ uv run eta-publish all
 
 # Build the drafts site into `out`, uploading nothing:
 # `publications.toml` and `drafts/publications.toml` laid out as one site,
-# each page labeled with its kind, under an index grouping them by kind.
+# each page labeled with its kind and the commit it was built from,
+# under an index grouping them by kind.
 # Leaves `site/` and `drafts/site/` as they are; takes `--offline`.
 uv run eta-publish drafts site out
 

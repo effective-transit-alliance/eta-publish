@@ -22,6 +22,13 @@ def json_number(value: object) -> int | float:
     return value
 
 
+def json_int(value: object) -> int:
+    """`value`, which must be a JSON number with no fraction, as a count or an id is."""
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise ValueError(f"expected a JSON integer, not {type(value).__name__}")
+    return value
+
+
 def json_list(value: object) -> list[object]:
     """`value`, which must be a JSON array, as a new list."""
     if not isinstance(value, list):

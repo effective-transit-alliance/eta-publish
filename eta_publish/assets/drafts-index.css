@@ -1,5 +1,5 @@
 /* The drafts site's index: each kind's group under a heading in the color
-   its pages' label has in `banner.css`, which this is carried after. */
+   its pages' label has in `banner.css`, which the page carries with its banner. */
 .kind-heading {
     display: inline-block;
     margin: 2.5rem 0 0;
@@ -14,4 +14,11 @@
 .kind-says {
     margin: 0.4em 0 0;
     opacity: 0.75;
+}
+/* The index's own banner, which covers every kind:
+   the navy etany.org sets its links in, ETA's own color rather than any kind's.
+   White on it is over 12:1.
+   Both classes, since `banner.css`'s gray on `.kind-banner` comes after this. */
+.kind-banner.kind-drafts-site {
+    --kind: #253551;
 }

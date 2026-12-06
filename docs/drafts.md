@@ -98,6 +98,7 @@ which `eta-publish` ignores. It's a separate repository with its own commits.
    where the alias is the branch name as Cloudflare writes it:
    lowercased, with anything not a letter or digit turned into `-`,
    and the commit is its first 7 hex digits.
+   Its pages say that commit too (see [what the drafts site shows](#what-the-drafts-site-shows)).
    A branch name that isn't ASCII, that would start or end with `-`,
    or that is longer than 63 characters is refused,
    since Cloudflare doesn't document what it makes of those.
@@ -277,9 +278,23 @@ and the drafts in `eta-drafts`'s, all built by the same code:
 for a deploy, the `eta-publish` commit the drafts commit pins,
 and for a local preview, the working copy.
 
-- The index lists them in three groups, by kind.
+- The index lists them in three groups, by kind,
+  under a navy banner saying it's the drafts site.
 - Every preview page has the label saying which kind it is, as this repository's do.
   It's never in `report.partial.html`, the Markdown, or the PDF.
+- Every banner, the index's included, says what the site was built from,
+  in its upper right on a wider screen and under the rest on a phone:
+  the branch, the `eta-publish` commit, abbreviated, and a pull request's number,
+  as in `main 2d577a0 #115` or `preview-build-info 1a2b3c4 #116`.
+  A deploy links each on GitHub,
+  and names the pull request the branch is open in,
+  or on `main`, the last one merged into it.
+  Its title shows when the number is hovered, focused, or long-pressed on a touch screen.
+  A local preview, or `eta-publish drafts site`, says its commit as its address does,
+  with `-dirty` after it when a tracked file has uncommitted edits,
+  unlinked, as its branch is, since they may not be pushed, and with no pull request.
+  It's only on the drafts site, which is built for each deploy:
+  the drafts commits' `site/` never has it, so they don't all change with every commit.
 - Two publications at one path, in one list or across both, are refused,
   and so are two builds that write different files at one path,
   such as the shared `assets/`; nothing is uploaded then.
@@ -299,6 +314,11 @@ the same way this repository's Pages workflow does.
 It builds and uploads with `eta-publish drafts deploy --branch <branch>`,
 which refuses to run anywhere but GitHub Actions,
 and reads the Cloudflare token from `$CLOUDFLARE_API_TOKEN`.
+Before building, it asks GitHub's API which pull request to name on the pages
+with the run's own token, `$GITHUB_TOKEN`, which can read `eta-publish`, since it's public:
+for a branch, the newest one open from it,
+and for `main`, the one merged by the nearest merge along first parents from the commit pinned.
+If the API fails, the deploy goes on with no pull request on the pages, and a warning.
 Like the Pages workflow, it restores `~/.cache/eta-publish`,
 with what the last deploy made from the pictures in it,
 and saves it once it has succeeded, for the next,

@@ -32,7 +32,7 @@ from markupsafe import Markup
 
 from .assets import read
 from .build import DOC_JSON
-from .emit.html import BANNER_CSS, Piece, kind_class, lines, markup, tag
+from .emit.html import Banner, Piece, banner_markup, kind_class, lines, markup, tag
 from .minify import min_name
 from .naming import ASSET_DIR, PUBLISHED_DIR, UNPUBLISHED_DIR
 from .preview import PRODUCTION_BRANCH, PRODUCTION_URL, Refused, previewed
@@ -93,11 +93,14 @@ def drafts_hosts(listed: Hosts, branch: str) -> Hosts:
     return hosts(branch)
 
 
-def index_page(sites: list[Site]) -> str:
+def index_page(sites: list[Site], built_from: Piece | None = None) -> str:
     """The drafts site's front page: every publication of `sites`, in a group for each kind.
 
     Grouped by the kind each entry says it is, whichever list it is in,
     with what did not build in its group, as the public site's index has them.
+    Under a banner as the preview pages have, saying this is the drafts site,
+    in navy rather than any kind's color, since the page is of every kind,
+    and what it was built from, `built_from`, in the banner's corner, as theirs say it.
     """
     sections: list[Piece] = []
     for kind, (name, says) in KINDS.items():
@@ -118,7 +121,8 @@ def index_page(sites: list[Site]) -> str:
         htpy.meta(name="robots", content="noindex, nofollow"),
         tag.title["ETA drafts"],
         htpy.link(rel="icon", type="image/svg+xml", href=f"{ASSET_DIR}/logo.svg"),
-        tag.style[Markup(f"\n{INDEX_CSS}\n{BANNER_CSS}\n{DRAFTS_INDEX_CSS}")],
+        tag.style[Markup(f"\n{INDEX_CSS}\n{DRAFTS_INDEX_CSS}")],
+        Markup(banner_markup(Banner(label="Drafts site", says="", built=built_from))),
         tag.h1["ETA drafts"],
         tag.p[
             "Every ETA publication, the drafts included, built from the Google Docs "

@@ -9,15 +9,18 @@ import json
 import os
 import subprocess
 from pathlib import Path
+from typing import override
 
 import pytest
+from requests import Response, Session
 from test_site import FIXTURE, SLUG, seed_image_index
 from typer.testing import CliRunner, Result
 
 import eta_publish.build as build_module
 import eta_publish.preview as preview
 from eta_publish.__main__ import app
-from eta_publish.naming import UNPUBLISHED_DIR
+from eta_publish.naming import REPOSITORY, UNPUBLISHED_DIR
+from eta_publish.provenance import Provenance, local
 
 
 def git(repo: Path, *args: str) -> None:
@@ -43,6 +46,7 @@ def repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     git(path, "init", "-b", "main")
     git(path, "commit", "--allow-empty", "-m", "x")
     monkeypatch.setattr(preview, "ROOT", path)
+    monkeypatch.setattr("eta_publish.provenance.ROOT", path)
     return path
 
 
@@ -72,7 +76,7 @@ def test_local_name_is_the_branch_and_its_commit(repo: Path) -> None:
     """Never the branch's own name, which is CI's preview of it."""
     git(repo, "checkout", "-b", "foo")
 
-    assert preview.local_name() == f"foo-{commit_of(repo)}"
+    assert preview.local_name(local()) == f"foo-{commit_of(repo)}"
 
 
 def test_local_name_says_dirty_with_an_edited_tracked_file(repo: Path) -> None:
@@ -82,14 +86,14 @@ def test_local_name_says_dirty_with_an_edited_tracked_file(repo: Path) -> None:
     git(repo, "commit", "-m", "a")
     (repo / "a").write_text("2")
 
-    assert preview.local_name() == f"foo-{commit_of(repo)}-dirty"
+    assert preview.local_name(local()) == f"foo-{commit_of(repo)}-dirty"
 
 
 def test_local_name_does_not_count_an_untracked_file(repo: Path) -> None:
     git(repo, "checkout", "-b", "foo")
     (repo / "notes.pdf").write_text("")
 
-    assert preview.local_name() == f"foo-{commit_of(repo)}"
+    assert preview.local_name(local()) == f"foo-{commit_of(repo)}"
 
 
 @pytest.mark.parametrize("contents", [None, "  \n"])
@@ -202,6 +206,9 @@ def write_drafts_list(path: Path, url: str, hosts: tuple[str, str]) -> None:
 HOSTS = (f"{preview.PRODUCTION_URL}/published", preview.PRODUCTION_URL)
 """The drafts site's `[site]`, published then unpublished."""
 
+WORKING_COPY = Provenance(commit="1a2b3c4" + "0" * 33, short="1a2b3c4", branch="foo", edited=True)
+"""What `drafts preview` is told it builds: a working copy with uncommitted edits."""
+
 
 def preview_drafts(
     tmp_path: Path,
@@ -227,11 +234,12 @@ def preview_drafts(
             seed_image_index(tmp_path / "drafts" / "site" / UNPUBLISHED_DIR)
     uploads = Uploads()
 
-    def named() -> str:
+    def named(built: Provenance) -> str:
         if refused is not None:
             raise preview.Refused(refused)
         return branch
 
+    monkeypatch.setattr("eta_publish.drafts.local", lambda: WORKING_COPY)
     monkeypatch.setattr(preview, "local_name", named)
     monkeypatch.setattr(preview, "token", lambda: "secret")
     monkeypatch.setattr(preview, "upload", uploads)
@@ -263,6 +271,12 @@ def test_preview_uploads_every_list_laid_out_as_one_site(
     assert result.exit_code == 0, result.output
     [(files, _, _)] = uploads.calls
     assert "Draft" in files[f"{SLUG}/index.html"]
+    # Unlinked, since the branch and the commit may never have been pushed.
+    built = '<span class="kind-built built"><code>foo</code> <code>1a2b3c4-dirty</code></span>'
+    assert built in files[f"{SLUG}/report.html"]
+    assert built in files["index.html"]
+    # The index's banner says what it is, in the corner beside what the line says.
+    assert '<strong class="kind-label">Drafts site</strong>' in files["index.html"]
     assert f"{SLUG}/doc.json" not in files
     assert not (tmp_path / "drafts" / "site" / UNPUBLISHED_DIR / SLUG / "report.html").exists()
 
@@ -405,19 +419,52 @@ def test_ci_token_takes_the_token_out_of_the_environment(monkeypatch: pytest.Mon
     assert "CLOUDFLARE_API_TOKEN" not in os.environ
 
 
+API = "https://api.github.com/repos/effective-transit-alliance/eta-publish"
+PULLS = f"{REPOSITORY}/pull"
+MAIN = f"{REPOSITORY}/tree/main"
+
+
+class GitHub(Session):
+    """GitHub's API, answering each URL and query in `answers` with its JSON, and 404 otherwise,
+    or 500 to everything if `down`."""
+
+    def __init__(self, answers: list[tuple[str, dict[str, str | int], object]], down: bool) -> None:
+        super().__init__()
+        self.answers = answers
+        self.down = down
+
+    @override
+    def get(self, url: str | bytes, **kwargs: object) -> Response:  # type: ignore[override]
+        response = Response()
+        response.url = str(url)
+        response.status_code = 500 if self.down else 404
+        for answered, params, body in self.answers:
+            if not self.down and (answered, params) == (url, kwargs.get("params")):
+                response.status_code = 200
+                response._content = json.dumps(body).encode()
+        return response
+
+
 def deploy_drafts(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, branch: str
-) -> tuple[Result, Uploads]:
-    """`eta-publish drafts deploy --branch <branch>`, laid out as `preview_drafts` lays it out."""
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    branch: str,
+    answers: list[tuple[str, dict[str, str | int], object]] | None = None,
+    down: bool = False,
+) -> tuple[Result, Uploads, GitHub]:
+    """`eta-publish drafts deploy --branch <branch>`, laid out as `preview_drafts` lays it out,
+    with GitHub's API giving `answers`, none by default."""
     monkeypatch.chdir(tmp_path)
     write_drafts_list(tmp_path / "publications.toml", "", HOSTS)
     write_drafts_list(tmp_path / "drafts" / "publications.toml", "", HOSTS)
     uploads = Uploads()
     monkeypatch.setattr(preview, "upload", uploads)
+    github = GitHub(answers or [], down)
+    monkeypatch.setattr("eta_publish.provenance.Session", lambda: github)
     result = CliRunner().invoke(
         app, ["drafts", "deploy", "--branch", branch, "--no-archive", "--no-comments"]
     )
-    return result, uploads
+    return result, uploads, github
 
 
 def test_deploy_refuses_outside_github_actions_and_uploads_nothing(
@@ -425,24 +472,111 @@ def test_deploy_refuses_outside_github_actions_and_uploads_nothing(
 ) -> None:
     monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
     monkeypatch.setenv("CLOUDFLARE_API_TOKEN", "secret")
-    result, uploads = deploy_drafts(tmp_path, monkeypatch, "main")
+    result, uploads, _ = deploy_drafts(tmp_path, monkeypatch, "main")
 
     assert result.exit_code == 1
     assert "GitHub Actions" in " ".join(result.output.split())
     assert uploads.calls == []
 
 
-@pytest.mark.parametrize("branch", ["main", "Fix/API"])
-def test_deploy_in_github_actions_uploads_the_drafts_site_for_any_branch(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, branch: str
+def full_commit_of(repo: Path) -> str:
+    return subprocess.run(
+        ["git", "rev-parse", "HEAD"], cwd=repo, capture_output=True, text=True, check=True
+    ).stdout.strip()
+
+
+def built_from(repo: Path, branch: str, link: str) -> str:
+    """What a deploy's pages say it was built from, before any pull request:
+    the branch linked at `link`, then the commit linked."""
+    commit = (
+        f'<a href="{REPOSITORY}/commit/{full_commit_of(repo)}"><code>{commit_of(repo)}</code></a>'
+    )
+    return f'<span class="kind-built built"><a href="{link}"><code>{branch}</code></a> {commit}'
+
+
+def pull_said(number: int, title: str) -> str:
+    """The pull request as a deploy's pages say it: its number, linked,
+    described by its title, which is shown beside it as a tooltip."""
+    return (
+        f'<span class="built-pull"><a href="{PULLS}/{number}" aria-describedby="built-pull-title">'
+        f'#{number}</a><span id="built-pull-title" class="built-tip" role="tooltip">{title}</span>'
+        "</span></span>"
+    )
+
+
+def test_deploy_of_main_says_the_last_pull_request_merged(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, repo: Path
+) -> None:
+    """Along first parents to the nearest merge, past a commit pushed to `main` directly,
+    and the pull request that merged it, not one that merely contains it."""
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    monkeypatch.setenv("CLOUDFLARE_API_TOKEN", "secret")
+    monkeypatch.setenv("GITHUB_TOKEN", "read-only")
+    head = full_commit_of(repo)
+    merge, before, merged = "m" * 40, "b" * 40, "p" * 40
+    commits: list[dict[str, object]] = [
+        {"sha": head, "parents": [{"sha": merge}]},
+        # Listed by date, so the commits a merge brought in come between first parents.
+        {"sha": merged, "parents": [{"sha": before}]},
+        {"sha": merge, "parents": [{"sha": before}, {"sha": merged}]},
+        {"sha": before, "parents": []},
+    ]
+    pulls = [
+        {
+            "number": 112,
+            "title": "Contains it",
+            "html_url": f"{PULLS}/112",
+            "merge_commit_sha": "x",
+        },
+        {
+            "number": 113,
+            "title": "Put the logo on",
+            "html_url": f"{PULLS}/113",
+            "merge_commit_sha": merge,
+        },
+    ]
+    answers: list[tuple[str, dict[str, str | int], object]] = [
+        (f"{API}/commits", {"sha": head, "per_page": 100}, commits),
+        (f"{API}/commits/{merge}/pulls", {}, pulls),
+    ]
+    result, uploads, github = deploy_drafts(tmp_path, monkeypatch, "main", answers)
+
+    assert result.exit_code == 0, result.output
+    [(files, deployed, _)] = uploads.calls
+    assert deployed == "main"
+    said = f"{built_from(repo, 'main', MAIN)} {pull_said(113, 'Put the logo on')}"
+    assert said in files["index.html"]
+    assert github.headers["Authorization"] == "Bearer read-only"
+
+
+def test_deploy_of_a_branch_says_the_pull_request_it_is_open_in(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, repo: Path
 ) -> None:
     monkeypatch.setenv("GITHUB_ACTIONS", "true")
     monkeypatch.setenv("CLOUDFLARE_API_TOKEN", "secret")
-    result, uploads = deploy_drafts(tmp_path, monkeypatch, branch)
+    pull = {"number": 115, "title": "Say what <it> is", "html_url": f"{PULLS}/115"}
+    query: dict[str, str | int] = {"head": "effective-transit-alliance:Fix/API", "state": "open"}
+    answers: list[tuple[str, dict[str, str | int], object]] = [(f"{API}/pulls", query, [pull])]
+    result, uploads, _ = deploy_drafts(tmp_path, monkeypatch, "Fix/API", answers)
 
     assert result.exit_code == 0, result.output
     [(files, deployed, token)] = uploads.calls
-    assert deployed == branch
+    assert deployed == "Fix/API"
     assert token == "secret"
-    assert "ETA drafts" in files["index.html"]
+    branch = built_from(repo, "Fix/API", f"{REPOSITORY}/tree/Fix/API")
+    said = f"{branch} {pull_said(115, 'Say what &lt;it&gt; is')}"
+    assert said in files["index.html"]
     assert "secret" not in result.output
+
+
+def test_deploy_with_github_down_still_deploys_saying_the_commit(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, repo: Path
+) -> None:
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    monkeypatch.setenv("CLOUDFLARE_API_TOKEN", "secret")
+    result, uploads, _ = deploy_drafts(tmp_path, monkeypatch, "main", down=True)
+
+    assert result.exit_code == 0, result.output
+    [(files, _, _)] = uploads.calls
+    assert f"{built_from(repo, 'main', MAIN)}</span>" in files["index.html"]
+    assert "GitHub's API failed" in " ".join(result.output.split())
