@@ -284,8 +284,9 @@ and for a local preview, the working copy.
   It's never in `report.partial.html`, the Markdown, or the PDF.
 - Every banner, the index's included, says what the site was built from,
   in its upper right on a wider screen and under the rest on a phone:
-  the branch, the `eta-publish` commit, abbreviated, and a pull request's number,
-  as in `main 2d577a0 #115` or `preview-build-info 1a2b3c4 #116`.
+  the branch, the date the `eta-publish` commit was made, the commit, abbreviated,
+  and a pull request's number,
+  as in `main 2026-12-06 2d577a0 #115` or `preview-build-info 2026-12-06 1a2b3c4 #116`.
   A deploy links each on GitHub,
   and names the pull request the branch is open in,
   or on `main`, the last one merged into it.

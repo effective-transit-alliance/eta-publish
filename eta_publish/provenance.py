@@ -73,6 +73,11 @@ class Provenance:
     short: str
     """The commit as `git` abbreviates it, to `SHORT_COMMIT` digits unless that is ambiguous."""
 
+    date: str
+    """When the commit was made, its committer date, as `YYYY-MM-DD` in the committer's time zone:
+    not its author date, which a rebase or an amend keeps,
+    though the commit built is the one made then."""
+
     branch: str
     """The branch it was built for, or nothing when a working copy is on none."""
 
@@ -101,6 +106,11 @@ def _git(*args: str) -> str:
     ).stdout.strip()
 
 
+def _date() -> str:
+    """The committer date of the commit checked out: see `Provenance.date`."""
+    return _git("log", "-1", "--format=%cs", "HEAD")
+
+
 def local() -> Provenance:
     """What a working copy's build is built from: its commit and branch,
     and whether a tracked file has uncommitted edits.
@@ -120,6 +130,7 @@ def local() -> Provenance:
     return Provenance(
         commit=_git("rev-parse", "HEAD"),
         short=_git("rev-parse", f"--short={SHORT_COMMIT}", "HEAD"),
+        date=_date(),
         branch=branch.stdout.strip() if branch.returncode == 0 else "",
         edited=bool(_git("status", "--porcelain", "--untracked-files=no")),
     )
@@ -148,6 +159,7 @@ def deployed(branch: str, main: str) -> Provenance:
     return Provenance(
         commit=commit,
         short=_git("rev-parse", f"--short={SHORT_COMMIT}", "HEAD"),
+        date=_date(),
         branch=branch,
         on_github=True,
         pull=pull,
@@ -205,11 +217,12 @@ def last_merged(http: Session, commit: str) -> PullRequest | None:
 def says(built: Provenance) -> Piece:
     """What a page of the drafts site says it was built from, in one short line:
 
-        main 693eeaf #113
-        preview-build-info 1a2b3c4 #115
-        preview-build-info 1a2b3c4-dirty
+        main 2026-12-05 693eeaf #113
+        preview-build-info 2026-12-06 1a2b3c4 #115
+        preview-build-info 2026-12-06 1a2b3c4-dirty
 
-    The branch, then the `eta-publish` commit, then the pull request the branch is open in,
+    The branch, then the date the `eta-publish` commit was made, then the commit,
+    then the pull request the branch is open in,
     or on `main`, the last one merged into it, each linked on GitHub.
     A working copy's branch and commit are not linked, since they may never have been pushed.
     Its pieces are spaced apart by `built.css`, with a space between each for a screen reader.
@@ -225,6 +238,7 @@ def says(built: Provenance) -> Piece:
         branch = tag.a(href=f"{REPOSITORY}/tree/{quote(built.branch)}")[branch]
         commit = tag.a(href=f"{REPOSITORY}/commit/{built.commit}")[commit]
     parts: list[Piece] = [branch] if built.branch else []
+    parts.append(tag.time(datetime=built.date)[built.date])
     parts.append(commit)
     if built.pull is not None:
         parts.append(

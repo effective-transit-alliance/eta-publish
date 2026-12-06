@@ -32,6 +32,10 @@ def git(repo: Path, *args: str) -> None:
     )
 
 
+COMMITTED = "2026-12-05T23:30:00-05:00"
+"""When every commit in `repo` is made."""
+
+
 @pytest.fixture
 def repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     # A commit hook sets these for the repository being committed to,
@@ -41,6 +45,10 @@ def repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     # None of the global or system configuration, hooks included.
     monkeypatch.setenv("GIT_CONFIG_GLOBAL", os.devnull)
     monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
+    # Committed late in its own zone, already the next day in UTC,
+    # and authored the day before, which a rebase or an amend would keep.
+    monkeypatch.setenv("GIT_COMMITTER_DATE", COMMITTED)
+    monkeypatch.setenv("GIT_AUTHOR_DATE", "2026-12-04T12:00:00-05:00")
     path = tmp_path / "repo"
     path.mkdir()
     git(path, "init", "-b", "main")
@@ -206,7 +214,9 @@ def write_drafts_list(path: Path, url: str, hosts: tuple[str, str]) -> None:
 HOSTS = (f"{preview.PRODUCTION_URL}/published", preview.PRODUCTION_URL)
 """The drafts site's `[site]`, published then unpublished."""
 
-WORKING_COPY = Provenance(commit="1a2b3c4" + "0" * 33, short="1a2b3c4", branch="foo", edited=True)
+WORKING_COPY = Provenance(
+    commit="1a2b3c4" + "0" * 33, short="1a2b3c4", date="2026-12-06", branch="foo", edited=True
+)
 """What `drafts preview` is told it builds: a working copy with uncommitted edits."""
 
 
@@ -272,7 +282,10 @@ def test_preview_uploads_every_list_laid_out_as_one_site(
     [(files, _, _)] = uploads.calls
     assert "Draft" in files[f"{SLUG}/index.html"]
     # Unlinked, since the branch and the commit may never have been pushed.
-    built = '<span class="kind-built built"><code>foo</code> <code>1a2b3c4-dirty</code></span>'
+    built = (
+        '<span class="kind-built built"><code>foo</code>'
+        ' <time datetime="2026-12-06">2026-12-06</time> <code>1a2b3c4-dirty</code></span>'
+    )
     assert built in files[f"{SLUG}/report.html"]
     assert built in files["index.html"]
     # The index's banner says what it is, in the corner beside what the line says.
@@ -487,11 +500,15 @@ def full_commit_of(repo: Path) -> str:
 
 def built_from(repo: Path, branch: str, link: str) -> str:
     """What a deploy's pages say it was built from, before any pull request:
-    the branch linked at `link`, then the commit linked."""
+    the branch linked at `link`, then the date the commit was made,
+    in its committer's zone, not UTC's, and not the date it was authored, then the commit linked."""
     commit = (
         f'<a href="{REPOSITORY}/commit/{full_commit_of(repo)}"><code>{commit_of(repo)}</code></a>'
     )
-    return f'<span class="kind-built built"><a href="{link}"><code>{branch}</code></a> {commit}'
+    date = '<time datetime="2026-12-05">2026-12-05</time>'
+    return (
+        f'<span class="kind-built built"><a href="{link}"><code>{branch}</code></a> {date} {commit}'
+    )
 
 
 def pull_said(number: int, title: str) -> str:

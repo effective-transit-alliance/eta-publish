@@ -1,5 +1,5 @@
 /* On the drafts site, what the page was built from, in one short line in its banner:
-   the branch, the commit, and the pull request's number,
+   the branch, the date of the commit, the commit, and the pull request's number,
    spaced apart rather than run together with punctuation,
    and wrapping between them, and within a long branch's name, where the line is too narrow.
    Under the rest of the banner on a phone, smaller, since it is about the build
