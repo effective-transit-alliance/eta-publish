@@ -405,7 +405,10 @@ class MarkdownEmitter(Emitter):
             "| " + " | ".join("---" for _ in header) + " |",
         ]
         lines += ["| " + " | ".join(r) + " |" for r in body]
-        return "\n".join(lines)
+        table = "\n".join(lines)
+        # Markdown has no caption for a table, so its title is the line above it,
+        # a line of its own as a figure's caption is.
+        return self.join([self.inlines(node.title), table]) if node.title else table
 
     # ---- inline -----------------------------------------------------
 

@@ -632,8 +632,13 @@ def test_linked_charts_are_fetched_saved_and_drawn_offline(
             "so the SVG publishes instead of the raster"
         )
 
+    untitled = (
+        "the chart `riders` from Sheets has no title, so it is drawn without one; "
+        "set the chart's title in Sheets"
+    )
     assert warned(site) == [
         "2 images share one paragraph; only the first becomes a figure",
+        untitled,
         f"the chart `pie` from Sheets cannot be drawn, {published}: "
         "it is a `pie` chart, and this draws only column, bar, and line charts, "
         "and combinations of columns and lines",
@@ -823,6 +828,7 @@ def test_linked_charts_are_fetched_saved_and_drawn_offline(
     assert warned(site) == [
         "2 images share one paragraph; only the first becomes a figure",
         f"the chart `cost` could not be read from Sheets, {unread}",
+        untitled,
         f"the chart `pie` from Sheets cannot be drawn, {published}: "
         "it is a `pie` chart, and this draws only column, bar, and line charts, "
         "and combinations of columns and lines",

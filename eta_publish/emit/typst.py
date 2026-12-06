@@ -325,7 +325,18 @@ class TypstEmitter(Emitter):
             padded = list(row) + [[]] * (columns - len(row))
             cells += [f"  [{' '.join(self.blocks(cell).split())}]," for cell in padded]
         body = "\n".join(cells)
-        return f"#table(\n  columns: {columns},\n{body}\n)"
+        if not node.title:
+            return f"#table(\n  columns: {columns},\n{body}\n)"
+        # Captioned as a figure is, above it as the page has it,
+        # and unnumbered: the page says `Table 3:` of none.
+        table = "\n".join(
+            f"  {line}" for line in f"table(\n  columns: {columns},\n{body}\n)".split("\n")
+        )
+        caption = self.inlines(node.title)
+        return (
+            f"#figure(\n{table},\n  caption: figure.caption(position: top)[{caption}],\n"
+            "  numbering: none,\n)"
+        )
 
     # ---- inline -----------------------------------------------------
 

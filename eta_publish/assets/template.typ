@@ -106,6 +106,10 @@
   // picture rather than as the sentence about it that it is.
   show figure.caption: it => block(width: 100%, align(left, it))
   show figure: set block(above: 1.6em, below: 1.6em)
+  // A titled table is a figure, for its caption, and otherwise set as a table is:
+  // ranged left, and run on over a page break rather than pushed whole to the next page.
+  show figure.where(kind: table): set align(start)
+  show figure.where(kind: table): set block(breakable: true)
 
   if warnings.len() > 0 {
     // Not in the outline: the contents list what the publication contains,

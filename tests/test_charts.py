@@ -432,3 +432,81 @@ def test_a_credit_under_a_charted_table_is_the_charts_and_decides_the_logo(
     typst = TypstEmitter(site_url=HOST).emit(doc)
     assert credit in typst
     assert [str(w) for w in doc.warnings if "credit" in str(w).casefold()] == []
+
+
+TITLE = "Seconds per passenger, by action"
+
+
+def test_a_title_line_under_a_table_is_its_caption_in_every_format() -> None:
+    """Only under a table: the `Header` section's `Title:` stays the field it was."""
+    doc = parse(
+        drafted(
+            [ACTIONS, field(f"Title: {TITLE}"), para("After the table.")],
+            changes={"Title": "A Title in the Header"},
+        )
+    )
+    assert [str(w) for w in doc.warnings] == []
+    assert doc.meta["Title"] == "A Title in the Header"
+    [titled, after] = doc.blocks
+    assert isinstance(titled, Table)
+    assert plain_text(titled.title) == TITLE
+    assert isinstance(after, Paragraph)
+    assert plain_text(after.content) == "After the table."
+    html = HtmlEmitter(inline_css=False, site_url=HOST).emit(doc)
+    assert f"<table><caption>{TITLE}</caption><tr>" in html
+    markdown = MarkdownEmitter().emit(doc)
+    assert f"\n\n{TITLE}\n\n| **Passenger Action** |" in markdown
+    typst = TypstEmitter(site_url=HOST).emit(doc)
+    assert (
+        f"  ),\n  caption: figure.caption(position: top)[{TITLE}],\n  numbering: none,\n)" in typst
+    )
+    for out in (html, markdown, typst):
+        assert "Title:" not in out
+
+
+@pytest.mark.usefixtures("empty_build_cache")
+@pytest.mark.parametrize(
+    "lines",
+    [
+        pytest.param(["Chart: bar", f"Title: {TITLE}", "Credit: ETA"], id="after-chart"),
+        pytest.param([f"Title: {TITLE}", "Chart: bar", "Credit: ETA"], id="before-chart"),
+        pytest.param(["Chart: bar", "Credit: ETA", f"Title: {TITLE}"], id="after-credit"),
+    ],
+)
+def test_a_title_under_a_charted_table_titles_the_chart_and_its_table(
+    tmp_path: Path, lines: list[str]
+) -> None:
+    doc = charted(ACTIONS, *(field(line) for line in lines))
+    assert [str(w) for w in doc.warnings] == []
+    chart = only_chart(doc)
+    assert doc.blocks == [chart]
+    assert chart.plot.title == TITLE
+    assert plain_text(chart.figure.credit) == "Credit: ETA"
+    assert chart.figure.image.alt == (
+        f"{TITLE}: Bar chart of Seconds per Passenger per Channel for each Passenger Action."
+    )
+    untitled = only_chart(charted(ACTIONS, field("Chart: bar"))).figure.image.filename
+    assert chart.figure.image.filename != untitled
+    [written] = draw_charts(doc, tmp_path).values()
+    assert f">{TITLE}</text>" in written.read_text()
+    doc.image_files[chart.figure.image.object_id] = written.name
+    html = HtmlEmitter(inline_css=False, site_url=HOST).emit(doc)
+    details = html.index('<details class="chart-data"><summary>Data Table</summary>')
+    assert html.index(f"<table><caption>{TITLE}</caption>", details) > details
+
+
+def test_a_chart_drawn_from_a_table_with_no_title_is_warned_about() -> None:
+    """Only a drawn chart: a table published as a table needs no title."""
+    doc = charted(
+        ACTIONS,
+        field("Chart: bar"),
+        TIMES,
+        field("Chart: line"),
+        field(f"Title: {TITLE}"),
+        BUSIEST,
+    )
+    assert [str(w) for w in doc.warnings] == [
+        "the chart drawn from the table headed "
+        "`Passenger Action | Seconds per Passenger per Channel` has no title, "
+        "so it is drawn without one; add a `Title:` line directly under the table"
+    ]

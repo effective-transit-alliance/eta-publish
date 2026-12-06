@@ -431,8 +431,8 @@ class Plot:
     unit: Unit = field(default_factory=lambda: Unit())
 
     title: str = ""
-    """What the chart is titled, drawn above it: a linked Sheets chart's own title.
-    A table's chart has none, since the document's caption and the table say what it is."""
+    """What the chart is titled, drawn above it:
+    a linked Sheets chart's own title, or the `Title:` line under a `Chart:` table."""
 
     @property
     def description(self) -> str:
@@ -642,6 +642,10 @@ class Table:
     """Rows of cells; each cell holds blocks."""
 
     header: bool = False
+    title: list[Inline] = field(default_factory=list)
+    """What the `Title:` line under it says after the label, published as its caption,
+    or empty where there is no such line."""
+
     location: Location | None = field(default=None, compare=False, repr=False)
     """The whole table; the blocks in each cell carry their own."""
 
