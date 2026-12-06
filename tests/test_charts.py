@@ -493,3 +493,20 @@ def test_a_title_under_a_charted_table_titles_the_chart_and_its_table(
     html = HtmlEmitter(inline_css=False, site_url=HOST).emit(doc)
     details = html.index('<details class="chart-data"><summary>Data Table</summary>')
     assert html.index(f"<table><caption>{TITLE}</caption>", details) > details
+
+
+def test_a_chart_drawn_from_a_table_with_no_title_is_warned_about() -> None:
+    """Only a drawn chart: a table published as a table needs no title."""
+    doc = charted(
+        ACTIONS,
+        field("Chart: bar"),
+        TIMES,
+        field("Chart: line"),
+        field(f"Title: {TITLE}"),
+        BUSIEST,
+    )
+    assert [str(w) for w in doc.warnings] == [
+        "the chart drawn from the table headed "
+        "`Passenger Action | Seconds per Passenger per Channel` has no title, "
+        "so it is drawn without one; add a `Title:` line directly under the table"
+    ]

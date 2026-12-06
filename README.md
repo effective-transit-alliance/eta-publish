@@ -580,6 +580,10 @@ so adding a field to a future publication is safe.
   Under a `Chart:` table, before or after its `Chart:` and `Credit:` lines,
   it is the chart's title too, drawn above the chart, and the start of its alt text.
   It is read only under a table, so it is never taken for the `Header` section's `Title:` field.
+  A chart the build draws with no title is warned about,
+  `chart-untitled` for a `Chart:` table with no `Title:` line under it,
+  and `linked-chart-untitled` for a chart linked from Sheets whose title in Sheets is empty;
+  a table drawn as no chart needs none.
 - **A table can be drawn as a chart.**
   A `Chart: bar`, `Chart: column`, or `Chart: line` line directly under a table, its `Chart` underlined as every label is,
   draws the table as a chart, with the table itself under it, closed under `Data Table` on the page.

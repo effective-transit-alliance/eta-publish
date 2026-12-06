@@ -730,6 +730,11 @@ def _cell(cell: list[Block]) -> str:
     return " ".join(plain_text(b.content) for b in cell if isinstance(b, Paragraph)).strip()
 
 
+def _headed(table: Table) -> Shown:
+    """The table as a warning names it: by its first row, which is usually its header."""
+    return Shown(clipped(" | ".join(_cell(cell) for cell in next(iter(table.rows), []))))
+
+
 def source_name(source: list[Inline]) -> str:
     """The file a `Source:` line names, or nothing if it names no file.
 
@@ -1349,6 +1354,17 @@ class Parser:
                     where,
                 )
             )
+        if not plot.title:
+            self._chart_warnings.append(
+                _ChartWarning(
+                    image.object_id,
+                    Check.LINKED_CHART_UNTITLED,
+                    "the chart {} from Sheets has no title, so it is drawn without one; "
+                    "set the chart's title in Sheets",
+                    (),
+                    where,
+                )
+            )
         # The writer's own alt text wins where Docs has it, as for any picture.
         return replace(image, alt=written or plot.description, source_uri=None, plot=plot)
 
@@ -1873,7 +1889,7 @@ class Parser:
         """`table` as the chart its `Chart:` line asks for, or as itself, warning why,
         where it cannot be drawn as one."""
         kind = chart_kind(note.value)
-        first = Shown(clipped(" | ".join(_cell(cell) for cell in next(iter(table.rows), []))))
+        first = _headed(table)
         if kind is None:
             self.doc.warn(
                 Check.CHART_KIND_UNKNOWN,
@@ -2427,6 +2443,17 @@ class Parser:
                 marks=[warning.where],
                 about=warning.object_id,
             )
+        # Once the body is read, since a `Title:` line may follow the `Chart:` line.
+        for chart in self.doc.charts:
+            if not chart.plot.title:
+                self.doc.warn(
+                    Check.CHART_UNTITLED,
+                    "the chart drawn from the table headed {} has no title, "
+                    "so it is drawn without one; add a {} line directly under the table",
+                    _headed(chart.table),
+                    Shown("Title:"),
+                    marks=[chart.table.location],
+                )
         return self.doc
 
     def _name_images(self) -> None:
