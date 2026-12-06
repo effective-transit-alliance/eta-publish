@@ -136,9 +136,10 @@ def kind_says(publication: Publication, doc: Document) -> Piece:
     ]
 
 
-def kind_banner(publication: Publication, doc: Document) -> Banner:
+def kind_banner(publication: Publication, doc: Document, built: Piece | None = None) -> Banner:
     """The banner on `publication`'s preview page: its kind, what that is, its Google Doc,
-    and the page showing it as etany.org would, minified, as the copy to look at.
+    and the page showing it as etany.org would, minified, as the copy to look at,
+    and on the drafts site, what it was `built` from.
 
     The document as `canonical` spells it, at its tab,
     unless the entry names a bare id or a saved response, which no browser opens.
@@ -147,7 +148,11 @@ def kind_banner(publication: Publication, doc: Document) -> Banner:
     source = canonical(publication.url) if "docs.google.com" in publication.url else ""
     squarespace = min_name(squarespace_name(publication_kind(doc)))
     return Banner(
-        label=label, says=kind_says(publication, doc), doc=source, squarespace=squarespace
+        label=label,
+        says=kind_says(publication, doc),
+        doc=source,
+        squarespace=squarespace,
+        built=built,
     )
 
 
@@ -951,7 +956,9 @@ def build_site(
                     previous=previous,
                     read_from=read_from,
                     publishes=publication.published is Published.AUTOMATED,
-                    banner=partial(kind_banner, publication) if options.banners else None,
+                    banner=partial(kind_banner, publication, built=options.built)
+                    if options.banners
+                    else None,
                 )
             finally:
                 rows.drop(named)

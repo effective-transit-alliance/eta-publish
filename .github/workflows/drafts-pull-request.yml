@@ -1,0 +1,66 @@
+# Deploy a branch's drafts preview again once a pull request is opened from it, or its title is changed,
+# so the preview says which pull request it is (see `docs/drafts.md`).
+#
+# The deploy looks the pull request up as it starts, so this is only for one opened after that.
+# So only when the branch's last commit already has the commit status `eta-drafts / deploy`:
+# without it, its sync hasn't started the deploy yet, and the deploy it starts will find the pull request.
+# A deploy still going is replaced by the one started here, as any newer deploy of the branch replaces it.
+#
+# `eta-drafts`'s `deploy.yml`, started with the branch as `drafts.yml` starts its sync,
+# with a token from the App `eta-drafts-ci-dispatch`, which can do nothing but run `eta-drafts`'s workflows.
+name: Drafts pull request
+
+on:
+  pull_request:
+    types: [opened, reopened, edited]
+
+# Nothing here reads or writes this repository, beyond reading its commit statuses.
+permissions: {}
+
+jobs:
+  redeploy:
+    # Only from a branch of this repository, which is what `eta-drafts`'s branches mirror,
+    # and for an edit, only one to the title, which is what the preview shows.
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository
+      && (github.event.action != 'edited' || github.event.changes.title)
+    runs-on: ubuntu-latest
+    permissions:
+      # To read the branch's last commit's `eta-drafts / deploy` status.
+      statuses: read
+    steps:
+      - name: Check that the branch has a deploy started
+        id: deployed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          state="$(gh api "repos/$GITHUB_REPOSITORY/commits/$HEAD/status?per_page=100" \
+            --jq '[.statuses[] | select(.context == "eta-drafts / deploy") | .state][0] // ""')"
+          echo "eta-drafts / deploy: ${state:-none yet}"
+          echo "state=$state" >> "$GITHUB_OUTPUT"
+
+      # Its client ID and key are this repository's (see `docs/accounts.md`).
+      - name: Get a token for `eta-drafts`'s workflows
+        id: dispatch-token
+        if: steps.deployed.outputs.state != ''
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.DRAFTS_CI_DISPATCH_CLIENT_ID }}
+          private-key: ${{ secrets.DRAFTS_CI_DISPATCH_APP_KEY }}
+          owner: effective-transit-alliance
+          repositories: eta-drafts
+          permission-actions: write
+
+      # The workflow as `eta-drafts`'s `main` has it:
+      # one started this way has to be on the repository's default branch.
+      - name: Start `eta-drafts`'s deploy
+        if: steps.deployed.outputs.state != ''
+        env:
+          GH_TOKEN: ${{ steps.dispatch-token.outputs.token }}
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: >-
+          gh workflow run deploy.yml
+          --repo effective-transit-alliance/eta-drafts
+          --ref main
+          -f branch="$BRANCH"

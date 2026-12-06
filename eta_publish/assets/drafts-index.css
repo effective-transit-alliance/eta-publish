@@ -1,5 +1,5 @@
 /* The drafts site's index: each kind's group under a heading in the color
-   its pages' label has in `banner.css`, which this is carried after. */
+   its pages' label has in `banner.css`, which the page carries with its banner. */
 .kind-heading {
     display: inline-block;
     margin: 2.5rem 0 0;
