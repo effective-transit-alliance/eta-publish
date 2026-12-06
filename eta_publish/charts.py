@@ -20,14 +20,15 @@ and the ids `matplotlib` makes up are salted with a constant.
 """
 
 from base64 import b64encode
+from collections.abc import Sequence
 from dataclasses import replace
 from hashlib import sha256
 from html import escape
 from importlib.metadata import version as distribution_version
 from io import BytesIO
-from itertools import takewhile
+from itertools import pairwise, takewhile
 from json import dumps
-from math import isfinite, nan
+from math import cos, isfinite, nan, radians, sin
 from pathlib import Path
 from textwrap import fill
 from threading import Lock
@@ -41,14 +42,20 @@ lazy from fontTools.ttLib import TTFont
 lazy from fontTools.varLib.instancer import instantiateVariableFont
 lazy from matplotlib import font_manager, rc_context
 lazy from matplotlib.axes import Axes
+lazy from matplotlib.container import BarContainer
 lazy from matplotlib.figure import Figure as Drawing
+lazy from matplotlib.path import Path as Outline
+lazy from matplotlib.text import Annotation, Text
+lazy from matplotlib.textpath import TextPath
 lazy from matplotlib.ticker import FuncFormatter, MaxNLocator
+lazy from matplotlib.transforms import ScaledTranslation, Transform
 lazy from matplotlib.typing import RcKeyType
 
 from .build_cache import CacheKind, cache_bytes, cached_path, code_hash, read_cached
 from .nodes import (
     Block,
     ChartKind,
+    Labels,
     Paragraph,
     Part,
     Plot,
@@ -318,7 +325,26 @@ def chart_svg(plot: Plot, *, offline: bool = False) -> bytes:
 def _chart_code() -> str:
     """A hash of the code that decides a chart's bytes."""
     return code_hash(
-        _drawn, _height, _bars, _columns, _lines, _ticks, _legend, _titled, _font_face, _wrapped
+        _drawn,
+        _height,
+        _bars,
+        _columns,
+        _lines,
+        _line,
+        _set_apart,
+        _fit_categories,
+        _below,
+        _turned_apart,
+        _end_top,
+        _touch,
+        _letters,
+        _unturned,
+        _crowded,
+        _ticks,
+        _legend,
+        _titled,
+        _font_face,
+        _wrapped,
     )
 
 
@@ -461,6 +487,7 @@ def _bars(drawing: Drawing, plot: Plot) -> None:
             color=SERIES_COLORS[index],
             label=series.name,
         )
+        _set_apart(bars, series)
         axes.bar_label(
             bars,
             labels=["" if value is None else plot.unit.written(value) for value in series.values],
@@ -484,29 +511,43 @@ def _bars(drawing: Drawing, plot: Plot) -> None:
 
 
 def _columns(drawing: Drawing, plot: Plot) -> None:
-    """Upright bars, one group to a category, left to right in the table's order.
+    """Upright bars, one group to a category, left to right in the table's order,
+    and a line across them for each series a linked chart draws as one.
 
     Not labeled with their values, as sideways bars are:
-    a value like `$1,400,000` is wider than a column, so the gridlines say what each is.
+    a value like `$1,400,000` is wider than a column, so the gridlines say what each is,
+    but for a series a linked chart sets to write them, above each column.
     """
     axes = drawing.add_subplot()
-    count = len(plot.series)
+    count = max(1, sum(series.mark is None for series in plot.series))
     thickness = 0.8 / count
+    columns = range(len(plot.categories))
+    group = 0
     for index, series in enumerate(plot.series):
-        offset = (index - (count - 1) / 2) * thickness
-        positions = [column + offset for column in range(len(plot.categories))]
-        axes.bar(
-            positions,
+        if series.mark is ChartKind.LINE:
+            # Without markers: the columns mark each category already,
+            # and a marker on each of many reads as a dashed line rather than a line.
+            _line(axes, columns, series, index, plot.unit, markers=False)
+            continue
+        offset = (group - (count - 1) / 2) * thickness
+        group += 1
+        bars = axes.bar(
+            [column + offset for column in columns],
             [nan if value is None else value for value in series.values],
             width=thickness * 0.9,
             color=SERIES_COLORS[index],
             label=series.name,
         )
-    axes.set_xticks(range(len(plot.categories)), [_wrapped(c) for c in plot.categories])
+        _set_apart(bars, series)
+        if series.labels is not None:
+            _label_columns(axes, bars, plot, series, index)
+    axes.set_xticks(columns, [_wrapped(c) for c in plot.categories])
     axes.tick_params(axis="x", length=0)
     axes.yaxis.set_major_formatter(_ticks(plot.unit))
     axes.grid(axis="y")
     axes.set_axisbelow(True)
+    _leave_room_for_labels(axes, plot)
+    _fit_values(drawing, axes)
     if all(v is None or v >= 0 for series in plot.series for v in series.values):
         axes.set_ylim(bottom=0)
     if plot.value_title:
@@ -514,6 +555,7 @@ def _columns(drawing: Drawing, plot: Plot) -> None:
     if plot.category_title:
         axes.set_xlabel(plot.category_title)
     _legend(axes, plot)
+    _fit_categories(drawing, axes)
 
 
 def _lines(drawing: Drawing, plot: Plot) -> None:
@@ -522,17 +564,7 @@ def _lines(drawing: Drawing, plot: Plot) -> None:
     axes = drawing.add_subplot()
     xs = plot.xs if plot.xs is not None else tuple(range(len(plot.categories)))
     for index, series in enumerate(plot.series):
-        axes.plot(
-            xs,
-            [nan if value is None else value for value in series.values],
-            color=SERIES_COLORS[index],
-            linewidth=2,
-            marker=MARKERS[index],
-            markersize=7,
-            markeredgecolor=SURFACE,
-            markeredgewidth=1.5,
-            label=series.name,
-        )
+        _line(axes, xs, series, index, plot.unit)
     if plot.xs is None:
         axes.set_xticks(xs, list(plot.categories))
     else:
@@ -548,6 +580,8 @@ def _lines(drawing: Drawing, plot: Plot) -> None:
     axes.yaxis.set_major_formatter(_ticks(plot.unit))
     axes.grid(axis="y")
     axes.set_axisbelow(True)
+    _leave_room_for_labels(axes, plot)
+    _fit_values(drawing, axes)
     if all(v is None or v >= 0 for series in plot.series for v in series.values):
         axes.set_ylim(bottom=0)
     if plot.value_title:
@@ -555,6 +589,298 @@ def _lines(drawing: Drawing, plot: Plot) -> None:
     if plot.category_title:
         axes.set_xlabel(plot.category_title)
     _legend(axes, plot)
+    if plot.xs is None:
+        _fit_categories(drawing, axes)
+
+
+def _line(
+    axes: Axes, xs: Sequence[float], series: Series, index: int, unit: Unit, *, markers: bool = True
+) -> None:
+    """`series` as a line through `xs`, with a marker on each value where `markers` says,
+    and on a value the chart sets apart, in its color, where it sets one apart,
+    and each value written beside its point where the series' `labels` say."""
+    values = [nan if value is None else value for value in series.values]
+    axes.plot(
+        xs,
+        values,
+        color=SERIES_COLORS[index],
+        linewidth=2,
+        marker=MARKERS[index] if markers else "",
+        markersize=7,
+        markeredgecolor=SURFACE,
+        markeredgewidth=1.5,
+        label=series.name,
+    )
+    for at, color in series.colors:
+        if at < len(values) and series.values[at] is not None:
+            axes.plot(
+                [xs[at]],
+                [values[at]],
+                linestyle="none",
+                color=color,
+                marker=MARKERS[index],
+                markersize=7,
+                markeredgecolor=SURFACE,
+                markeredgewidth=1.5,
+            )
+    if series.labels is not None:
+        _label_points(axes, xs, series, index, series.labels, unit)
+
+
+def _set_apart(bars: BarContainer, series: Series) -> None:
+    """Each of `bars` whose value the chart sets apart in its own color, in that color."""
+    for at, color in series.colors:
+        if at < len(bars.patches):
+            bars.patches[at].set_facecolor(color)
+
+
+VALUE_LABEL_PLACEMENTS = {
+    ChartKind.COLUMN: ("", "OUTSIDE_END"),
+    ChartKind.BAR: ("", "OUTSIDE_END"),
+    ChartKind.LINE: ("", "OUTSIDE_END", "ABOVE", "BELOW", "LEFT", "RIGHT", "CENTER"),
+}
+"""Where a linked chart's series of each kind may set its value labels, as Sheets names them,
+for the ones this draws: a column's only above it, since inside it would need a color
+that reads on the column's own, and a sideways bar's already written beside it."""
+
+LABEL_ROOM = 0.12
+"""How much of a plot's height is left above its tallest mark, for a label above it."""
+
+LABEL_PADDING = 3.0
+"""How far, in points, a value's label stands from its mark."""
+
+LINE_LABEL_OFFSETS = {
+    "": (0.0, 6.0, "center", "bottom"),
+    "OUTSIDE_END": (0.0, 6.0, "center", "bottom"),
+    "ABOVE": (0.0, 6.0, "center", "bottom"),
+    "BELOW": (0.0, -6.0, "center", "top"),
+    "LEFT": (-8.0, 0.0, "right", "center"),
+    "RIGHT": (8.0, 0.0, "left", "center"),
+    "CENTER": (0.0, 0.0, "center", "center"),
+}
+"""Where each of a line's label placements puts it from its point:
+across and up in points, then its horizontal and vertical alignment."""
+
+
+def _leave_room_for_labels(axes: Axes, plot: Plot) -> None:
+    """Room above the tallest mark, where any series writes its values above its marks."""
+    if any(series.labels is not None for series in plot.series):
+        axes.margins(y=LABEL_ROOM)
+
+
+MIN_LABEL_SIZE = 6.0
+"""The smallest a value's label, or a label along the bottom, is set, in points,
+to keep from running into the next."""
+
+
+def _fit_values(drawing: Drawing, axes: Axes) -> None:
+    """The values written beside the marks, all set smaller, by half a point at a time,
+    until none runs into the next, as far as `MIN_LABEL_SIZE` allows:
+    a chart of many columns, each labeled, has them no wider than their columns."""
+    written = sorted(
+        (text for text in axes.texts if isinstance(text, Annotation) and text.get_text()),
+        key=_across,
+    )
+    if not written:
+        return
+    size = FONT_SIZE
+    while size > MIN_LABEL_SIZE and _crowded(drawing, written):
+        size -= 0.5
+        for text in written:
+            text.set_fontsize(size)
+
+
+def _across(text: Annotation) -> float:
+    """Where along the axis the value `text` is written for is."""
+    return float(text.xy[0])
+
+
+def _label_columns(axes: Axes, bars: BarContainer, plot: Plot, series: Series, index: int) -> None:
+    """Each of `bars` with its value written at its end, bold where `series` says,
+    in the color of its bar, so the value is read with the bar it belongs to."""
+    colors = dict(series.colors)
+    labels = axes.bar_label(
+        bars,
+        labels=["" if value is None else plot.unit.written(value) for value in series.values],
+        padding=LABEL_PADDING,
+        fontweight="bold" if series.labels is not None and series.labels.bold else "normal",
+    )
+    for at, label in enumerate(labels):
+        label.set_color(colors.get(at, SERIES_COLORS[index]))
+
+
+def _label_points(
+    axes: Axes, xs: Sequence[float], series: Series, index: int, labels: Labels, unit: Unit
+) -> None:
+    """Each value of `series` written beside its point on the line, as `labels` place it,
+    in the color of the point."""
+    colors = dict(series.colors)
+    across, up, horizontal, vertical = LINE_LABEL_OFFSETS[labels.placement]
+    for at, value in enumerate(series.values):
+        if value is None:
+            continue
+        axes.annotate(
+            unit.written(value),
+            (xs[at], value),
+            xytext=(across, up),
+            textcoords="offset points",
+            ha=horizontal,
+            va=vertical,
+            color=colors.get(at, SERIES_COLORS[index]),
+            fontweight="bold" if labels.bold else "normal",
+        )
+
+
+LABEL_GAP = 2.0
+"""How far apart, in pixels, two labels along the bottom must be not to run into each other."""
+
+SLANT = 45.0
+"""How far, in degrees, crowded labels along the bottom are turned, reading up to the right."""
+
+
+def _fit_categories(drawing: Drawing, axes: Axes) -> None:
+    """The labels along the bottom, every one of them, turned where they run into each other:
+    slanted, reading up to the right, the top of each one's end under its tick,
+    where that keeps their letters apart, else upright where that does,
+    and else slanted and set smaller, by half a point at a time, until their letters are apart,
+    as far as `MIN_LABEL_SIZE` allows.
+    The chart is made taller by as much as the labels are, so the plot keeps its height.
+
+    Measured as laid out, so only a chart with too many of them, or too long, has them turned.
+    The measuring lays every chart out once more, though, which can move another chart's SVG
+    by a fraction of a pixel.
+    """
+    labels = [label for label in axes.get_xticklabels() if label.get_text()]
+    if not _crowded(drawing, labels):
+        return
+    below = _below(drawing, axes, labels)
+    placed = [label.get_transform() for label in labels]
+    if not _turned_apart(drawing, axes, labels, placed, SLANT) and not _turned_apart(
+        drawing, axes, labels, placed, 90.0
+    ):
+        size = FONT_SIZE
+        while not _turned_apart(drawing, axes, labels, placed, SLANT) and size > MIN_LABEL_SIZE:
+            size -= 0.5
+            for label in labels:
+                label.set_fontsize(size)
+    taller = _below(drawing, axes, labels) - below
+    drawing.set_figheight(drawing.get_figheight() + taller / drawing.dpi)
+
+
+def _below(drawing: Drawing, axes: Axes, labels: Sequence[Text]) -> float:
+    """How far, in pixels, `labels` reach below the plot, as `drawing` lays them out."""
+    drawing.draw_without_rendering()
+    lowest = min(label.get_window_extent().y0 for label in labels)
+    return float(axes.get_window_extent().y0 - lowest)
+
+
+Box = tuple[float, float, float, float]
+"""Where a letter is, in pixels, from the left, bottom, right, and top."""
+
+
+def _turned_apart(
+    drawing: Drawing, axes: Axes, labels: Sequence[Text], placed: Sequence[Transform], angle: float
+) -> bool:
+    """Whether `labels`, turned `angle` degrees to read up to the right, keep their letters apart,
+    by `LABEL_GAP`, as `drawing` lays them out, from where they were `placed`.
+
+    Each is moved so that, slanted, the top of its last letter's right side is right under its tick,
+    and upright, its letters are centered on its tick.
+    Turned the same way, each is the next one moved along and across its line of text,
+    by as much as their ticks are apart, so each letter of one is held up
+    against each letter of the next few, as `TextPath` draws them.
+    Their boxes would overlap for any long slanted label, and their lines' heights,
+    which make room for any letter of the font, are much more than these letters need,
+    so neither is what is compared.
+    """
+    turn = radians(angle)
+    dpi = drawing.dpi
+    letters: list[list[Box]] = []
+    for label, transform in zip(labels, placed, strict=True):
+        boxes = _letters(label, dpi)
+        if angle == 90.0:
+            top = max((box[3] for box in boxes), default=0.0)
+            bottom = min((box[1] for box in boxes), default=0.0)
+            drop = (top + bottom) / 2
+        else:
+            drop = _end_top(label, dpi)
+        # Down the label's own lines by `drop` is this far right and down the page.
+        moved = ScaledTranslation(
+            drop * sin(turn) / dpi, -drop * cos(turn) / dpi, drawing.dpi_scale_trans
+        )
+        label.update(
+            {"rotation": angle, "rotation_mode": "anchor", "ha": "right", "va": "baseline"}
+        )
+        label.set_transform(transform + moved)
+        letters.append([(left, low - drop, right, high - drop) for left, low, right, high in boxes])
+    drawing.draw_without_rendering()
+    ticks = [float(axes.transData.transform((label.get_position()[0], 0))[0]) for label in labels]
+    reach = (
+        max((box[3] for boxes in letters for box in boxes), default=0.0)
+        - min((box[1] for boxes in letters for box in boxes), default=0.0)
+        + LABEL_GAP
+    )
+    for first in range(len(labels)):
+        for second in range(first + 1, len(labels)):
+            apart = ticks[second] - ticks[first]
+            if apart * sin(turn) > reach:
+                break
+            if _touch(letters[first], letters[second], apart * cos(turn), -apart * sin(turn)):
+                return False
+    return True
+
+
+def _end_top(label: Text, dpi: float) -> float:
+    """How far, in pixels, the last letter of `label` reaches above its baseline."""
+    prop = label.get_fontproperties()
+    size = prop.get_size_in_points() * dpi / 72
+    last = label.get_text().rstrip()[-1:]
+    return float(TextPath((0, 0), last, size=size, prop=prop).get_extents().y1)
+
+
+def _touch(first: Sequence[Box], second: Sequence[Box], along: float, up: float) -> bool:
+    """Whether any of the letters `first` comes within `LABEL_GAP` of any of `second`,
+    moved `along` and `up`."""
+    return any(
+        a_left < b_right + along + LABEL_GAP
+        and b_left + along < a_right + LABEL_GAP
+        and a_bottom < b_top + up + LABEL_GAP
+        and b_bottom + up < a_top + LABEL_GAP
+        for a_left, a_bottom, a_right, a_top in first
+        for b_left, b_bottom, b_right, b_top in second
+    )
+
+
+def _letters(label: Text, dpi: float) -> list[Box]:
+    """Where `label`'s letters are, each outline of them, in pixels,
+    from the end of its last line's baseline: of a label of more than one line, its whole box."""
+    lines = label.get_text().split("\n")
+    prop = label.get_fontproperties()
+    size = prop.get_size_in_points() * dpi / 72
+    outlines = TextPath((0, 0), lines[-1], size=size, prop=prop).to_polygons()
+    extents = [Outline(outline).get_extents() for outline in outlines]
+    boxes = [(float(e.x0), float(e.y0), float(e.x1), float(e.y1)) for e in extents]
+    end = max((box[2] for box in boxes), default=0.0)
+    if len(lines) > 1:
+        width, height = _unturned(label)
+        return [(-width, min((box[1] for box in boxes), default=0.0), 0.0, height)]
+    return [(left - end, bottom, right - end, top) for left, bottom, right, top in boxes]
+
+
+def _unturned(label: Text) -> tuple[float, float]:
+    """How wide and tall `label`'s box is, in pixels, every line of it, as if it were not turned."""
+    turned = label.get_rotation()
+    label.set_rotation(0)
+    extent = label.get_window_extent()
+    label.set_rotation(turned)
+    return float(extent.width), float(extent.height)
+
+
+def _crowded(drawing: Drawing, labels: Sequence[Text]) -> bool:
+    """Whether any of `labels`, left to right, runs into the next, as `drawing` lays them out."""
+    drawing.draw_without_rendering()
+    boxes = [label.get_window_extent() for label in labels if label.get_text()]
+    return any(left.x1 + LABEL_GAP > right.x0 for left, right in pairwise(boxes))
 
 
 def _ticks(unit: Unit) -> FuncFormatter:
@@ -567,10 +893,16 @@ def _ticks(unit: Unit) -> FuncFormatter:
 
 
 def _legend(axes: Axes, plot: Plot) -> None:
-    """A legend above the chart, in a row, wherever there is more than one series to tell apart."""
+    """A legend above the chart, in a row, wherever there is more than one series to tell apart,
+    in the order of the series, which `matplotlib` would not keep for lines among columns."""
     if len(plot.series) < 2:
         return
+    names = [series.name for series in plot.series]
+    handles, labels = axes.get_legend_handles_labels()
+    ordered = sorted(zip(handles, labels, strict=True), key=lambda pair: names.index(pair[1]))
     axes.legend(
+        [handle for handle, _ in ordered],
+        [label for _, label in ordered],
         loc="lower left",
         bbox_to_anchor=(0, 1.02),
         ncols=len(plot.series),

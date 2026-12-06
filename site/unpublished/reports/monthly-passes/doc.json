@@ -3334,15 +3334,230 @@
             "axes": {},
             "chartId": 1785471308,
             "chartType": "COMBO",
-            "domains": [],
+            "colors": [
+                {
+                    "40": "#990000",
+                    "43": "#ff0000"
+                },
+                {},
+                {}
+            ],
+            "domains": [
+                {
+                    "cells": [
+                        "City",
+                        "Prague",
+                        "Berlin",
+                        "Lisbon",
+                        "Barcelona",
+                        "Porto",
+                        "Bologna",
+                        "Nuremberg",
+                        "Oslo",
+                        "Zurich",
+                        "Linz",
+                        "Vienna",
+                        "Graz",
+                        "Turin",
+                        "Genoa",
+                        "Milan",
+                        "Helsinki",
+                        "Palermo",
+                        "Rome",
+                        "Naples",
+                        "Salzburg",
+                        "Stockholm",
+                        "Warsaw",
+                        "Qu\u00e9bec City",
+                        "Montr\u00e9al",
+                        "Chicago",
+                        "San Francisco ",
+                        "Calgary",
+                        "The Hauge",
+                        "Washington",
+                        "Boston",
+                        "Edmonton",
+                        "Lyon",
+                        "Bari",
+                        "Paris",
+                        "Portland",
+                        "Seattle",
+                        "Tokyo",
+                        "Atlanta",
+                        "Amsterdam",
+                        "Philadelphia ",
+                        "New York (MetroCard Monthly)",
+                        "Vancouver",
+                        "Toronto",
+                        "New York",
+                        "London"
+                    ],
+                    "range": "'Cleaned'!A1:A947"
+                }
+            ],
+            "exportFailed": "",
+            "exported": {
+                "series": [
+                    {
+                        "categories": "Cleaned!$A$2:$A$947",
+                        "colors": {
+                            "40": "#990000",
+                            "43": "#ff0000"
+                        },
+                        "name": "",
+                        "nameCell": "Cleaned!$B$1",
+                        "values": "Cleaned!$B$2:$B$947"
+                    },
+                    {
+                        "categories": "Cleaned!$A$2:$A$947",
+                        "colors": {},
+                        "name": "",
+                        "nameCell": "Cleaned!$C$1",
+                        "values": "Cleaned!$C$2:$C$947"
+                    },
+                    {
+                        "categories": "Cleaned!$A$2:$A$947",
+                        "colors": {},
+                        "name": "",
+                        "nameCell": "Cleaned!$D$1",
+                        "values": "Cleaned!$D$2:$D$947"
+                    }
+                ]
+            },
             "failed": "",
             "headerCount": null,
             "hidden": [],
+            "labels": [
+                {
+                    "bold": true,
+                    "placement": "OUTSIDE_END",
+                    "type": "DATA"
+                },
+                {
+                    "bold": false,
+                    "placement": "",
+                    "type": "NONE"
+                },
+                {
+                    "bold": false,
+                    "placement": "",
+                    "type": "NONE"
+                }
+            ],
+            "names": ["Pass Ratio", "Average", ""],
             "rightAxis": false,
-            "series": [],
+            "series": [
+                {
+                    "cells": [
+                        "Pass Ratio",
+                        "12",
+                        "16",
+                        "16",
+                        "17",
+                        "17",
+                        "17",
+                        "17",
+                        "18",
+                        "19",
+                        "20",
+                        "20",
+                        "21",
+                        "21",
+                        "22",
+                        "23",
+                        "23",
+                        "23",
+                        "23",
+                        "24",
+                        "24",
+                        "25",
+                        "25",
+                        "28",
+                        "28",
+                        "30",
+                        "31",
+                        "31",
+                        "32",
+                        "32",
+                        "34",
+                        "35",
+                        "35",
+                        "36",
+                        "36",
+                        "36",
+                        "38",
+                        "38",
+                        "39",
+                        "39",
+                        "41",
+                        "46",
+                        "47",
+                        "49",
+                        "50",
+                        "50"
+                    ],
+                    "range": "'Cleaned'!B1:B947"
+                },
+                {
+                    "cells": [
+                        "Average",
+                        "29",
+                        "29",
+                        "29",
+                        "29",
+                        "29",
+                        "29",
+                        "29",
+                        "29",
+                        "29",
+                        "29",
+                        "29",
+                        "29",
+                        "29",
+                        "29",
+                        "29",
+                        "29",
+                        "29",
+                        "29",
+                        "29",
+                        "29",
+                        "29",
+                        "29",
+                        "29",
+                        "29",
+                        "29",
+                        "29",
+                        "29",
+                        "29",
+                        "29",
+                        "29",
+                        "29",
+                        "29",
+                        "29",
+                        "29",
+                        "29",
+                        "29",
+                        "29",
+                        "29",
+                        "29",
+                        "29",
+                        "29",
+                        "29",
+                        "29",
+                        "29",
+                        "29"
+                    ],
+                    "range": "'Cleaned'!C1:C947"
+                },
+                {
+                    "cells": [],
+                    "range": "'Cleaned'!D1:D947"
+                }
+            ],
             "spreadsheetId": "1IkyhOlTbbe0gCmGfinfuEwzyP9auDtfzjJuL15LlGEs",
             "stackedType": "",
-            "title": "Worldwide Monthly Pass Ratios"
+            "title": "Worldwide Monthly Pass Ratios",
+            "types": ["COLUMN", "LINE", "LINE"]
         }
     },
     "lists": {
