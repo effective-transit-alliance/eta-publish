@@ -51,6 +51,7 @@ from .emit.html import (
     CODE_BLOCK_WARN,
     Banner,
     HtmlEmitter,
+    Piece,
     publication_page,
 )
 from .emit.markdown import MarkdownEmitter
@@ -167,6 +168,11 @@ class BuildOptions:
     Only the preview, `report.html`:
     the fragment, the Markdown, and the PDF are what is pasted and passed around.
     """
+
+    built: Piece | None = None
+    """What the banners say the build was built from, on the drafts site alone:
+    see `provenance.says`. None for any other build,
+    whose pages are committed and would otherwise change with every commit."""
 
     staff: tuple[str, ...] = ()
     """The names ETA's staff page lists, which a contributor is linked to the page by:

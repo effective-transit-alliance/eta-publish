@@ -25,6 +25,7 @@ from .build import (
     check_code_block_size,
 )
 from .build_cache import prune_build_cache
+from .emit.html import Piece
 from .logo import write_logo
 from .naming import ASSET_DIR, PARTIAL, UNPUBLISHED_DIR, partial_name, squarespace_name
 from .published import write_published
@@ -121,6 +122,7 @@ def publish(
     source_brackets: bool = False,
     *,
     hosts: Hosts,
+    built: Piece | None = None,
 ) -> Site:
     """Build these publications and write the index over them.
 
@@ -135,7 +137,8 @@ def publish(
     the entire list, which replaces the entire site; otherwise only the publications
     built are replaced. `into` builds there and leaves `outdir` as it is.
 
-    Every preview page says which kind of publication it is.
+    Every preview page says which kind of publication it is,
+    and, given `built`, what it was built from, as only the drafts site says.
 
     Then `published/` is written from what was installed, for the `automated`
     publications in `listed`, the whole list whichever of it was built.
@@ -158,6 +161,7 @@ def publish(
         embed_assets=embed_assets,
         source_brackets=source_brackets,
         banners=True,
+        built=built,
         unpublished_url=hosts.unpublished,
         published_url=hosts.published,
     )
