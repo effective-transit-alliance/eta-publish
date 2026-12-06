@@ -1435,7 +1435,7 @@ class HtmlEmitter(Emitter):
         """
         # Markup already, as everything an emitter writes is: placed as it is, not escaped again.
         table = Markup(self.table(node.table))
-        data = tag.details(class_="chart-data")[tag.summary["Data"], table]
+        data = tag.details(class_="chart-data")[tag.summary["Data Table"], table]
         return self.join([self.figure(node.figure), markup(data)])
 
     # ---- inline -----------------------------------------------------

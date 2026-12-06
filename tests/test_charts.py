@@ -275,7 +275,7 @@ def test_the_page_closes_the_table_under_the_chart() -> None:
     image = only_chart(doc).figure.image
     doc.image_files[image.object_id] = f"{image.filename}.svg"
     out = HtmlEmitter(inline_css=False, site_url=HOST).emit(doc)
-    details = out.index('<details class="chart-data"><summary>Data</summary>')
+    details = out.index('<details class="chart-data"><summary>Data Table</summary>')
     assert out.index(f'<figure id="{image.filename}"') < details
     assert out.index("<table>", details) > details
     assert "<details open" not in out
