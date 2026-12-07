@@ -26,6 +26,7 @@ import subprocess
 from pathlib import Path
 
 from .format import ROOT
+from .provenance import Provenance
 from .site import Hosts
 
 PROJECT = "eta-drafts"
@@ -87,12 +88,9 @@ def branch() -> str:
     return name
 
 
-SHORT_COMMIT = 7
-"""How many hex digits of the commit a local preview's name carries: `git`'s own abbreviation."""
-
-
-def local_name() -> str:
-    """The name a preview of this working copy is uploaded under: `<branch>-<commit>`.
+def local_name(built: Provenance) -> str:
+    """The name a preview of this working copy, `built`, is uploaded under: `<branch>-<commit>`,
+    the commit as its pages show it.
 
     Not the branch's own name, which CI's preview of the branch has, on every push:
     a local preview there and CI's would overwrite one another,
@@ -101,17 +99,7 @@ def local_name() -> str:
     since the preview is then of the working copy and not of the commit it names.
     Untracked files are not counted: a checkout always has some, and the build reads none.
     """
-    name = branch()
-    commit = _git("rev-parse", f"--short={SHORT_COMMIT}", "HEAD")
-    edited = _git("status", "--porcelain", "--untracked-files=no")
-    return f"{name}-{commit}-dirty" if edited else f"{name}-{commit}"
-
-
-def _git(*args: str) -> str:
-    """What `git` prints in this repository, trimmed."""
-    return subprocess.run(
-        ["git", *args], cwd=ROOT, capture_output=True, text=True, check=True
-    ).stdout.strip()
+    return f"{branch()}-{built.shown}"
 
 
 def alias(name: str) -> str:

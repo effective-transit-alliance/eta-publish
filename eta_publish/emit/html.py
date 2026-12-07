@@ -205,6 +205,15 @@ BANNER_CSS = read("banner.css")
 """How a `Banner` looks, carried in the page it is on, since only a build with banners has one:
 in `page.css` it would be linked by every page, including those that show none."""
 
+BUILT_CSS = read("built.css")
+"""How a `Banner` says what the drafts site was built from,
+carried only by a page that says it:
+in `BANNER_CSS` it would change every committed page with a banner, for a line none shows."""
+
+BUILT_JS = read("built.js")
+"""What shows the title of the pull request a `Banner` names on a long press,
+carried only by a page that says what it was built from, as `BUILT_CSS` is."""
+
 
 @dataclass(frozen=True)
 class Banner:
@@ -227,6 +236,10 @@ class Banner:
     """The page beside this one showing the publication as etany.org would,
     `report.squarespace.min.html`, relative to it."""
 
+    built: Piece | None = None
+    """On the drafts site, what it was built from (see `provenance.says`), in one short line;
+    None anywhere else, where the page is the same whichever commit built it."""
+
 
 def kind_class(label: str) -> str:
     """The class `banner.css` colors the kind called `label` by:
@@ -240,6 +253,10 @@ def banner_markup(banner: Banner, phase: str = "") -> str:
     A draft's `phase` goes last, after what the banner says,
     on a line of its own on a phone: it is one more thing about the kind of page this is,
     so it shares the strip rather than adding one under it.
+    On the drafts site, what the page was built from goes in the strip too,
+    which a reviewer already reads to know what they are looking at:
+    in its upper right on a wider screen, and under all of the rest on a phone.
+    The rest is then held in one `kind-main`, the column `built.css` sets beside it.
 
     The Google Doc and the Squarespace preview first, in the banner's upper left,
     where a reviewer looks first, on a line of their own on a phone,
@@ -257,17 +274,31 @@ def banner_markup(banner: Banner, phase: str = "") -> str:
     doc: list[Piece] = []
     if links:
         doc = [tag.span(class_="kind-links")[*links], " "]
+    main: list[Piece] = [
+        *doc,
+        tag.strong(class_="kind-label")[banner.label],
+        " ",
+        banner.says,
+        *([" ", tag.span(class_="kind-phase")[_phase_parts(phase)]] if phase else []),
+    ]
+    if banner.built is None:
+        return markup(
+            [
+                tag.style[Markup(f"\n{BANNER_CSS}")],
+                "\n",
+                tag.div(class_=f"kind-banner {kind_class(banner.label)}", role="note")[*main],
+            ]
+        )
     return markup(
         [
-            tag.style[Markup(f"\n{BANNER_CSS}")],
+            tag.style[Markup(f"\n{BANNER_CSS}\n{BUILT_CSS}")],
             "\n",
             tag.div(class_=f"kind-banner {kind_class(banner.label)}", role="note")[
-                *doc,
-                tag.strong(class_="kind-label")[banner.label],
+                tag.span(class_="kind-main")[*main],
                 " ",
-                banner.says,
-                *([" ", tag.span(class_="kind-phase")[_phase_parts(phase)]] if phase else []),
+                tag.span(class_="kind-built built")[banner.built],
             ],
+            tag.script[Markup(f"\n{BUILT_JS}")],
         ]
     )
 

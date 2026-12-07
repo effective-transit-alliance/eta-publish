@@ -1,0 +1,79 @@
+/* On the drafts site, what the page was built from, in one short line in its banner:
+   the branch, the date of the commit, the commit, and the pull request's number,
+   spaced apart rather than run together with punctuation,
+   and wrapping between them, and within a long branch's name, where the line is too narrow.
+   Under the rest of the banner on a phone, smaller, since it is about the build
+   and not the publication. */
+.built {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 0.6em;
+    align-items: baseline;
+    margin-top: 0.3rem;
+    font-size: 0.875rem;
+}
+.built code {
+    overflow-wrap: anywhere;
+}
+.kind-main {
+    display: block;
+}
+/* The pull request's title, under the line, shown while its number is hovered,
+   while the number has the keyboard's focus, or after a long press on it (`built.js`).
+   As wide as the line on a phone, where the line starts at the banner's left;
+   its top border is clear, so the pointer crosses onto it without leaving the number. */
+.built-tip {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 10;
+    visibility: hidden;
+    max-width: 100%;
+    padding: 0.3em 0.6em;
+    border-top: 0.3rem solid transparent;
+    border-radius: 0.4rem;
+    background: #222 padding-box;
+    color: #fff;
+    line-height: 1.4;
+    box-shadow: 0 0.2rem 0.6rem rgb(0 0 0 / 0.3);
+}
+/* Each in order of specificity, as `biome` has it; Escape hides it (`built-dismissed`). */
+.built-open .built-tip {
+    visibility: visible;
+}
+@media (hover: hover) {
+    .built-pull:not(.built-dismissed):hover .built-tip {
+        visibility: visible;
+    }
+}
+.built-pull:not(.built-dismissed) a:focus-visible + .built-tip {
+    visibility: visible;
+}
+/* A long press shows the title, not the browser's menu for the link or a selection. */
+.built-pull a {
+    -webkit-touch-callout: none;
+    user-select: none;
+}
+/* In the banner's upper right on a wider screen, its own column beside the rest,
+   as wide as the line, so the rest wraps before it at any width,
+   but at most half the banner, past which a long branch's line wraps instead,
+   and on the first line's baseline. The title then hangs under it from its right. */
+@media (min-width: 48rem) {
+    .kind-banner {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) fit-content(50%);
+        column-gap: 1.5rem;
+        align-items: baseline;
+    }
+    .built {
+        justify-content: flex-end;
+        margin: 0;
+    }
+    .built-tip {
+        right: 0;
+        left: auto;
+        width: max-content;
+        max-width: min(24rem, calc(100vw - 2.5rem));
+    }
+}
