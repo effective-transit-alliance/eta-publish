@@ -218,19 +218,19 @@ def last_merged(http: Session, commit: str) -> PullRequest | None:
 def says(built: Provenance) -> Piece:
     """What a page of the drafts site says it was built from, in one short line:
 
-        main 2026-12-05 693eeaf #113
-        preview-build-info 2026-12-06 1a2b3c4 #115
-        preview-build-info 2026-12-06 1a2b3c4-dirty
+        main 2026-12-05 11:31 PM 693eeaf #113
+        preview-build-info 2026-12-06 14:30 1a2b3c4 #115
+        preview-build-info 2026-12-06 04:30 UTC 1a2b3c4-dirty
 
-    The branch, then the date the `eta-publish` commit was made, then the commit,
+    The branch, then when the `eta-publish` commit was made, then the commit,
     then the pull request the branch is open in,
     or on `main`, the last one merged into it, each linked on GitHub.
     A working copy's branch and commit are not linked, since they may never have been pushed.
     Its pieces are spaced apart by `built.css`, with a space between each for a screen reader.
 
-    The date is the commit's in UTC, since the pages are built before anyone reads them,
-    wherever they are; `built.js` shows it as the date in the reader's own time zone
-    from the time the `<time>` element holds.
+    The date and time are the commit's in UTC, since the pages are built before anyone reads them,
+    wherever they are; `built.js` shows them in the reader's own time zone instead,
+    the time as 12 or 24 hours as the reader's locale has it.
 
     The pull request is only its number, which leaves the line short enough
     for the banner's corner; its title is a tooltip, `built-tip`,
@@ -244,7 +244,9 @@ def says(built: Provenance) -> Piece:
         commit = tag.a(href=f"{REPOSITORY}/commit/{built.commit}")[commit]
     parts: list[Piece] = [branch] if built.branch else []
     committed = built.committed.astimezone(UTC)
-    parts.append(tag.time(datetime=f"{committed:%Y-%m-%dT%H:%M:%SZ}")[f"{committed:%Y-%m-%d}"])
+    parts.append(
+        tag.time(datetime=f"{committed:%Y-%m-%dT%H:%M:%SZ}")[f"{committed:%Y-%m-%d %H:%M} UTC"]
+    )
     parts.append(commit)
     if built.pull is not None:
         parts.append(

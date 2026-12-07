@@ -57,17 +57,17 @@
 }
 /* In the banner's upper right on a wider screen, its own column beside the rest,
    as wide as the line, so the rest wraps before it at any width,
+   but at most half the banner, past which a long branch's line wraps instead,
    and on the first line's baseline. The title then hangs under it from its right. */
 @media (min-width: 48rem) {
     .kind-banner {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-columns: minmax(0, 1fr) fit-content(50%);
         column-gap: 1.5rem;
         align-items: baseline;
     }
     .built {
         justify-content: flex-end;
-        max-width: 24rem;
         margin: 0;
     }
     .built-tip {

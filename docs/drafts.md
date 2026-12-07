@@ -284,14 +284,15 @@ and for a local preview, the working copy.
   It's never in `report.partial.html`, the Markdown, or the PDF.
 - Every banner, the index's included, says what the site was built from,
   in its upper right on a wider screen and under the rest on a phone:
-  the branch, the date the `eta-publish` commit was made, the commit, abbreviated,
+  the branch, when the `eta-publish` commit was made, the commit, abbreviated,
   and a pull request's number,
-  as in `main 2026-12-06 2d577a0 #115` or `preview-build-info 2026-12-06 1a2b3c4 #116`.
+  as in `main 2026-12-06 1:26 AM 2d577a0 #115` or `preview-build-info 2026-12-06 14:30 1a2b3c4 #116`.
   A deploy links each on GitHub,
   and names the pull request the branch is open in,
   or on `main`, the last one merged into it.
-  The date is the one in the reader's own time zone,
-  or in UTC where the page's script doesn't run.
+  The date and time are in the reader's own time zone,
+  the time as 12 or 24 hours as their locale has it,
+  or in UTC, saying so, where the page's script doesn't run.
   The pull request's title shows when the number is hovered, focused, or long-pressed on a touch screen.
   A local preview, or `eta-publish drafts site`, says its commit as its address does,
   with `-dirty` after it when a tracked file has uncommitted edits,
