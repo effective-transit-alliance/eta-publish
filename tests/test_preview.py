@@ -8,6 +8,7 @@ and that it says no before building or uploading when it should.
 import json
 import os
 import subprocess
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import override
 
@@ -215,7 +216,11 @@ HOSTS = (f"{preview.PRODUCTION_URL}/published", preview.PRODUCTION_URL)
 """The drafts site's `[site]`, published then unpublished."""
 
 WORKING_COPY = Provenance(
-    commit="1a2b3c4" + "0" * 33, short="1a2b3c4", date="2026-12-06", branch="foo", edited=True
+    commit="1a2b3c4" + "0" * 33,
+    short="1a2b3c4",
+    committed=datetime(2026, 12, 6, 14, tzinfo=UTC),
+    branch="foo",
+    edited=True,
 )
 """What `drafts preview` is told it builds: a working copy with uncommitted edits."""
 
@@ -284,7 +289,7 @@ def test_preview_uploads_every_list_laid_out_as_one_site(
     # Unlinked, since the branch and the commit may never have been pushed.
     built = (
         '<span class="kind-built built"><code>foo</code>'
-        ' <time datetime="2026-12-06">2026-12-06</time> <code>1a2b3c4-dirty</code></span>'
+        ' <time datetime="2026-12-06T14:00:00Z">2026-12-06</time> <code>1a2b3c4-dirty</code></span>'
     )
     assert built in files[f"{SLUG}/report.html"]
     assert built in files["index.html"]
@@ -501,11 +506,11 @@ def full_commit_of(repo: Path) -> str:
 def built_from(repo: Path, branch: str, link: str) -> str:
     """What a deploy's pages say it was built from, before any pull request:
     the branch linked at `link`, then the date the commit was made,
-    in its committer's zone, not UTC's, and not the date it was authored, then the commit linked."""
+    in UTC, not its committer's zone, and not the date it was authored, then the commit linked."""
     commit = (
         f'<a href="{REPOSITORY}/commit/{full_commit_of(repo)}"><code>{commit_of(repo)}</code></a>'
     )
-    date = '<time datetime="2026-12-05">2026-12-05</time>'
+    date = '<time datetime="2026-12-06T04:30:00Z">2026-12-06</time>'
     return (
         f'<span class="kind-built built"><a href="{link}"><code>{branch}</code></a> {date} {commit}'
     )

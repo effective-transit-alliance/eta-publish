@@ -1,4 +1,13 @@
 (() => {
+    // The date of the commit a drafts site page was built from is in UTC,
+    // since the page was built before anyone read it, wherever they are;
+    // shown instead as the date it was in the reader's own time zone.
+    const committed = document.querySelector(".built time");
+    if (committed) {
+        const at = new Date(committed.dateTime);
+        const two = (n) => String(n).padStart(2, "0");
+        committed.textContent = `${at.getFullYear()}-${two(at.getMonth() + 1)}-${two(at.getDate())}`;
+    }
     // The pull request a drafts site page was built from is only its number;
     // its title is a tooltip beside it, which `built.css` shows on hover and focus.
     // A touch screen has neither, so a long press on the number shows it

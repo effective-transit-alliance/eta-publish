@@ -13,6 +13,7 @@ See `docs/drafts.md`.
 import os
 import subprocess
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from urllib.parse import quote
 
 from requests import RequestException, Session
@@ -73,8 +74,8 @@ class Provenance:
     short: str
     """The commit as `git` abbreviates it, to `SHORT_COMMIT` digits unless that is ambiguous."""
 
-    date: str
-    """When the commit was made, its committer date, as `YYYY-MM-DD` in the committer's time zone:
+    committed: datetime
+    """When the commit was made, its committer date, in UTC:
     not its author date, which a rebase or an amend keeps,
     though the commit built is the one made then."""
 
@@ -106,9 +107,9 @@ def _git(*args: str) -> str:
     ).stdout.strip()
 
 
-def _date() -> str:
-    """The committer date of the commit checked out: see `Provenance.date`."""
-    return _git("log", "-1", "--format=%cs", "HEAD")
+def _committed() -> datetime:
+    """When the commit checked out was made: see `Provenance.committed`."""
+    return datetime.fromtimestamp(int(_git("log", "-1", "--format=%ct", "HEAD")), UTC)
 
 
 def local() -> Provenance:
@@ -130,7 +131,7 @@ def local() -> Provenance:
     return Provenance(
         commit=_git("rev-parse", "HEAD"),
         short=_git("rev-parse", f"--short={SHORT_COMMIT}", "HEAD"),
-        date=_date(),
+        committed=_committed(),
         branch=branch.stdout.strip() if branch.returncode == 0 else "",
         edited=bool(_git("status", "--porcelain", "--untracked-files=no")),
     )
@@ -159,7 +160,7 @@ def deployed(branch: str, main: str) -> Provenance:
     return Provenance(
         commit=commit,
         short=_git("rev-parse", f"--short={SHORT_COMMIT}", "HEAD"),
-        date=_date(),
+        committed=_committed(),
         branch=branch,
         on_github=True,
         pull=pull,
@@ -227,6 +228,10 @@ def says(built: Provenance) -> Piece:
     A working copy's branch and commit are not linked, since they may never have been pushed.
     Its pieces are spaced apart by `built.css`, with a space between each for a screen reader.
 
+    The date is the commit's in UTC, since the pages are built before anyone reads them,
+    wherever they are; `built.js` shows it as the date in the reader's own time zone
+    from the time the `<time>` element holds.
+
     The pull request is only its number, which leaves the line short enough
     for the banner's corner; its title is a tooltip, `built-tip`,
     shown by `built.css` on hover and keyboard focus, and by `built.js` on a long press,
@@ -238,7 +243,8 @@ def says(built: Provenance) -> Piece:
         branch = tag.a(href=f"{REPOSITORY}/tree/{quote(built.branch)}")[branch]
         commit = tag.a(href=f"{REPOSITORY}/commit/{built.commit}")[commit]
     parts: list[Piece] = [branch] if built.branch else []
-    parts.append(tag.time(datetime=built.date)[built.date])
+    committed = built.committed.astimezone(UTC)
+    parts.append(tag.time(datetime=f"{committed:%Y-%m-%dT%H:%M:%SZ}")[f"{committed:%Y-%m-%d}"])
     parts.append(commit)
     if built.pull is not None:
         parts.append(

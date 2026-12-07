@@ -290,7 +290,9 @@ and for a local preview, the working copy.
   A deploy links each on GitHub,
   and names the pull request the branch is open in,
   or on `main`, the last one merged into it.
-  Its title shows when the number is hovered, focused, or long-pressed on a touch screen.
+  The date is the one in the reader's own time zone,
+  or in UTC where the page's script doesn't run.
+  The pull request's title shows when the number is hovered, focused, or long-pressed on a touch screen.
   A local preview, or `eta-publish drafts site`, says its commit as its address does,
   with `-dirty` after it when a tracked file has uncommitted edits,
   unlinked, as its branch is, since they may not be pushed, and with no pull request.
