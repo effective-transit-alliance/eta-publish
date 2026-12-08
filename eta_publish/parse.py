@@ -17,8 +17,9 @@ because they are facts about how the docs are written:
 import re
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, replace
-from datetime import datetime
+from datetime import UTC, date, datetime
 from urllib.parse import parse_qs, quote, unquote, urlsplit
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from .charts import CHART_LABEL, Unplottable, chart_id, chart_kind, plotted
 from .check_names import Check
@@ -812,16 +813,45 @@ def video_title(link: list[Inline]) -> str:
     return text
 
 
-def date_text(chip: JsonObject) -> str:
-    """A date smart chip as the document shows it, e.g. `Aug 19, 2026`."""
-    stamp = json_str(chip.get("dateElementProperties", {}).get("timestamp", ""))
+def chip_when(chip: JsonObject) -> date | datetime | None:
+    """When a date smart chip says, as the document shows it, or `None` where it has no timestamp.
+
+    Docs keeps every chip as an instant in UTC, which is only sometimes what it means.
+    A chip with no time is a day, kept as noon UTC on it, so it is that `date`.
+    A chip with a time and a time zone is an instant,
+    shown as the day and time in that zone, so it is a `datetime` in that zone:
+    `Dec 7, 2026 11:59 PM EST` is kept as 04:59 UTC on December 8.
+    A chip with a time and no time zone names no instant:
+    the time it shows is kept as if it were UTC, so it is that time, with no zone.
+    """
+    props = chip.get("dateElementProperties", {})
     try:
         # Docs writes the `Z` form, which `fromisoformat` has read since 3.11.
-        moment = datetime.fromisoformat(stamp)
+        moment = datetime.fromisoformat(json_str(props.get("timestamp", "")))
     except ValueError:
-        return stamp
-    # `%-d` avoids the zero padding Docs does not show.
-    return moment.strftime("%b %-d, %Y")
+        return None
+    if props.get("timeFormat") == "TIME_FORMAT_DISABLED":
+        return moment.date()
+    zone = json_str(props.get("timeZoneId") or "")
+    try:
+        return moment.astimezone(ZoneInfo(zone)) if zone else moment.replace(tzinfo=None)
+    except ZoneInfoNotFoundError:
+        # A zone this machine has no rules for: the time as Docs keeps it, saying so.
+        return moment.astimezone(UTC)
+
+
+def date_text(chip: JsonObject) -> str:
+    """A date smart chip's day as the document shows it, e.g. `Aug 19, 2026`.
+
+    Its day where it says it, which for a time in a time zone is that zone's:
+    the day in UTC is the next one for a time late in the evening in New York.
+    What the timestamp says, where it is not one.
+    """
+    when = chip_when(chip)
+    if when is None:
+        return json_str(chip.get("dateElementProperties", {}).get("timestamp", ""))
+    # `.day` avoids the zero padding Docs does not show.
+    return f"{when:%b} {when.day}, {when.year}"
 
 
 def element_text(el: JsonObject) -> str:

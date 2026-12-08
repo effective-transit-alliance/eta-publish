@@ -146,6 +146,20 @@ def rich(*pieces: str | tuple[str, JsonObject] | JsonObject) -> JsonObject:
     }
 
 
+def dated(
+    name: str, timestamp: str, time_format: str = "TIME_FORMAT_DISABLED", zone: str | None = None
+) -> JsonObject:
+    """A header field whose value is a date chip, kept as Docs keeps one.
+
+    `timestamp` is the instant in UTC Docs records, and `time_format` and `zone`
+    are how the chip shows it: by default as a day, which Docs keeps as noon UTC on it.
+    """
+    chip = {"timestamp": timestamp, "timeFormat": time_format, "timeZoneId": zone}
+    return rich(
+        (name, {"underline": True}), ": ", {"dateElement": {"dateElementProperties": chip}}, ""
+    )
+
+
 def footnote(*pieces: str | tuple[str, JsonObject]) -> JsonObject:
     """A footnote's definition, to go in `drafted(footnotes=...)`."""
     return {"content": [rich(*pieces)]}

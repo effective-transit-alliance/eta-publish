@@ -8,7 +8,7 @@ swallows all of it.
 """
 
 import pytest
-from docs_json import field, image, para, text_of
+from docs_json import dated, field, image, para, text_of
 from paths import HOST
 
 from eta_publish.docs_json import JsonObject
@@ -186,9 +186,12 @@ def test_a_headline_before_the_header_stops_the_search() -> None:
     assert len(doc.blocks) == 3
 
 
-def published(**fields: str) -> str:
-    """The page for a publication with these header fields, as a reader gets it."""
-    header = [field(f"{name}: {value}") for name, value in fields.items()]
+def published(*written: JsonObject, **fields: str) -> str:
+    """The page for a publication with these header fields, as a reader gets it.
+
+    `written` are fields written as Docs writes them, e.g. with a date chip.
+    """
+    header = [*written, *(field(f"{name}: {value}") for name, value in fields.items())]
     doc = parse(
         {
             "title": "x",
@@ -224,6 +227,36 @@ def test_the_date_is_written_out(written: str, shown: str) -> None:
     assert (
         f">{shown}</p>" in published(**{"Publish Due Date": written}).split('class="dateline"')[1]
     )
+
+
+@pytest.mark.parametrize(
+    ("chip", "shown"),
+    [
+        # 11:59 PM in New York, which Docs keeps as the next day in UTC.
+        (
+            dated(
+                "Publish Due Date",
+                "2026-10-10T03:59:00Z",
+                "TIME_FORMAT_HOUR_MINUTE_TIMEZONE",
+                "EST5EDT",
+            ),
+            "October 9, 2026",
+        ),
+        # A day, which Docs keeps as noon UTC on it.
+        (dated("Publish Due Date", "2026-09-09T12:00:00Z"), "September 9, 2026"),
+        # 12:00 AM in no zone at all, which Docs keeps as that time in UTC:
+        # read in New York, it would be the day before.
+        (
+            dated("Publish Due Date", "2026-08-19T00:00:00Z", "TIME_FORMAT_HOUR_MINUTE"),
+            "August 19, 2026",
+        ),
+    ],
+)
+def test_a_date_chip_dates_the_publication_by_the_day_it_shows(
+    chip: JsonObject, shown: str
+) -> None:
+    """The real chips, each the way Docs keeps it: Docs shows the day where the chip says it."""
+    assert f">{shown}</p>" in published(chip).split('class="dateline"')[1]
 
 
 def test_no_date_is_still_no_dateline() -> None:
