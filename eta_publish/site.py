@@ -1075,13 +1075,19 @@ def disagreements(publication: Publication, doc: Document) -> list[str]:
 INDEX_CSS = read("index.css")
 
 
-def newest_first(built: Built) -> tuple[bool, int]:
-    """Newest first, as a list of publications reads.
+def index_order(built: Built) -> tuple[bool, bool, float]:
+    """The published newest first, as a list of publications reads, then the drafts soonest due.
 
-    An undated publication has not been published yet, so it goes after them, in the list's order.
+    A draft is ordered by when its line in the index says it is due, `index_date`,
+    as an instant, `Due.instant`, so two due the same day are in the order of their times.
+    Anything undated goes last in its group, in the list's order.
     """
-    published = built.doc.published
-    return published is None, -(published or date.min).toordinal()
+    doc = built.doc
+    if not doc.phase:
+        published = doc.published
+        return False, published is None, -(published or date.min).toordinal()
+    due = doc.due
+    return True, due is None, due.instant.timestamp() if due else 0
 
 
 def credited(role: str, names: list[str]) -> Piece:
@@ -1176,7 +1182,7 @@ def index_page(site: Site) -> str:
     A publication quietly missing from a list of four is hard to notice;
     a line saying which one failed and why is not.
     """
-    entries = [index_entry(built) for built in sorted(site.built, key=newest_first)]
+    entries = [index_entry(built) for built in sorted(site.built, key=index_order)]
     failures = [
         tag.p(class_="failed")[f"{f.publication.name or f.publication.url}: {f.error}"]
         for f in site.failed

@@ -42,9 +42,9 @@ from .site import (
     Hosts,
     Site,
     index_entry,
+    index_order,
     label,
     local_time_script,
-    newest_first,
 )
 
 DRAFTS_INDEX_CSS = read("drafts-index.css")
@@ -115,7 +115,7 @@ def index_page(sites: list[Site], built_from: Piece | None = None) -> str:
     for kind, (name, says) in KINDS.items():
         built = [b for site in sites for b in site.built if b.publication.published is kind]
         failed = [f for site in sites for f in site.failed if f.publication.published is kind]
-        entries = [index_entry(b) for b in sorted(built, key=newest_first)]
+        entries = [index_entry(b) for b in sorted(built, key=index_order)]
         sections += [
             tag.h2(class_=f"kind-heading {kind_class(name)}")[name],
             tag.p(class_="kind-says")[says],
