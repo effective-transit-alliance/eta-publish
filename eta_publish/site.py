@@ -24,7 +24,7 @@ import tomllib
 from collections.abc import Callable, Iterable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import UTC, date, datetime
 from enum import StrEnum
 from functools import partial
 from pathlib import Path, PurePosixPath
@@ -40,7 +40,7 @@ from .assets import read
 from .build import DOC_JSON, UNWARNED, BuildOptions, build_one, has_its_images, load, media_base
 from .check_names import Check
 from .checks import plural
-from .emit.html import Banner, Piece, lines, markup, phase_markup, tag
+from .emit.html import LOCAL_TIME_JS, Banner, Piece, lines, markup, phase_markup, tag
 from .fetch import document_url, parse_ref
 from .minify import min_name
 from .naming import (
@@ -1075,19 +1075,65 @@ def disagreements(publication: Publication, doc: Document) -> list[str]:
 INDEX_CSS = read("index.css")
 
 
-def newest_first(built: Built) -> tuple[bool, int]:
-    """Newest first, as a list of publications reads.
+def index_order(built: Built) -> tuple[bool, bool, float]:
+    """The published newest first, as a list of publications reads, then the drafts soonest due.
 
-    An undated publication has not been published yet, so it goes after them, in the list's order.
+    A draft is ordered by when its line in the index says it is due, `index_date`,
+    as an instant, `Due.instant`, so two due the same day are in the order of their times.
+    Anything undated goes last in its group, in the list's order.
     """
-    published = built.doc.published
-    return published is None, -(published or date.min).toordinal()
+    doc = built.doc
+    if not doc.phase:
+        published = doc.published
+        return False, published is None, -(published or date.min).toordinal()
+    due = doc.due
+    return True, due is None, due.instant.timestamp() if due else 0
 
 
 def credited(role: str, names: list[str]) -> Piece:
     """`names` after `role`, e.g. `Contributors: A, B`, or `role:` alone when there are none."""
     label = tag.span(class_="role")[f"{role}{'s' if len(names) > 1 else ''}"]
     return [label, f": {', '.join(names)}".rstrip()]
+
+
+def index_date(doc: Document) -> Piece:
+    """When a publication came out, or for a draft, the last date its schedule gives.
+
+    A draft's date says which step it is due for, since a bare date reads as when it came out,
+    and the time it is due by, where the header gives one.
+    A time in a time zone is an instant, which is in the markup in UTC
+    and which `local-time.js` shows in the reader's own time zone,
+    as the drafts site's banner shows when its commit was made;
+    where the script does not run, it is as the document shows it, in its own zone.
+    A day, or a time in no zone, names no instant, so it is shown as the document writes it.
+    """
+    if not doc.phase:
+        return f"Published {doc.dateline}" if doc.dateline else ""
+    due = doc.due
+    if due is None:
+        return ""
+    when = due.when
+    # `.day` avoids the zero padding a date chip does not show, as `%-I` does for the hour.
+    written = f"{when:%B} {when.day}, {when.year}"
+    if isinstance(when, datetime):
+        written += f" {when:%-I:%M %p}"
+    if due.at is None:
+        return f"{due.step} due {written}"
+    utc = due.at.astimezone(UTC)
+    return [
+        f"{due.step} due ",
+        tag.time(datetime=f"{utc:%Y-%m-%dT%H:%M:%SZ}", data_local="long")[f"{written} {due.at:%Z}"],
+    ]
+
+
+def local_time_script(built: Iterable[Built]) -> list[Piece]:
+    """`local-time.js`, for an index where a draft is due at an instant, or nothing.
+
+    Only there, so an index with no such time is the same page it was without one.
+    """
+    if any(b.doc.phase and b.doc.due and b.doc.due.at for b in built):
+        return [tag.script[Markup(f"\n{LOCAL_TIME_JS}")]]
+    return []
 
 
 def index_entry(built: Built) -> Piece:
@@ -1098,7 +1144,7 @@ def index_entry(built: Built) -> Piece:
         m
         for m in (
             tag.a(href=f"{built.path}/")[doc.slug] if doc.slug else "",
-            doc.dateline,
+            index_date(doc),
             credited("Project Manager", doc.project_managers),
             credited("Contributor", doc.contributors) if doc.contributors else "",
             warned,
@@ -1136,7 +1182,7 @@ def index_page(site: Site) -> str:
     A publication quietly missing from a list of four is hard to notice;
     a line saying which one failed and why is not.
     """
-    entries = [index_entry(built) for built in sorted(site.built, key=newest_first)]
+    entries = [index_entry(built) for built in sorted(site.built, key=index_order)]
     failures = [
         tag.p(class_="failed")[f"{f.publication.name or f.publication.url}: {f.error}"]
         for f in site.failed
@@ -1160,5 +1206,6 @@ def index_page(site: Site) -> str:
         tag.p["Built from the Google Docs, warnings included. Not the published pages."],
         tag.ul["\n", lines(entries), "\n"],
         *failures,
+        *local_time_script(site.built),
     ]
     return markup([Markup("<!doctype html>"), "\n", lines(page), "\n"])

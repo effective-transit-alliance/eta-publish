@@ -36,7 +36,16 @@ from .emit.html import Banner, Piece, banner_markup, kind_class, lines, markup, 
 from .minify import min_name
 from .naming import ASSET_DIR, PUBLISHED_DIR, UNPUBLISHED_DIR
 from .preview import PRODUCTION_BRANCH, PRODUCTION_URL, Refused, previewed
-from .site import INDEX_CSS, KINDS, Hosts, Site, index_entry, label, newest_first
+from .site import (
+    INDEX_CSS,
+    KINDS,
+    Hosts,
+    Site,
+    index_entry,
+    index_order,
+    label,
+    local_time_script,
+)
 
 DRAFTS_INDEX_CSS = read("drafts-index.css")
 """What the drafts site's index adds to `INDEX_CSS` and `BANNER_CSS`: its headings for each kind."""
@@ -106,7 +115,7 @@ def index_page(sites: list[Site], built_from: Piece | None = None) -> str:
     for kind, (name, says) in KINDS.items():
         built = [b for site in sites for b in site.built if b.publication.published is kind]
         failed = [f for site in sites for f in site.failed if f.publication.published is kind]
-        entries = [index_entry(b) for b in sorted(built, key=newest_first)]
+        entries = [index_entry(b) for b in sorted(built, key=index_order)]
         sections += [
             tag.h2(class_=f"kind-heading {kind_class(name)}")[name],
             tag.p(class_="kind-says")[says],
@@ -129,6 +138,8 @@ def index_page(sites: list[Site], built_from: Piece | None = None) -> str:
             "by the same code, warnings included. Not the published pages."
         ],
         *sections,
+        # The banner carries `local-time.js` where it says what the site was built from.
+        *(local_time_script(b for site in sites for b in site.built) if built_from is None else []),
     ]
     return markup([Markup("<!doctype html>"), "\n", lines(page), "\n"])
 

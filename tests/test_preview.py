@@ -289,7 +289,7 @@ def test_preview_uploads_every_list_laid_out_as_one_site(
     # Unlinked, since the branch and the commit may never have been pushed.
     built = (
         '<span class="kind-built built"><code>foo</code>'
-        ' <time datetime="2026-12-06T14:00:00Z">2026-12-06 14:00 UTC</time>'
+        ' <time datetime="2026-12-06T14:00:00Z" data-local="iso">2026-12-06 14:00 UTC</time>'
         " <code>1a2b3c4-dirty</code></span>"
     )
     assert built in files[f"{SLUG}/report.html"]
@@ -511,7 +511,7 @@ def built_from(repo: Path, branch: str, link: str) -> str:
     commit = (
         f'<a href="{REPOSITORY}/commit/{full_commit_of(repo)}"><code>{commit_of(repo)}</code></a>'
     )
-    date = '<time datetime="2026-12-06T04:30:00Z">2026-12-06 04:30 UTC</time>'
+    date = '<time datetime="2026-12-06T04:30:00Z" data-local="iso">2026-12-06 04:30 UTC</time>'
     return (
         f'<span class="kind-built built"><a href="{link}"><code>{branch}</code></a> {date} {commit}'
     )

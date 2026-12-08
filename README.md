@@ -494,7 +494,14 @@ and the summary on the publication's card in the site index,
 `Excerpt:` is no longer used and warns, suggesting `Short:`,
 `Public Contributors:` becomes the byline,
 named the way the header lists them,
-and `Final Due Date:` becomes the dateline.
+and `Publish Due Date:` becomes the dateline.
+In the site index, a published publication says `Published` and that date,
+and a draft says the last of `Draft Due Date:`, `Press Due Date:`, `Final Due Date:`, and `Publish Due Date:` it has a date for,
+passing over one that isn't a date, such as `???`,
+e.g. `Final due December 7, 2026 11:59 PM`.
+The time is there where the date chip has one,
+in the reader's own time zone where the chip has a time zone,
+and as the chip shows it where it has none.
 `Social Title Card:` names the share card, the picture a link to the publication unfurls as,
 which is what Squarespace calls the page's social image:
 the value is the file's name, linked to the file,

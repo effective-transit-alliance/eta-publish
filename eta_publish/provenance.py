@@ -229,7 +229,7 @@ def says(built: Provenance) -> Piece:
     Its pieces are spaced apart by `built.css`, with a space between each for a screen reader.
 
     The date and time are the commit's in UTC, since the pages are built before anyone reads them,
-    wherever they are; `built.js` shows them in the reader's own time zone instead,
+    wherever they are; `local-time.js` shows them in the reader's own time zone instead,
     the time as 12 or 24 hours as the reader's locale has it.
 
     The pull request is only its number, which leaves the line short enough
@@ -245,7 +245,9 @@ def says(built: Provenance) -> Piece:
     parts: list[Piece] = [branch] if built.branch else []
     committed = built.committed.astimezone(UTC)
     parts.append(
-        tag.time(datetime=f"{committed:%Y-%m-%dT%H:%M:%SZ}")[f"{committed:%Y-%m-%d %H:%M} UTC"]
+        tag.time(datetime=f"{committed:%Y-%m-%dT%H:%M:%SZ}", data_local="iso")[
+            f"{committed:%Y-%m-%d %H:%M} UTC"
+        ]
     )
     parts.append(commit)
     if built.pull is not None:

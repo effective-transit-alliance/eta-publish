@@ -214,6 +214,11 @@ BUILT_JS = read("built.js")
 """What shows the title of the pull request a `Banner` names on a long press,
 carried only by a page that says what it was built from, as `BUILT_CSS` is."""
 
+LOCAL_TIME_JS = read("local-time.js")
+"""What shows a time a page says in the reader's own time zone, where its markup has it in UTC:
+when a `Banner`'s commit was made, and when a draft in the site index is due.
+Carried only by a page that says one."""
+
 
 @dataclass(frozen=True)
 class Banner:
@@ -298,7 +303,7 @@ def banner_markup(banner: Banner, phase: str = "") -> str:
                 " ",
                 tag.span(class_="kind-built built")[banner.built],
             ],
-            tag.script[Markup(f"\n{BUILT_JS}")],
+            tag.script[Markup(f"\n{LOCAL_TIME_JS}\n{BUILT_JS}")],
         ]
     )
 
