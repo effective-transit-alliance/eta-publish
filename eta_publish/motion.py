@@ -64,6 +64,13 @@ class Motion(TypedDict):
     mp4: Path
 
 
+CHROMIUM_ARGS = ("--disable-partial-raster",)
+"""Draw again the whole of each tile that changes, not only the part an animation marked.
+
+Without it, a few pixels at the edges of what moved differ with the frame drawn before,
+so the same time drawn after a different frame comes out different.
+"""
+
 MOTION_KIND: CacheKind = "images/motion"
 """The folder in `build_cache_dir` the GIFs and MP4s are kept in."""
 
@@ -102,7 +109,9 @@ def write_motion_copies(written: dict[str, Path], images: Path) -> dict[str, lis
             stale.append((path, kept, out))
     if stale:
         with sync_playwright() as playwright:
-            browser = playwright.chromium.launch(channel="chromium-headless-shell")
+            browser = playwright.chromium.launch(
+                channel="chromium-headless-shell", args=list(CHROMIUM_ARGS)
+            )
             for path, kept, out in stale:
                 # Light, as the SVG draws itself everywhere but a page in dark mode:
                 # a GIF or an MP4 goes where no reader's color scheme reaches it.
@@ -226,6 +235,9 @@ def _draw(page: Page, path: Path, kept: Motion) -> None:
         [MP4_WIDTH, tall, f"0 0 {width} {height}"],
     )
     timing = cast(Timing, page.evaluate(PAUSE))
+    # Drawn once and thrown away: the first frame drawn after the animations are paused
+    # differs, in a few edge pixels, with how long they ran before.
+    page.screenshot()
     frames = max(1, round(loop_length(timing) * FRAME_RATE))
     # Beside the pictures rather than in the system's temporary directory,
     # which is often memory: a 20-second loop is 600 frames.
@@ -320,6 +332,7 @@ def _motion_key(digest: str, ffmpeg: str, code: str) -> str:
         GIF_WIDTH,
         GIF_COLORS,
         LONGEST_LOOP,
+        CHROMIUM_ARGS,
     )
     parts = (digest, distribution_version("playwright"), ffmpeg, settings, code)
     return json.dumps(parts)
