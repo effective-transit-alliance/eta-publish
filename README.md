@@ -585,6 +585,17 @@ so adding a field to a future publication is safe.
   gets it too unless its figure's `Credit:` line names anyone but ETA,
   since ETA draws those from its own tables and sheets.
   A `Credit:` line directly under a `Chart:` table is its figure's, and decides it the same way.
+- **An SVG is offered in other formats too.**
+  A figure's lightbox links its SVG to download, the one to pass on since it is sharp at any size,
+  and after it a PNG, 2048 pixels along its longer side, for whatever an SVG will not go into.
+  An SVG that moves, by SMIL or by CSS, has a GIF and an MP4 there instead,
+  `Download: SVG · GIF · MP4`, since a PNG would show it stopped;
+  in the document it is placed as a GIF, which Docs can show moving, with an `SVG:` line linking the SVG.
+  Chromium draws one whole loop of it, every animation paused and set to each frame's time,
+  and `ffmpeg` encodes the frames:
+  the MP4 1080 pixels wide at 30 frames a second,
+  and the GIF 936 pixels wide at 15, in one palette of 64 colors over the whole loop.
+  Both are kept in the build cache by what they were made from, so each is drawn once.
 - **A table can be titled.**
   A `Title:` line directly under a table, its `Title` underlined as every label is,
   is the table's caption, set above it in every format:

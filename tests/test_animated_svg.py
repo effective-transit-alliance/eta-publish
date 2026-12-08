@@ -94,7 +94,19 @@ def test_a_gif_with_an_svg_line_publishes_the_svg(
     assert doc.image_files["io.gif"] == "boarding.svg"
     page = (dest / "report.html").read_text()
     assert '<img src="images/boarding.svg"' in page
-    assert ".gif" not in page
+    # The only GIF the page names is the one drawn from the SVG, offered in its lightbox
+    # with the MP4 in place of the PNG a still SVG has, which would show it stopped.
+    assert page.count(".gif") == 1
+    links = (
+        '<a href="{}images/boarding.svg" download>SVG</a> · '
+        '<a href="{}images/web/boarding.gif" download>GIF</a> · '
+        '<a href="{}images/web/boarding.mp4" download>MP4</a>'
+    )
+    assert f'"lightbox-download">Download: {links.format("", "", "")}</span>' in page
+    hosted = f"{HOSTS.unpublished}/reports/a-draft/"
+    squarespace = (dest / "report.squarespace.html").read_text()
+    assert links.format(hosted, hosted, hosted) in squarespace
+    assert not (dest / "images" / "web" / "boarding.png").exists()
     assert (
         "![A square sliding and a circle pulsing](images/boarding.svg)"
         in (dest / "report.md").read_text()

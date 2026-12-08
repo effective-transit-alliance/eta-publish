@@ -789,7 +789,7 @@ PRINT_KIND: CacheKind = "images/print"
 def write_web_copies(
     written: dict[str, Path], images: Path, moving: dict[str, list[Path]]
 ) -> list[Path]:
-    """Write the AVIF and WebP copies a page shows of each raster, and the PNG of each SVG,
+    """Write the AVIF and WebP copies a page shows of each raster, and the PNG of each still SVG,
     returning them, with the GIF and the MP4 of each animated SVG in `moving`,
     which `write_motion_copies` wrote and these are written beside.
 
@@ -811,7 +811,10 @@ def write_web_copies(
         wanted[name] = (path, width, extension, cached_path(WEB_KIND, key, f".{extension}"))
 
     kept = {path.name: path for paths in moving.values() for path in paths}
-    for path in written.values():
+    for object_id, path in written.items():
+        if object_id in moving:
+            # Its GIF and MP4 stand in for the PNG, which would show it stopped.
+            continue
         if has_png(path.name):
             digest = hashlib.sha256(path.read_bytes()).hexdigest()
             want(png_href(path.name).removeprefix(f"{WEB_DIR}/"), path, PNG_SIDE, "png", digest)
