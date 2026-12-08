@@ -13,13 +13,14 @@ import hashlib
 import json
 import math
 import tempfile
+from base64 import b64decode
 from collections.abc import Iterable, Iterator
 from importlib.metadata import version as distribution_version
 from pathlib import Path
 from typing import IO, TypedDict, cast
 lazy from subprocess import PIPE, CalledProcessError, Popen, run
 
-lazy from playwright.sync_api import Page, Route, sync_playwright
+lazy from playwright.sync_api import CDPSession, Page, Route, sync_playwright
 
 from .build_cache import CacheKind, cache_file, cached_path, code_hash, link_cached
 from .images import is_animated, svg_size
@@ -241,19 +242,30 @@ def _draw(page: Page, path: Path, kept: Motion) -> None:
     timing = cast(Timing, page.evaluate(PAUSE))
     # Drawn once and thrown away: the first frame drawn after the animations are paused
     # differs, in a few edge pixels, with how long they ran before.
-    page.screenshot()
+    cdp = page.context.new_cdp_session(page)
+    _capture(cdp)
     frames = max(1, round(loop_length(timing) * FRAME_RATE))
-    drawn = (_frame(page, frame) for frame in range(frames))
+    drawn = (_frame(page, cdp, frame) for frame in range(frames))
     # Beside the pictures rather than in the system's temporary directory, which is often memory.
     with tempfile.TemporaryDirectory(dir=path.parent, prefix=".motion-") as folder:
         _encode(drawn, Path(folder), kept)
     page.close()
 
 
-def _frame(page: Page, frame: int) -> bytes:
-    """Draw the frame numbered `frame` of the MP4 in `page`, as a PNG."""
+def _frame(page: Page, cdp: CDPSession, frame: int) -> bytes:
+    """Draw the frame numbered `frame` of the MP4 in `page`, as a PNG, by `page`'s `cdp`."""
     page.evaluate(SEEK, frame / FRAME_RATE)
-    return page.screenshot()
+    return _capture(cdp)
+
+
+def _capture(cdp: CDPSession) -> bytes:
+    """What the page `cdp` drives shows, as a PNG compressed fast rather than small.
+
+    By the DevTools protocol, since Playwright's `screenshot` has no say in how it compresses:
+    the PNG is only read by `ffmpeg`, and the pixels are the same.
+    """
+    params = {"format": "png", "optimizeForSpeed": True}
+    return b64decode(cast(str, cdp.send("Page.captureScreenshot", params)["data"]))
 
 
 def _encode(frames: Iterable[bytes], folder: Path, kept: Motion) -> None:
@@ -351,7 +363,7 @@ def _ffmpeg_version() -> str:
 
 def _motion_code() -> str:
     """A hash of the code that decides the GIF's and the MP4's bytes."""
-    drawing = code_hash(_draw, _frame, _encode, _pipe, loop_length, svg_size)
+    drawing = code_hash(_draw, _frame, _capture, _encode, _pipe, loop_length, svg_size)
     return drawing + json.dumps([PAUSE, SEEK])
 
 
