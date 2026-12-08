@@ -144,7 +144,7 @@ def test_the_contributors_section_lists_the_public_contributors(doc: Document) -
     assert 'class="contributors"' not in HtmlEmitter(inline_css=False, site_url=HOST).emit(doc)
 
 
-def test_the_dateline_is_the_final_due_date(doc: Document) -> None:
+def test_the_dateline_is_the_publish_due_date(doc: Document) -> None:
     """Written out, which is how `etany.org` dates a publication."""
     doc.meta["Publish Due Date"] = "Aug 19, 2026"
     out = HtmlEmitter(inline_css=False, site_url=HOST).emit(doc)

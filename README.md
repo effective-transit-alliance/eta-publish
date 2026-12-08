@@ -494,7 +494,7 @@ and the summary on the publication's card in the site index,
 `Excerpt:` is no longer used and warns, suggesting `Short:`,
 `Public Contributors:` becomes the byline,
 named the way the header lists them,
-and `Final Due Date:` becomes the dateline.
+and `Publish Due Date:` becomes the dateline.
 `Social Title Card:` names the share card, the picture a link to the publication unfurls as,
 which is what Squarespace calls the page's social image:
 the value is the file's name, linked to the file,
