@@ -13,7 +13,7 @@ Anything the parser cannot place here becomes a warning rather than a silent dro
 
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, field, replace
-from datetime import date, datetime
+from datetime import UTC, date, datetime, time
 from enum import Enum
 from pathlib import Path
 from string import ascii_letters
@@ -214,6 +214,10 @@ class Text:
 
     Exactly this run's text, so a part of it is `location.part`,
     or, for a smart chip, the one unit the chip is."""
+    when: date | datetime | None = field(default=None, compare=False, repr=False)
+    """For a date smart chip, when it says, as `parse.chip_when` reads it; `None` for any other run.
+
+    The text is only the chip's day, and the due dates in the header have times."""
 
 
 @dataclass(frozen=True)
@@ -1148,6 +1152,42 @@ def _written(part: Part) -> str:
             return part
 
 
+@dataclass(frozen=True)
+class Due:
+    """The last step of a publication's schedule that the header gives a due date for."""
+
+    step: str
+    """The step as its field names it, e.g. `Final` for `Final Due Date:`."""
+    when: date | datetime
+    """When it is due, as `Text.when` says it: a day, a time in a time zone, or a time in none."""
+
+    @property
+    def at(self) -> datetime | None:
+        """The instant it is due, where the header names one: a time in a time zone."""
+        when = self.when
+        return when if isinstance(when, datetime) and when.tzinfo is not None else None
+
+    @property
+    def instant(self) -> datetime:
+        """When it is due as an instant in UTC, so that any two compare.
+
+        A time in a time zone is one already.
+        The others are read as Docs keeps them:
+        a time in no zone as that time in UTC,
+        and a day as noon UTC on it,
+        the one instant that is that day from UTC-11 to UTC+11,
+        so a day falls among the times due on it wherever its writer is.
+        """
+        when = self.when
+        if not isinstance(when, datetime):
+            return datetime.combine(when, time(12), UTC)
+        return when.astimezone(UTC) if when.tzinfo is not None else when.replace(tzinfo=UTC)
+
+
+DUE_STEPS = ("Publish", "Final", "Press", "Draft")
+"""The schedule's steps, last first, each due by its `<step> Due Date:` field."""
+
+
 @dataclass
 class Document:
     title: str = ""
@@ -1393,6 +1433,29 @@ class Document:
     def published(self) -> date | None:
         """The publication date, or `None` where the header gives none that parses."""
         return _date(self.meta.get("Publish Due Date", ""))
+
+    @property
+    def due(self) -> Due | None:
+        """The last step the header gives a due date for, or `None` where it gives none.
+
+        The last one is what the whole schedule is working toward,
+        so it is the one date that says where a draft is headed.
+        A field that is not a date, e.g. `???`, gives none,
+        so a step before it that has one says where the draft is headed instead.
+        """
+        for step in DUE_STEPS:
+            when = self._header_date(f"{step} Due Date")
+            if when is not None:
+                return Due(step=step, when=when)
+        return None
+
+    def _header_date(self, key: str) -> date | datetime | None:
+        """When the `key` field says: its date chip's, which can have a time,
+        or where it has none, its text as a date, or `None` where that is not one."""
+        written = self.header_lines.get(key)
+        lines = written.lines if written is not None else ()
+        chips = [i.when for line in lines for i in line if isinstance(i, Text) and i.when]
+        return chips[0] if chips else _date(self.meta.get(key, "").strip())
 
     @property
     def phase(self) -> str:

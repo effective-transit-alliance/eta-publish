@@ -15,6 +15,7 @@ from threading import Barrier
 
 import docs_json
 import pytest
+from docs_json import dated
 from paths import FIXTURE_DIR, HOST, HOSTS, named_images
 from PIL import Image as Pillow
 from test_conventions import build, field, image, para
@@ -1090,6 +1091,68 @@ def test_the_index_lists_the_newest_first_and_the_undated_last() -> None:
     )
     page = index_page(site)
     assert page.index("New") < page.index("Old") < page.index("Draft")
+
+
+NEW_YORK_TIME = "TIME_FORMAT_HOUR_MINUTE_TIMEZONE"
+"""How a date chip shows a time in its time zone, as the real ones in New York do."""
+
+
+def headed(name: str, *fields: JsonObject) -> Built:
+    """A publication called `name` whose `Header` is `fields`, built as the index lists it."""
+    content = [para("Header", "HEADING_2"), *fields, para(name, "TITLE")]
+    doc = parse({"title": name, "body": {"content": content}})
+    return Built(publication=Publication(url=name, name=name), doc=doc, path=name)
+
+
+def test_the_index_dates_a_draft_by_the_last_step_it_is_due_for() -> None:
+    """A published one by when it came out, a draft by where its schedule is headed.
+
+    Each date as Docs keeps the real chips: a day as noon UTC on it,
+    and a time in New York as the instant, so 11:59 PM there is the next day in UTC.
+    """
+    site = Site(
+        built=[
+            headed(
+                "Out",
+                field("Phase: Published"),
+                dated("Publish Due Date", "2026-08-19T12:00:00Z"),
+            ),
+            headed(
+                "Finishing",
+                field("Phase: Final Minor Editing"),
+                dated("Draft Due Date", "2026-12-04T17:00:00Z", NEW_YORK_TIME, "America/New_York"),
+                dated("Final Due Date", "2026-12-08T04:59:00Z", NEW_YORK_TIME, "America/New_York"),
+            ),
+            # The last step's date is unknown, so the one before it says where it is headed.
+            headed(
+                "Unsure",
+                field("Phase: Composition"),
+                dated("Draft Due Date", "2026-12-04T12:00:00Z"),
+                field("Final Due Date: ???"),
+            ),
+            # A time in no zone is no instant, so it is not the reader's to convert.
+            headed(
+                "Pressing",
+                field("Phase: Press"),
+                dated("Press Due Date", "2026-12-10T09:00:00Z", "TIME_FORMAT_HOUR_MINUTE"),
+            ),
+            headed("Undated", field("Phase: Scoping"), field("Final Due Date: ???")),
+        ]
+    )
+    page = index_page(site)
+    for line in (
+        "Published August 19, 2026",
+        "Final due "
+        '<time datetime="2026-12-08T04:59:00Z" data-local="long">'
+        "December 7, 2026 11:59 PM EST</time>",
+        "Draft due December 4, 2026",
+        "Press due December 10, 2026 9:00 AM",
+    ):
+        assert f'<div class="meta">{line}</div>' in page
+    # Only those three drafts, so the undated one says nothing about when.
+    assert page.count(" due ") == 3
+    # What shows the instant in the reader's own time zone.
+    assert 'querySelectorAll("time[data-local]")' in page
 
 
 def test_a_card_summarizes_the_publication_by_its_short(doc: Document) -> None:

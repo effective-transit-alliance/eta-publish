@@ -150,7 +150,8 @@ and a warning naming twelve is a paragraph nobody reads twice.
 
 # Fields the header may carry and nothing requires.
 # The three due dates are the schedule the editors keep;
-# nothing publishes them, and a publication that has shipped no longer needs them.
+# the site index shows a draft the last one it has,
+# and a publication that has shipped no longer needs them.
 # `Title` is a second answer to a question the headline already answers,
 # which `title` warns about separately.
 OPTIONAL_FIELDS = (
@@ -1159,7 +1160,7 @@ class Parser:
                 "a date chip carries no timestamp; dropped",
                 marks=[where],
             )
-        return Text(text=text, location=where)
+        return Text(text=text, location=where, when=chip_when(chip))
 
     def _href(
         self, url: str | None, where: Location | None = None, chip: bool = False
