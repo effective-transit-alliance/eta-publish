@@ -667,6 +667,35 @@ def svg_description(data: bytes) -> str:
     return " ".join(s if s[-1] in ".!?" else f"{s}." for s in said)
 
 
+SVG_NAMESPACE = "{http://www.w3.org/2000/svg}"
+
+ANIMATION_ELEMENTS = frozenset(
+    ("animate", "animateTransform", "animateMotion", "animateColor", "set", "discard")
+)
+"""The SMIL elements, any one of which makes an SVG move."""
+
+
+def is_animated(data: bytes) -> bool:
+    """Whether the SVG `data` moves: by a SMIL element, or by a CSS `@keyframes` in its `<style>`.
+
+    Read from what the file says rather than by watching it,
+    so a still SVG never starts a browser.
+    """
+    try:
+        root = ElementTree.fromstring(data)
+    except ElementTree.ParseError:
+        return False
+    for element in root.iter():
+        name = element.tag.removeprefix(SVG_NAMESPACE)
+        if name == element.tag:
+            continue
+        if name in ANIMATION_ELEMENTS:
+            return True
+        if name == "style" and "@keyframes" in (element.text or ""):
+            return True
+    return False
+
+
 def crop_to(image: Image, data: bytes, doc: Document) -> bytes:
     """Trim `data` to the image's crop, returning it unchanged if there is none."""
     if not image.crop.trims:

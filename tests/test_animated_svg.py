@@ -97,3 +97,5 @@ def test_a_gif_with_an_svg_line_publishes_the_svg(
         in (dest / "report.md").read_text()
     )
     assert '"print/boarding.svg"' in (dest / "report.typ").read_text()
+    # Recorded, so a build without the SVG still knows it moves.
+    assert json.loads((dest / IMAGES_JSON).read_text())["io.gif"]["animated"] is True
