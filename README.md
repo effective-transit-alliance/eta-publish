@@ -76,10 +76,13 @@ They cannot drift out of sync, because nothing maintains them by hand.
 ## Setup
 
 [`mise`](https://mise.jdx.dev) is required, not optional:
-it installs `uv`, `pre-commit`, `biome`, and `bun` at the versions `mise.toml` pins,
+it installs `uv`, `pre-commit`, `biome`, `bun`, and `ffmpeg` at the versions `mise.toml` pins,
 and `biome` lays out every emitted page, so a build without it writes nothing.
 `bun` installs the npm packages the build and the checks run, such as `svgo`,
 at the versions `bun.lock` pins.
+Chromium, as the headless shell `playwright` drives, draws each animated SVG's GIF and MP4,
+which `ffmpeg` encodes;
+`playwright install` downloads the one the `playwright` in `uv.lock` drives.
 Install `mise` itself first,
 then [activate it in your shell](https://mise.jdx.dev/getting-started.html#activate-mise)
 so the tools it installs are on `$PATH`:
@@ -94,6 +97,7 @@ Then, from the repository:
 mise install
 uv sync
 bun install
+uv run playwright install --with-deps chromium-headless-shell
 ```
 
 ### Authentication

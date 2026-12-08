@@ -85,6 +85,7 @@ lazy from .images import (
     write_print_copies,
     write_web_copies,
 )
+lazy from .motion import write_motion_copies
 lazy from .pdf import TypstMissing, compile_pdf, install_template
 lazy from .site import check_kind, publication_kind, publication_path
 lazy from .squarespace import squarespace_page
@@ -1243,7 +1244,8 @@ def build_one(
             console.step("encoding the images for print")
             write_print_copies(written_images, dest / PRINT_DIR)
             console.step("encoding the images for the page")
-            write_web_copies(written_images, dest / IMAGE_DIR)
+            moving = write_motion_copies(written_images, dest / IMAGE_DIR)
+            write_web_copies(written_images, dest / IMAGE_DIR, moving)
         else:
             # A chart is drawn from the document itself, so it needs no index to be named.
             draw_charts(doc, dest / IMAGE_DIR, offline=options.offline)

@@ -786,9 +786,12 @@ PRINT_KIND: CacheKind = "images/print"
 """The folder in `build_cache_dir` the print copies are kept in."""
 
 
-def write_web_copies(written: dict[str, Path], images: Path) -> list[Path]:
+def write_web_copies(
+    written: dict[str, Path], images: Path, moving: dict[str, list[Path]]
+) -> list[Path]:
     """Write the AVIF and WebP copies a page shows of each raster, and the PNG of each SVG,
-    returning them.
+    returning them, with the GIF and the MP4 of each animated SVG in `moving`,
+    which `write_motion_copies` wrote and these are written beside.
 
     One per width in `web_widths` and format in `WEB_FORMATS`, named by
     `web_href`, and the PNG named by `png_href`.
@@ -807,6 +810,7 @@ def write_web_copies(written: dict[str, Path], images: Path) -> list[Path]:
         key = json.dumps([_web_key(digest, extension, codes[extension]), width])
         wanted[name] = (path, width, extension, cached_path(WEB_KIND, key, f".{extension}"))
 
+    kept = {path.name: path for paths in moving.values() for path in paths}
     for path in written.values():
         if has_png(path.name):
             digest = hashlib.sha256(path.read_bytes()).hexdigest()
@@ -838,9 +842,9 @@ def write_web_copies(written: dict[str, Path], images: Path) -> list[Path]:
                 if not link_cached(source[3], web / name):
                     replace_bytes(web / name, data)
     for leftover in web.iterdir():
-        if leftover.name not in wanted:
+        if leftover.name not in wanted and leftover.name not in kept:
             leftover.unlink()
-    return [web / name for name in sorted(wanted)]
+    return [web / name for name in sorted({*wanted, *kept})]
 
 
 WEB_KIND: CacheKind = "images/web"
