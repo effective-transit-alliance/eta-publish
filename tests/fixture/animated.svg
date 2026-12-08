@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 80" width="120" height="80">
+  <title>A square sliding and a circle pulsing</title>
+  <style>
+    @keyframes pulse { from { opacity: 1; } to { opacity: 0.2; } }
+    circle { animation: pulse 0.75s linear infinite; }
+  </style>
+  <rect width="120" height="80" fill="#ffffff"/>
+  <rect x="10" y="30" width="20" height="20" fill="#1f4e79">
+    <animate attributeName="x" values="10;90;10" dur="0.5s" repeatCount="indefinite"/>
+  </rect>
+  <circle cx="60" cy="15" r="8" fill="#c0392b"/>
+</svg>
