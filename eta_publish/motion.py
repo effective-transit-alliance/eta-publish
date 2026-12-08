@@ -13,10 +13,11 @@ import hashlib
 import json
 import math
 import tempfile
+from collections.abc import Iterable, Iterator
 from importlib.metadata import version as distribution_version
 from pathlib import Path
-from typing import TypedDict, cast
-lazy import subprocess
+from typing import IO, TypedDict, cast
+lazy from subprocess import PIPE, CalledProcessError, Popen, run
 
 lazy from playwright.sync_api import Page, Route, sync_playwright
 
@@ -33,6 +34,9 @@ MP4_WIDTH = 1080
 GIF_FRAME_RATE = 15
 """Frames a second the GIF is drawn at: half the MP4's, since its every frame is a whole picture,
 compressed on its own."""
+
+GIF_STEP = FRAME_RATE // GIF_FRAME_RATE
+"""How many of the MP4's frames go by for each of the GIF's."""
 
 GIF_WIDTH = 936
 """How many pixels wide the GIF is: less than the MP4, for the same reason as its frame rate."""
@@ -239,26 +243,53 @@ def _draw(page: Page, path: Path, kept: Motion) -> None:
     # differs, in a few edge pixels, with how long they ran before.
     page.screenshot()
     frames = max(1, round(loop_length(timing) * FRAME_RATE))
-    # Beside the pictures rather than in the system's temporary directory,
-    # which is often memory: a 20-second loop is 600 frames.
-    with tempfile.TemporaryDirectory(dir=path.parent, prefix=".frames-") as folder:
-        drawn = Path(folder)
-        for frame in range(frames):
-            page.evaluate(SEEK, frame / FRAME_RATE)
-            page.screenshot(path=drawn / f"{frame:06}.png")
-        page.close()
-        _encode(drawn, kept)
+    drawn = (_frame(page, frame) for frame in range(frames))
+    # Beside the pictures rather than in the system's temporary directory, which is often memory.
+    with tempfile.TemporaryDirectory(dir=path.parent, prefix=".motion-") as folder:
+        _encode(drawn, Path(folder), kept)
+    page.close()
 
 
-def _encode(drawn: Path, kept: Motion) -> None:
-    """Encode the frames in `drawn` as the MP4 and the GIF at `kept`."""
-    frames = ["-framerate", str(FRAME_RATE), "-i", str(drawn / "%06d.png")]
+def _frame(page: Page, frame: int) -> bytes:
+    """Draw the frame numbered `frame` of the MP4 in `page`, as a PNG."""
+    page.evaluate(SEEK, frame / FRAME_RATE)
+    return page.screenshot()
+
+
+def _encode(frames: Iterable[bytes], folder: Path, kept: Motion) -> None:
+    """Encode `frames`, the MP4's in order as PNGs, as the MP4 and the GIF at `kept`.
+
+    The MP4 and the GIF's palette are encoded as the frames are drawn, in `folder`;
+    the GIF takes its frames in the palette after,
+    from the PNGs of the frames it shows, kept meanwhile.
+    Not in one pass: that would hold every frame of it, decoded, until the palette was done.
+    """
     quiet = ["ffmpeg", "-y", "-loglevel", "error"]
-    mp4 = drawn / "motion.mp4"
-    subprocess.run(
+    piped = ["-f", "image2pipe", "-c:v", "png"]
+    small = f"scale={GIF_WIDTH}:-1:flags=lanczos"
+    mp4 = folder / "motion.mp4"
+    palette = folder / "palette.png"
+    shown: list[bytes] = []
+
+    def keeping(frames: Iterable[bytes]) -> Iterator[bytes]:
+        for number, frame in enumerate(frames):
+            if number % GIF_STEP == 0:
+                shown.append(frame)
+            yield frame
+
+    _pipe(
         [
             *quiet,
-            *frames,
+            *piped,
+            "-framerate",
+            str(FRAME_RATE),
+            "-i",
+            "-",
+            "-filter_complex",
+            f"[0:v]split[mp4][gif];[gif]fps={GIF_FRAME_RATE},{small},"
+            f"palettegen=max_colors={GIF_COLORS}:stats_mode=full[palette]",
+            "-map",
+            "[mp4]",
             "-c:v",
             "libx264",
             "-crf",
@@ -270,51 +301,58 @@ def _encode(drawn: Path, kept: Motion) -> None:
             "-movflags",
             "+faststart",
             str(mp4),
-        ],
-        check=True,
-    )
-    # The palette from every frame first, then the frames in it:
-    # one pass would hold every frame in memory until the palette was done.
-    small = f"fps={GIF_FRAME_RATE},scale={GIF_WIDTH}:-1:flags=lanczos"
-    palette = drawn / "palette.png"
-    subprocess.run(
-        [
-            *quiet,
-            *frames,
-            "-vf",
-            f"{small},palettegen=max_colors={GIF_COLORS}:stats_mode=full",
+            "-map",
+            "[palette]",
             str(palette),
         ],
-        check=True,
+        keeping(frames),
     )
-    gif = drawn / "motion.gif"
-    subprocess.run(
+    gif = folder / "motion.gif"
+    _pipe(
         [
             *quiet,
-            *frames,
+            *piped,
+            "-framerate",
+            str(GIF_FRAME_RATE),
+            "-i",
+            "-",
             "-i",
             str(palette),
             "-lavfi",
-            f"{small}[frames];[frames][1:v]paletteuse=dither=none",
+            f"[0:v]{small}[frames];[frames][1:v]paletteuse=dither=none",
             "-loop",
             "0",
             str(gif),
         ],
-        check=True,
+        shown,
     )
     cache_file(kept["mp4"], mp4)
     cache_file(kept["gif"], gif)
 
 
+def _pipe(command: list[str], frames: Iterable[bytes]) -> None:
+    """Run `command`, writing `frames` to its input one after another, and raise if it fails.
+
+    A `command` that exits fails the next write rather than leaving it waiting.
+    """
+    with Popen(command, stdin=PIPE) as process:
+        stdin = cast(IO[bytes], process.stdin)
+        for frame in frames:
+            stdin.write(frame)
+    if process.returncode:
+        raise CalledProcessError(process.returncode, command)
+
+
 def _ffmpeg_version() -> str:
     """The first line of `ffmpeg -version`, which names the release and how it was built."""
-    result = subprocess.run(["ffmpeg", "-version"], capture_output=True, text=True, check=True)
+    result = run(["ffmpeg", "-version"], capture_output=True, text=True, check=True)
     return result.stdout.partition("\n")[0]
 
 
 def _motion_code() -> str:
     """A hash of the code that decides the GIF's and the MP4's bytes."""
-    return code_hash(_draw, _encode, loop_length, svg_size) + json.dumps([PAUSE, SEEK])
+    drawing = code_hash(_draw, _frame, _encode, _pipe, loop_length, svg_size)
+    return drawing + json.dumps([PAUSE, SEEK])
 
 
 def _motion_key(digest: str, ffmpeg: str, code: str) -> str:
