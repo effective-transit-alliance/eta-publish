@@ -14,13 +14,16 @@ import json
 import math
 import tempfile
 from base64 import b64decode
-from collections.abc import Iterable, Iterator
+from collections.abc import AsyncIterable, AsyncIterator
 from importlib.metadata import version as distribution_version
 from pathlib import Path
-from typing import IO, TypedDict, cast
-lazy from subprocess import PIPE, CalledProcessError, Popen, run
+from typing import TypedDict, cast
+lazy from asyncio import Queue, StreamWriter, TaskGroup, create_subprocess_exec
+lazy from asyncio import run as run_async
+lazy from asyncio.subprocess import PIPE
+lazy from subprocess import CalledProcessError, run
 
-lazy from playwright.sync_api import CDPSession, Page, Route, sync_playwright
+lazy from playwright.async_api import Browser, CDPSession, Page, Route, async_playwright
 
 from .build_cache import CacheKind, cache_file, cached_path, code_hash, link_cached
 from .images import is_animated, svg_size
@@ -52,6 +55,13 @@ dithering speckles them, differently in each frame, which a GIF compresses badly
 
 MP4_QUALITY = 23
 """`libx264`'s constant rate factor: its default."""
+
+TABS = 4
+"""How many pages draw an SVG's frames at once, each in a Chromium process of its own.
+
+More, on many cores, gain little, as `ffmpeg` encoding the MP4 is then what the frames wait on;
+on two cores, four are no slower than two.
+"""
 
 LONGEST_LOOP = 60.0
 """The longest loop, in seconds, drawn whole.
@@ -113,16 +123,7 @@ def write_motion_copies(written: dict[str, Path], images: Path) -> dict[str, lis
         if not (link_cached(kept["gif"], out["gif"]) and link_cached(kept["mp4"], out["mp4"])):
             stale.append((path, kept, out))
     if stale:
-        with sync_playwright() as playwright:
-            browser = playwright.chromium.launch(
-                channel="chromium-headless-shell", args=list(CHROMIUM_ARGS)
-            )
-            for path, kept, out in stale:
-                # Light, as the SVG draws itself everywhere but a page in dark mode:
-                # a GIF or an MP4 goes where no reader's color scheme reaches it.
-                _draw(browser.new_page(color_scheme="light"), path, kept)
-                link_cached(kept["gif"], out["gif"])
-                link_cached(kept["mp4"], out["mp4"])
+        run_async(_draw_all(stale))
     return made
 
 
@@ -212,63 +213,119 @@ def loop_length(timing: Timing) -> float:
     return min(length / 1000, LONGEST_LOOP)
 
 
-def _draw(page: Page, path: Path, kept: Motion) -> None:
-    """Draw `path`'s frames in `page`, and encode them as the GIF and the MP4 at `kept`."""
+async def _draw_all(stale: list[tuple[Path, Motion, Motion]]) -> None:
+    """Draw each SVG in `stale` in one Chromium, keep its GIF and MP4, and link them out."""
+    async with async_playwright() as playwright:
+        browser = await playwright.chromium.launch(
+            channel="chromium-headless-shell", args=list(CHROMIUM_ARGS)
+        )
+        for path, kept, out in stale:
+            await _draw(browser, path, kept)
+            link_cached(kept["gif"], out["gif"])
+            link_cached(kept["mp4"], out["mp4"])
+
+
+# A page with the SVG open in it, every animation paused, and how it is captured.
+type Tab = tuple[Page, CDPSession, Timing]
+
+
+async def _draw(browser: Browser, path: Path, kept: Motion) -> None:
+    """Draw `path`'s frames in `TABS` pages, and encode them as the GIF and the MP4 at `kept`.
+
+    Each page draws every `TABS`th frame, so they are handed to `ffmpeg` in order
+    by taking the next from each page in turn;
+    a page holds one drawn frame in its queue and one more drawn and waiting to join it,
+    so it never has more than two frames not yet taken by `ffmpeg`.
+    """
     data = path.read_bytes()
     _, width, height = svg_size(data, "draw it as a GIF and an MP4")
     # Even, as `libx264`'s halved chroma needs both sides to be.
     tall = 2 * round(MP4_WIDTH * height / width / 2)
+    # A page failing to open cancels the others, rather than leaving them opening.
+    async with TaskGroup() as opening:
+        opened = [
+            opening.create_task(_open(browser, data, tall, f"0 0 {width} {height}"))
+            for _ in range(TABS)
+        ]
+    tabs = [task.result() for task in opened]
+    _, _, timing = tabs[0]
+    frames = max(1, round(loop_length(timing) * FRAME_RATE))
+    drawn = [Queue[bytes](maxsize=1) for _ in tabs]
 
-    def serve(route: Route) -> None:
+    async def draw(tab: Tab, first: int) -> None:
+        for frame in range(first, frames, len(tabs)):
+            await drawn[first].put(await _frame(tab, frame))
+
+    async def in_order() -> AsyncIterator[bytes]:
+        for frame in range(frames):
+            yield await drawn[frame % len(tabs)].get()
+
+    # Beside the pictures rather than in the system's temporary directory, which is often memory.
+    with tempfile.TemporaryDirectory(dir=path.parent, prefix=".motion-") as folder:
+        # A page or `ffmpeg` failing stops the others, rather than leaving them waiting.
+        async with TaskGroup() as group:
+            for first, tab in enumerate(tabs):
+                group.create_task(draw(tab, first))
+            await _encode(in_order(), Path(folder), kept)
+    for page, _, _ in tabs:
+        await page.context.close()
+
+
+async def _open(browser: Browser, data: bytes, tall: int, box: str) -> Tab:
+    """Open the SVG `data` in a page of its own, `MP4_WIDTH` by `tall`, and pause it.
+
+    `box` is the `viewBox` it is drawn by where it has none of its own.
+    """
+    # Light, as the SVG draws itself everywhere but a page in dark mode:
+    # a GIF or an MP4 goes where no reader's color scheme reaches it.
+    page = await browser.new_page(color_scheme="light")
+
+    async def serve(route: Route) -> None:
         if route.request.url == ADDRESS:
-            route.fulfill(body=data, content_type="image/svg+xml")
+            await route.fulfill(body=data, content_type="image/svg+xml")
         else:
-            route.abort()
+            await route.abort()
 
-    page.route("**/*", serve)
-    page.set_viewport_size({"width": MP4_WIDTH, "height": tall})
-    page.goto(ADDRESS)
-    # Drawn at the size of the frame, by the SVG's own `viewBox`,
-    # or by one of its own size where it has none.
-    page.evaluate(
+    await page.route("**/*", serve)
+    await page.set_viewport_size({"width": MP4_WIDTH, "height": tall})
+    await page.goto(ADDRESS)
+    # Drawn at the size of the frame, by the SVG's own `viewBox`, or by `box`.
+    await page.evaluate(
         """([width, height, box]) => {
             const svg = document.documentElement;
             if (!svg.hasAttribute("viewBox")) svg.setAttribute("viewBox", box);
             svg.setAttribute("width", width);
             svg.setAttribute("height", height);
         }""",
-        [MP4_WIDTH, tall, f"0 0 {width} {height}"],
+        [MP4_WIDTH, tall, box],
     )
-    timing = cast(Timing, page.evaluate(PAUSE))
+    timing = cast(Timing, await page.evaluate(PAUSE))
+    cdp = await page.context.new_cdp_session(page)
     # Drawn once and thrown away: the first frame drawn after the animations are paused
     # differs, in a few edge pixels, with how long they ran before.
-    cdp = page.context.new_cdp_session(page)
-    _capture(cdp)
-    frames = max(1, round(loop_length(timing) * FRAME_RATE))
-    drawn = (_frame(page, cdp, frame) for frame in range(frames))
-    # Beside the pictures rather than in the system's temporary directory, which is often memory.
-    with tempfile.TemporaryDirectory(dir=path.parent, prefix=".motion-") as folder:
-        _encode(drawn, Path(folder), kept)
-    page.close()
+    await _capture(cdp)
+    return page, cdp, timing
 
 
-def _frame(page: Page, cdp: CDPSession, frame: int) -> bytes:
-    """Draw the frame numbered `frame` of the MP4 in `page`, as a PNG, by `page`'s `cdp`."""
-    page.evaluate(SEEK, frame / FRAME_RATE)
-    return _capture(cdp)
+async def _frame(tab: Tab, frame: int) -> bytes:
+    """Draw the frame numbered `frame` of the MP4 in `tab`, as a PNG."""
+    page, cdp, _ = tab
+    await page.evaluate(SEEK, frame / FRAME_RATE)
+    return await _capture(cdp)
 
 
-def _capture(cdp: CDPSession) -> bytes:
+async def _capture(cdp: CDPSession) -> bytes:
     """What the page `cdp` drives shows, as a PNG compressed fast rather than small.
 
     By the DevTools protocol, since Playwright's `screenshot` has no say in how it compresses:
     the PNG is only read by `ffmpeg`, and the pixels are the same.
     """
     params = {"format": "png", "optimizeForSpeed": True}
-    return b64decode(cast(str, cdp.send("Page.captureScreenshot", params)["data"]))
+    shot = await cdp.send("Page.captureScreenshot", params)
+    return b64decode(cast(str, shot["data"]))
 
 
-def _encode(frames: Iterable[bytes], folder: Path, kept: Motion) -> None:
+async def _encode(frames: AsyncIterable[bytes], folder: Path, kept: Motion) -> None:
     """Encode `frames`, the MP4's in order as PNGs, as the MP4 and the GIF at `kept`.
 
     The MP4 and the GIF's palette are encoded as the frames are drawn, in `folder`;
@@ -283,13 +340,19 @@ def _encode(frames: Iterable[bytes], folder: Path, kept: Motion) -> None:
     palette = folder / "palette.png"
     shown: list[bytes] = []
 
-    def keeping(frames: Iterable[bytes]) -> Iterator[bytes]:
-        for number, frame in enumerate(frames):
+    async def keeping() -> AsyncIterator[bytes]:
+        number = 0
+        async for frame in frames:
             if number % GIF_STEP == 0:
                 shown.append(frame)
+            number += 1
             yield frame
 
-    _pipe(
+    async def again() -> AsyncIterator[bytes]:
+        for frame in shown:
+            yield frame
+
+    await _pipe(
         [
             *quiet,
             *piped,
@@ -317,10 +380,10 @@ def _encode(frames: Iterable[bytes], folder: Path, kept: Motion) -> None:
             "[palette]",
             str(palette),
         ],
-        keeping(frames),
+        keeping(),
     )
     gif = folder / "motion.gif"
-    _pipe(
+    await _pipe(
         [
             *quiet,
             *piped,
@@ -336,23 +399,29 @@ def _encode(frames: Iterable[bytes], folder: Path, kept: Motion) -> None:
             "0",
             str(gif),
         ],
-        shown,
+        again(),
     )
     cache_file(kept["mp4"], mp4)
     cache_file(kept["gif"], gif)
 
 
-def _pipe(command: list[str], frames: Iterable[bytes]) -> None:
+async def _pipe(command: list[str], frames: AsyncIterable[bytes]) -> None:
     """Run `command`, writing `frames` to its input one after another, and raise if it fails.
 
-    A `command` that exits fails the next write rather than leaving it waiting.
+    A `command` that exits fails the next write rather than leaving it waiting,
+    and its input is closed however the frames end, so it never waits for more.
     """
-    with Popen(command, stdin=PIPE) as process:
-        stdin = cast(IO[bytes], process.stdin)
-        for frame in frames:
+    process = await create_subprocess_exec(*command, stdin=PIPE)
+    stdin = cast(StreamWriter, process.stdin)
+    try:
+        async for frame in frames:
             stdin.write(frame)
-    if process.returncode:
-        raise CalledProcessError(process.returncode, command)
+            await stdin.drain()
+    finally:
+        stdin.close()
+        code = await process.wait()
+    if code:
+        raise CalledProcessError(code, command)
 
 
 def _ffmpeg_version() -> str:
@@ -363,7 +432,7 @@ def _ffmpeg_version() -> str:
 
 def _motion_code() -> str:
     """A hash of the code that decides the GIF's and the MP4's bytes."""
-    drawing = code_hash(_draw, _frame, _capture, _encode, _pipe, loop_length, svg_size)
+    drawing = code_hash(_draw, _open, _frame, _capture, _encode, _pipe, loop_length, svg_size)
     return drawing + json.dumps([PAUSE, SEEK])
 
 
@@ -382,6 +451,7 @@ def _motion_key(digest: str, ffmpeg: str, code: str) -> str:
         GIF_WIDTH,
         GIF_COLORS,
         LONGEST_LOOP,
+        TABS,
         CHROMIUM_ARGS,
     )
     parts = (digest, distribution_version("playwright"), ffmpeg, settings, code)

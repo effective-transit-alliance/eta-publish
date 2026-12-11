@@ -160,7 +160,7 @@ def test_an_animated_svg_is_drawn_as_a_gif_and_an_mp4(
     def no_browser() -> None:
         raise AssertionError("Chromium started for an SVG already drawn")
 
-    monkeypatch.setattr("eta_publish.motion.sync_playwright", no_browser)
+    monkeypatch.setattr("eta_publish.motion.async_playwright", no_browser)
     (tmp_path / "again").mkdir()
     _, again = build_animated(tmp_path / "again", monkeypatch)
     assert (again / "images" / "web" / "boarding.gif").read_bytes() == (
