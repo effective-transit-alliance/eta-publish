@@ -48,12 +48,35 @@ runs:
       working-directory: ${{ inputs.working-directory }}
       run: bun install --frozen-lockfile
 
+    # Chromium, which draws each animated SVG's GIF and MP4 (see `eta_publish/motion.py`),
+    # as the headless shell the `playwright` that `uv.lock` pins drives,
+    # with the system libraries it needs.
+    # The browser is cached by that version, since it is the same 280 MB unpacked every run;
+    # the libraries are not, since `apt` puts them outside any one folder.
+    - name: Find the Playwright version
+      id: playwright
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: echo "version=$(uv run playwright --version)" >> "$GITHUB_OUTPUT"
+
+    - name: Restore Chromium
+      uses: actions/cache@v6
+      with:
+        path: ~/.cache/ms-playwright
+        key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ steps.playwright.outputs.version }}
+
+    - name: Install Chromium
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: uv run playwright install --with-deps chromium-headless-shell
+
     # `~/.cache/eta-publish`, which is where `platformdirs` puts it on Linux:
     # which sources the Wayback Machine has no capture of (`archive.json`),
     # the fonts the publications are set in (`fonts/`),
     # and what the builds made from the pictures and the fonts (see `eta_publish/build_cache.py`):
     # what the image index found in each picture (`images/found/`),
     # each picture's copies (`images/web/` and `images/print/`),
+    # each animated SVG's GIF and MP4 (`images/motion/`),
     # the `woff2` the pages load from each page font (`woff2/`), and the PDFs (`pdfs/`).
     #
     # A runner starts with nothing, so without this every run re-asks the

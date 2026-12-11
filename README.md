@@ -76,10 +76,13 @@ They cannot drift out of sync, because nothing maintains them by hand.
 ## Setup
 
 [`mise`](https://mise.jdx.dev) is required, not optional:
-it installs `uv`, `pre-commit`, `biome`, and `bun` at the versions `mise.toml` pins,
+it installs `uv`, `pre-commit`, `biome`, `bun`, and `ffmpeg` at the versions `mise.toml` pins,
 and `biome` lays out every emitted page, so a build without it writes nothing.
 `bun` installs the npm packages the build and the checks run, such as `svgo`,
 at the versions `bun.lock` pins.
+Chromium, as the headless shell `playwright` drives, draws each animated SVG's GIF and MP4,
+which `ffmpeg` encodes;
+`playwright install` downloads the one the `playwright` in `uv.lock` drives.
 Install `mise` itself first,
 then [activate it in your shell](https://mise.jdx.dev/getting-started.html#activate-mise)
 so the tools it installs are on `$PATH`:
@@ -94,6 +97,7 @@ Then, from the repository:
 mise install
 uv sync
 bun install
+uv run playwright install --with-deps chromium-headless-shell
 ```
 
 ### Authentication
@@ -581,6 +585,17 @@ so adding a field to a future publication is safe.
   gets it too unless its figure's `Credit:` line names anyone but ETA,
   since ETA draws those from its own tables and sheets.
   A `Credit:` line directly under a `Chart:` table is its figure's, and decides it the same way.
+- **An SVG is offered in other formats too.**
+  A figure's lightbox links its SVG to download, the one to pass on since it is sharp at any size,
+  and after it a PNG, 2048 pixels along its longer side, for whatever an SVG will not go into.
+  An SVG that moves, by SMIL or by CSS, has a GIF and an MP4 there instead,
+  `Download: SVG · GIF · MP4`, since a PNG would show it stopped;
+  in the document it is placed as a GIF, which Docs can show moving, with an `SVG:` line linking the SVG.
+  Chromium draws one whole loop of it, every animation paused and set to each frame's time,
+  and `ffmpeg` encodes the frames:
+  the MP4 1080 pixels wide at 30 frames a second,
+  and the GIF 936 pixels wide at 15, in one palette of 64 colors over the whole loop.
+  Both are kept in the build cache by what they were made from, so each is drawn once.
 - **A table can be titled.**
   A `Title:` line directly under a table, its `Title` underlined as every label is,
   is the table's caption, set above it in every format:

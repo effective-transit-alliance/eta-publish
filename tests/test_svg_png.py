@@ -25,7 +25,7 @@ def test_an_svg_is_drawn_as_a_png_as_large_as_a_slide_wants(tmp_path: Path) -> N
     """Its longer side `PNG_SIDE` across, and transparent where the SVG draws nothing."""
     svg = tmp_path / "chart.svg"
     svg.write_text(CHART)
-    written = write_web_copies({"io.1": svg}, tmp_path)
+    written = write_web_copies({"io.1": svg}, tmp_path, {})
     assert [p.name for p in written] == ["chart.png"]
     with Pillow.open(written[0]) as png:
         assert png.size == (PNG_SIDE, PNG_SIDE // 2)
@@ -39,11 +39,11 @@ def test_a_png_already_drawn_from_the_same_svg_is_kept(
 ) -> None:
     svg = tmp_path / "chart.svg"
     svg.write_text(CHART)
-    png = write_web_copies({"io.1": svg}, tmp_path)[0]
+    png = write_web_copies({"io.1": svg}, tmp_path, {})[0]
     before = png.stat().st_ino
     _pin_codes(monkeypatch)
     monkeypatch.setattr(images, "_for_web", _never)
-    write_web_copies({"io.1": svg}, tmp_path)
+    write_web_copies({"io.1": svg}, tmp_path, {})
     assert png.stat().st_ino == before
 
 
@@ -157,12 +157,12 @@ def test_a_copy_one_build_made_is_linked_into_another_rather_than_made_again(
     """Kept by the picture's bytes and what made it, not by where the build is."""
     photo = _photo(tmp_path / "photo.png", (200, 10, 10))
     first = write_print_copies({"io.1": photo}, tmp_path / "first" / "print")["io.1"]
-    pages = write_web_copies({"io.1": photo}, tmp_path / "first" / "images")
+    pages = write_web_copies({"io.1": photo}, tmp_path / "first" / "images", {})
     _pin_codes(monkeypatch)
     monkeypatch.setattr(images, "_for_print", _never_for_print)
     monkeypatch.setattr(images, "_for_web", _never)
     second = write_print_copies({"io.1": photo}, tmp_path / "second" / "print")["io.1"]
-    again = write_web_copies({"io.1": photo}, tmp_path / "second" / "images")
+    again = write_web_copies({"io.1": photo}, tmp_path / "second" / "images", {})
     assert second.stat().st_ino == first.stat().st_ino
     assert [p.name for p in again] == [p.name for p in pages]
     assert [p.stat().st_ino for p in again] == [p.stat().st_ino for p in pages]
@@ -220,8 +220,8 @@ def test_a_page_copy_is_encoded_again_when_what_encodes_it_changes(
     _pin_codes(monkeypatch)
     monkeypatch.setattr(images, "_for_web", counting)
     out = tmp_path / "out"
-    copies = write_web_copies({"io.1": path}, out)
-    write_web_copies({"io.1": path}, out)
+    copies = write_web_copies({"io.1": path}, out, {})
+    write_web_copies({"io.1": path}, out, {})
     made = len(calls)
     assert made == len(copies) > 0
     if change == "Pillow":
@@ -232,7 +232,7 @@ def test_a_page_copy_is_encoded_again_when_what_encodes_it_changes(
             return f"an edited {extension} encoder"
 
         monkeypatch.setattr(images, "_web_code", edited)
-    write_web_copies({"io.1": path}, out)
+    write_web_copies({"io.1": path}, out, {})
     assert len(calls) == 2 * made
-    write_web_copies({"io.1": path}, out)
+    write_web_copies({"io.1": path}, out, {})
     assert len(calls) == 2 * made

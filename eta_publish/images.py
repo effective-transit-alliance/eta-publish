@@ -667,6 +667,35 @@ def svg_description(data: bytes) -> str:
     return " ".join(s if s[-1] in ".!?" else f"{s}." for s in said)
 
 
+SVG_NAMESPACE = "{http://www.w3.org/2000/svg}"
+
+ANIMATION_ELEMENTS = frozenset(
+    ("animate", "animateTransform", "animateMotion", "animateColor", "set", "discard")
+)
+"""The SMIL elements, any one of which makes an SVG move."""
+
+
+def is_animated(data: bytes) -> bool:
+    """Whether the SVG `data` moves: by a SMIL element, or by a CSS `@keyframes` in its `<style>`.
+
+    Read from what the file says rather than by watching it,
+    so a still SVG never starts a browser.
+    """
+    try:
+        root = ElementTree.fromstring(data)
+    except ElementTree.ParseError:
+        return False
+    for element in root.iter():
+        name = element.tag.removeprefix(SVG_NAMESPACE)
+        if name == element.tag:
+            continue
+        if name in ANIMATION_ELEMENTS:
+            return True
+        if name == "style" and "@keyframes" in (element.text or ""):
+            return True
+    return False
+
+
 def crop_to(image: Image, data: bytes, doc: Document) -> bytes:
     """Trim `data` to the image's crop, returning it unchanged if there is none."""
     if not image.crop.trims:
@@ -757,9 +786,12 @@ PRINT_KIND: CacheKind = "images/print"
 """The folder in `build_cache_dir` the print copies are kept in."""
 
 
-def write_web_copies(written: dict[str, Path], images: Path) -> list[Path]:
-    """Write the AVIF and WebP copies a page shows of each raster, and the PNG of each SVG,
-    returning them.
+def write_web_copies(
+    written: dict[str, Path], images: Path, moving: dict[str, list[Path]]
+) -> list[Path]:
+    """Write the AVIF and WebP copies a page shows of each raster, and the PNG of each still SVG,
+    returning them, with the GIF and the MP4 of each animated SVG in `moving`,
+    which `write_motion_copies` wrote and these are written beside.
 
     One per width in `web_widths` and format in `WEB_FORMATS`, named by
     `web_href`, and the PNG named by `png_href`.
@@ -778,7 +810,11 @@ def write_web_copies(written: dict[str, Path], images: Path) -> list[Path]:
         key = json.dumps([_web_key(digest, extension, codes[extension]), width])
         wanted[name] = (path, width, extension, cached_path(WEB_KIND, key, f".{extension}"))
 
-    for path in written.values():
+    kept = {path.name: path for paths in moving.values() for path in paths}
+    for object_id, path in written.items():
+        if object_id in moving:
+            # Its GIF and MP4 stand in for the PNG, which would show it stopped.
+            continue
         if has_png(path.name):
             digest = hashlib.sha256(path.read_bytes()).hexdigest()
             want(png_href(path.name).removeprefix(f"{WEB_DIR}/"), path, PNG_SIDE, "png", digest)
@@ -809,9 +845,9 @@ def write_web_copies(written: dict[str, Path], images: Path) -> list[Path]:
                 if not link_cached(source[3], web / name):
                     replace_bytes(web / name, data)
     for leftover in web.iterdir():
-        if leftover.name not in wanted:
+        if leftover.name not in wanted and leftover.name not in kept:
             leftover.unlink()
-    return [web / name for name in sorted(wanted)]
+    return [web / name for name in sorted({*wanted, *kept})]
 
 
 WEB_KIND: CacheKind = "images/web"

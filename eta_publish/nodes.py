@@ -1318,6 +1318,13 @@ class Document:
     Recorded in `images.json` with the filename, for a build without the file.
     """
 
+    image_animated: set[str] = field(default_factory=set)
+    """The Docs object ids of the SVGs that move, by SMIL or by CSS.
+
+    Their lightbox offers a GIF and an MP4 of them, where a still SVG's offers a PNG.
+    Recorded in `images.json` as `"animated": true`, for a build without the file.
+    """
+
     archives: dict[str, Archived] = field(default_factory=dict)
     """Source URL to the snapshot of it, keyed by the original and never by the
     snapshot.

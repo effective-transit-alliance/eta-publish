@@ -26,6 +26,21 @@ jobs:
       - name: bun install
         run: bun install --frozen-lockfile
 
+      # Chromium, which the tests that build an animated SVG draw its GIF and MP4 with,
+      # set up as `.github/actions/build-setup` sets it up for a build.
+      - name: Find the Playwright version
+        id: playwright
+        run: echo "version=$(uv run playwright --version)" >> "$GITHUB_OUTPUT"
+
+      - name: Restore Chromium
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ steps.playwright.outputs.version }}
+
+      - name: Install Chromium
+        run: uv run playwright install --with-deps chromium-headless-shell
+
       - name: ruff format
         run: uv run ruff format --check
 

@@ -79,11 +79,13 @@ lazy from .fonts import fonts, woff2s
 lazy from .images import (
     download,
     draw_charts,
+    is_animated,
     original_name,
     svg_description,
     write_print_copies,
     write_web_copies,
 )
+lazy from .motion import write_motion_copies
 lazy from .pdf import TypstMissing, compile_pdf, install_template
 lazy from .site import check_kind, publication_kind, publication_path
 lazy from .squarespace import squarespace_page
@@ -389,6 +391,7 @@ class Found(TypedDict, total=False):
     width: int
     height: int
     flatness: float
+    animated: bool
 
 
 FOUND_TYPES: Mapping[str, object] = get_type_hints(Found)
@@ -404,12 +407,13 @@ def _find(path: Path) -> Found:
     found.update(_digest(path))
     found.update(_pixel_size(path))
     found.update(_flatness(path))
+    found.update(_animated(path))
     return found
 
 
 def _found_code() -> str:
     """A hash of the code that finds the fields, so editing any of it finds them again."""
-    return code_hash(_find, _digest, _pixel_size, _flatness)
+    return code_hash(_find, _digest, _pixel_size, _flatness, _animated)
 
 
 def _found_key(path: Path, code: str) -> str:
@@ -510,6 +514,16 @@ def _flatness(path: Path) -> Found:
     return {"flatness": round(sum(colors[:FLAT_COLORS]) / total, 2)}
 
 
+def _animated(path: Path) -> Found:
+    """Whether `path` is an SVG that moves, recorded only where it does.
+
+    See `Document.image_animated`.
+    """
+    if path.suffix != ".svg" or not is_animated(path.read_bytes()):
+        return {}
+    return {"animated": True}
+
+
 def _description(path: Path) -> dict[str, str]:
     """What an SVG says it shows, as alt text, or nothing for any other file."""
     if path.suffix != ".svg":
@@ -589,6 +603,8 @@ def read_image_index(dest: Path, doc: Document) -> None:
             doc.image_flatness.setdefault(object_id, entry["flatness"])
         if "alt" in entry:
             doc.image_alts.setdefault(object_id, entry["alt"])
+        if entry.get("animated"):
+            doc.image_animated.add(object_id)
         if "unpublished" in entry:
             doc.unpublished.setdefault(object_id, entry["unpublished"])
 
@@ -1228,7 +1244,8 @@ def build_one(
             console.step("encoding the images for print")
             write_print_copies(written_images, dest / PRINT_DIR)
             console.step("encoding the images for the page")
-            write_web_copies(written_images, dest / IMAGE_DIR)
+            moving = write_motion_copies(written_images, dest / IMAGE_DIR)
+            write_web_copies(written_images, dest / IMAGE_DIR, moving)
         else:
             # A chart is drawn from the document itself, so it needs no index to be named.
             draw_charts(doc, dest / IMAGE_DIR, offline=options.offline)

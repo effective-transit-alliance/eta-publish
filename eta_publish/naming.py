@@ -249,6 +249,16 @@ def png_href(href: str) -> str:
     return f"{WEB_DIR}/{stem}.png"
 
 
+def motion_href(href: str, extension: str) -> str:
+    """What the GIF or the MP4 of the animated SVG `href` is called, under `IMAGE_DIR`.
+
+    Offered beside the SVG in the lightbox, as the PNG of a still one is,
+    and named as the SVG is for the same reason.
+    """
+    stem = href.rpartition(".")[0]
+    return f"{WEB_DIR}/{stem}.{extension}"
+
+
 def has_png(href: str) -> bool:
     """Whether `href` is an SVG, which is offered as a PNG too."""
     return href.rpartition(".")[2].lower() == "svg"

@@ -31,6 +31,7 @@ from ..naming import (
     has_web_copies,
     media_address,
     media_fragment,
+    motion_href,
     png_href,
     video_frame_name,
     warning_poster_name,
@@ -1157,7 +1158,7 @@ class HtmlEmitter(Emitter):
                     )[self.picture(node.image, title, lightbox=True)],
                     label="Picture",
                     captions=self.copied(lambda: self.figure_captions(node.caption, node.credit)),
-                    downloads=self.downloads(file),
+                    downloads=self.downloads(file, node.image.object_id in self.doc.image_animated),
                 )
             )
         parts.append(self.figure_captions(node.caption, node.credit))
@@ -1168,22 +1169,26 @@ class HtmlEmitter(Emitter):
         shape = f"--aspect: {aspect:.3f}" if aspect is not None else None
         return markup(tag.figure(id=anchor, style=shape)[self.mark(anchor, "figure"), parts])
 
-    def downloads(self, file: str) -> Piece:
-        """An SVG's download links, in its lightbox: the SVG first, then the PNG.
+    def downloads(self, file: str, animated: bool) -> Piece:
+        """An SVG's download links, in its lightbox: the SVG first, then the PNG,
+        or for an `animated` one, its GIF and MP4.
 
         The SVG is the one to have and to pass on, sharp at any size,
-        and is also what clicking the picture opens; the PNG is for whoever
-        needs something an SVG will not go into. So only here, and second,
+        and is also what clicking the picture opens; the others are for whoever
+        needs something an SVG will not go into. So only here, and after it,
         in the same quiet type as the count across the bar from it.
+        An animated SVG has no PNG, which would show it stopped.
         """
         if not has_png(file):
             return None
-        return tag.span(class_="lightbox-download")[
-            "Download: ",
-            tag.a(href=self.image_src(file), download=True)["SVG"],
-            " \u00b7 ",
-            tag.a(href=self.image_src(png_href(file)), download=True)["PNG"],
-        ]
+        if animated:
+            others = [("GIF", motion_href(file, "gif")), ("MP4", motion_href(file, "mp4"))]
+        else:
+            others = [("PNG", png_href(file))]
+        links: list[Piece] = [tag.a(href=self.image_src(file), download=True)["SVG"]]
+        for label, href in others:
+            links += [" \u00b7 ", tag.a(href=self.image_src(href), download=True)[label]]
+        return tag.span(class_="lightbox-download")["Download: ", links]
 
     def figure_captions(self, caption: list[Inline], credit: list[Inline]) -> Piece:
         return [

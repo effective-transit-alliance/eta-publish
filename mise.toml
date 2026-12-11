@@ -5,8 +5,9 @@
 # without a publication having changed.
 #
 # `ffmpeg` is what `yt-dlp` joins a `Video (Copy):` video's separate video and audio
-# streams with, and what takes a video's first frame for the PDF and the Markdown.
-# Off `PATH`, since neither the video nor the frame is committed, and so their bytes
+# streams with, what takes a video's first frame for the PDF and the Markdown,
+# and what encodes the GIF and the MP4 of an animated SVG.
+# Off `PATH`, since none of those is committed, and so their bytes
 # changing between versions changes nothing anyone reviews.
 #
 # `uv` and `pre-commit` are here so that `mise install` is the whole of setup.
