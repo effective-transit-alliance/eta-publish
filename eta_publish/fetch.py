@@ -593,10 +593,22 @@ def modified_time(doc_id: str) -> str | None:
         files = service.files()  # pyrefly: ignore[missing-attribute]
         modified = files.get(fileId=doc_id, fields="modifiedTime").execute().get("modifiedTime")
         return modified if isinstance(modified, str) else None
-    except Exception:
+    except Exception as e:
         # Broad on purpose, and building the client is inside it:
         # every way of not getting an answer is the same answer here,
         # which is that this build does not know and will fetch.
+        #
+        # Said on the console, not recorded into the response: it is about this
+        # run, and `console.write` takes the bar's lock, so a worker thread may say it.
+        # An `HttpError`'s string carries the status and the reason.
+        console.write(
+            console.warning(
+                "could not ask Drive when {} was last edited ({}: {})",
+                Shown(doc_id),
+                type(e).__name__,
+                str(e),
+            ),
+        )
         return None
 
 
