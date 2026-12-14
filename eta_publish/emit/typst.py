@@ -18,6 +18,7 @@ which carries the house style.
 import json
 import re
 from typing import override
+from urllib.parse import quote
 
 from ..check_names import Check
 from ..naming import (
@@ -431,4 +432,4 @@ class TypstEmitter(Emitter):
         and a link to where it would go if it had one would be a broken one.
         """
         slug = self.doc.slug.strip("/")
-        return f"{self.site_url}/{slug}/{IMAGE_DIR}/{href}" if slug else ""
+        return f"{self.site_url}/{slug}/{IMAGE_DIR}/{quote(href)}" if slug else ""

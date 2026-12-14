@@ -298,9 +298,10 @@ def slugify(text: str) -> str:
     return slug or "section"
 
 
-# What a filename may keep: a dot is as much a part of a name as a letter,
-# and `-` and `_` are what people join names with.
-_NON_FILENAME = re.compile(r"[^\w.-]")
+# A run of percent-escapes, as RFC 3986 spells one.
+# A regex because it is that grammar exactly, and a run is decoded whole,
+# since one character of UTF-8 takes several escapes.
+_ESCAPES = re.compile(r"((?:%[0-9A-Fa-f]{2})+)")
 # A source line's extension names the format rather than the picture,
 # and the one that publishes is whatever the download fetches,
 # so it is dropped and the real one appended.
@@ -309,7 +310,21 @@ _ASSET_EXTENSIONS = frozenset(
 )
 
 
-def _ascii_name(name: str) -> str:
+def _kept(character: str) -> bool:
+    """Whether a character a name wrote percent-encoded keeps its real form.
+
+    Its author encoded it to write it into a URL, so it is part of the name:
+    `%2C` is a comma, and the file has one.
+    Not one a file name cannot hold, on Windows included, where a clone of the site goes too,
+    nor whitespace, since the file name is also the figure's HTML id, which holds none,
+    nor a control character such as NUL.
+    Only ASCII, which is all the rest of a name keeps:
+    anything else is folded as an unencoded character is.
+    """
+    return character.isascii() and character.isprintable() and character not in ' /\\:*?"<>|'
+
+
+def _ascii_name(name: str, *, encoded: bool = False) -> str:
     """A filename as close to `name` as a URL can carry it.
 
     Every character that cannot appear becomes one underscore, and nothing else moves:
@@ -317,13 +332,35 @@ def _ascii_name(name: str) -> str:
     `SAS West - Tunnel Profile - pg 18.screenshot`
     publishes under a name its author would recognize,
     which is the whole reason for reading the source line.
+
+    An `encoded` name is still percent-encoded, as one copied out of a URL is,
+    and a character it encoded is decoded and kept where `_kept` says it can be.
+    A URL to the file encodes it again.
     """
-    name = unicodedata.normalize("NFKD", name)
-    name = name.encode("ascii", "ignore").decode().strip()
-    stem, dot, extension = name.rpartition(".")
+    # Each character, and whether it is kept as it is.
+    characters: list[tuple[str, bool]] = []
+    pieces = _ESCAPES.split(name) if encoded else [name]
+    # `split` alternates: what was written as it is, then a run of escapes.
+    for i, piece in enumerate(pieces):
+        escaped = i % 2 == 1
+        for character in unquote(piece) if escaped else piece:
+            if escaped and _kept(character):
+                characters.append((character, True))
+                continue
+            for folded in unicodedata.normalize("NFKD", character):
+                if folded.isascii():
+                    characters.append((folded, False))
+    while characters and characters[0][0].isspace():
+        characters.pop(0)
+    while characters and characters[-1][0].isspace():
+        characters.pop()
+    text = "".join(c for c, _ in characters)
+    stem, dot, extension = text.rpartition(".")
     if dot and extension.lower() in _ASSET_EXTENSIONS:
-        name = stem
-    return _NON_FILENAME.sub("_", name)
+        characters = characters[: len(stem)]
+    # What a filename may keep: a dot is as much a part of a name as a letter,
+    # and `-` and `_` are what people join names with.
+    return "".join(c if kept or c.isalnum() or c in "_.-" else "_" for c, kept in characters)
 
 
 class AnchorAllocator:
@@ -400,24 +437,27 @@ def names_nothing(name: str) -> bool:
     separators. `Image Source` and `SVG: TODO` are `Source:` lines
     that name no file, and an image under one is as unnamed as an image under none.
     """
-    return not _ascii_name(name).strip("_.-")
+    return not _ascii_name(name, encoded=True).strip("_.-")
 
 
 def url_filename(url: str) -> str:
     """The file a URL names, or nothing if its path ends in no image file.
 
-    The last segment of the path, decoded, and then its last segment again,
+    The last segment of the path, and then its last encoded segment again,
     because an image CDN often carries the original's whole URL as that segment:
     Substack's `fetch/.../https%3A%2F%2F...%2Ff4648f0c_650x862.png`.
     Only a segment ending in an image extension is a name:
     `photo_download.gne` is the page Flickr serves a download from,
     and a path of hashes with no extension names nothing anyone wrote.
+
+    Still percent-encoded, as a typed `Source:` name is,
+    so `image_filename` keeps what the URL encoded: `%2C` is a comma in the file's name.
     """
     segments = [s for s in urlsplit(url).path.split("/") if s]
     if not segments:
         return ""
-    name = unquote(segments[-1]).rsplit("/", 1)[-1]
-    _, dot, extension = name.rpartition(".")
+    name = segments[-1].replace("%2f", "%2F").rsplit("%2F", 1)[-1]
+    _, dot, extension = unquote(name).rpartition(".")
     return name if dot and extension.lower() in _ASSET_EXTENSIONS else ""
 
 
@@ -442,9 +482,12 @@ def image_filename(object_id: str, extension: str = "", crop_key: str = "", name
     and it would otherwise keep the old name and the old cached file.
     That is also what tells two crops of one source file apart.
 
+    `name` is as the document has it, percent-encoded if it was copied out of a URL:
+    see `_ascii_name` for what its encoded characters become.
+
     The extension is filled in once the download settles the real content type.
     """
-    base = _ascii_name(name)
+    base = _ascii_name(name, encoded=True)
     if names_nothing(name):
         return f"{UNNAMED_PREFIX}{_short_hash(object_id + crop_key)}{extension}"
     if crop_key:
