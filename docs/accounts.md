@@ -171,7 +171,9 @@ Its ID is in `eta-drafts`'s `CLOUDFLARE_ACCOUNT_ID` secret and in every dashboar
     using the `Cloudflare Access (eta-ny)` client.
   - **Email one-time PIN:** a code sent by email, for anyone outside `etany.org`.
 - **Reusable policy "ETA viewers":** allows any `@etany.org` email.
-  No outside addresses yet; add them to this policy.
+  It also allows a few addresses outside `etany.org`, which are kept out of this public repository.
+  `eta-publish drafts viewers list` prints its rules, and `eta-publish drafts viewers add <email>...` adds addresses,
+  with the local token, since CI's cannot reach Access.
 
 ### Pages project `eta-drafts`
 

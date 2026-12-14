@@ -52,7 +52,10 @@ so `wrangler` cannot find it out. It is in every dashboard URL, and is not a cre
 """
 
 TOKEN = Path.home() / ".config/eta-publish/cloudflare-token"
-"""The local Cloudflare token, which has Pages Edit (see `docs/accounts.md`)."""
+"""The local Cloudflare token, which has Pages Edit and Access: Apps and Policies Edit.
+
+See `docs/accounts.md`. CI's token has neither Access permission, so `drafts viewers` is local only.
+"""
 
 WRANGLER = "wrangler@4.166.0"
 """The `wrangler` that uploads, at an exact version, since `bun x` fetches whatever it is told."""

@@ -16,6 +16,10 @@
     eta-publish drafts site     build the drafts site, every publication labeled with its kind
     eta-publish drafts preview  build the drafts site, and upload it as this branch's preview
     eta-publish drafts deploy   the same from CI, for any branch, `main` included
+    eta-publish drafts viewers list
+                                who may sign in to the drafts site, from Cloudflare Access
+    eta-publish drafts viewers add <email>...
+                                let those addresses sign in
 
 `all` and `one` write the logo first too, so an edited one is never left behind.
 
@@ -83,6 +87,7 @@ from .site import (
 from .suggest import DocsApi, Overlap, tally
 from .suggest import suggest as suggest_one
 from .suggest import write as write_outcome
+from .viewers import viewers
 
 # Only for `fonts`, so no other command loads `requests` for it.
 lazy from .fonts import FontDownloadFailed, FontMismatch, fonts
@@ -93,6 +98,7 @@ app = Typer(
     context_settings={"help_option_names": ["-h", "--help"]}, help=__doc__, no_args_is_help=True
 )
 app.add_typer(drafts, name="drafts")
+drafts.add_typer(viewers, name="viewers")
 
 
 @app.command(name="all")
