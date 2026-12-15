@@ -112,7 +112,11 @@ TITLE_WRAP = 60
 """How many characters a chart's title runs to before it wraps, about the chart's width."""
 
 LABEL_WRAP = 28
-"""How many characters a bar's label or an axis title runs to before it wraps."""
+"""How many characters a bar's label or the title of an upright axis runs to before it wraps."""
+
+LINE_WRAP = 60
+"""How many characters a series' name or the title of the axis along the bottom runs to
+before it wraps, about the plot's width."""
 
 CHARTS_KIND: CacheKind = "charts"
 """The folder in `build_cache_dir` the drawn charts are kept in."""
@@ -510,10 +514,10 @@ def _bars(drawing: Drawing, plot: Plot) -> None:
     axes.margins(x=0.12)
     axes.set_xlim(left=0)
     if plot.value_title:
-        axes.set_xlabel(plot.value_title)
+        axes.set_xlabel(fill(plot.value_title, LINE_WRAP))
     if plot.category_title:
-        axes.set_ylabel(plot.category_title)
-    _legend(axes, plot)
+        axes.set_ylabel(_wrapped(plot.category_title))
+    _legend(drawing, axes, plot)
 
 
 def _columns(drawing: Drawing, plot: Plot) -> None:
@@ -559,8 +563,8 @@ def _columns(drawing: Drawing, plot: Plot) -> None:
     if plot.value_title:
         axes.set_ylabel(_wrapped(plot.value_title))
     if plot.category_title:
-        axes.set_xlabel(plot.category_title)
-    _legend(axes, plot)
+        axes.set_xlabel(fill(plot.category_title, LINE_WRAP))
+    _legend(drawing, axes, plot)
     _fit_categories(drawing, axes)
 
 
@@ -593,8 +597,8 @@ def _lines(drawing: Drawing, plot: Plot) -> None:
     if plot.value_title:
         axes.set_ylabel(_wrapped(plot.value_title))
     if plot.category_title:
-        axes.set_xlabel(plot.category_title)
-    _legend(axes, plot)
+        axes.set_xlabel(fill(plot.category_title, LINE_WRAP))
+    _legend(drawing, axes, plot)
     if plot.xs is None:
         _fit_categories(drawing, axes)
 
@@ -898,20 +902,35 @@ def _ticks(unit: Unit) -> FuncFormatter:
     return FuncFormatter(written)
 
 
-def _legend(axes: Axes, plot: Plot) -> None:
-    """A legend above the chart, in a row, wherever there is more than one series to tell apart,
-    in the order of the series, which `matplotlib` would not keep for lines among columns."""
+def _legend(drawing: Drawing, axes: Axes, plot: Plot) -> None:
+    """A legend above the chart, wherever there is more than one series to tell apart,
+    in the order of the series, which `matplotlib` would not keep for lines among columns.
+
+    In one row if it fits the chart's width, or else in as many as it takes,
+    with the chart that much taller, so the plot is not squeezed, from its side or from above.
+    """
     if len(plot.series) < 2:
         return
     names = [series.name for series in plot.series]
     handles, labels = axes.get_legend_handles_labels()
     ordered = sorted(zip(handles, labels, strict=True), key=lambda pair: names.index(pair[1]))
-    axes.legend(
-        [handle for handle, _ in ordered],
-        [label for _, label in ordered],
-        loc="lower left",
-        bbox_to_anchor=(0, 1.02),
-        ncols=len(plot.series),
-        frameon=False,
-        handlelength=1.5,
-    )
+    heights: list[float] = []
+    for columns in range(len(ordered), 0, -1):
+        legend = axes.legend(
+            [handle for handle, _ in ordered],
+            [fill(label, LINE_WRAP) for _, label in ordered],
+            loc="lower left",
+            bbox_to_anchor=(0, 1.02),
+            ncols=columns,
+            frameon=False,
+            handlelength=1.5,
+        )
+        # Measured outside the layout, which would squeeze the plot to fit one too wide.
+        legend.set_in_layout(False)
+        drawing.draw_without_rendering()
+        box = legend.get_window_extent()
+        legend.set_in_layout(True)
+        heights.append(box.height)
+        if box.x1 <= drawing.bbox.width:
+            break
+    drawing.set_figheight(drawing.get_figheight() + (heights[-1] - heights[0]) / drawing.dpi)
