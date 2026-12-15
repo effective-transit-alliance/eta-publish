@@ -487,7 +487,10 @@ class Labelled:
     This is what tells a label from prose that happens to hold a colon.
     Nothing else does: `The answer was simple: build it shallower`
     reads as a label by every rule about capitals and length,
-    and reads as the sentence it is by this one."""
+    and reads as the sentence it is by this one.
+
+    Part of it may be a link, carried onto it from the line above:
+    Docs underlines that part too, and the label is still the one it looks like."""
 
     linked: bool
     """Whether the label is the text of a link, for its whole length.
@@ -571,7 +574,11 @@ def labelled(content: list[Inline]) -> Labelled:
         value=line[after:].lstrip(),
         bracketed=bracketed,
         # An empty label is neither: a line with nothing before its colon has no label.
-        underlined=bool(label) and all(run.underline for run in label),
+        # A link on part of an underlined label stands in for the underline `_text_run` drops,
+        # and `_check_label` reports it:
+        # Docs carries a link onto the next line as it does an underline.
+        underlined=any(run.underline for run in label)
+        and all(run.underline or run.href is not None for run in label),
         linked=bool(label) and all(run.href is not None for run in label),
         bled=any(run.underline and run.href is None for run in _written(runs, after, len(line))),
         label_at=start,
@@ -762,8 +769,21 @@ def source_name(source: list[Inline]) -> str:
 
 
 def source_href(source: list[Inline]) -> str:
-    """Where a source line links, if it links anywhere."""
-    return next((i.href for i in source if isinstance(i, Text) and bool(i.href)), "")
+    """Where a source line links, if it links anywhere.
+
+    Not where a link carried onto part of its label goes:
+    that is the line above's, and `_check_label` reports it.
+    """
+    note = labelled(source)
+    # Only a label that is all link is the source's link.
+    label_ends = 0 if note.linked else note.mark_at
+    at = 0
+    for node in source:
+        if isinstance(node, Text):
+            at += len(node.text)
+            if bool(node.href) and at > label_ends:
+                return node.href
+    return ""
 
 
 LIVE_OWNERS = frozenset({"effective-transit-alliance", "kkysen"})
@@ -2239,7 +2259,51 @@ class Parser:
     def _check_label(self, line: list[Inline], note: Labelled) -> None:
         """Warn about anything wrong with how `note`, the label heading `line`, is written."""
         self._bleed(line, note)
+        self._spilled_link(line, note)
         self._modifiers(line, note)
+
+    def _spilled_link(self, line: list[Inline], note: Labelled) -> None:
+        """Warn about each part of a label that is linked, where the whole of it is not.
+
+        Docs carries a link forward onto the next line as it does an underline,
+        and Docs underlines the linked letters, so the label looks right in the doc:
+        `Source:` with its `S` linked to the article credited on the line above.
+        A label that is all link is a linked note's, as `[Image Source]` is.
+        """
+        if note.linked:
+            return
+        linked: list[tuple[int, int, str]] = []
+        at = 0
+        for node in line:
+            if not isinstance(node, Text):
+                continue
+            start = max(at, note.label_at)
+            at += len(node.text)
+            end = min(at, note.mark_at)
+            if node.href is None or start >= end:
+                continue
+            href = node.written_href or node.href
+            # Docs splits one link into several runs, which are one part of the label.
+            if linked and linked[-1][1:] == (start, href):
+                start = linked.pop()[0]
+            linked.append((start, end, href))
+        text = plain_text(line)
+        for start, end, href in linked:
+            part = text[start:end].strip()
+            if not part:
+                continue
+            where = locate(line, start, end)
+            self.doc.warn(
+                Check.LABEL_PARTLY_LINKED,
+                "the {} of {} is linked to {}, probably from the line above; "
+                "take the link off it: {}",
+                Shown(part),
+                Shown(f"{note.label}:"),
+                Shown(href),
+                Shown(clipped(text.strip())),
+                marks=[None if where is None else Mark(where, fix=(Link(where, ""),))],
+                about=clipped(text.strip()),
+            )
 
     def _modifiers(self, line: list[Inline], note: Labelled) -> None:
         """Warn about a modifier its label does not take.

@@ -1080,7 +1080,10 @@ class Underline:
 
 @dataclass(frozen=True)
 class Link:
-    """The text at `location` linked to `url`."""
+    """The text at `location` linked to `url`, or linked nowhere where `url` is empty.
+
+    Empty because that is how a suggestion to take a link off reads back:
+    a `linkSuggested` style with no link."""
 
     location: Location
     url: str

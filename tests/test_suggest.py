@@ -261,10 +261,25 @@ def test_a_style_fix_is_suggested_and_kept() -> None:
             ),
             check=Check.IMAGE_STYLED_AS_HEADING,
         ),
+        # A link taken off, as from a label it spilled onto.
+        warned(fixed(docs, Link(docs.at("ETA"), "")), check=Check.LABEL_PARTLY_LINKED),
+    )
+    log = StringIO()
+    write(run(docs, *notices, apply=False), False, Console(file=log, width=200))
+    assert log.getvalue().endswith(
+        "  ! label-partly-linked here\n    → suggest taking the link off `ETA`\n"
     )
     outcome = run(docs, *notices)
-    assert [step.verb for step in outcome.steps] == [Verb.CREATE] * 3
-    assert len(docs.open_suggestions()) == 3
+    assert [step.verb for step in outcome.steps] == [Verb.CREATE] * 4
+    assert len(docs.open_suggestions()) == 4
+    # No link in the style is the link taken off.
+    links = [
+        request["updateTextStyle"]["textStyle"]
+        for requests, _ in docs.batches
+        for request in requests
+        if "updateTextStyle" in request and request["updateTextStyle"]["fields"] == "link"
+    ]
+    assert links == [{"link": {"url": "https://example.org/"}}, {}]
     again_changes_nothing(docs, *notices)
 
 

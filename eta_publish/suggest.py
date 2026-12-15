@@ -863,7 +863,8 @@ def _suggestion_requests(
                     {
                         "updateTextStyle": {
                             "range": _range(tab, segment, start, end),
-                            "textStyle": {"link": {"url": url}},
+                            # A field left out of `textStyle` is cleared.
+                            "textStyle": {"link": {"url": url}} if url else {},
                             "fields": "link",
                         }
                     }
@@ -1275,6 +1276,8 @@ def _edit_said(
             if underline:
                 return (f"{doing('underline', 'underlining')} ", quoted(old))
             return (f"{doing('take', 'taking')} the underline off ", quoted(old))
+        case Link(url=""):
+            return (f"{doing('take', 'taking')} the link off ", quoted(old))
         case Link(url=url):
             return (f"{doing('link', 'linking')} ", quoted(old), f" to {url}")
         case ParagraphStyle(style=named):
