@@ -14,8 +14,16 @@ from paths import HOST, HOSTS
 from playwright.sync_api import sync_playwright
 
 from eta_publish import branding
+from eta_publish.branding import draw_svg
 from eta_publish.build import BuildOptions
-from eta_publish.charts import CHARTS_KIND, FONT_SIZE, MIN_LABEL_SIZE, chart_svg, number
+from eta_publish.charts import (
+    CHARTS_KIND,
+    FONT_SIZE,
+    MIN_LABEL_SIZE,
+    SERIES_COLORS,
+    chart_svg,
+    number,
+)
 from eta_publish.dark import LOGO_CLASS
 from eta_publish.docs_json import JsonObject
 from eta_publish.emit.base import Emitter
@@ -366,6 +374,65 @@ def test_a_line_chart_labels_the_x_values_between_its_rows_evenly() -> None:
     for text in texts:
         rows.setdefault(text.get("y"), []).append(text.text)
     assert ["2", "3", "4", "5", "6", "7", "8"] in rows.values()
+
+
+@pytest.mark.usefixtures("empty_build_cache")
+def test_two_lines_that_are_one_are_both_seen() -> None:
+    """Three Door Buses' boarding and alighting shares are the same from 3 channels on,
+    where only the last drawn was seen."""
+    plot = only_chart(charted(BUSIEST, field("Chart: line"))).plot
+    drawn = draw_svg(chart_svg(plot).decode())
+    # Between the last two values, under the legend, where the two lines are all there is.
+    width, height = drawn.size
+    raw = drawn.crop((width * 2 // 3, height // 2, width * 9 // 10, height)).tobytes()
+    colors = {f"#{raw[at : at + 3].hex()}" for at in range(0, len(raw), 4)}
+    assert set(SERIES_COLORS) & colors == set(SERIES_COLORS[:2])
+
+
+@pytest.mark.usefixtures("empty_build_cache")
+def test_series_that_are_a_grid_have_a_legend_that_is_one() -> None:
+    """A row for each group, in its color, and a column for each name, centered over its lines,
+    rather than each of the pairs listed as if it had nothing to do with the rest."""
+    plot = only_chart(charted(BY_STOP, field("Chart: line"))).plot
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        page = browser.new_page()
+        page.set_content(chart_svg(plot).decode())
+        page.evaluate("document.fonts.ready")
+        # Where the middle of each text and each series' line is, by what it says or its color.
+        middles = """(elements) => elements.map((element) => {
+            const box = element.getBoundingClientRect();
+            const said = element.style.stroke || element.textContent;
+            return [said, box.x + box.width / 2, box.y + box.height / 2];
+        })"""
+        texts = {said: (x, y) for said, x, y in page.eval_on_selector_all("svg text", middles)}
+        lines = page.eval_on_selector_all("svg path[style*='stroke-width: 2']", middles)
+        browser.close()
+    fares = ["Off-board fares", "Front boarding"]
+    stops = ["Separate stops", "Same stops"]
+    under = max(texts[fare][1] for fare in fares) + 10
+    samples = sorted((y, x, color) for color, x, y in lines if y < under)
+    cells = [(fare, stop) for fare in fares for stop in stops]
+    for (y, x, _), (fare, stop) in zip(samples, cells, strict=True):
+        assert y == pytest.approx(texts[fare][1], abs=3)
+        assert x == pytest.approx(texts[stop][0], abs=1)
+    colors = [color for _, _, color in samples]
+    assert colors[0] == colors[1] != colors[2] == colors[3]
+
+
+@pytest.mark.usefixtures("empty_build_cache")
+def test_a_grid_too_wide_for_the_chart_is_listed() -> None:
+    long = "Off-board fares, paid at a machine on the sidewalk before the bus comes"
+    wide = combined(
+        table(
+            ["Door channels", long, "", "Front boarding", ""],
+            ["", "Separate stops", "Same stops", "Separate stops", "Same stops"],
+            ["2", "2.36 s", "2.1 s", "4.06 s", "2.75 s"],
+        ),
+        {"Door channels": (1, 2), long: (2, 1), "Front boarding": (2, 1)},
+    )
+    svg = chart_svg(only_chart(charted(wide, field("Chart: line"))).plot).decode()
+    assert "Front boarding: Same stops" in svg
 
 
 @pytest.mark.usefixtures("empty_build_cache")

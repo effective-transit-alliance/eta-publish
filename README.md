@@ -631,6 +631,11 @@ so adding a field to a future publication is safe.
   and columns stand upright, for what is short enough to label under one,
   both grouped where there are several series,
   and lines have a marker on every value and a legend where there are several.
+  Where two lines are the same from one value to the next, their colors alternate in dashes,
+  so that neither hides the other.
+  Where a line chart's series are a grid, as `Separate stops` and `Same stops` under each of three fares are,
+  each group has a color and each name in it a marker and dashes,
+  and the legend is the same grid, with a row for each group, if it fits the chart's width.
   A chart it cannot draw, a kind it does not know, a cell that is not a number,
   or numbers in different units, is warned about and published as the table.
   The chart is an SVG drawn with `matplotlib`, its text set in Yaldevi and carried in the file,
