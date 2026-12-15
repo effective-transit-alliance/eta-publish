@@ -474,11 +474,11 @@
 .eta-report .toc li::marker {
     color: #888;
 }
-/* Followed by an `h3`'s space rather than a section's, which is more than twice that.
+/* Followed by an `h3`'s space, 2rem, rather than a section's 2.5rem.
    On the opened list rather than the outline, since a closed one already ends
    in its heading's margin, which a margin after it would add to. */
 .eta-report .toc details[open] {
-    margin-bottom: 1.17em;
+    margin-bottom: 2rem;
 }
 .eta-report .toc + h2 {
     margin-top: 0;
@@ -519,7 +519,7 @@
         display: block;
     }
     .eta-report .toc details {
-        margin-bottom: 1.17em;
+        margin-bottom: 2rem;
     }
     .eta-report .toc summary h2::after {
         display: none;
