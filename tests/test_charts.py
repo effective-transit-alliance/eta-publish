@@ -9,7 +9,7 @@ from pathlib import Path
 from xml.etree import ElementTree
 
 import pytest
-from docs_json import drafted, field, para
+from docs_json import cites, drafted, field, footnote, para, rich
 from paths import HOST, HOSTS
 
 from eta_publish import branding
@@ -495,6 +495,37 @@ def test_a_title_under_a_charted_table_titles_the_chart_and_its_table(
     assert '<figure id="Seconds_per_passenger__by_action"' in html
     details = html.index('<details class="chart-data"><summary>Data Table</summary>')
     assert html.index(f"<table><caption>{TITLE}</caption>", details) > details
+
+
+def test_an_italicized_chart_title_becomes_a_link_to_the_chart() -> None:
+    """As an italicized section name does, above the chart or below it or in a footnote;
+    a title that is also a section's name is the section's."""
+    italic = {"italic": True}
+    document = drafted(
+        [
+            rich(
+                "See ", (TITLE, italic), ", or ", ("Times", italic), ", ", ("slowly", italic), "."
+            ),
+            rich("A note.", cites("fn.1"), " "),
+            ACTIONS,
+            field("Chart: bar"),
+            field(f"Title: {TITLE}"),
+            para("Times", "HEADING_2"),
+            TIMES,
+            field("Chart: line"),
+            field("Title: Times"),
+            rich(("seconds per  passenger,", italic), (" by action", {"bold": True, **italic})),
+        ],
+        footnotes={"fn.1": footnote("As in ", (TITLE, italic), ".")},
+    )
+    doc = parse(document)
+    for image in doc.images:
+        doc.image_files[image.object_id] = f"{image.filename}.svg"
+    html = HtmlEmitter(inline_css=False, site_url=HOST).emit(doc)
+    href = 'href="#Seconds_per_passenger__by_action"'
+    assert f'See <a {href}>{TITLE}</a>, or <a href="#times">Times</a>, <em>slowly</em>.' in html
+    assert f"<a {href}>seconds per  passenger,</a><a {href}><strong> by action</strong></a>" in html
+    assert f"As in <a {href}>{TITLE}</a>." in html
 
 
 def test_two_charts_with_one_title_keep_it_and_are_told_apart_by_a_hash() -> None:

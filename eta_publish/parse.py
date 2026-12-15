@@ -916,6 +916,39 @@ def _normalized(text: str) -> str:
     return " ".join(text.split()).casefold()
 
 
+def cross_references(content: list[Inline], anchors: dict[str, str]) -> list[Inline]:
+    """Turn italicized names of `anchors` into links to them.
+
+    Google Docs cannot write a link to a heading in the same document, nor to a chart,
+    so ETA writes the section's name, or the chart's title, in italics and means a link by it.
+
+    Matching is on the whole italic run, not on each styled piece of one,
+    so a section name with a bold word in it still resolves.
+    The italics come off: they stood in for the link, and now there is one.
+    """
+    if not anchors:
+        return content
+    out: list[Inline] = []
+    run: list[Text] = []
+
+    def flush() -> None:
+        anchor = anchors.get(_normalized("".join(t.text for t in run)))
+        if anchor is None:
+            out.extend(run)
+        else:
+            out.extend(replace(t, italic=False, href=f"#{quote(anchor)}") for t in run)
+        run.clear()
+
+    for node in content:
+        if isinstance(node, Text) and node.italic and node.href is None:
+            run.append(node)
+            continue
+        flush()
+        out.append(node)
+    flush()
+    return out
+
+
 def plain(para: JsonObject) -> str:
     """The paragraph's text with styling dropped, for matching conventions."""
     return "".join(element_text(el) for el in para.get("elements", [])).strip()
@@ -1033,7 +1066,7 @@ class Parser:
             out.pop(0)
         while out and isinstance(out[-1], LineBreak):
             out.pop()
-        return self.cross_references(out)
+        return cross_references(out, self._heading_anchors)
 
     def _soft_breaks(self, para: JsonObject) -> None:
         """Warn about a paragraph broken with Shift+Enter rather than Enter.
@@ -1113,37 +1146,19 @@ class Parser:
             fix.append(Replace(location, "\n" if between else ""))
         return Mark(where, fix=tuple(fix))
 
-    def cross_references(self, content: list[Inline]) -> list[Inline]:
-        """Turn italicized section names into links to those sections.
+    def _link_chart_titles(self) -> None:
+        """Link each italicized chart title to the chart, as a section name is to its section.
 
-        Google Docs cannot write a link to a heading in the same document,
-        so ETA writes the section's name in italics and means a link by it.
-
-        Matching is on the whole italic run, not on each styled piece of one,
-        so a section name with a bold word in it still resolves.
-        The italics come off: they stood in for the link, and now there is one.
+        Once the images are named, since a chart's name is its figure's id,
+        and its `Title:` line can come long after a reference to it.
+        A section by the same name has been linked by now, and keeps the link.
         """
-        if not self._heading_anchors:
-            return content
-        out: list[Inline] = []
-        run: list[Text] = []
-
-        def flush() -> None:
-            anchor = self._heading_anchors.get(_normalized("".join(t.text for t in run)))
-            if anchor is None:
-                out.extend(run)
-            else:
-                out.extend(replace(t, italic=False, href=f"#{anchor}") for t in run)
-            run.clear()
-
-        for node in content:
-            if isinstance(node, Text) and node.italic and node.href is None:
-                run.append(node)
-                continue
-            flush()
-            out.append(node)
-        flush()
-        return out
+        anchors: dict[str, str] = {}
+        for chart in self.doc.charts:
+            if chart.plot.title:
+                anchors.setdefault(_normalized(chart.plot.title), chart.figure.image.filename)
+        for content, _ in self.doc.text_runs():
+            content[:] = cross_references(content, anchors)
 
     def _person(self, chip: JsonObject, where: Location | None = None) -> Text:
         """A person smart chip renders as the person's name.
@@ -2470,6 +2485,7 @@ class Parser:
         # Last, because a name is only known to be unambiguous
         # once every image in the document has claimed one.
         self._name_images()
+        self._link_chart_titles()
         names = {image.object_id: image.filename for image in self.doc.images}
         for warning in self._chart_warnings:
             if warning.object_id not in names:
