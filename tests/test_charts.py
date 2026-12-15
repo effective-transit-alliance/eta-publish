@@ -14,8 +14,16 @@ from paths import HOST, HOSTS
 from playwright.sync_api import sync_playwright
 
 from eta_publish import branding
+from eta_publish.branding import draw_svg
 from eta_publish.build import BuildOptions
-from eta_publish.charts import CHARTS_KIND, FONT_SIZE, MIN_LABEL_SIZE, chart_svg, number
+from eta_publish.charts import (
+    CHARTS_KIND,
+    FONT_SIZE,
+    MIN_LABEL_SIZE,
+    SERIES_COLORS,
+    chart_svg,
+    number,
+)
 from eta_publish.dark import LOGO_CLASS
 from eta_publish.docs_json import JsonObject
 from eta_publish.emit.base import Emitter
@@ -366,6 +374,19 @@ def test_a_line_chart_labels_the_x_values_between_its_rows_evenly() -> None:
     for text in texts:
         rows.setdefault(text.get("y"), []).append(text.text)
     assert ["2", "3", "4", "5", "6", "7", "8"] in rows.values()
+
+
+@pytest.mark.usefixtures("empty_build_cache")
+def test_two_lines_that_are_one_are_both_seen() -> None:
+    """Three Door Buses' boarding and alighting shares are the same from 3 channels on,
+    where only the last drawn was seen."""
+    plot = only_chart(charted(BUSIEST, field("Chart: line"))).plot
+    drawn = draw_svg(chart_svg(plot).decode())
+    # Between the last two values, under the legend, where the two lines are all there is.
+    width, height = drawn.size
+    raw = drawn.crop((width * 2 // 3, height // 2, width * 9 // 10, height)).tobytes()
+    colors = {f"#{raw[at : at + 3].hex()}" for at in range(0, len(raw), 4)}
+    assert set(SERIES_COLORS) & colors == set(SERIES_COLORS[:2])
 
 
 @pytest.mark.usefixtures("empty_build_cache")

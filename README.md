@@ -631,6 +631,8 @@ so adding a field to a future publication is safe.
   and columns stand upright, for what is short enough to label under one,
   both grouped where there are several series,
   and lines have a marker on every value and a legend where there are several.
+  Where two lines are the same from one value to the next, their colors alternate in dashes,
+  so that neither hides the other.
   A chart it cannot draw, a kind it does not know, a cell that is not a number,
   or numbers in different units, is warned about and published as the table.
   The chart is an SVG drawn with `matplotlib`, its text set in Yaldevi and carried in the file,

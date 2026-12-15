@@ -28,7 +28,7 @@ from hashlib import sha256
 from html import escape
 from importlib.metadata import version as distribution_version
 from io import BytesIO
-from itertools import pairwise, takewhile
+from itertools import groupby, pairwise, takewhile
 from json import dumps
 from math import cos, isfinite, nan, radians, sin
 from pathlib import Path
@@ -90,6 +90,9 @@ and apart from one another with any of the common kinds of color blindness."""
 
 MARKERS = ("o", "s", "^", "D", "v", "P")
 """A line's marker for each series, so a series is told apart by more than its color."""
+
+SHARED_DASH = 4.0
+"""How long each series' dashes are where its line and another's are one, in line widths."""
 
 SURFACE = "#ffffff"
 TEXT = "#333333"
@@ -353,7 +356,7 @@ def chart_svg(plot: Plot, *, logo: bool = False, offline: bool = False) -> bytes
     So a build that has drawn it once never imports `matplotlib` for it again.
     """
     colors = [SERIES_COLORS, MARKERS, SURFACE, TEXT, MUTED, GRID]
-    sizes = [WIDTH, FONT_SIZE, TITLE_SIZE, TITLE_WRAP, WEIGHT]
+    sizes = [WIDTH, FONT_SIZE, TITLE_SIZE, TITLE_WRAP, WEIGHT, SHARED_DASH]
     versions = [distribution_version(name) for name in ("matplotlib", "fonttools")]
     corner = CORNER_HEIGHT_SHARE if logo else 0
     key = dumps(
@@ -378,6 +381,7 @@ def _chart_code() -> str:
         _columns,
         _lines,
         _line,
+        _shared,
         _set_apart,
         _fit_categories,
         _below,
@@ -641,11 +645,13 @@ def _columns(drawing: Drawing, plot: Plot) -> None:
 
 def _lines(drawing: Drawing, plot: Plot) -> None:
     """A line for each series, with a marker on each value,
-    placed by value along the x axis, labeled evenly, where every x value is a number."""
+    placed by value along the x axis, labeled evenly, where every x value is a number.
+
+    Where two lines are one, they alternate in dashes, or only the last drawn would be seen."""
     axes = drawing.add_subplot()
     xs = plot.xs if plot.xs is not None else tuple(range(len(plot.categories)))
     for index, series in enumerate(plot.series):
-        _line(axes, xs, series, index, plot.unit)
+        _line(axes, xs, series, index, plot.unit, shared=_shared(plot, index))
     if plot.xs is None:
         axes.set_xticks(xs, list(plot.categories))
     else:
@@ -674,23 +680,71 @@ def _lines(drawing: Drawing, plot: Plot) -> None:
         _fit_categories(drawing, axes)
 
 
+def _shared(plot: Plot, index: int) -> list[tuple[int, int]]:
+    """For each step of series `index` from one value to the next,
+    how many series' lines are the same there, and how many of those are drawn before it."""
+    steps = [list(pairwise(series.values)) for series in plot.series]
+    shared: list[tuple[int, int]] = []
+    for at, step in enumerate(steps[index]):
+        same = [other for other, theirs in enumerate(steps) if theirs[at] == step]
+        shared.append((1, 0) if None in step else (len(same), same.index(index)))
+    return shared
+
+
 def _line(
-    axes: Axes, xs: Sequence[float], series: Series, index: int, unit: Unit, *, markers: bool = True
+    axes: Axes,
+    xs: Sequence[float],
+    series: Series,
+    index: int,
+    unit: Unit,
+    *,
+    markers: bool = True,
+    shared: Sequence[tuple[int, int]] = (),
 ) -> None:
     """`series` as a line through `xs`, with a marker on each value where `markers` says,
     and on a value the chart sets apart, in its color, where it sets one apart,
-    and each value written beside its point where the series' `labels` say."""
+    and each value written beside its point where the series' `labels` say.
+
+    Where `_shared` says its line runs over others, it is dashed, to let them through."""
     values = [nan if value is None else value for value in series.values]
+    color = SERIES_COLORS[index]
+    over = any(before for _, before in shared)
+    if over:
+        at = 0
+        for (lines, before), steps in groupby(shared):
+            end = at + len(list(steps))
+            dashes = (before * SHARED_DASH, (SHARED_DASH, (lines - 1) * SHARED_DASH))
+            axes.plot(
+                xs[at : end + 1],
+                values[at : end + 1],
+                color=color,
+                linewidth=2,
+                linestyle=dashes if before else "solid",
+            )
+            at = end
+        # The whole line, for the legend, which says what it looks like where it is alone.
+        axes.plot(
+            [],
+            [],
+            color=color,
+            linewidth=2,
+            marker=MARKERS[index],
+            markersize=7,
+            markeredgecolor=SURFACE,
+            markeredgewidth=1.5,
+            label=series.name,
+        )
     axes.plot(
         xs,
         values,
-        color=SERIES_COLORS[index],
+        color=color,
         linewidth=2,
+        linestyle="none" if over else "solid",
         marker=MARKERS[index] if markers else "",
         markersize=7,
         markeredgecolor=SURFACE,
         markeredgewidth=1.5,
-        label=series.name,
+        label=None if over else series.name,
     )
     for at, color in series.colors:
         if at < len(values) and series.values[at] is not None:
