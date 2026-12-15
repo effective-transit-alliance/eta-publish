@@ -1355,7 +1355,9 @@ class Parser:
         )
         if chart_reference(embedded) is None:
             return image
-        return self._linked_chart(image, embedded.get("description") or "", where)
+        return self._linked_chart(
+            replace(image, linked_chart=True), embedded.get("description") or "", where
+        )
 
     def _linked_chart(self, image: Image, written: str, where: Location | None) -> Image:
         """`image`, a chart linked from Sheets, drawn from what the fetch recorded of it,

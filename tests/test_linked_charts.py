@@ -509,7 +509,7 @@ CREDITS = {"io.mode": "Somebody Else"}
 """The charts credited to someone but ETA, which the others, credited to ETA, are not."""
 
 
-def linked_document(sources: bool = True) -> JsonObject:
+def linked_document(sources: bool = True, *, captions: bool = True) -> JsonObject:
     """A draft with a figure for each linked chart, each captioned and credited,
     and named by a `Source:` line unless not `sources`."""
     content: list[JsonObject] = []
@@ -519,7 +519,7 @@ def linked_document(sources: bool = True) -> JsonObject:
             para(f"About {name}", "HEADING_2"),
             *([field(f"Source: {name}.png")] if sources else []),
             image(object_id),
-            para(f"What {name} shows."),
+            *([para(f"What {name} shows.")] if captions else []),
             field(f"Credit: {CREDITS.get(object_id, 'ETA')}"),
         ]
     content += [
@@ -935,6 +935,16 @@ def test_a_linked_chart_with_no_source_line_is_named_for_its_title_in_sheets(
         "#Riders_by_Mode",
         "#Share_by_Mode",
     ]
+
+
+@pytest.mark.usefixtures("empty_build_cache")
+@pytest.mark.parametrize("read_sheets", [True, False])
+def test_linked_charts_need_no_caption(monkeypatch: pytest.MonkeyPatch, read_sheets: bool) -> None:
+    document = linked_document(captions=False)
+    doc = parse(fetched(document, monkeypatch) if read_sheets else document)
+    check(doc)
+
+    assert not any(w.check is Check.IMAGE_WITHOUT_CAPTION for w in doc.warnings)
 
 
 def test_a_linked_chart_has_its_values_in_a_table_under_it(
