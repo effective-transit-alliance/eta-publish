@@ -35,6 +35,7 @@ from .naming import (
 )
 from .nodes import (
     Block,
+    CellSpan,
     Chart,
     Crop,
     Cue,
@@ -2006,11 +2007,19 @@ class Parser:
         return Chart(figure=Figure(image=image), table=table)
 
     def table(self, table: JsonObject, where: Location | None = None) -> Table:
+        spans: dict[tuple[int, int], CellSpan] = {}
+        for r, row in enumerate(table.get("tableRows", [])):
+            for c, cell in enumerate(row.get("tableCells", [])):
+                style = cell.get("tableCellStyle", {})
+                span = CellSpan(columns=style.get("columnSpan", 1), rows=style.get("rowSpan", 1))
+                if span != CellSpan():
+                    spans[r, c] = span
         return Table(
             rows=[
                 [self.blocks(cell.get("content", [])) for cell in row.get("tableCells", [])]
                 for row in table.get("tableRows", [])
             ],
+            spans=spans,
             location=where,
         )
 

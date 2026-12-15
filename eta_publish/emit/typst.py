@@ -322,9 +322,16 @@ class TypstEmitter(Emitter):
             return ""
         columns = max(len(row) for row in node.rows)
         cells: list[str] = []
-        for row in node.rows:
-            padded = list(row) + [[]] * (columns - len(row))
-            cells += [f"  [{' '.join(self.blocks(cell).split())}]," for cell in padded]
+        for row, laid_out in zip(node.rows, node.laid_out(), strict=True):
+            for cell, span in laid_out:
+                sizes = [
+                    f"{name}: {size}"
+                    for name, size in (("colspan", span.columns), ("rowspan", span.rows))
+                    if size > 1
+                ]
+                call = f"table.cell({', '.join(sizes)})" if sizes else ""
+                cells.append(f"  {call}[{' '.join(self.blocks(cell).split())}],")
+            cells += ["  [],"] * (columns - len(row))
         body = "\n".join(cells)
         if not node.title:
             return f"#table(\n  columns: {columns},\n{body}\n)"

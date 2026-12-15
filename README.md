@@ -610,6 +610,8 @@ so adding a field to a future publication is safe.
   `chart-untitled` for a `Chart:` table with no `Title:` line under it,
   and `linked-chart-untitled` for a chart linked from Sheets whose title in Sheets is empty;
   a table drawn as no chart needs none.
+- **Combined cells in a table stay combined,** on the page and in the PDF.
+  Markdown has no such cell, so there the text is in the first of them and the rest are empty.
 - **A table can be drawn as a chart.**
   A `Chart: bar`, `Chart: column`, or `Chart: line` line directly under a table, its `Chart` underlined as every label is,
   draws the table as a chart, with the table itself under it, closed under `Data Table` on the page.

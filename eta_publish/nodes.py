@@ -641,10 +641,24 @@ class Figure:
     """The image's own paragraph; the lines around it carry their own runs' locations."""
 
 
+@dataclass(frozen=True)
+class CellSpan:
+    """How many columns and rows of a table one cell takes, as Docs combines them."""
+
+    columns: int = 1
+    rows: int = 1
+
+
 @dataclass
 class Table:
     rows: list[list[list[Block]]] = field(default_factory=list)
-    """Rows of cells; each cell holds blocks."""
+    """Rows of cells; each cell holds blocks.
+
+    Every row has every column, as Docs has them:
+    one a combined cell covers is there too, with nothing in it."""
+
+    spans: dict[tuple[int, int], CellSpan] = field(default_factory=dict)
+    """How far each combined cell reaches, by its row and column; the rest take one of each."""
 
     header: bool = False
     title: list[Inline] = field(default_factory=list)
@@ -653,6 +667,28 @@ class Table:
 
     location: Location | None = field(default=None, compare=False, repr=False)
     """The whole table; the blocks in each cell carry their own."""
+
+    def covering(self) -> dict[tuple[int, int], tuple[int, int]]:
+        """Where the combined cell over each row and column it takes is, its own included."""
+        return {
+            (row + down, column + across): (row, column)
+            for (row, column), span in self.spans.items()
+            for down in range(span.rows)
+            for across in range(span.columns)
+        }
+
+    def laid_out(self) -> list[list[tuple[list[Block], CellSpan]]]:
+        """The rows as a page lays them out: each cell with what it takes,
+        and without the ones another covers."""
+        covering = self.covering()
+        return [
+            [
+                (cell, self.spans.get((r, c), CellSpan()))
+                for c, cell in enumerate(row)
+                if covering.get((r, c), (r, c)) == (r, c)
+            ]
+            for r, row in enumerate(self.rows)
+        ]
 
 
 @dataclass

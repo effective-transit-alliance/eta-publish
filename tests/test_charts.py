@@ -75,6 +75,29 @@ BUSIEST = table(
     ["6", "25%", "25%"],
 )
 
+
+def combined(table: JsonObject, reaches: dict[str, tuple[int, int]]) -> JsonObject:
+    """`table` with cells combined as Docs has them:
+    `reaches` says how many columns and rows each takes, by what it says."""
+    cells = [cell for row in table["table"]["tableRows"] for cell in row["tableCells"]]
+    for cell in cells:
+        text = cell["content"][0]["paragraph"]["elements"][0]["textRun"]["content"].strip()
+        columns, rows = reaches.get(text, (1, 1))
+        cell["tableCellStyle"] = {"columnSpan": columns, "rowSpan": rows}
+    return table
+
+
+BY_STOP = combined(
+    table(
+        ["Door channels", "Off-board fares", "", "Front boarding", ""],
+        ["", "Separate stops", "Same stops", "Separate stops", "Same stops"],
+        ["2", "2.36 s", "2.1 s", "4.06 s", "2.75 s"],
+        ["8", "0.65 s", "0.53 s", "3.08 s", "1.38 s"],
+    ),
+    {"Door channels": (1, 2), "Off-board fares": (2, 1), "Front boarding": (2, 1)},
+)
+"""Its header in two rows, with cells combined across and down, as Three Door Buses' tables are."""
+
 TIMES = table(
     ["Door channels", "Off-board fares", "All-door boarding, on-board tap", "Front boarding"],
     ["2", "2.36 s", "2.81 s", "4.06 s"],
@@ -203,6 +226,21 @@ def test_a_chart_line_is_not_published() -> None:
     [after] = doc.blocks[1:]
     assert isinstance(after, Paragraph)
     assert plain_text(after.content) == "After the table."
+
+
+def test_combined_cells_are_one_cell_where_the_format_has_them() -> None:
+    """Markdown has no such cell, so it keeps the empty ones that are covered."""
+    doc = charted(BY_STOP)
+    page = HtmlEmitter(inline_css=False, site_url=HOST).emit(doc)
+    heads = page[page.index("<table>") : page.index(">2.36 s<")]
+    assert heads.count("<td") == 9
+    assert heads.count('<td rowspan="2">') == 1
+    assert heads.count('<td colspan="2">') == 2
+    typst = TypstEmitter(site_url=HOST).emit(doc)
+    assert "  table.cell(rowspan: 2)[Door channels],\n  table.cell(colspan: 2)[Off-board" in typst
+    assert "[Front boarding],\n  [Separate stops],\n  [Same stops]," in typst
+    markdown = MarkdownEmitter().emit(doc)
+    assert "| Door channels | Off-board fares |  | Front boarding |  |" in markdown
 
 
 def test_a_chart_kind_this_does_not_draw_is_warned_about_and_left_a_table() -> None:

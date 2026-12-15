@@ -1459,17 +1459,27 @@ class HtmlEmitter(Emitter):
         # The anchor first, because the paragraphs in the cells are numbered
         # within the table rather than the section it sits in.
         anchor = self.anchor("table", text) if text else ""
-        rows = self.within(
-            anchor,
-            lambda: markup(
-                [tag.tr[[tag.td[self.blocks(cell)] for cell in row]] for row in node.rows]
-            ),
-        )
+        rows = self.within(anchor, lambda: markup(self.rows(node)))
         caption = tag.caption[self.inlines(node.title)] if node.title else None
         table = tag.table[caption, rows]
         if not anchor:
             return markup(tag.div(class_="table-scroll")[table])
         return markup(tag.div(class_="table-scroll", id=anchor)[self.mark(anchor, "table"), table])
+
+    def rows(self, node: Table) -> list[Tag]:
+        """A table's rows, with each combined cell as one."""
+        return [
+            tag.tr[
+                [
+                    tag.td(
+                        colspan=str(span.columns) if span.columns > 1 else None,
+                        rowspan=str(span.rows) if span.rows > 1 else None,
+                    )[self.blocks(cell)]
+                    for cell, span in row
+                ]
+            ]
+            for row in node.laid_out()
+        ]
 
     @override
     def chart(self, node: Chart) -> str:
