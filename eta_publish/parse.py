@@ -1956,7 +1956,10 @@ class Parser:
 
     @staticmethod
     def _chart(table: Table, plot: Plot) -> Chart:
-        """`table` drawn as `plot`, named by what it is drawn from."""
+        """`table` drawn as `plot`, known by what it is drawn from.
+
+        Named by that too until `_name_images` names a titled one for its title.
+        """
         name = chart_id(plot)
         image = Image(object_id=name, filename=name, alt=plot.description, plot=plot)
         return Chart(figure=Figure(image=image), table=table)
@@ -2503,15 +2506,29 @@ class Parser:
         Only figures and the share card: a source line is written above a figure,
         and `Social Title Card:` names the card,
         so an image inside a paragraph keeps the name it was given.
+
+        A chart drawn from a table is named for its title,
+        so its figure's id is its title too.
+        An untitled one keeps the name its plot hashes to.
         """
+        titles = {
+            chart.figure.image.object_id: chart.plot.title
+            for chart in self.doc.charts
+            if not names_nothing(chart.plot.title)
+        }
         names = image_filenames(
-            (image.object_id, image.crop.key, self._source_names.get(image.object_id, ""))
+            (
+                image.object_id,
+                image.crop.key,
+                titles.get(image.object_id) or self._source_names.get(image.object_id, ""),
+            )
             for image in self.doc.images
         )
         drawn = [chart.figure for chart in self.doc.charts]
         for figure in self.doc.figures:
             if any(figure is chart for chart in drawn):
-                # Named by its plot, and nothing names a source file for it.
+                if figure.image.object_id in titles:
+                    figure.image = replace(figure.image, filename=names[figure.image.object_id])
                 continue
             claimed = self._source_names.get(figure.image.object_id, "")
             figure.image = replace(

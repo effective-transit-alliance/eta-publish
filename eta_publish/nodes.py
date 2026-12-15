@@ -412,7 +412,8 @@ class Plot:
     """A table read as the chart a `Chart:` line under it asks for.
 
     Frozen, and nothing but values, because it is everything the chart is drawn from:
-    the drawing is cached by it, and the file is named by it.
+    the drawing is cached by it, and it is known by it,
+    and so is the file of an untitled one.
     """
 
     kind: ChartKind

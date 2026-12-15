@@ -140,10 +140,13 @@ def chart_kind(value: str) -> ChartKind | None:
 
 
 def chart_id(plot: Plot) -> str:
-    """What a chart is named and known by: a hash of everything it is drawn from.
+    """What a chart is known by: a hash of everything it is drawn from.
 
     A table has no object id in the Docs API, unlike an image,
-    so changing the numbers names a new file, as recropping an image does.
+    so this stands in for one.
+    It names the file too when the chart has no title,
+    so changing the numbers names a new file, as recropping an image does;
+    a titled chart is named for its title.
     """
     return f"{CHART_PREFIX}{sha256(repr(plot).encode()).hexdigest()[:8]}"
 

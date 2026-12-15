@@ -485,14 +485,32 @@ def test_a_title_under_a_charted_table_titles_the_chart_and_its_table(
     assert chart.figure.image.alt == (
         f"{TITLE}: Bar chart of Seconds per Passenger per Channel for each Passenger Action."
     )
-    untitled = only_chart(charted(ACTIONS, field("Chart: bar"))).figure.image.filename
-    assert chart.figure.image.filename != untitled
+    # Named for its title, as a chart linked from Sheets is, so its id is its title too.
+    assert chart.figure.image.filename == "Seconds_per_passenger__by_action"
     [written] = draw_charts(doc, tmp_path).values()
+    assert written.name == "Seconds_per_passenger__by_action.svg"
     assert f">{TITLE}</text>" in written.read_text()
     doc.image_files[chart.figure.image.object_id] = written.name
     html = HtmlEmitter(inline_css=False, site_url=HOST).emit(doc)
+    assert '<figure id="Seconds_per_passenger__by_action"' in html
     details = html.index('<details class="chart-data"><summary>Data Table</summary>')
     assert html.index(f"<table><caption>{TITLE}</caption>", details) > details
+
+
+def test_two_charts_with_one_title_keep_it_and_are_told_apart_by_a_hash() -> None:
+    """As two images whose `Source:` lines name one file are,
+    so which comes first does not decide which keeps the bare name."""
+    doc = charted(
+        ACTIONS,
+        field("Chart: bar"),
+        field(f"Title: {TITLE}"),
+        TIMES,
+        field("Chart: line"),
+        field(f"Title: {TITLE}"),
+    )
+    names = [c.figure.image.filename for c in doc.blocks if isinstance(c, Chart)]
+    assert len(set(names)) == 2
+    assert all(name.startswith("Seconds_per_passenger__by_action-") for name in names)
 
 
 def test_a_chart_drawn_from_a_table_with_no_title_is_warned_about() -> None:
