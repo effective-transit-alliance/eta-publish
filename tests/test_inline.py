@@ -203,7 +203,7 @@ def person_restyles(docs: FakeDocs, text: str, name: str, value: object) -> str:
     sid = f"suggest.style.{name}"
     where = docs.at(text)
     for unit in docs.segments[None][where.start - 1 : where.end - 1]:
-        unit.restyle[sid] = (name, value)
+        unit.restyle[sid] = ((name, value),)
     return sid
 
 
@@ -258,7 +258,7 @@ def test_a_style_docs_gives_a_suggested_insertion_is_not_a_change_of_its_own() -
     inserted = docs.person_inserts("XYZ ", after="A head")
     for unit in docs.segments[None]:
         if unit.inserted == inserted:
-            unit.restyle[inserted] = ("underline", True)
+            unit.restyle[inserted] = (("underline", True),)
     at = docs.point("A head").start
     assert suggested_changes(lives(docs), {inserted}) == {
         inserted: [Change(Kind.REPLACE, None, at, at, "XYZ ")]

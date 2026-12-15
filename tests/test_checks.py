@@ -54,6 +54,25 @@ def figure(
     ]
 
 
+def test_partial_links_name_the_image_and_cover_other_labels() -> None:
+    linked = link("https://example.org/")
+    doc = parse(
+        drafted(
+            [
+                image(),
+                rich(("C", linked), ("redit", {"underline": True}), ": MTA"),
+                field("Source: station.jpg"),
+                rich(("O", linked), ("ther", {"underline": True}), ": value"),
+            ],
+            objects={"io.1": "Station"},
+        )
+    )
+    warnings = [str(w) for w in doc.warnings if "is linked to" in str(w)]
+    assert len(warnings) == 2
+    assert "`C` of `Credit:`" in warnings[0] and "(image `station`)" in warnings[0]
+    assert "`O` of `Other:`" in warnings[1] and "(image " not in warnings[1]
+
+
 def test_a_draft_nobody_has_reviewed(tmp_path: Path) -> None:
     """Every kind of thing a writer is told to fix before publishing, in one document.
 
@@ -201,7 +220,8 @@ def test_a_draft_nobody_has_reviewed(tmp_path: Path) -> None:
     )
     assert warned(site) == [
         f"the `So` of `Source:` is linked to `{article}`, probably from the line above; "
-        "take the link off it: `Source: Solaris_trolly_bus_20260722_Web_012.jpg`",
+        "take the link off it: `Source: Solaris_trolly_bus_20260722_Web_012.jpg`"
+        " (image `Solaris_trolly_bus_20260722_Web_012`)",
         "a paragraph is broken with `Shift+Enter` rather than `Enter`, so lines that look "
         "separate are one paragraph; give each line its own:\n"
         "- `Some prose.`\n"

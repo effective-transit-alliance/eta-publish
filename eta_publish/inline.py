@@ -270,6 +270,7 @@ class Kind(StrEnum):
     REPLACE = "replace"
     UNDERLINE = "underline"
     LINK = "link"
+    UNLINK_AND_UNDERLINE = "unlink-and-underline"
     STYLE = "style"
 
 
@@ -296,7 +297,8 @@ def wanted_change(edit: Edit, seen: dict[str | None, Units]) -> Change:
         case Underline(underline=underline):
             return Change(Kind.UNDERLINE, where.segment_id, where.start, where.end, underline)
         case Link(url=url):
-            return Change(Kind.LINK, where.segment_id, where.start, where.end, url)
+            kind = Kind.LINK if url else Kind.UNLINK_AND_UNDERLINE
+            return Change(kind, where.segment_id, where.start, where.end, url)
         case ParagraphStyle(style=named):
             units = seen.get(where.segment_id)
             paragraph = units.paragraph_at(where.start) if units else None
@@ -347,6 +349,7 @@ def suggested_changes(lives: dict[str | None, Live], ids: set[str]) -> dict[str,
         removed: dict[str, list[tuple[int, int, str]]] = defaultdict(list)
         underlined: dict[str, list[tuple[int, int, str | bool]]] = defaultdict(list)
         linked: dict[str, list[tuple[int, int, str | bool]]] = defaultdict(list)
+        unlinked_and_underlined: dict[str, list[tuple[int, int, str | bool]]] = defaultdict(list)
         restyled: set[str] = set()
         for start, end, sid, named in live.units.restyled_paragraphs:
             if sid in ids:
@@ -366,11 +369,14 @@ def suggested_changes(lives: dict[str | None, Live], ids: set[str]) -> dict[str,
                     continue
                 state = change.get("textStyleSuggestionState", {})
                 style = change.get("textStyle", {})
-                if state.get("underlineSuggested"):
-                    underlined[sid].append((piece.start, piece.end, bool(style.get("underline"))))
                 if state.get("linkSuggested"):
                     url = str(style.get("link", {}).get("url", ""))
+                    if not url and state.get("underlineSuggested") and style.get("underline"):
+                        unlinked_and_underlined[sid].append((piece.start, piece.end, ""))
+                        continue
                     linked[sid].append((piece.start, piece.end, url))
+                if state.get("underlineSuggested"):
+                    underlined[sid].append((piece.start, piece.end, bool(style.get("underline"))))
         for sid in ids:
             deletions = [(at[s], at[e]) for s, e, _ in _runs(removed.get(sid, []), at)]
             for s, _, text in _runs(added.get(sid, []), at):
@@ -383,7 +389,11 @@ def suggested_changes(lives: dict[str | None, Live], ids: set[str]) -> dict[str,
                     found[sid].append(Change(Kind.REPLACE, segment, point, point, text))
             for s, e in deletions:
                 found[sid].append(Change(Kind.REPLACE, segment, s, e, ""))
-            for kind, spans in ((Kind.UNDERLINE, underlined), (Kind.LINK, linked)):
+            for kind, spans in (
+                (Kind.UNDERLINE, underlined),
+                (Kind.LINK, linked),
+                (Kind.UNLINK_AND_UNDERLINE, unlinked_and_underlined),
+            ):
                 for s, e, value in _styled(spans.get(sid, []), at):
                     found[sid].append(Change(kind, segment, at[s], at[e], value))
     return dict(found)

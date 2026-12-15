@@ -1013,6 +1013,8 @@ class Parser:
         self.anchors = AnchorAllocator()
         self._heading_anchors: dict[str, str] = {}
         self._references: dict[str, list[FootnoteRef]] = {}
+        # Warning positions whose image names are settled after the last source line.
+        self._label_images: dict[int, Figure] = {}
         self._source_names: dict[str, str] = {}
         self._chart_tables: dict[str, Table] = {}
         """The numbers of each chart linked from Sheets that is drawn, by its object id."""
@@ -1569,9 +1571,9 @@ class Parser:
                     # Docs permits an indented item with no item above it.
                     siblings.append(ListItem())
                 stack.append(siblings[-1].children)
-            stack[-1].append(
-                ListItem(content=self.inlines(para), location=self.location(content[i]))
-            )
+            inlines = self.inlines(para)
+            self._label_links(inlines)
+            stack[-1].append(ListItem(content=inlines, location=self.location(content[i])))
             i += 1
 
         first = self.location(content[start])
@@ -1584,6 +1586,7 @@ class Parser:
     def blocks(self, content: list[JsonObject]) -> list[Block]:
         out: list[Block] = []
         pending_source: list[Inline] | None = None
+        pending_links = range(0)
         # Where the paragraph `pending_source` was read from is.
         pending_where: Location | None = None
         # 1 while the paragraph directly after a figure is still unclaimed.
@@ -1691,7 +1694,9 @@ class Parser:
             # and parsing a paragraph twice says everything it has to say twice.
             inlines = self.inlines(para)
             note = labelled(inlines)
-
+            first_warning = len(self.doc.warnings)
+            self._label_links(inlines)
+            links = range(first_warning, len(self.doc.warnings))
             written = plain_text(inlines)
             for start, end in bracketed(inlines):
                 self.doc.warn(
@@ -1710,11 +1715,13 @@ class Parser:
                     # its caption, so it belongs to the figure above it.
                     source = unmarked(inlines)
                     last.source = last.source + source
+                    self._label_images.update(dict.fromkeys(links, last))
                     self._claim_name(last, source)
                     if is_asset_note(note) and starts_with_label(inlines, "svg"):
                         self._attach_vector(last, para)
                     continue
                 drop_pending()
+                pending_links = links
                 pending_source = unmarked(inlines)
                 pending_where = self.location(item)
                 caption_slot = 0
@@ -1756,6 +1763,8 @@ class Parser:
                     source=pending_source or [],
                     location=self.location(item),
                 )
+                if pending_source is not None:
+                    self._label_images.update(dict.fromkeys(pending_links, figure))
                 self._claim_name(figure, pending_source or [])
                 out.append(figure)
                 pending_source = None
@@ -1794,8 +1803,7 @@ class Parser:
                     # Read again, titled: drawn already, it reads the same but for that.
                     last.table.title = title
                     chart = self._chart(last.table, plotted(last.table, last.plot.kind))
-                    chart.figure.credit = last.figure.credit
-                    out[-1] = chart
+                    last.figure.image = chart.figure.image
                 continue
             if isinstance(last, Embed) and not last.warning and is_warning_note(note):
                 self._check_label(inlines, note)
@@ -1833,6 +1841,7 @@ class Parser:
                 # Credited the way a chart's figure is, by the line right under its table.
                 self._check_label(inlines, note)
                 last.figure.credit = unmarked(inlines)
+                self._label_images.update(dict.fromkeys(links, last.figure))
                 continue
             if isinstance(last, Figure):
                 # A caption and its credit are often one paragraph split by a soft line break,
@@ -1869,6 +1878,7 @@ class Parser:
                         caption_slot = 0
                         claimed = True
                 if claimed:
+                    self._label_images.update(dict.fromkeys(links, last))
                     continue
 
             caption_slot = 0
@@ -2202,6 +2212,7 @@ class Parser:
                         written, lines=(*written.lines, tuple(line))
                     )
                     continue
+                self._spilled_link(line, note)
                 self._check_label(line, note)
                 key = self._meta_line(*field, line, note)
             if key == SOCIAL_CARD and has_image(para):
@@ -2275,8 +2286,14 @@ class Parser:
     def _check_label(self, line: list[Inline], note: Labelled) -> None:
         """Warn about anything wrong with how `note`, the label heading `line`, is written."""
         self._bleed(line, note)
-        self._spilled_link(line, note)
         self._modifiers(line, note)
+
+    def _label_links(self, content: list[Inline]) -> None:
+        """Check each labelled line, even a field written outside its usual place."""
+        for line in split_lines(content):
+            note = labelled(line)
+            if note.underlined and (note.mark or is_source_note(note)):
+                self._spilled_link(line, note)
 
     def _spilled_link(self, line: list[Inline], note: Labelled) -> None:
         """Warn about each part of a label that is linked, where the whole of it is not.
@@ -2314,7 +2331,7 @@ class Parser:
                 "the {} of {} is linked to {}, probably from the line above; "
                 "take the link off it: {}",
                 Shown(part),
-                Shown(f"{note.label}:"),
+                Shown(text[note.label_at : note.mark_at + len(note.mark)]),
                 Shown(href),
                 Shown(clipped(text.strip())),
                 marks=[None if where is None else Mark(where, fix=(Link(where, ""),))],
@@ -2584,6 +2601,11 @@ class Parser:
         # Last, because a name is only known to be unambiguous
         # once every image in the document has claimed one.
         self._name_images()
+        for index, figure in self._label_images.items():
+            warning = self.doc.warnings[index]
+            self.doc.warnings[index] = replace(
+                warning, parts=(*warning.parts, " (image ", Shown(figure.image.filename), ")")
+            )
         self._link_chart_titles()
         for figure in self.doc.figures:
             figure.data = self._chart_tables.get(figure.image.object_id)
