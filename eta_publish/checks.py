@@ -356,7 +356,7 @@ def _check_figures(doc: Document) -> None:
             continue
         named = Shown(block.image.filename)
         here = block.image.location
-        if not block.caption:
+        if not block.caption and not block.image.linked_chart:
             doc.warn(
                 Check.IMAGE_WITHOUT_CAPTION,
                 "the image {} has no caption",

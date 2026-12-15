@@ -517,6 +517,9 @@ class Image:
     whenever the file is regenerated and nobody pastes it again.
     The document's crop is still applied to it."""
 
+    linked_chart: bool = False
+    """Linked from Sheets, including when only the Docs picture is available."""
+
     plot: Plot | None = None
     """The table this is a chart of, for the picture of a `Chart`,
     which is drawn from it rather than downloaded."""
