@@ -14,8 +14,8 @@
     [the image #raw("img-ae6ddd33") has no caption],
     [the image #raw("img-ae6ddd33") has no #raw("Credit:") line],
     [the image #raw("img-cf3f2056") has a #raw("Credit:") line under it that is not read as its credit, because #raw("Credit") is not underlined; underline it in the doc],
-    [the image #raw("img-6b5eb7d1") has no #raw("Credit:") line],
-    [3 images are unnamed, so each publishes under a hash; give each a #raw("Source:") line naming its file:#list([#raw("img-ae6ddd33")], [#raw("img-cf3f2056"): Image: Tapping onto the subway with OMNY], [#raw("img-6b5eb7d1"): A comparison of monthly fare pass ratios. Note: for cities with multip...], )],
+    [the image #raw("Worldwide_Monthly_Pass_Ratios") has no #raw("Credit:") line],
+    [2 images are unnamed, so each publishes under a hash; give each a #raw("Source:") line naming its file:#list([#raw("img-ae6ddd33")], [#raw("img-cf3f2056"): Image: Tapping onto the subway with OMNY], )],
     [1 suggestion still open on this tab; the build publishes the document without them, as it reads today],
     [26 comment threads still open on this tab],
     [2 URLs typed out but not linked; link each in the doc:#list([#link("https://doi.org/10.1061/(ASCE)0733-9488(2007)133:4(242)")[#raw("https://doi.org/10.1061/(ASCE)0733-9488(2007)133:4(242)")]], [#link("https://doi.org/10.3141/1735-13")[#raw("https://doi.org/10.3141/1735-13")]], )],
@@ -109,7 +109,7 @@ That means that a full-time worker commuting to and from their job every day wou
 Things are even worse under the current weekly fare capping scheme: at \$35 per week, the equivalent of an unlimited pass now breaks even at #strong[50 rides per month, the highest ratio in the world].
 
 #figure(
-  link("https://effective-transit-alliance.github.io/eta-publish/reports/monthly-passes/#/media/File:img-6b5eb7d1.svg")[#capped_image("print/img-6b5eb7d1.svg", alt: "Worldwide Monthly Pass Ratios: Column and line chart of Pass Ratio and Average for each City.")],
+  link("https://effective-transit-alliance.github.io/eta-publish/reports/monthly-passes/#/media/File:Worldwide_Monthly_Pass_Ratios.svg")[#capped_image("print/Worldwide_Monthly_Pass_Ratios.svg", alt: "Worldwide Monthly Pass Ratios: Column and line chart of Pass Ratio and Average for each City.")],
   caption: [#emph[A comparison of monthly fare pass ratios. Note: for cities with multiple zones, only an inner zone pass is used.]],
 )
 

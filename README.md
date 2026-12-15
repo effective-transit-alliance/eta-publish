@@ -669,6 +669,9 @@ so adding a field to a future publication is safe.
   is recorded as unread;
   where it fails in a way that may pass, a timeout, a dropped connection, a rate limit, or a server error,
   the last build's record of that chart is kept, with a note on the console.
+  A chart Sheets answers for is named for its title there, drawn or not,
+  so it needs no `Source:` line; one above it still names it instead.
+  One untitled in Sheets, or not read from it, is named for a hash as any picture with no `Source:` line is.
   CI reads the sheet as the service account,
   which sees only what is shared with it,
   so a spreadsheet a chart is linked from is shared with

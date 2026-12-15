@@ -411,7 +411,8 @@ def _underlined_label(line: list[Inline]) -> Mark | None:
 def _check_named(doc: Document) -> None:
     """Which pictures the document never said what they are.
 
-    A `Source:` line is what names an image, and the name is the published URL.
+    A `Source:` line is what names an image, and the name is the published URL;
+    a chart linked from Sheets is named by its title there too.
     Without one the URL is a hash of a Docs object id:
     it says nothing about the picture,
     and it moves if the image is ever replaced.

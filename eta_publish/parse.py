@@ -993,6 +993,8 @@ class Parser:
         self._heading_anchors: dict[str, str] = {}
         self._footnote_numbers: dict[str, int] = {}
         self._source_names: dict[str, str] = {}
+        self._chart_titles: dict[str, str] = {}
+        """The title Sheets gives each chart the document links from it, by its object id."""
         self._has_social_card = False
         """Whether a `Social Title Card:` field had its picture under it."""
 
@@ -1153,10 +1155,12 @@ class Parser:
         and its `Title:` line can come long after a reference to it.
         A section by the same name has been linked by now, and keeps the link.
         """
+        titles = self._image_titles()
         anchors: dict[str, str] = {}
-        for chart in self.doc.charts:
-            if chart.plot.title:
-                anchors.setdefault(_normalized(chart.plot.title), chart.figure.image.filename)
+        for figure in self.doc.figures:
+            title = titles.get(figure.image.object_id, "")
+            if title:
+                anchors.setdefault(_normalized(title), figure.image.filename)
         for content, _ in self.doc.text_runs():
             content[:] = cross_references(content, anchors)
 
@@ -1379,6 +1383,8 @@ class Parser:
                 )
             )
             return image
+        # Its name whether or not it can be drawn: a picture Docs has of it is still this chart.
+        self._chart_titles[image.object_id] = chart["title"]
         try:
             plot = linked_plot(chart)
         except Unplottable as e:
@@ -2512,6 +2518,15 @@ class Parser:
                 )
         return self.doc
 
+    def _image_titles(self) -> dict[str, str]:
+        """The title of each chart that has one a file could be named for, by its object id."""
+        titles = {chart.figure.image.object_id: chart.plot.title for chart in self.doc.charts}
+        return {
+            object_id: title
+            for object_id, title in (titles | self._chart_titles).items()
+            if not names_nothing(title)
+        }
+
     def _name_images(self) -> None:
         """Rename every figure the document named a source file for.
 
@@ -2523,22 +2538,20 @@ class Parser:
         and `Social Title Card:` names the card,
         so an image inside a paragraph keeps the name it was given.
 
-        A chart drawn from a table is named for its title,
-        so its figure's id is its title too.
-        An untitled one keeps the name its plot hashes to.
+        A chart is named for its title, so its figure's id is its title too:
+        one drawn from a table, or one linked from Sheets with no `Source:` line naming a file,
+        whether or not it can be drawn, since Sheets still says what it is called.
+        An untitled chart drawn from a table keeps the name its plot hashes to.
         """
-        titles = {
-            chart.figure.image.object_id: chart.plot.title
-            for chart in self.doc.charts
-            if not names_nothing(chart.plot.title)
-        }
+        titles = self._image_titles()
+
+        def name_of(object_id: str) -> str:
+            # A `Source:` line is the document naming the file, which wins over the title.
+            source = self._source_names.get(object_id, "")
+            return titles.get(object_id, "") if names_nothing(source) else source
+
         names = image_filenames(
-            (
-                image.object_id,
-                image.crop.key,
-                titles.get(image.object_id) or self._source_names.get(image.object_id, ""),
-            )
-            for image in self.doc.images
+            (image.object_id, image.crop.key, name_of(image.object_id)) for image in self.doc.images
         )
         drawn = [chart.figure for chart in self.doc.charts]
         for figure in self.doc.figures:
@@ -2546,11 +2559,11 @@ class Parser:
                 if figure.image.object_id in titles:
                     figure.image = replace(figure.image, filename=names[figure.image.object_id])
                 continue
-            claimed = self._source_names.get(figure.image.object_id, "")
+            name = name_of(figure.image.object_id)
             figure.image = replace(
                 figure.image,
                 filename=names[figure.image.object_id],
-                named=not names_nothing(claimed),
+                named=not names_nothing(name),
             )
         card = self.doc.card
         if card is not None and card.object_id in self._source_names:
