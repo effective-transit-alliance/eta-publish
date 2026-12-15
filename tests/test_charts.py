@@ -11,6 +11,7 @@ from xml.etree import ElementTree
 import pytest
 from docs_json import cites, drafted, field, footnote, para, rich
 from paths import HOST, HOSTS
+from playwright.sync_api import sync_playwright
 
 from eta_publish import branding
 from eta_publish.build import BuildOptions
@@ -365,6 +366,47 @@ def test_crowded_categories_are_all_kept_slanted_and_apart(
     xs = [float(text.get("x", "")) for text in labels]
     apart = (xs[-1] - xs[0]) / (len(xs) - 1) * sin(radians(45))
     assert apart >= size
+
+
+@pytest.mark.usefixtures("empty_build_cache")
+@pytest.mark.parametrize("kind", ["bar", "column", "line"])
+def test_nothing_in_a_chart_runs_past_its_edge(kind: str) -> None:
+    """However long its names are: Three Door Buses' boarding times chart had a legend of six
+    in one row, wider than the chart, which cut the names off and squeezed the plot to half."""
+    names = [
+        f"{fares}, with the bus and the streetcar each at {stops} as they are on Broadway today"
+        for fares in ("Off-board fares", "All-door boarding and on-board tap", "Front boarding")
+        for stops in ("separate stops", "the same stops")
+    ]
+    channel = "Door channels of the bus and the streetcar, counting each of the doors that is open"
+    times = table(
+        [channel, *names],
+        ["2", "2.36 s", "2.1 s", "2.81 s", "2.75 s", "4.06 s", "2.75 s"],
+        ["8", "0.65 s", "0.53 s", "0.85 s", "0.83 s", "3.08 s", "1.38 s"],
+    )
+    plot = only_chart(charted(times, field(f"Chart: {kind}"), field(f"Title: {channel}"))).plot
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        page = browser.new_page()
+        page.set_content(chart_svg(plot).decode())
+        page.evaluate("document.fonts.ready")
+        # The names of what is outside the chart, and how much of its width the plot's axis takes.
+        outside, across = page.evaluate(
+            """() => {
+                const svg = document.querySelector("svg");
+                const chart = svg.getBoundingClientRect();
+                const outside = [...svg.querySelectorAll("text")].filter((text) => {
+                    const box = text.getBoundingClientRect();
+                    return box.left < chart.left || box.right > chart.right
+                        || box.top < chart.top || box.bottom > chart.bottom;
+                });
+                const axis = svg.querySelector("#patch_2").getBoundingClientRect();
+                return [outside.map((text) => text.textContent), axis.width / chart.width];
+            }"""
+        )
+        browser.close()
+    assert outside == []
+    assert across > 0.6
 
 
 @pytest.mark.usefixtures("empty_build_cache")
