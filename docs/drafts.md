@@ -37,9 +37,10 @@ with `eta-publish publish <name>`, as `automated` unless `--as manual` says othe
 its entry moves from `drafts/publications.toml` to `publications.toml`,
 and what its last build saved, `drafts/site/unpublished/<path>/`, moves to `site/unpublished/<path>/`,
 so this repository's offline build has its `doc.json`.
-It only edits files: rebuild with `uv run eta-publish all`,
-then commit in `drafts/` first, and then here,
+Then it's rebuilt there from its document, and no other publication is.
+Commit in `drafts/` first, and then here,
 since `scripts/drafts-commit.sh head`, making the code commit's drafts commit, refuses a `drafts/` with changes not committed.
+`--commit` makes both commits, in that order, of only what it moved and rebuilt, and never pushes.
 
 The drafts already in this repository's history stay there:
 they've all been published since.

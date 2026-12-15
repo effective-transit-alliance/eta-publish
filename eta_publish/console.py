@@ -674,7 +674,7 @@ def promoted(
     saved: tuple[Path, Path] | None,
     console: Console,
 ) -> Group:
-    """What `eta-publish publish` moved, and the two commits it leaves to be made.
+    """What `eta-publish publish` moved.
 
     Every value back, as `added` gives them,
     and what was saved for it, moved or not there to move,
@@ -700,15 +700,7 @@ def promoted(
         )
     else:
         moved = note("moved {} to {}", Shown(str(saved[0])), Shown(str(saved[1])), console=console)
-    rebuild = note("rebuild with {}", Shown("uv run eta-publish all"), console=console)
-    # In that order because `scripts/drafts-commit.sh head`, making this repository's drafts commit,
-    # refuses a `drafts/` with changes not committed.
-    commit = note(
-        "then commit in both repositories: in {} first, then here",
-        Shown(f"{drafts.parent}/"),
-        console=console,
-    )
-    return Group(heading, moved, rebuild, commit)
+    return Group(heading, moved)
 
 
 def summary(built_count: int, failed_count: int, warning_count: int) -> Text:

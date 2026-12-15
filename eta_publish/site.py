@@ -21,7 +21,7 @@ import json
 import re
 import shutil
 import tomllib
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime
@@ -499,6 +499,7 @@ def publish_draft(
     published: Published,
     drafts: Path = DRAFTS / PUBLICATIONS,
     public: Path = PUBLICATIONS,
+    check: Callable[[Promoted], None] | None = None,
 ) -> Promoted:
     """Move the draft `ref` names from `drafts` into `public`, as `published` says it is out.
 
@@ -517,6 +518,7 @@ def publish_draft(
 
     Both lists are read and checked before either is written,
     so a refusal leaves everything as it was.
+    `check` is given what will move before anything does, and refuses it by raising `ValueError`.
     """
     if published is Published.DRAFT:
         raise ValueError(f"{ref}: a draft moved into `{public}` is published, so not `draft`")
@@ -559,12 +561,16 @@ def publish_draft(
             raise ValueError(f"`{destination}` is there already, so `{saved}` cannot move to it")
         moved = (saved, destination)
 
+    result = Promoted(promoted, moved)
+    if check is not None:
+        check(result)
+
     public.write_text(public_text)
     drafts.write_text(rest)
     if moved is not None:
         moved[1].parent.mkdir(parents=True, exist_ok=True)
         shutil.move(moved[0], moved[1])
-    return Promoted(promoted, moved)
+    return result
 
 
 def saved_responses(outdir: Path) -> dict[tuple[str, str], Path]:
@@ -902,6 +908,7 @@ def build_site(
     outdir: Path,
     options: BuildOptions,
     read_from: Path | None = None,
+    beside: Sequence[Publication] = (),
 ) -> Site:
     """Build every publication, keeping going when one of them cannot be built.
 
@@ -920,6 +927,9 @@ def build_site(
 
     What the last build left is read from `read_from`, `outdir` by default,
     and a publication built from another directory carries over what it reads.
+
+    `beside` is the publications not built that keep the paths the last build wrote them at,
+    which none built here may take.
     """
     # Always, not only offline: a fetch reuses one too, when Drive says
     # the document behind it has not been edited since it was written.
@@ -927,6 +937,11 @@ def build_site(
     site = Site()
     log = console.for_stream()
     placing = Placing()
+    for index, other in enumerate(beside, start=len(publications)):
+        directory = saved_for(other, saved)
+        if directory is not None:
+            path = directory.relative_to(read_from or outdir).as_posix()
+            placing.claim(index, other, path)
 
     def build(index: int, publication: Publication) -> tuple[Document, str]:
         previous = saved_for(publication, saved)

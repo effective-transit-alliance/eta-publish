@@ -8,6 +8,7 @@ import glob
 import os
 import shutil
 import tempfile
+from collections.abc import Sequence
 from dataclasses import replace
 from enum import StrEnum
 from pathlib import Path
@@ -38,6 +39,8 @@ from .site import (
     index_page,
     label,
     publication_kind,
+    response_key,
+    saved_directories,
     saved_for,
     saved_responses,
 )
@@ -123,6 +126,7 @@ def publish(
     *,
     hosts: Hosts,
     built: Piece | None = None,
+    beside: Sequence[Publication] = (),
 ) -> Site:
     """Build these publications and write the index over them.
 
@@ -136,6 +140,9 @@ def publish(
     like an image taken out of a document, outlives it. `whole` is a build of
     the entire list, which replaces the entire site; otherwise only the publications
     built are replaced. `into` builds there and leaves `outdir` as it is.
+
+    `beside` is the publications not built that keep their places in `outdir`:
+    the build is refused, as for two it builds, if one it builds is at the path of one of those.
 
     Every preview page says which kind of publication it is,
     and, given `built`, what it was built from, as only the drafts site says.
@@ -166,7 +173,7 @@ def publish(
         published_url=hosts.published,
     )
     if into is not None:
-        site = write_site(publications, into, options, read_from=outdir)
+        site = write_site(publications, into, options, read_from=outdir, beside=beside)
         host(site, into, listed or [], images, options.published_url)
     else:
         outdir.mkdir(parents=True, exist_ok=True)
@@ -175,7 +182,7 @@ def publish(
             tempfile.mkdtemp(dir=outdir.parent, prefix=f".{outdir.name}-building-{os.getpid()}-")
         )
         with console.cleaned_up(lambda: shutil.rmtree(staging, ignore_errors=True)):
-            site = write_site(publications, staging, options, read_from=outdir)
+            site = write_site(publications, staging, options, read_from=outdir, beside=beside)
             install(site, staging, outdir, whole)
         host(site, outdir, listed or [], images, options.published_url)
     # Once this build has said what it used, by using it, so all it removes is what nothing did.
@@ -225,7 +232,11 @@ def _running(pid: int) -> bool:
 
 
 def write_site(
-    publications: list[Publication], root: Path, options: BuildOptions, read_from: Path
+    publications: list[Publication],
+    root: Path,
+    options: BuildOptions,
+    read_from: Path,
+    beside: Sequence[Publication] = (),
 ) -> Site:
     """Build the publications under `root`, reading what the last build left under `read_from`.
 
@@ -242,7 +253,9 @@ def write_site(
         staff = look_up(staff)
         check_copy()
     options = replace(options, staff=staff)
-    site = build_site(publications, outdir, options, read_from=read_from / UNPUBLISHED_DIR)
+    site = build_site(
+        publications, outdir, options, read_from=read_from / UNPUBLISHED_DIR, beside=beside
+    )
 
     # Before anything is laid out or put in place: of two publications at one path,
     # whichever claimed the path second was refused before it wrote anything, and has said so,
@@ -335,7 +348,10 @@ def install(site: Site, built: Path, outdir: Path, whole: bool) -> None:
     wrote for a publication that failed this time: a site missing a publication beats no
     site at all, and an older copy of it beats a missing one.
     Otherwise each publication built replaces its own directory and nothing else,
+    with any other its document was at before its `URL:` line moved it,
     along with the index, the shared assets every page links, and `STAFF_JSON`.
+    The assets it did not write stay: a warning's poster is written only by a publication
+    with a video warned of that way, and one not built here may still link it.
 
     Both are output directories, holding `UNPUBLISHED_DIR`.
     """
@@ -356,17 +372,20 @@ def install(site: Site, built: Path, outdir: Path, whole: bool) -> None:
     built = built / UNPUBLISHED_DIR
     outdir = outdir / UNPUBLISHED_DIR
     outdir.mkdir(exist_ok=True)
+    saved = saved_directories(outdir)
     for entry in site.built:
+        for directory, key in saved.items():
+            if key == response_key(entry.publication):
+                shutil.rmtree(directory, ignore_errors=True)
         shutil.rmtree(outdir / entry.path, ignore_errors=True)
         (outdir / entry.path).parent.mkdir(parents=True, exist_ok=True)
         (built / entry.path).rename(outdir / entry.path)
-    for shared in (ASSET_DIR,):
-        if not (built / shared).exists():
-            # Each publication writes these as it builds,
-            # so with none built there is nothing to replace the last build's with.
-            continue
-        shutil.rmtree(outdir / shared, ignore_errors=True)
-        (built / shared).rename(outdir / shared)
+    # Each publication writes these as it builds, so with none built there are none.
+    # Moved into place rather than written over, since `published/` holds links to the last build's.
+    for asset in [path for path in (built / ASSET_DIR).rglob("*") if path.is_file()]:
+        installed = outdir / asset.relative_to(built)
+        installed.parent.mkdir(parents=True, exist_ok=True)
+        asset.replace(installed)
     for name in ("index.html", minify.min_name("index.html"), "robots.txt", STAFF_JSON):
         (built / name).replace(outdir / name)
 
