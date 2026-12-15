@@ -390,6 +390,52 @@ def test_two_lines_that_are_one_are_both_seen() -> None:
 
 
 @pytest.mark.usefixtures("empty_build_cache")
+def test_series_that_are_a_grid_have_a_legend_that_is_one() -> None:
+    """A row for each group, in its color, and a column for each name, centered over its lines,
+    rather than each of the pairs listed as if it had nothing to do with the rest."""
+    plot = only_chart(charted(BY_STOP, field("Chart: line"))).plot
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        page = browser.new_page()
+        page.set_content(chart_svg(plot).decode())
+        page.evaluate("document.fonts.ready")
+        # Where the middle of each text and each series' line is, by what it says or its color.
+        middles = """(elements) => elements.map((element) => {
+            const box = element.getBoundingClientRect();
+            const said = element.style.stroke || element.textContent;
+            return [said, box.x + box.width / 2, box.y + box.height / 2];
+        })"""
+        texts = {said: (x, y) for said, x, y in page.eval_on_selector_all("svg text", middles)}
+        lines = page.eval_on_selector_all("svg path[style*='stroke-width: 2']", middles)
+        browser.close()
+    fares = ["Off-board fares", "Front boarding"]
+    stops = ["Separate stops", "Same stops"]
+    under = max(texts[fare][1] for fare in fares) + 10
+    samples = sorted((y, x, color) for color, x, y in lines if y < under)
+    cells = [(fare, stop) for fare in fares for stop in stops]
+    for (y, x, _), (fare, stop) in zip(samples, cells, strict=True):
+        assert y == pytest.approx(texts[fare][1], abs=3)
+        assert x == pytest.approx(texts[stop][0], abs=1)
+    colors = [color for _, _, color in samples]
+    assert colors[0] == colors[1] != colors[2] == colors[3]
+
+
+@pytest.mark.usefixtures("empty_build_cache")
+def test_a_grid_too_wide_for_the_chart_is_listed() -> None:
+    long = "Off-board fares, paid at a machine on the sidewalk before the bus comes"
+    wide = combined(
+        table(
+            ["Door channels", long, "", "Front boarding", ""],
+            ["", "Separate stops", "Same stops", "Separate stops", "Same stops"],
+            ["2", "2.36 s", "2.1 s", "4.06 s", "2.75 s"],
+        ),
+        {"Door channels": (1, 2), long: (2, 1), "Front boarding": (2, 1)},
+    )
+    svg = chart_svg(only_chart(charted(wide, field("Chart: line"))).plot).decode()
+    assert "Front boarding: Same stops" in svg
+
+
+@pytest.mark.usefixtures("empty_build_cache")
 def test_a_column_chart_stands_its_categories_along_the_bottom() -> None:
     """Upright, unlike a bar chart: its categories in one row, left to right."""
     costs = table(

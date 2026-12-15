@@ -23,12 +23,12 @@ and the ids `matplotlib` makes up are salted with a constant.
 
 from base64 import b64encode
 from collections.abc import Sequence
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from hashlib import sha256
 from html import escape
 from importlib.metadata import version as distribution_version
 from io import BytesIO
-from itertools import groupby, pairwise, takewhile
+from itertools import groupby, pairwise, product, takewhile
 from json import dumps
 from math import cos, isfinite, nan, radians, sin
 from pathlib import Path
@@ -43,15 +43,18 @@ lazy from fontTools.subset import Subsetter
 lazy from fontTools.ttLib import TTFont
 lazy from fontTools.varLib.instancer import instantiateVariableFont
 lazy from matplotlib import font_manager, rc_context
+lazy from matplotlib.artist import Artist
 lazy from matplotlib.axes import Axes
 lazy from matplotlib.container import BarContainer
 lazy from matplotlib.figure import Figure as Drawing
+lazy from matplotlib.lines import Line2D
+lazy from matplotlib.offsetbox import AnchoredOffsetbox, DrawingArea, HPacker, TextArea, VPacker
 lazy from matplotlib.path import Path as Outline
 lazy from matplotlib.text import Annotation, Text
 lazy from matplotlib.textpath import TextPath
 lazy from matplotlib.ticker import FuncFormatter, MaxNLocator
 lazy from matplotlib.transforms import ScaledTranslation, Transform
-lazy from matplotlib.typing import RcKeyType
+lazy from matplotlib.typing import LineStyleType, RcKeyType
 
 from .build_cache import CacheKind, cache_bytes, cached_path, code_hash, read_cached
 from .nodes import (
@@ -90,6 +93,10 @@ and apart from one another with any of the common kinds of color blindness."""
 
 MARKERS = ("o", "s", "^", "D", "v", "P")
 """A line's marker for each series, so a series is told apart by more than its color."""
+
+DASHES: tuple[LineStyleType, ...] = ("solid", (3, (3, 1.5)), (0, (1, 1)))
+"""How the lines of each series of a group are dashed, where a chart's series are a grid:
+as many as `SERIES_COLORS` leaves for two groups or more."""
 
 SHARED_DASH = 4.0
 """How long each series' dashes are where its line and another's are one, in line widths."""
@@ -304,10 +311,12 @@ def plotted(table: Table, kind: ChartKind) -> Plot:
         # `Separate stops` is under each of three ways to pay, so it is told apart by which.
         groups = _groups(table, rows, headers, column)
         names.update(groups, [name])
+        group = ""
         if name and name not in groups:
+            group = groups[0] if len(groups) == 1 else ""
             groups.append(name)
         if groups or any(value is not None for value in values):
-            series.append(Series(name=": ".join(groups), values=tuple(values)))
+            series.append(Series(name=": ".join(groups), values=tuple(values), group=group))
     if len(units) > 1:
         raise Unplottable(
             "the table's numbers are written with different units, {}, "
@@ -381,7 +390,11 @@ def _chart_code() -> str:
         _columns,
         _lines,
         _line,
+        _plot,
         _shared,
+        _grid,
+        _look,
+        _grid_legend,
         _set_apart,
         _fit_categories,
         _below,
@@ -393,6 +406,7 @@ def _chart_code() -> str:
         _crowded,
         _ticks,
         _legend,
+        _label_points,
         _titled,
         _font_face,
         _wrapped,
@@ -612,7 +626,7 @@ def _columns(drawing: Drawing, plot: Plot) -> None:
         if series.mark is ChartKind.LINE:
             # Without markers: the columns mark each category already,
             # and a marker on each of many reads as a dashed line rather than a line.
-            _line(axes, columns, series, index, plot.unit, markers=False)
+            _line(axes, columns, series, _look(plot, index), plot.unit, markers=False)
             continue
         offset = (group - (count - 1) / 2) * thickness
         group += 1
@@ -651,7 +665,7 @@ def _lines(drawing: Drawing, plot: Plot) -> None:
     axes = drawing.add_subplot()
     xs = plot.xs if plot.xs is not None else tuple(range(len(plot.categories)))
     for index, series in enumerate(plot.series):
-        _line(axes, xs, series, index, plot.unit, shared=_shared(plot, index))
+        _line(axes, xs, series, _look(plot, index), plot.unit, shared=_shared(plot, index))
     if plot.xs is None:
         axes.set_xticks(xs, list(plot.categories))
     else:
@@ -680,6 +694,39 @@ def _lines(drawing: Drawing, plot: Plot) -> None:
         _fit_categories(drawing, axes)
 
 
+@dataclass(frozen=True)
+class Look:
+    """What tells a series' line from the others'."""
+
+    color: str
+    marker: str
+    dashes: LineStyleType = "solid"
+
+
+def _grid(plot: Plot) -> tuple[list[str], list[str]] | None:
+    """The groups of the series of a line chart and the names in each, where they are a grid:
+    each of the same names in each group, as `Separate stops` and `Same stops` are
+    under each of three ways to pay."""
+    groups = list(dict.fromkeys(series.group for series in plot.series))
+    names = list(dict.fromkeys(series.own_name for series in plot.series))
+    each = [(series.group, series.own_name) for series in plot.series]
+    if plot.kind is not ChartKind.LINE or "" in groups or len(groups) < 2 or len(names) < 2:
+        return None
+    return (groups, names) if sorted(each) == sorted(product(groups, names)) else None
+
+
+def _look(plot: Plot, index: int) -> Look:
+    """How the line of series `index` looks: with a color and a marker of its own,
+    or in a grid, with its group's color, and the marker and the dashes of its name in each."""
+    grid = _grid(plot)
+    if grid is None:
+        return Look(SERIES_COLORS[index], MARKERS[index])
+    groups, names = grid
+    series = plot.series[index]
+    name = names.index(series.own_name)
+    return Look(SERIES_COLORS[groups.index(series.group)], MARKERS[name], DASHES[name])
+
+
 def _shared(plot: Plot, index: int) -> list[tuple[int, int]]:
     """For each step of series `index` from one value to the next,
     how many series' lines are the same there, and how many of those are drawn before it."""
@@ -695,7 +742,7 @@ def _line(
     axes: Axes,
     xs: Sequence[float],
     series: Series,
-    index: int,
+    look: Look,
     unit: Unit,
     *,
     markers: bool = True,
@@ -705,61 +752,57 @@ def _line(
     and on a value the chart sets apart, in its color, where it sets one apart,
     and each value written beside its point where the series' `labels` say.
 
-    Where `_shared` says its line runs over others, it is dashed, to let them through."""
+    Where `_shared` says its line is others' too, they alternate in dashes:
+    the first drawn is solid, and each over it dashed, to let the rest through."""
     values = [nan if value is None else value for value in series.values]
-    color = SERIES_COLORS[index]
-    over = any(before for _, before in shared)
-    if over:
+    dashes: list[LineStyleType] = [
+        (before * SHARED_DASH, (SHARED_DASH, (lines - 1) * SHARED_DASH))
+        if before
+        else "solid"
+        if lines > 1
+        else look.dashes
+        for lines, before in shared
+    ]
+    if all(dash == look.dashes for dash in dashes):
+        _plot(axes, xs, values, look, markers=markers, label=series.name)
+    else:
         at = 0
-        for (lines, before), steps in groupby(shared):
+        for dash, steps in groupby(dashes):
             end = at + len(list(steps))
-            dashes = (before * SHARED_DASH, (SHARED_DASH, (lines - 1) * SHARED_DASH))
-            axes.plot(
-                xs[at : end + 1],
-                values[at : end + 1],
-                color=color,
-                linewidth=2,
-                linestyle=dashes if before else "solid",
-            )
+            stretch = slice(at, end + 1)
+            _plot(axes, xs[stretch], values[stretch], replace(look, dashes=dash), markers=False)
             at = end
-        # The whole line, for the legend, which says what it looks like where it is alone.
-        axes.plot(
-            [],
-            [],
-            color=color,
-            linewidth=2,
-            marker=MARKERS[index],
-            markersize=7,
-            markeredgecolor=SURFACE,
-            markeredgewidth=1.5,
-            label=series.name,
-        )
+        _plot(axes, xs, values, replace(look, dashes="none"))
+        # Nothing drawn, but what the legend shows: the line as it is where it is alone.
+        _plot(axes, [], [], look, label=series.name)
+    for at, color in series.colors:
+        if at < len(values) and series.values[at] is not None:
+            _plot(axes, [xs[at]], [values[at]], replace(look, color=color, dashes="none"))
+    if series.labels is not None:
+        _label_points(axes, xs, series, look.color, series.labels, unit)
+
+
+def _plot(
+    axes: Axes,
+    xs: Sequence[float],
+    values: Sequence[float],
+    look: Look,
+    *,
+    markers: bool = True,
+    label: str | None = None,
+) -> None:
     axes.plot(
         xs,
         values,
-        color=color,
+        color=look.color,
         linewidth=2,
-        linestyle="none" if over else "solid",
-        marker=MARKERS[index] if markers else "",
+        linestyle=look.dashes,
+        marker=look.marker if markers else "",
         markersize=7,
         markeredgecolor=SURFACE,
         markeredgewidth=1.5,
-        label=None if over else series.name,
+        label=label,
     )
-    for at, color in series.colors:
-        if at < len(values) and series.values[at] is not None:
-            axes.plot(
-                [xs[at]],
-                [values[at]],
-                linestyle="none",
-                color=color,
-                marker=MARKERS[index],
-                markersize=7,
-                markeredgecolor=SURFACE,
-                markeredgewidth=1.5,
-            )
-    if series.labels is not None:
-        _label_points(axes, xs, series, index, series.labels, unit)
 
 
 def _set_apart(bars: BarContainer, series: Series) -> None:
@@ -845,7 +888,7 @@ def _label_columns(axes: Axes, bars: BarContainer, plot: Plot, series: Series, i
 
 
 def _label_points(
-    axes: Axes, xs: Sequence[float], series: Series, index: int, labels: Labels, unit: Unit
+    axes: Axes, xs: Sequence[float], series: Series, color: str, labels: Labels, unit: Unit
 ) -> None:
     """Each value of `series` written beside its point on the line, as `labels` place it,
     in the color of the point."""
@@ -861,7 +904,7 @@ def _label_points(
             textcoords="offset points",
             ha=horizontal,
             va=vertical,
-            color=colors.get(at, SERIES_COLORS[index]),
+            color=colors.get(at, color),
             fontweight="bold" if labels.bold else "normal",
         )
 
@@ -1027,6 +1070,73 @@ def _ticks(unit: Unit) -> FuncFormatter:
     return FuncFormatter(written)
 
 
+LEGEND_LINE = 48.0
+"""How long a line is in a legend that is a grid, in points:
+enough for dashes on both sides of its marker, centered on it."""
+
+
+def _grid_legend(
+    drawing: Drawing, axes: Axes, plot: Plot, groups: list[str], names: list[str]
+) -> bool:
+    """A legend above the chart with a row for each group and a column for each name in them,
+    each name centered over its lines, or nothing if it is wider than the chart.
+
+    With the chart that much taller, as `_legend` makes it."""
+    # As tall as a line of text with a letter as tall as any and one as deep.
+    measured = drawing.text(0, 0, "lp")
+    row = measured.get_window_extent().height * 72 / drawing.dpi
+    measured.remove()
+    columns: list[Artist] = [
+        VPacker(children=[TextArea(text) for text in ("", *groups)], align="left", sep=4)
+    ]
+    for name in names:
+        cells: list[Artist] = [TextArea(name)]
+        for group in groups:
+            (index,) = [
+                at
+                for at, series in enumerate(plot.series)
+                if (series.group, series.own_name) == (group, name)
+            ]
+            look = _look(plot, index)
+            cell = DrawingArea(LEGEND_LINE, row)
+            cell.add_artist(
+                Line2D(
+                    [0, LEGEND_LINE / 2, LEGEND_LINE],
+                    [row / 2] * 3,
+                    color=look.color,
+                    linewidth=2,
+                    linestyle=look.dashes,
+                    marker=look.marker,
+                    markevery=[1],
+                    markersize=7,
+                    markeredgecolor=SURFACE,
+                    markeredgewidth=1.5,
+                )
+            )
+            cells.append(cell)
+        columns.append(VPacker(children=cells, align="center", sep=4))
+    legend = AnchoredOffsetbox(
+        "lower left",
+        child=HPacker(children=columns, align="top", sep=16),
+        bbox_to_anchor=(0, 1.02),
+        bbox_transform=axes.transAxes,
+        frameon=False,
+    )
+    axes.add_artist(legend)
+    # Over the plot, which would otherwise cut it off, and leave no room for it.
+    legend.set_clip_on(False)
+    # Measured outside the layout, which would squeeze the plot to fit one too wide.
+    legend.set_in_layout(False)
+    drawing.draw_without_rendering()
+    box = legend.get_window_extent()
+    if box.x1 > drawing.bbox.width:
+        legend.remove()
+        return False
+    legend.set_in_layout(True)
+    drawing.set_figheight(drawing.get_figheight() + box.height / drawing.dpi - row / 72)
+    return True
+
+
 def _legend(drawing: Drawing, axes: Axes, plot: Plot) -> None:
     """A legend above the chart, wherever there is more than one series to tell apart,
     in the order of the series, which `matplotlib` would not keep for lines among columns.
@@ -1035,6 +1145,9 @@ def _legend(drawing: Drawing, axes: Axes, plot: Plot) -> None:
     with the chart that much taller, so the plot is not squeezed, from its side or from above.
     """
     if len(plot.series) < 2:
+        return
+    grid = _grid(plot)
+    if grid is not None and _grid_legend(drawing, axes, plot, *grid):
         return
     names = [series.name for series in plot.series]
     handles, labels = axes.get_legend_handles_labels()

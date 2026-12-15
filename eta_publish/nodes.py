@@ -354,14 +354,25 @@ class Series:
     """How it writes its values beside its marks, where it does: a linked Sheets chart's own
     setting. `None` writes none, as a table's chart does for a column or a line."""
 
+    group: str = ""
+    """What the one header cell combined over it and the series beside it says,
+    which `name` starts with: `Off-board fares` of `Off-board fares: Same stops`."""
+
+    @property
+    def own_name(self) -> str:
+        """What tells it from the others of its group: `Same stops` of the same."""
+        return self.name.removeprefix(f"{self.group}: ")
+
     @override
     def __repr__(self) -> str:
-        """As a dataclass writes it, but for `labels`, left out where `None`,
+        """As a dataclass writes it, but for `labels` and `group`, left out where there is none,
         so a chart that has none is named and cached as it was before they were drawn."""
         fields = f"name={self.name!r}, values={self.values!r}, mark={self.mark!r}, "
         fields += f"colors={self.colors!r}"
         if self.labels is not None:
             fields += f", labels={self.labels!r}"
+        if self.group:
+            fields += f", group={self.group!r}"
         return f"Series({fields})"
 
 
