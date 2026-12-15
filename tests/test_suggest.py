@@ -15,6 +15,13 @@ from fake_docs import TAB, FakeDocs
 from googleapiclient.errors import HttpError
 from httplib2 import Response
 from rich.console import Console
+from test_linked_charts import (
+    formatted_values,
+    hidden_dimensions,
+    linked_document,
+    spreadsheet_charts,
+    spreadsheet_export,
+)
 from typer.testing import CliRunner
 
 from eta_publish import __main__ as cli
@@ -933,3 +940,49 @@ def test_the_build_s_own_checks_give_the_marks(tmp_path: Path) -> None:
     assert all(
         isinstance(mark.location, Location) for notice in doc.warnings for mark in notice.marks
     )
+
+
+class LinkedChartsDocs(FakeDocs):
+    """A document that links charts from Sheets, read as the build reads it."""
+
+    def __init__(self, document: JsonObject) -> None:
+        super().__init__("")
+        self.document: JsonObject = {
+            "documentId": "doc",
+            "tabs": [{"tabProperties": {"tabId": TAB, "title": "Tab"}, "documentTab": document}],
+        }
+
+    @override
+    def get(self, doc_id: str, inline: bool) -> JsonObject:
+        return self.document
+
+
+@pytest.mark.usefixtures("empty_build_cache")
+def test_charts_linked_from_sheets_are_read_and_not_warned_unsaved(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The build reads each linked chart from Sheets, so `suggest` must too.
+
+    Else every one of them was warned of as unsaved,
+    whatever the last build had drawn of it.
+    """
+    docs = LinkedChartsDocs(linked_document())
+    docs.viewer_only = True
+
+    def downloaded(doc: Document) -> None:
+        return None
+
+    monkeypatch.setattr("eta_publish.suggest.check_pictures", downloaded)
+    monkeypatch.setattr("eta_publish.fetch.spreadsheet_charts", spreadsheet_charts)
+    monkeypatch.setattr("eta_publish.fetch.formatted_values", formatted_values)
+    monkeypatch.setattr("eta_publish.fetch.hidden_dimensions", hidden_dimensions)
+    monkeypatch.setattr("eta_publish.fetch.spreadsheet_export", spreadsheet_export)
+
+    outcome = suggest(docs, Publication(url=URL), None, apply=False)
+
+    assert not outcome.error, outcome.error
+    checks = {notice.check for notice in outcome.warnings}
+    assert Check.LINKED_CHART_UNSAVED not in checks
+    # Read, and so spoken of for what Sheets says: this one's spreadsheet has no such chart.
+    said = [str(notice) for notice in outcome.warnings]
+    assert any("the chart `gone` could not be read from Sheets" in text for text in said)

@@ -42,7 +42,7 @@ lazy from googleapiclient.errors import HttpError
 
 from . import console
 from .archive import check_pending, read_archive_index
-from .build import read_image_index
+from .build import DOC_JSON, read_image_index
 from .checks import check, check_charts, check_described, check_pages
 from .docs_json import JsonObject
 from .embeds import check_embeds, read_embed_index
@@ -50,7 +50,9 @@ from .fetch import (
     SERVICE_ACCOUNT,
     WRITE_SCOPES,
     iter_tabs,
+    linked_charts,
     parse_ref,
+    saved_charts,
     select_tab,
     service_account_credentials,
     tab_id,
@@ -69,6 +71,7 @@ from .inline import (
     suggested_changes,
     wanted_change,
 )
+from .linked_charts import LINKED_CHARTS
 from .nodes import (
     KEY_LABEL,
     Document,
@@ -1068,6 +1071,19 @@ class Outcome:
     """The tab as the build read it, for quoting what a step is on."""
 
 
+def read_linked_charts(document: JsonObject, records: Path | None) -> None:
+    """Put into `document` what Sheets says of the charts it links, as the build's fetch does.
+
+    Without it every linked chart is warned of as unsaved, since the parser reads them
+    from the response and the document as Docs answers has none.
+    The records the last build saved in `records` stand for a chart Sheets could not answer for.
+    """
+    saved = records / DOC_JSON if records is not None else None
+    charts = linked_charts(document, saved_charts(saved) if saved is not None else {})
+    if charts:
+        document[LINKED_CHARTS] = charts
+
+
 def suggest(
     api: Api,
     publication: Publication,
@@ -1095,6 +1111,7 @@ def suggest(
             preview = inline = api.get(doc_id, inline=False)
             outcome.notes.append(UNREAD)
         document = select_tab(preview, wanted)
+        read_linked_charts(document, records)
         doc, said = (warnings or warnings_of)(document, records)
         outcome.notes += said
         wrong = mismatch(publication, doc)
