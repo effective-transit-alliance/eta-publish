@@ -660,7 +660,10 @@ class Table:
     spans: dict[tuple[int, int], CellSpan] = field(default_factory=dict)
     """How far each combined cell reaches, by its row and column; the rest take one of each."""
 
-    header: bool = False
+    header_rows: int = 0
+    """How many rows at the top are its header, where that is known:
+    a chart's table, which is read to draw it."""
+
     title: list[Inline] = field(default_factory=list)
     """What the `Title:` line under it says after the label, published as its caption,
     or empty where there is no such line."""

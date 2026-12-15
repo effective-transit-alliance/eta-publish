@@ -21,7 +21,7 @@ from datetime import UTC, date, datetime
 from urllib.parse import parse_qs, quote, unquote, urlsplit
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from .charts import CHART_LABEL, Unplottable, chart_id, chart_kind, plotted
+from .charts import CHART_LABEL, Unplottable, chart_id, chart_kind, header_rows, plotted
 from .check_names import Check
 from .docs_json import JsonObject
 from .json_values import json_number, json_str
@@ -2004,6 +2004,7 @@ class Parser:
         """
         name = chart_id(plot)
         image = Image(object_id=name, filename=name, alt=plot.description, plot=plot)
+        table.header_rows = header_rows(table)
         return Chart(figure=Figure(image=image), table=table)
 
     def table(self, table: JsonObject, where: Location | None = None) -> Table:

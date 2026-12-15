@@ -1467,8 +1467,8 @@ class HtmlEmitter(Emitter):
         return markup(tag.div(class_="table-scroll", id=anchor)[self.mark(anchor, "table"), table])
 
     def rows(self, node: Table) -> list[Tag]:
-        """A table's rows, with each combined cell as one."""
-        return [
+        """A table's rows, its header's apart from the rest where it is known to have one."""
+        rows = [
             tag.tr[
                 [
                     tag.td(
@@ -1480,6 +1480,9 @@ class HtmlEmitter(Emitter):
             ]
             for row in node.laid_out()
         ]
+        if not node.header_rows:
+            return rows
+        return [tag.thead[rows[: node.header_rows]], tag.tbody[rows[node.header_rows :]]]
 
     @override
     def chart(self, node: Chart) -> str:

@@ -467,6 +467,51 @@ def test_nothing_in_a_chart_runs_past_its_edge(kind: str) -> None:
     assert across > 0.6
 
 
+def test_a_charts_table_is_as_wide_as_its_values() -> None:
+    """A header wraps to its column, one or several, rather than widening it:
+    each column is its values' width, or its header's longest word if that is wider."""
+    long = "Proportion of passengers through the busiest of the door channels"
+    shares = table(["Doors", long, ""], ["", "Boarding", "Off"], ["2", "60%", "1,234,567,890%"])
+    combined(shares, {"Doors": (1, 2), long: (2, 1)})
+    doc = charted(shares, field("Chart: line"))
+    doc.image_files[only_chart(doc).figure.image.object_id] = "chart.svg"
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        page = browser.new_page(viewport={"width": 1000, "height": 800})
+        page.set_content(HtmlEmitter(site_url=HOST).emit(doc))
+        # How much wider each column is than what is in it, and whether anything overflows its cell.
+        spare, overflows = page.evaluate(
+            """() => {
+                document.querySelector(".chart-data").open = true;
+                const [top, names, values] = document.querySelector(".chart-data table").rows;
+                const padding = (cell) => {
+                    const style = getComputedStyle(cell);
+                    return parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+                };
+                const text = (cell) => {
+                    const copy = document.createElement("span");
+                    copy.textContent = cell.textContent;
+                    cell.querySelector("p").append(copy);
+                    const { width } = copy.getBoundingClientRect();
+                    copy.remove();
+                    return width;
+                };
+                const [boarding, off] = names.cells;
+                const [, , longest] = values.cells;
+                return [
+                    [[boarding, text(boarding)], [off, text(longest)]].map(
+                        ([cell, needed]) => cell.offsetWidth - padding(cell) - needed,
+                    ),
+                    [...top.cells, ...names.cells].some((c) => c.scrollWidth > c.clientWidth),
+                ];
+            }"""
+        )
+        browser.close()
+    # The borders, and what rounding adds.
+    assert all(0 <= extra < 4 for extra in spare)
+    assert not overflows
+
+
 @pytest.mark.usefixtures("empty_build_cache")
 def test_a_chart_is_drawn_in_an_offline_build_that_skips_the_images(tmp_path: Path) -> None:
     """A chart is drawn from the document, so no download or image index is needed to name it."""
