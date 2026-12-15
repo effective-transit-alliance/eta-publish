@@ -213,11 +213,43 @@ def number(text: str) -> tuple[float, Unit] | None:
     return None if value is None else (value, replace(unit, grouped="," in body))
 
 
-def plotted(table: Table, kind: ChartKind) -> Plot:
-    """`table` read as a chart of `kind`, or `Unplottable` saying why it cannot be."""
+def _cells(table: Table) -> list[list[str]]:
+    """What each cell of `table` says, every row as long as the longest."""
     rows = [[_cell_text(cell) for cell in row] for row in table.rows]
     width = max((len(row) for row in rows), default=0)
-    rows = [row + [""] * (width - len(row)) for row in rows]
+    return [row + [""] * (width - len(row)) for row in rows]
+
+
+def header_rows(table: Table) -> int:
+    """How many rows at the top of `table` are its header, read as a chart's.
+
+    Under the first, a row with nothing in its first column is more of the header,
+    unless what it holds is values, which is a row someone forgot to label.
+    """
+
+    def numeric(row: list[str]) -> bool:
+        return all(not cell or number(cell) is not None for cell in row[1:])
+
+    rows = _cells(table)
+    headers = 1
+    while headers < len(rows) and not rows[headers][0] and not numeric(rows[headers]):
+        headers += 1
+    return headers
+
+
+def _groups(table: Table, rows: list[list[str]], headers: int, column: int) -> list[str]:
+    """What the combined header cells over `column` say, from the top,
+    but for one over every series, which says what the values are instead."""
+    covering = table.covering()
+    cells = dict.fromkeys(covering[r, column] for r in range(headers) if (r, column) in covering)
+    series = len(rows[0]) - 1
+    return [rows[r][c] for r, c in cells if 1 < table.spans[r, c].columns < series and rows[r][c]]
+
+
+def plotted(table: Table, kind: ChartKind) -> Plot:
+    """`table` read as a chart of `kind`, or `Unplottable` saying why it cannot be."""
+    rows = _cells(table)
+    width = len(rows[0]) if rows else 0
     if width < 2 or len(rows) < 2:
         raise Unplottable(
             "a chart is drawn from a header row over rows of values, "
@@ -226,14 +258,7 @@ def plotted(table: Table, kind: ChartKind) -> Plot:
             Shown(str(width)),
         )
 
-    def numeric(row: list[str]) -> bool:
-        return all(not cell or number(cell) is not None for cell in row[1:])
-
-    # Under the first, a row with nothing in its first column is more of the header,
-    # unless what it holds is values, which is a row someone forgot to label.
-    headers = 1
-    while headers < len(rows) and not rows[headers][0] and not numeric(rows[headers]):
-        headers += 1
+    headers = header_rows(table)
     header, body = rows[:headers], rows[headers:]
     if not body:
         raise Unplottable("the table has a header and no rows of values under it")
@@ -248,6 +273,8 @@ def plotted(table: Table, kind: ChartKind) -> Plot:
     units: set[Unit] = set()
     grouped = False
     series: list[Series] = []
+    # Each series' own name and its groups', which are not what the header says across them all.
+    names: set[str] = set()
     for column in range(1, width):
         values: list[float | None] = []
         for row in body:
@@ -270,8 +297,13 @@ def plotted(table: Table, kind: ChartKind) -> Plot:
             grouped = grouped or read[1].grouped
         # The name nearest the values: the second header row's, if it has one.
         name = next((row[column] for row in reversed(header) if row[column]), "")
-        if name or any(value is not None for value in values):
-            series.append(Series(name=name, values=tuple(values)))
+        # `Separate stops` is under each of three ways to pay, so it is told apart by which.
+        groups = _groups(table, rows, headers, column)
+        names.update(groups, [name])
+        if name and name not in groups:
+            groups.append(name)
+        if groups or any(value is not None for value in values):
+            series.append(Series(name=": ".join(groups), values=tuple(values)))
     if len(units) > 1:
         raise Unplottable(
             "the table's numbers are written with different units, {}, "
@@ -285,7 +317,6 @@ def plotted(table: Table, kind: ChartKind) -> Plot:
             Shown(str(len(SERIES_COLORS))),
         )
 
-    names = {s.name for s in series}
     # What the header says across the series, above their names: what they are.
     spanning = [cell for row in header[:-1] for cell in row[1:] if cell and cell not in names]
     value_title = " ".join(dict.fromkeys(spanning))

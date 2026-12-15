@@ -75,6 +75,29 @@ BUSIEST = table(
     ["6", "25%", "25%"],
 )
 
+
+def combined(table: JsonObject, reaches: dict[str, tuple[int, int]]) -> JsonObject:
+    """`table` with cells combined as Docs has them:
+    `reaches` says how many columns and rows each takes, by what it says."""
+    cells = [cell for row in table["table"]["tableRows"] for cell in row["tableCells"]]
+    for cell in cells:
+        text = cell["content"][0]["paragraph"]["elements"][0]["textRun"]["content"].strip()
+        columns, rows = reaches.get(text, (1, 1))
+        cell["tableCellStyle"] = {"columnSpan": columns, "rowSpan": rows}
+    return table
+
+
+BY_STOP = combined(
+    table(
+        ["Door channels", "Off-board fares", "", "Front boarding", ""],
+        ["", "Separate stops", "Same stops", "Separate stops", "Same stops"],
+        ["2", "2.36 s", "2.1 s", "4.06 s", "2.75 s"],
+        ["8", "0.65 s", "0.53 s", "3.08 s", "1.38 s"],
+    ),
+    {"Door channels": (1, 2), "Off-board fares": (2, 1), "Front boarding": (2, 1)},
+)
+"""Its header in two rows, with cells combined across and down, as Three Door Buses' tables are."""
+
 TIMES = table(
     ["Door channels", "Off-board fares", "All-door boarding, on-board tap", "Front boarding"],
     ["2", "2.36 s", "2.81 s", "4.06 s"],
@@ -203,6 +226,41 @@ def test_a_chart_line_is_not_published() -> None:
     [after] = doc.blocks[1:]
     assert isinstance(after, Paragraph)
     assert plain_text(after.content) == "After the table."
+
+
+def test_combined_cells_are_one_cell_where_the_format_has_them() -> None:
+    """Markdown has no such cell, so it keeps the empty ones that are covered."""
+    doc = charted(BY_STOP)
+    page = HtmlEmitter(inline_css=False, site_url=HOST).emit(doc)
+    heads = page[page.index("<table>") : page.index(">2.36 s<")]
+    assert heads.count("<td") == 9
+    assert heads.count('<td rowspan="2">') == 1
+    assert heads.count('<td colspan="2">') == 2
+    typst = TypstEmitter(site_url=HOST).emit(doc)
+    assert "  table.cell(rowspan: 2)[Door channels],\n  table.cell(colspan: 2)[Off-board" in typst
+    assert "[Front boarding],\n  [Separate stops],\n  [Same stops]," in typst
+    markdown = MarkdownEmitter().emit(doc)
+    assert "| Door channels | Off-board fares |  | Front boarding |  |" in markdown
+
+
+def test_a_header_cell_combined_over_some_of_the_series_is_part_of_their_names() -> None:
+    """As over every series it is what the values are, and titles their axis.
+    Named by the second row alone, the two pairs here would be one pair of names twice."""
+    plot = only_chart(charted(BY_STOP, field("Chart: line"))).plot
+    assert [series.name for series in plot.series] == [
+        "Off-board fares: Separate stops",
+        "Off-board fares: Same stops",
+        "Front boarding: Separate stops",
+        "Front boarding: Same stops",
+    ]
+    assert plot.value_title == ""
+    assert plot.category_title == "Door channels"
+    over_all = "Proportion of passengers"
+    shares = table(["Doors", over_all, ""], ["", "Boarding", "Alighting"], ["2", "60%", "75%"])
+    combined(shares, {"Doors": (1, 2), over_all: (2, 1)})
+    plot = only_chart(charted(shares, field("Chart: line"))).plot
+    assert [series.name for series in plot.series] == ["Boarding", "Alighting"]
+    assert plot.value_title == over_all
 
 
 def test_a_chart_kind_this_does_not_draw_is_warned_about_and_left_a_table() -> None:
@@ -407,6 +465,51 @@ def test_nothing_in_a_chart_runs_past_its_edge(kind: str) -> None:
         browser.close()
     assert outside == []
     assert across > 0.6
+
+
+def test_a_charts_table_is_as_wide_as_its_values() -> None:
+    """A header wraps to its column, one or several, rather than widening it:
+    each column is its values' width, or its header's longest word if that is wider."""
+    long = "Proportion of passengers through the busiest of the door channels"
+    shares = table(["Doors", long, ""], ["", "Boarding", "Off"], ["2", "60%", "1,234,567,890%"])
+    combined(shares, {"Doors": (1, 2), long: (2, 1)})
+    doc = charted(shares, field("Chart: line"))
+    doc.image_files[only_chart(doc).figure.image.object_id] = "chart.svg"
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        page = browser.new_page(viewport={"width": 1000, "height": 800})
+        page.set_content(HtmlEmitter(site_url=HOST).emit(doc))
+        # How much wider each column is than what is in it, and whether anything overflows its cell.
+        spare, overflows = page.evaluate(
+            """() => {
+                document.querySelector(".chart-data").open = true;
+                const [top, names, values] = document.querySelector(".chart-data table").rows;
+                const padding = (cell) => {
+                    const style = getComputedStyle(cell);
+                    return parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+                };
+                const text = (cell) => {
+                    const copy = document.createElement("span");
+                    copy.textContent = cell.textContent;
+                    cell.querySelector("p").append(copy);
+                    const { width } = copy.getBoundingClientRect();
+                    copy.remove();
+                    return width;
+                };
+                const [boarding, off] = names.cells;
+                const [, , longest] = values.cells;
+                return [
+                    [[boarding, text(boarding)], [off, text(longest)]].map(
+                        ([cell, needed]) => cell.offsetWidth - padding(cell) - needed,
+                    ),
+                    [...top.cells, ...names.cells].some((c) => c.scrollWidth > c.clientWidth),
+                ];
+            }"""
+        )
+        browser.close()
+    # The borders, and what rounding adds.
+    assert all(0 <= extra < 4 for extra in spare)
+    assert not overflows
 
 
 @pytest.mark.usefixtures("empty_build_cache")

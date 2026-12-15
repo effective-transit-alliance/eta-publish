@@ -21,7 +21,7 @@ from datetime import UTC, date, datetime
 from urllib.parse import parse_qs, quote, unquote, urlsplit
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from .charts import CHART_LABEL, Unplottable, chart_id, chart_kind, plotted
+from .charts import CHART_LABEL, Unplottable, chart_id, chart_kind, header_rows, plotted
 from .check_names import Check
 from .docs_json import JsonObject
 from .json_values import json_number, json_str
@@ -35,6 +35,7 @@ from .naming import (
 )
 from .nodes import (
     Block,
+    CellSpan,
     Chart,
     Crop,
     Cue,
@@ -2003,14 +2004,23 @@ class Parser:
         """
         name = chart_id(plot)
         image = Image(object_id=name, filename=name, alt=plot.description, plot=plot)
+        table.header_rows = header_rows(table)
         return Chart(figure=Figure(image=image), table=table)
 
     def table(self, table: JsonObject, where: Location | None = None) -> Table:
+        spans: dict[tuple[int, int], CellSpan] = {}
+        for r, row in enumerate(table.get("tableRows", [])):
+            for c, cell in enumerate(row.get("tableCells", [])):
+                style = cell.get("tableCellStyle", {})
+                span = CellSpan(columns=style.get("columnSpan", 1), rows=style.get("rowSpan", 1))
+                if span != CellSpan():
+                    spans[r, c] = span
         return Table(
             rows=[
                 [self.blocks(cell.get("content", [])) for cell in row.get("tableCells", [])]
                 for row in table.get("tableRows", [])
             ],
+            spans=spans,
             location=where,
         )
 

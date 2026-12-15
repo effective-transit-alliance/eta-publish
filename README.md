@@ -610,15 +610,20 @@ so adding a field to a future publication is safe.
   `chart-untitled` for a `Chart:` table with no `Title:` line under it,
   and `linked-chart-untitled` for a chart linked from Sheets whose title in Sheets is empty;
   a table drawn as no chart needs none.
+- **Combined cells in a table stay combined,** on the page and in the PDF.
+  Markdown has no such cell, so there the text is in the first of them and the rest are empty.
 - **A table can be drawn as a chart.**
   A `Chart: bar`, `Chart: column`, or `Chart: line` line directly under a table, its `Chart` underlined as every label is,
-  draws the table as a chart, with the table itself under it, closed under `Data Table` on the page.
+  draws the table as a chart, with the table itself under it, closed under `Data Table` on the page,
+  each column as wide as its values and its header wrapped to fit.
   The first column is what each row is for: a bar's label, or a line's x value,
   placed by value where every one is a number, so 2, 3, 6, and 8 are spaced as they are,
   and labeled evenly, as the values are, so 4, 5, and 7 are labeled too.
   The header row names the series, one to a column.
   A second header row with its first cell empty names them instead,
   and what the row above says across them titles the axis the values are read along.
+  A cell of that row combined over only some of the series is part of their names,
+  so `Separate stops` under `Off-board fares` is `Off-board fares: Separate stops`.
   Every other cell is a number, written with its unit if it has one, like `60%`, `2.36 s`, or `$1,500`;
   the unit labels the axis, a currency before the number and commas between its thousands as the cells have them.
   Bars run sideways, since what they are for is often a phrase,

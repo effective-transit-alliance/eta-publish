@@ -882,6 +882,16 @@ html:has(.eta-report .lightbox[open]) {
 .eta-report .chart-data {
     margin: 0 0 1em;
 }
+/* As wide as its values rather than the page, for reading a row across:
+   a header wraps to the column it heads instead of widening it,
+   down to its longest word. */
+.eta-report .chart-data table {
+    width: auto;
+}
+.eta-report .chart-data thead td > * {
+    width: min-content;
+    min-width: 100%;
+}
 .eta-report .chart-data summary {
     cursor: pointer;
     font-size: 0.9rem;
