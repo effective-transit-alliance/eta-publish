@@ -587,6 +587,7 @@ so adding a field to a future publication is safe.
   A chart the build draws itself, from a `Chart:` table or from a Sheets chart linked in Docs,
   gets it too unless its figure's `Credit:` line names anyone but ETA,
   since ETA draws those from its own tables and sheets.
+  If it has a title, its plot starts under that corner, so the logo is beside the title.
   A `Credit:` line directly under a `Chart:` table is its figure's, and decides it the same way.
 - **An SVG is offered in other formats too.**
   A figure's lightbox links its SVG to download, the one to pass on since it is sharp at any size,

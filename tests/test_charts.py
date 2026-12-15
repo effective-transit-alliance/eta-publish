@@ -16,6 +16,7 @@ from playwright.sync_api import sync_playwright
 from eta_publish import branding
 from eta_publish.build import BuildOptions
 from eta_publish.charts import CHARTS_KIND, FONT_SIZE, MIN_LABEL_SIZE, chart_svg, number
+from eta_publish.dark import LOGO_CLASS
 from eta_publish.docs_json import JsonObject
 from eta_publish.emit.base import Emitter
 from eta_publish.emit.html import HtmlEmitter
@@ -580,6 +581,23 @@ def test_a_credit_under_a_charted_table_is_the_charts_and_decides_the_logo(
 
 
 TITLE = "Seconds per passenger, by action"
+
+
+@pytest.mark.usefixtures("empty_build_cache")
+def test_a_titled_chart_has_the_logo_beside_its_title(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Not in a strip above it: Three Door Buses' bar chart had a gridline up into the corner
+    the logo goes in, which put the logo above the whole chart, title and all."""
+    monkeypatch.setattr(branding, "_fonts_draw", lambda: True)
+    doc = charted(ACTIONS, field("Chart: bar"), field(f"Title: {TITLE}"))
+    [written] = draw_charts(doc, tmp_path).values()
+    root = ElementTree.parse(written).getroot()
+    assert root.get("viewBox", "").startswith("0 0 ")
+    (logo,) = [svg for svg in root if svg.get("class") == LOGO_CLASS]
+    top = float(logo.get("y", ""))
+    (title,) = [text for text in root.iter(f"{{{SVG_NAMESPACE}}}text") if text.text == TITLE]
+    assert top < float(title.get("y", "")) < top + float(logo.get("height", ""))
 
 
 def test_a_title_line_under_a_table_is_its_caption_in_every_format() -> None:
