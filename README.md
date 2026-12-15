@@ -627,7 +627,12 @@ so adding a field to a future publication is safe.
   The chart is an SVG drawn with `matplotlib`, its text set in Yaldevi and carried in the file,
   and published as a figure is, with a dark mode and a larger view;
   its alt text says what is plotted against what, and the table holds the numbers.
-  It is named for a hash of what it is drawn from, so a changed number names a new file.
+  It is named for its title, as an image is for its `Source:` line:
+  `Title: Seconds per passenger, by action` publishes `Seconds_per_passenger__by_action.svg` in a figure linked as `#Seconds_per_passenger__by_action`,
+  and two charts with one title each carry a hash of what they are drawn from as well.
+  An untitled one is named for that hash alone, so a changed number names a new file.
+  Its title in italics anywhere in the text becomes a link to it, as a section's name does,
+  since Docs can link neither.
 - **A chart linked from Sheets is drawn from the sheet.**
   A chart pasted from Google Sheets with its link kept is drawn the same way,
   from the values the sheet shows, its currency and commas included,
