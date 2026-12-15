@@ -9,6 +9,7 @@ render as undifferentiated body text.
 
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
+from itertools import takewhile
 from pathlib import Path
 from string import ascii_lowercase
 from typing import cast, override
@@ -44,7 +45,6 @@ from ..nodes import (
     Archived,
     Block,
     Card,
-    Chart,
     Document,
     Embed,
     Figure,
@@ -1028,17 +1028,20 @@ class HtmlEmitter(Emitter):
         What `blocks` joins, and what a split cuts between.
         A run of figures is one chunk paired with the first of them,
         because cutting into a row would leave half of it at the end of a piece.
+        The tables of the charts among them come after it, in order, each with its chart's title,
+        since one in the row would be set beside the charts as if it were another.
         """
         out: list[tuple[Block, str]] = []
         i = 0
         while i < len(blocks):
-            run = i
-            while run < len(blocks) and isinstance(blocks[run], Figure):
-                run += 1
-            if run - i > 1:
-                row = lines(self.block(b) for b in blocks[i:run])
-                out.append((blocks[i], markup(tag.div(class_="figure-row")["\n", row, "\n"])))
-                i = run
+            run = list(takewhile(lambda block: isinstance(block, Figure), blocks[i:]))
+            figures = [block for block in run if isinstance(block, Figure)]
+            if len(figures) > 1:
+                row = lines(self.figure(figure) for figure in figures)
+                data = [table for figure in figures for table in self.figure_data(figure)]
+                div = markup(tag.div(class_="figure-row")["\n", row, "\n"])
+                out.append((blocks[i], self.join([div, *data])))
+                i += len(figures)
             else:
                 out.append((blocks[i], self.block(blocks[i])))
                 i += 1
@@ -1485,16 +1488,15 @@ class HtmlEmitter(Emitter):
         return [tag.thead[rows[: node.header_rows]], tag.tbody[rows[node.header_rows :]]]
 
     @override
-    def chart(self, node: Chart) -> str:
-        """The chart as a figure, with the table it is drawn from closed under it.
+    def chart_data(self, node: Table) -> str:
+        """The table a chart is drawn from, closed.
 
         Closed, since the chart is what is read,
         and the numbers are there for whoever wants them.
         """
         # Markup already, as everything an emitter writes is: placed as it is, not escaped again.
-        table = Markup(self.table(node.table))
-        data = tag.details(class_="chart-data")[tag.summary["Data Table"], table]
-        return self.join([self.figure(node.figure), markup(data)])
+        table = Markup(self.table(node))
+        return markup(tag.details(class_="chart-data")[tag.summary["Data Table"], table])
 
     # ---- inline -----------------------------------------------------
 

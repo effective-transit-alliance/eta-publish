@@ -33,7 +33,7 @@ numbers in different units, or a setting it does not draw:
 stacked bars, a series on the right axis, or hidden rows or columns the chart leaves out.
 """
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, replace
 from io import BytesIO
 from itertools import takewhile
@@ -44,7 +44,7 @@ from zipfile import BadZipFile, ZipFile
 from .charts import SERIES_COLORS, VALUE_LABEL_PLACEMENTS, Unplottable, number
 from .docs_json import JsonObject
 from .json_values import json_list, json_number, json_object, json_str
-from .nodes import ChartKind, Labels, Plot, Series, Shown, Unit
+from .nodes import Block, ChartKind, Labels, Paragraph, Plot, Series, Shown, Table, Text, Unit
 
 LINKED_CHARTS = "linkedCharts"
 """The key of the saved response the charts' records are under."""
@@ -891,6 +891,38 @@ def _drawn_labels(
     return Labels(placement=wanted["placement"], bold=wanted["bold"])
 
 
+def _header_cells(chart: LinkedChart) -> int:
+    """How many cells at the start of each range say what it is, rather than hold a value."""
+    if chart["headerCount"] is not None:
+        return chart["headerCount"]
+    # As Sheets guesses: a series whose first cell is no number is named by it.
+    firsts = [series["cells"][0] for series in chart["series"] if series["cells"]]
+    return int(any(cell and number(cell) is None for cell in firsts))
+
+
+def linked_table(chart: LinkedChart, plot: Plot) -> Table:
+    """The values `linked_plot` drew `plot` from, as a table a document would have for it:
+    a row for each category and a column for each series, each cell as the sheet shows it."""
+
+    def row(cells: Iterable[str]) -> list[list[Block]]:
+        return [[Paragraph([Text(cell)])] if cell else [] for cell in cells]
+
+    headers = _header_cells(chart)
+    [domain] = chart["domains"]
+    count = len(plot.categories)
+    names = [plot.category_title, *(series.name for series in plot.series)]
+    columns = [
+        [name, *(each["cells"][headers:] + [""] * count)[:count]]
+        for name, each in zip(names, (domain, *chart["series"]), strict=True)
+    ]
+    return Table(
+        # But for an empty column the chart plots, which is nothing in the drawing either.
+        rows=[row(cells) for cells in zip(*filter(any, columns), strict=True)],
+        header_rows=1,
+        title=[Text(plot.title)] if plot.title else [],
+    )
+
+
 def linked_plot(chart: LinkedChart) -> Plot:
     """The chart a record says to draw, or `Unplottable` saying why it cannot be."""
     combo = chart["chartType"] == COMBO
@@ -935,11 +967,7 @@ def linked_plot(chart: LinkedChart) -> Plot:
             Shown(str(len(chart["series"]))),
             Shown(str(len(SERIES_COLORS))),
         )
-    headers = chart["headerCount"]
-    if headers is None:
-        # As Sheets guesses: a series whose first cell is no number is named by it.
-        firsts = [series["cells"][0] for series in chart["series"] if series["cells"]]
-        headers = int(any(cell and number(cell) is None for cell in firsts))
+    headers = _header_cells(chart)
     marks: list[ChartKind] = []
     for index, each in enumerate(chart["series"]):
         written = chart["types"][index] if index < len(chart["types"]) else ""

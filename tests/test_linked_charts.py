@@ -20,10 +20,14 @@ import pytest
 from docs_json import build, drafted, field, image, para, rich, warned
 from googleapiclient.errors import HttpError
 from httplib2 import Response
+from paths import HOST
 
 from eta_publish.check_names import Check
 from eta_publish.checks import check
 from eta_publish.docs_json import JsonObject
+from eta_publish.emit.html import HtmlEmitter
+from eta_publish.emit.markdown import MarkdownEmitter
+from eta_publish.emit.typst import TypstEmitter
 from eta_publish.fetch import RESPONSE_FORMAT, fetch
 from eta_publish.nodes import Figure, Paragraph, Text
 from eta_publish.parse import parse
@@ -876,19 +880,8 @@ def test_linked_charts_are_fetched_saved_and_drawn_offline(
     assert texts(dest / "images" / "riders.svg") == riders
 
 
-@pytest.mark.usefixtures("empty_build_cache")
-def test_a_linked_chart_with_no_source_line_is_named_for_its_title_in_sheets(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """Sheets says what the chart is called, so it needs no `Source:` line to be named,
-    whether it can be drawn or only its picture published.
-    One Sheets could not answer for, or gives no title, is still unnamed.
-    Its title in italics links it, as a charted table's does."""
-    document = linked_document(sources=False)
-    italic: JsonObject = {"italic": True}
-    document["body"]["content"].append(
-        rich("See ", ("Riders by Mode", italic), " and ", ("Share by Mode", italic), ".")
-    )
+def fetched(document: JsonObject, monkeypatch: pytest.MonkeyPatch) -> JsonObject:
+    """`document` as the fetch saves it, with what Sheets says of its charts."""
     document["format"] = RESPONSE_FORMAT
 
     def whole_document(doc_id: str, suggestions: str = "rejected") -> JsonObject:
@@ -908,7 +901,23 @@ def test_a_linked_chart_with_no_source_line_is_named_for_its_title_in_sheets(
     monkeypatch.setattr("eta_publish.fetch.formatted_values", formatted_values)
     monkeypatch.setattr("eta_publish.fetch.hidden_dimensions", hidden_dimensions)
     monkeypatch.setattr("eta_publish.fetch.spreadsheet_export", spreadsheet_export)
-    doc = parse(fetch("https://docs.google.com/document/d/abc/edit"))
+    return fetch("https://docs.google.com/document/d/abc/edit")
+
+
+@pytest.mark.usefixtures("empty_build_cache")
+def test_a_linked_chart_with_no_source_line_is_named_for_its_title_in_sheets(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Sheets says what the chart is called, so it needs no `Source:` line to be named,
+    whether it can be drawn or only its picture published.
+    One Sheets could not answer for, or gives no title, is still unnamed.
+    Its title in italics links it, as a charted table's does."""
+    document = linked_document(sources=False)
+    italic: JsonObject = {"italic": True}
+    document["body"]["content"].append(
+        rich("See ", ("Riders by Mode", italic), " and ", ("Share by Mode", italic), ".")
+    )
+    doc = parse(fetched(document, monkeypatch))
     check(doc)
     figures = {b.image.object_id: b.image for b in doc.blocks if isinstance(b, Figure)}
     # Drawn, and only pictured, since a pie chart is not drawn.
@@ -926,3 +935,37 @@ def test_a_linked_chart_with_no_source_line_is_named_for_its_title_in_sheets(
         "#Riders_by_Mode",
         "#Share_by_Mode",
     ]
+
+
+def test_a_linked_chart_has_its_values_in_a_table_under_it(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """As the sheet shows them, commas and all, with nothing for an empty cell,
+    each series named as the chart names it, and nothing under a chart only pictured.
+    Charts side by side have theirs after the row, not in it."""
+    doc = parse(fetched(linked_document(), monkeypatch))
+    figures = {b.image.object_id: b for b in doc.blocks if isinstance(b, Figure)}
+    cost, riders, pie = (figures[f"io.{name}"] for name in ("cost", "riders", "pie"))
+    doc.image_files = {i: f"{figure.image.filename}.png" for i, figure in figures.items()}
+
+    doc.blocks = [cost, pie]
+    table = """\
+| Fuel Type | Europe | North America |
+| --- | --- | --- |
+| BEB | $802,293 | $1,168,006 |
+| CNG | $457,044 | $703,618 |
+| Diesel | $352,615 |  |
+"""
+    markdown = MarkdownEmitter().emit(doc)
+    assert table in markdown
+    assert markdown.count("| --- |\n") == 1
+    assert "$1,168,006" in TypstEmitter(site_url=HOST).emit(doc).replace("\\", "")
+
+    # After some text, since a first figure leads the page instead.
+    doc.blocks = [Paragraph([Text("Two charts:")]), cost, riders]
+    page = HtmlEmitter(inline_css=False, site_url=HOST).emit(doc)
+    row = page.index('class="figure-row"')
+    assert page.count("<figure", row) == 2
+    assert page.count("Data Table") == 2
+    assert page.rindex("</figure>") < page.index("Data Table")
+    assert page.index("$802,293") < page.index("1,350")

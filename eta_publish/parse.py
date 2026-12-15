@@ -25,7 +25,7 @@ from .charts import CHART_LABEL, Unplottable, chart_id, chart_kind, header_rows,
 from .check_names import Check
 from .docs_json import JsonObject
 from .json_values import json_number, json_str
-from .linked_charts import LINKED_CHARTS, chart_reference, linked_plot, saved_chart
+from .linked_charts import LINKED_CHARTS, chart_reference, linked_plot, linked_table, saved_chart
 from .naming import (
     AnchorAllocator,
     image_filename,
@@ -1014,6 +1014,8 @@ class Parser:
         self._heading_anchors: dict[str, str] = {}
         self._footnote_numbers: dict[str, int] = {}
         self._source_names: dict[str, str] = {}
+        self._chart_tables: dict[str, Table] = {}
+        """The numbers of each chart linked from Sheets that is drawn, by its object id."""
         self._chart_titles: dict[str, str] = {}
         """The title Sheets gives each chart the document links from it, by its object id."""
         self._has_social_card = False
@@ -1442,6 +1444,7 @@ class Parser:
                     where,
                 )
             )
+        self._chart_tables[image.object_id] = linked_table(chart, plot)
         # The writer's own alt text wins where Docs has it, as for any picture.
         return replace(image, alt=written or plot.description, source_uri=None, plot=plot)
 
@@ -2566,6 +2569,8 @@ class Parser:
         # once every image in the document has claimed one.
         self._name_images()
         self._link_chart_titles()
+        for figure in self.doc.figures:
+            figure.data = self._chart_tables.get(figure.image.object_id)
         names = {image.object_id: image.filename for image in self.doc.images}
         for warning in self._chart_warnings:
             if warning.object_id not in names:
