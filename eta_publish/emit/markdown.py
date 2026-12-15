@@ -21,6 +21,7 @@ and `doc.json` beside this file keeps every field verbatim.
 import re
 from pathlib import PurePosixPath
 from typing import override
+from urllib.parse import quote
 
 from ..naming import (
     ASSET_DIR,
@@ -88,18 +89,6 @@ def url(href: str) -> str:
     return "<" + href.replace("<", "%3C").replace(">", "%3E") + ">"
 
 
-def image_url(href: str) -> str:
-    """An image's destination, bare unless a parenthesis, a space, or a backslash needs brackets.
-
-    `biome` lays out what is emitted, and it writes an image's destination so;
-    emitting it so too keeps the emitter's output the same as what is committed.
-    `biome` keeps a link's brackets, so `url` stays as it is.
-    """
-    if any(c in "()\\" or c.isspace() for c in href):
-        return url(href)
-    return href.replace("<", "%3C").replace(">", "%3E")
-
-
 def collapse_spaces(text: str) -> str:
     """Every run of spaces as one, as `biome` writes the Markdown.
 
@@ -142,7 +131,8 @@ class MarkdownEmitter(Emitter):
         self.image_dir = image_dir.rstrip("/")
 
     def href(self, image: Image) -> str:
-        name = self.doc.image_href(image)
+        # Percent-encoded, as a URL writes the file's own name.
+        name = quote(self.doc.image_href(image))
         return f"{self.image_dir}/{name}" if self.image_dir else name
 
     @override
@@ -338,7 +328,7 @@ class MarkdownEmitter(Emitter):
         lines = (
             []
             if node.image.object_id in self.doc.unpublished
-            else [f"![{escape(node.image.alt)}]({image_url(self.href(node.image))})"]
+            else [f"![{escape(node.image.alt)}]({self.href(node.image)})"]
         )
         if caption:
             lines.append(caption)
@@ -381,7 +371,7 @@ class MarkdownEmitter(Emitter):
         # Ours, so named as the document names it and linked to our copy.
         cite = "" if node.copy else self.source_ref(node.url)
         lines = [
-            f"[![{escape(alt)}]({image_url(poster)})]({href})",
+            f"[![{escape(alt)}]({poster})]({href})",
             f"[{escape(node.title or 'Video')}]({href}){cite}",
             *([self.inlines(node.credit)] if node.credit else []),
         ]
@@ -477,4 +467,4 @@ class MarkdownEmitter(Emitter):
 
     @override
     def image(self, node: Image) -> str:
-        return f"![{escape(node.alt)}]({image_url(self.href(node))})"
+        return f"![{escape(node.alt)}]({self.href(node)})"

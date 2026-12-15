@@ -745,6 +745,10 @@ def source_name(source: list[Inline]) -> str:
     `Source: TODO` is a note rather than a name.
     A URL, typed after the colon or linked as `[Image Source](<url>)`,
     names the file at the end of its path, if it ends in one.
+    A name copied out of a URL keeps its percent-encoding,
+    as in `Interior_of_a_Peter_Witt_streetcar_of_the_TTC%2C_showing_the_pay_upon_exit_system.jpg`,
+    and is handed on still encoded, as a URL's is,
+    for `image_filename` to keep the comma that `%2C` is.
     """
     value = labelled(source).value.strip()
     if unfinished(value):
@@ -1442,7 +1446,9 @@ class Parser:
             if not uri:
                 continue
             if not title or title == uri:
-                title = unquote(urlsplit(uri).path.rpartition("/")[2])
+                # Still percent-encoded, as `url_filename` leaves a name,
+                # for `image_filename` to keep what the URL encoded.
+                title = urlsplit(uri).path.rpartition("/")[2]
             file_id = self._drive_id(uri)
             return Vector(
                 file_id=file_id,

@@ -21,6 +21,7 @@ import json
 import os
 from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
+from glob import escape
 from importlib.metadata import version as distribution_version
 from pathlib import Path
 lazy import shutil
@@ -233,7 +234,7 @@ def download(
             # only here is it known not to be `None`.
             wanted.append((image, image.source_uri))
             continue
-        existing = next(iter(outdir.glob(f"{image.filename}.*")), None)
+        existing = next(iter(outdir.glob(f"{escape(image.filename)}.*")), None)
         if existing is None:
             existing = _renamed(image, outdir)
         if existing is None:

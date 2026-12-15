@@ -73,14 +73,14 @@ def test_markdown_syntax_in_prose_is_escaped(doc: Document) -> None:
     doc.blocks.append(Paragraph(runs))
     # A bare `)` in an address would end the link early and drop the rest into the prose,
     # and these publications cite Wikipedia and agency PDFs, which have plenty.
-    # Likewise a figure whose file name has parentheses or a space.
+    # A figure's file name is ours to percent-encode, so it needs no brackets.
     doc.image_files["io.1"] = "Bus (disambiguation).png"
     out = MarkdownEmitter().emit(doc)
     assert r"\[bracket\]" in out
     assert r"\*asterisk\*" in out
     assert r"a \| b" in out, "unescaped, it would split a table row"
     assert f"[here](<{href}>)" in out
-    assert "(<images/Bus (disambiguation).png>)" in out
+    assert "(images/Bus%20%28disambiguation%29.png)" in out
 
 
 def test_a_caption_is_a_line_of_its_own() -> None:

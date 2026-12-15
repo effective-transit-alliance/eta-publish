@@ -805,6 +805,10 @@ rather than on a counter:
 the file its `Source:` line names,
 or the file at the end of the URL a `Source:` or `Image Source` links,
 and the stable Docs object id where there is no such line.
+A character that name wrote percent-encoded, as one copied out of a URL does, is kept:
+`TTC%2C_showing.jpg` is published as `TTC,_showing.jpg`, and every URL to it has `%2C`.
+Anything else a URL cannot carry as it is becomes `_`,
+as does an encoded space or a character Windows allows in no file name, such as `%2F` or `%3A`.
 A `Video:` line's file is named for its link's text, or hashed from its URL where the text is the URL.
 Inserting one image into a 54-image publication
 must not rename the other 53 or move their published URLs.

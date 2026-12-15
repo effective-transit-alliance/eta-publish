@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from string import ascii_lowercase
 from typing import cast, override
+from urllib.parse import quote
 
 import htpy
 from htpy import Element, Node
@@ -193,7 +194,7 @@ def link_mark(anchor: str, what: str = "section") -> Tag:
     The `#` is the stylesheet's,
     so quoting a heading does not copy a character nobody wrote.
     """
-    return tag.a(class_="link-mark", href=f"#{anchor}", aria_label=f"Link to this {what}")
+    return tag.a(class_="link-mark", href=f"#{quote(anchor)}", aria_label=f"Link to this {what}")
 
 
 def credited(name: str, staff: tuple[str, ...]) -> Piece:
@@ -1242,9 +1243,11 @@ class HtmlEmitter(Emitter):
                     tag.div(class_="lightbox-bar")[
                         tag.span(class_="lightbox-count")[count],
                         box.downloads,
-                        tag.a(class_="lightbox-close", href=f"#{box.anchor}", aria_label="Close")[
-                            "\u00d7"
-                        ],
+                        tag.a(
+                            class_="lightbox-close",
+                            href=f"#{quote(box.anchor)}",
+                            aria_label="Close",
+                        )["\u00d7"],
                     ],
                     tag.div(class_="lightbox-stage")[box.media, steps],
                     tag.div(class_="lightbox-caption")[box.captions],
@@ -1438,6 +1441,7 @@ class HtmlEmitter(Emitter):
 
     def media_src(self, file: str, directory: str) -> str:
         """Where an embed's file is served from, beside the images wherever they are."""
+        file = quote(file)
         if not self.image_base:
             return f"{directory}/{file}"
         base = self.image_base.removesuffix(IMAGE_DIR).rstrip("/")
@@ -1551,7 +1555,12 @@ class HtmlEmitter(Emitter):
         return markup(tag.a(class_="full-size", href=self.image_src(href))[picture])
 
     def image_src(self, href: str) -> str:
-        """Where the file as the document holds it is served."""
+        """Where the file as the document holds it is served.
+
+        Percent-encoded, as a URL writes a name: `href` is the file's own name,
+        which can hold a comma or a `#`, and a `srcset` reads a comma as a separator.
+        """
+        href = quote(href)
         return f"{self.image_base}/{href}" if self.image_base else href
 
     def picture(self, node: Image, title: str | None = None, *, lightbox: bool = False) -> str:
@@ -1609,8 +1618,7 @@ class HtmlEmitter(Emitter):
         widths = web_widths(width)
 
         def copy(w: int, extension: str) -> str:
-            name = web_href(href, w, extension)
-            return f"{self.image_base}/{name}" if self.image_base else name
+            return self.image_src(web_href(href, w, extension))
 
         shown = min(46.0, width / height * 34)
         sizes = f"min(100vw, {shown:.1f}rem)"
@@ -1684,7 +1692,7 @@ def publication_page(
     # What Squarespace previews in a search result, as its page settings show it.
     description = doc.meta.get("SEO Description", "")
     if doc.card is not None:
-        href = doc.image_href(doc.card)
+        href = quote(doc.image_href(doc.card))
         base = card_base or image_base
         src = f"{base}/{href}" if base else href
         card.append(htpy.meta(property="og:image", content=src))

@@ -29,6 +29,7 @@ from enum import StrEnum
 from functools import partial
 from pathlib import Path, PurePosixPath
 from threading import Lock
+from urllib.parse import quote
 
 import htpy
 from markupsafe import Markup
@@ -227,7 +228,7 @@ def social_image(doc: Document, path: str, site_url: str) -> str:
     """
     if doc.card is None or doc.card.object_id not in doc.image_files:
         return ""
-    return f"{media_base(path, site_url)}/{doc.image_href(doc.card)}"
+    return f"{media_base(path, site_url)}/{quote(doc.image_href(doc.card))}"
 
 
 @dataclass(frozen=True)
@@ -1159,7 +1160,7 @@ def index_entry(built: Built) -> Piece:
     # Decorative here: the title beside it is the same words, and a link.
     thumbnail: list[Piece] = []
     if doc.card is not None and doc.card.object_id in doc.image_files:
-        src = f"{built.path}/{IMAGE_DIR}/{doc.image_href(doc.card)}"
+        src = f"{built.path}/{IMAGE_DIR}/{quote(doc.image_href(doc.card))}"
         thumbnail.append(
             tag.a(href=f"{built.path}/", tabindex="-1", aria_hidden="true")[
                 htpy.img(class_="card", src=src, alt="", loading="lazy")
