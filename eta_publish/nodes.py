@@ -232,7 +232,7 @@ class LineBreak:
     """
 
 
-@dataclass(frozen=True)
+@dataclass
 class FootnoteRef:
     """A reference to a footnote, identified by the Docs footnote id.
 
@@ -915,6 +915,7 @@ class HeaderLine:
 class Footnote:
     footnote_id: str
     number: int
+    references: int = field(default=1, kw_only=True)
     content: list[Block] = field(default_factory=list)
     location: Location | None = field(default=None, compare=False, repr=False)
     """The footnote's whole segment, whose `segment_id` is `footnote_id`."""

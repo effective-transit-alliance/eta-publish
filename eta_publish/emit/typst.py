@@ -119,6 +119,7 @@ class TypstEmitter(Emitter):
         site_url: str,
     ) -> None:
         super().__init__()
+        self._footnotes: set[int] = set()
         self.template = template
         # Where the site serves what the PDF links: the pictures and videos at full size.
         self.site_url = site_url
@@ -135,6 +136,7 @@ class TypstEmitter(Emitter):
         the header also carries a private contributor list and the project's
         internal dates and channels, and this file is committed.
         """
+        self._footnotes.clear()
         header = (
             f"#import {string(self.template)}: capped_image, publication, video_warning\n\n"
             f"#show: publication.with(\n"
@@ -410,8 +412,12 @@ class TypstEmitter(Emitter):
                 marks=[node.location],
             )
             return ""
+        target = f"<footnote:{note.number}>"
+        if note.number in self._footnotes:
+            return f"#footnote({target})"
+        self._footnotes.add(note.number)
         body = " ".join(self.blocks(note.content).split())
-        return f"#footnote[{body}]"
+        return f"#footnote[{body}]" + (target if note.references > 1 else "")
 
     @override
     def image(self, node: Image) -> str:

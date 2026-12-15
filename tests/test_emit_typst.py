@@ -3,13 +3,14 @@
 import base64
 import json
 import shutil
+from collections import Counter
 from collections.abc import Callable
 from pathlib import Path
 from shutil import copyfile, copytree
 from typing import Literal
 
 import pytest
-from docs_json import drafted, field, para, rich
+from docs_json import cites, drafted, field, footnote, para, rich
 from paths import FIXTURE_DIR, HOST
 from pypdf import PdfReader
 
@@ -64,6 +65,27 @@ def _no_fonts(tmp_path: Path) -> Path:
     fonts = tmp_path / "fonts"
     fonts.mkdir()
     return fonts
+
+
+@pytest.mark.skipif(shutil.which("typst") is None, reason="typst is not installed")
+def test_repeated_footnote_references_jump_to_the_same_pdf_note(tmp_path: Path) -> None:
+    doc = parse(
+        drafted(
+            [rich("First", cites("a"), " and second", cites("b"), ".")],
+            footnotes={"a": footnote("Shared note."), "b": footnote("Shared note.")},
+        )
+    )
+    source = tmp_path / "report.typ"
+    source.write_text(TypstEmitter(site_url=HOST).emit(doc))
+    install_template(tmp_path)
+
+    pages = PdfReader(compile_pdf(source, _no_fonts(tmp_path))).pages
+    (page,) = [page for page in pages if "Shared note." in page.extract_text()]
+    assert page.extract_text().count("Shared note.") == 1
+    links = [ref.get_object() for ref in page.get("/Annots", [])]
+    destinations = [str(link["/Dest"]) for link in links if "/Dest" in link]
+    # Both references point to the note, which links back to the first reference.
+    assert sorted(Counter(destinations).values()) == [1, 2]
 
 
 @pytest.mark.skipif(shutil.which("typst") is None, reason="typst is not installed")

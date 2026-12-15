@@ -437,6 +437,7 @@ class HtmlEmitter(Emitter):
         self._scope = ""
         self._paragraphs = 0
         self._marked = True
+        self._footnote_uses: dict[int, int] = {}
         self._source_uses: dict[str, int] = {}
         """How many times each source has been cited so far in this walk,
         which is which backlink letter the next citation of it gets."""
@@ -511,6 +512,7 @@ class HtmlEmitter(Emitter):
             "sources",
             "contributors",
         }
+        self._footnote_uses.clear()
         self._source_uses = {}
         self._scope = ""
         self._paragraphs = 0
@@ -938,16 +940,22 @@ class HtmlEmitter(Emitter):
         )
 
     def footnote(self, note: Footnote) -> str:
-        back = markup(
-            [
-                tag.a(
-                    href=f"#fnref{note.number}",
-                    class_="footnote-back",
-                    aria_label=f"Back to footnote {note.number} in the text",
-                )["↑"],
-                " ",
-            ]
-        )
+        uses = self._footnote_uses.get(note.number, 1)
+        arrows: list[Piece] = []
+        for use in range(1, uses + 1):
+            suffix = "" if use == 1 else f"-{use}"
+            where = "" if uses == 1 else f"reference {use} to "
+            arrows.extend(
+                [
+                    tag.a(
+                        href=f"#fnref{note.number}{suffix}",
+                        class_="footnote-back",
+                        aria_label=f"Back to {where}footnote {note.number} in the text",
+                    )["↑" if uses == 1 else f"↑{use}"],
+                    " ",
+                ]
+            )
+        back = markup(arrows)
         # Inside the note's first paragraph, not before it: a paragraph is a
         # block, so an arrow ahead of one sits on a line of its own with the
         # note beginning underneath.
@@ -1552,8 +1560,11 @@ class HtmlEmitter(Emitter):
         # and an empty box hovering over the text is worse than none.
         tip = self.tip(note.content) if note and self.tip_text(note.content) else ""
         preview = tag.span(class_="footnote-tip", aria_hidden="true")[tip] if tip else None
+        use = self._footnote_uses.get(node.number, 0) + 1
+        self._footnote_uses[node.number] = use
+        suffix = "" if use == 1 else f"-{use}"
         return markup(
-            tag.sup(id=f"fnref{node.number}", class_="footnote-ref")[
+            tag.sup(id=f"fnref{node.number}{suffix}", class_="footnote-ref")[
                 tag.a(href=f"#fn{node.number}")[node.number], preview
             ]
         )

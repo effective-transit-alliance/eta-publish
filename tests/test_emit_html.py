@@ -7,10 +7,13 @@ from typing import override
 
 import pytest
 import tinycss2
+from docs_json import cites, drafted, footnote, link, rich
 from paths import FIXTURE_DIR, HOST, named_images
 
 from eta_publish.check_names import Check
 from eta_publish.emit.html import HtmlEmitter, publication_page
+from eta_publish.emit.markdown import MarkdownEmitter
+from eta_publish.emit.typst import TypstEmitter
 from eta_publish.nodes import Document, Heading, Image, Paragraph, Shown, Text
 from eta_publish.parse import parse
 
@@ -39,6 +42,30 @@ def test_every_footnote_has_a_matching_backlink(out: str) -> None:
     backlinks = set(re.findall(r'href="#fnref(\d+)"', out))
     assert refs == notes == backlinks
     assert refs == {"1", "2"}
+
+
+def test_identical_notes_share_a_number_and_keep_both_return_links() -> None:
+    doc = parse(
+        drafted(
+            [rich("First", cites("a"), " again", cites("b"), " another", cites("c"), ".")],
+            footnotes={
+                "a": footnote(("Report", link("https://example.org/a"))),
+                "b": footnote(("Report", link("https://example.org/a"))),
+                "c": footnote(("Report", link("https://example.org/b"))),
+            },
+        )
+    )
+    assert [(note.number, note.footnote_id) for note in doc.footnotes] == [(1, "a"), (2, "c")]
+    html = HtmlEmitter(site_url=HOST).emit(doc)
+    assert without_marks(html).count('href="#fn1"') == 2
+    for anchor in ("fnref1", "fnref1-2", "fnref2"):
+        assert html.count(f'id="{anchor}"') == html.count(f'href="#{anchor}"') == 1
+    markdown = MarkdownEmitter().emit(doc)
+    assert markdown.count("[^1]") == 3
+    assert markdown.count("[^1]:") == 1
+    typst = TypstEmitter(site_url=HOST).emit(doc)
+    assert typst.count("#footnote[") == 2
+    assert "#footnote(<footnote:1>)" in typst
 
 
 def test_ids_are_unique() -> None:
