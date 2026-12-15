@@ -48,6 +48,10 @@ so the two read as one mark and the corner it needs is known before it is drawn.
 GAP_SHARE = 0.1
 """The space between the logo and `etany.org`, as a share of the logo's width."""
 
+CORNER_HEIGHT_SHARE = LOGO_SHARE * (1 + GAP_SHARE + SITE_SHARE + 2 * MARGIN_SHARE)
+"""How tall the corner that the logo and `etany.org` take is, with the space around them,
+as a share of the chart's width."""
+
 SITE_COLOR = "#001faa"
 """The logo's own navy."""
 
@@ -119,15 +123,15 @@ def with_logo(data: bytes, original: bytes, crop: Crop, description: str = "") -
     size = side * SITE_SHARE
     gap = side * GAP_SHARE
     # The logo, the gap, and `etany.org`, which descends no further than its size.
-    mark = side + gap + size
+    corner = width * CORNER_HEIGHT_SHARE
     drawn = _drawn(original, crop)
     background = _background(drawn) if drawn is not None else None
     clear = (
         drawn is not None
         and background is not None
-        and _clear(drawn, background, width - side - 2 * margin, mark + 2 * margin)
+        and _clear(drawn, background, width - side - 2 * margin, corner)
     )
-    grown = 0.0 if clear else mark + 2 * margin
+    grown = 0.0 if clear else corner
     # `-0` where nothing grew, which is a valid number and an odd one to read.
     top = -grown or 0.0
     tall = height + grown

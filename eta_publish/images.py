@@ -115,9 +115,10 @@ def draw_charts(doc: Document, outdir: Path, *, offline: bool = False) -> dict[s
         if image.plot is None:
             continue
         dest = outdir / f"{image.filename}.svg"
-        drawn = chart_svg(image.plot, offline=offline)
+        is_eta = drawn_chart_is_eta(doc, image)
+        drawn = chart_svg(image.plot, logo=is_eta, offline=offline)
         data = drawn
-        if drawn_chart_is_eta(doc, image):
+        if is_eta:
             try:
                 data = with_logo(drawn, drawn, Crop(), svg_description(drawn))
             except FetchFailed as e:

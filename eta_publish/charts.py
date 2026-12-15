@@ -70,6 +70,7 @@ from .nodes import (
 
 # Lazy, so reading a document's tables as charts, which the parser does,
 # imports nothing that only drawing them needs.
+lazy from .branding import CORNER_HEIGHT_SHARE
 lazy from .fonts import YALDEVI, fonts
 lazy from .images import svg_size
 
@@ -343,8 +344,9 @@ def plotted(table: Table, kind: ChartKind) -> Plot:
 # ---- drawing ------------------------------------------------------
 
 
-def chart_svg(plot: Plot, *, offline: bool = False) -> bytes:
-    """The chart of `plot`, as an SVG titled with its description.
+def chart_svg(plot: Plot, *, logo: bool = False, offline: bool = False) -> bytes:
+    """The chart of `plot`, as an SVG titled with its description,
+    with room for the ETA logo beside its title where `logo` says it will get one.
 
     Kept in `build_cache_dir` by everything it is drawn from:
     the plot, `matplotlib` and `fontTools`, the font, how it is styled, and the code.
@@ -353,12 +355,15 @@ def chart_svg(plot: Plot, *, offline: bool = False) -> bytes:
     colors = [SERIES_COLORS, MARKERS, SURFACE, TEXT, MUTED, GRID]
     sizes = [WIDTH, FONT_SIZE, TITLE_SIZE, TITLE_WRAP, WEIGHT]
     versions = [distribution_version(name) for name in ("matplotlib", "fonttools")]
-    key = dumps([repr(plot), versions, YALDEVI.sha256, colors, sizes, LABEL_WRAP, _chart_code()])
+    corner = CORNER_HEIGHT_SHARE if logo else 0
+    key = dumps(
+        [repr(plot), corner, versions, YALDEVI.sha256, colors, sizes, LABEL_WRAP, _chart_code()]
+    )
     kept = cached_path(CHARTS_KIND, key, ".svg")
     data = read_cached(kept)
     if data is None:
         font = _regular(offline)
-        data = _titled(_drawn(plot, font), plot.description, font)
+        data = _titled(_drawn(plot, font, logo=logo), plot.description, font)
         cache_bytes(kept, data)
     return data
 
@@ -367,6 +372,7 @@ def _chart_code() -> str:
     """A hash of the code that decides a chart's bytes."""
     return code_hash(
         _drawn,
+        _leave_room_for_logo,
         _height,
         _bars,
         _columns,
@@ -463,7 +469,7 @@ def _instanced(path: Path) -> bytes:
     return out.getvalue()
 
 
-def _drawn(plot: Plot, font: Path) -> bytes:
+def _drawn(plot: Plot, font: Path, *, logo: bool) -> bytes:
     """The chart `matplotlib` draws of `plot`, measuring its text by `font`."""
     settings: dict[RcKeyType, str | float | bool] = {
         "svg.fonttype": "none",
@@ -498,9 +504,43 @@ def _drawn(plot: Plot, font: Path) -> bytes:
                 _columns(drawing, plot)
             else:
                 _lines(drawing, plot)
+            # A legend is room enough already.
+            if logo and plot.title and len(plot.series) == 1:
+                _leave_room_for_logo(drawing)
             out = BytesIO()
             drawing.savefig(out, format="svg", metadata={"Date": None})
     return out.getvalue()
+
+
+LOGO_CLEARANCE = 2
+"""How far under the logo's corner the plot starts, in points,
+so that the gridline along its top is not in the corner too."""
+
+
+def _leave_room_for_logo(drawing: Drawing) -> None:
+    """The plot started under the corner the logo goes in, beside the title,
+    with the chart that much taller, so the plot is not squeezed.
+
+    A gridline reaching up into the corner would otherwise put the logo above the whole chart.
+    """
+    drawing.draw_without_rendering()
+    (axes,) = drawing.axes
+    inches = drawing.get_figheight()
+    corner = drawing.get_figwidth() * CORNER_HEIGHT_SHARE + LOGO_CLEARANCE / 72
+    plot = axes.get_position()
+    short = corner - (1 - plot.y1) * inches
+    if short <= 0:
+        return
+    # Moved by hand from here, which the layout would undo.
+    drawing.set_layout_engine("none")
+    taller = inches + short
+    titles = [(text, (1 - text.get_position()[1]) * inches) for text in drawing.texts]
+    drawing.set_figheight(taller)
+    axes.set_position(
+        (plot.x0, plot.y0 * inches / taller, plot.width, plot.height * inches / taller)
+    )
+    for text, down in titles:
+        text.set_y(1 - down / taller)
 
 
 def _height(plot: Plot) -> float:
