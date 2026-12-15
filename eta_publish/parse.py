@@ -1012,7 +1012,7 @@ class Parser:
         self.doc = Document()
         self.anchors = AnchorAllocator()
         self._heading_anchors: dict[str, str] = {}
-        self._footnote_numbers: dict[str, int] = {}
+        self._references: dict[str, list[FootnoteRef]] = {}
         self._source_names: dict[str, str] = {}
         self._chart_tables: dict[str, Table] = {}
         """The numbers of each chart linked from Sheets that is drawn, by its object id."""
@@ -1318,9 +1318,10 @@ class Parser:
         fid = ref["footnoteId"]
         # Numbered in document order,
         # so a reference and its definition cannot disagree the way hand-written ones did.
-        if fid not in self._footnote_numbers:
-            self._footnote_numbers[fid] = len(self._footnote_numbers) + 1
-        return FootnoteRef(footnote_id=fid, number=self._footnote_numbers[fid], location=where)
+        refs = self._references.setdefault(fid, [])
+        node = FootnoteRef(fid, refs[0].number if refs else len(self._references), where)
+        refs.append(node)
+        return node
 
     def _image(self, ioe: JsonObject, where: Location | None = None) -> Image | None:
         object_id = ioe.get("inlineObjectId", "")
@@ -2469,7 +2470,7 @@ class Parser:
         so it is reported rather than emitted with a number that means nothing.
         """
         for fid in self.footnote_defs:
-            if fid not in self._footnote_numbers:
+            if fid not in self._references:
                 self.doc.warn(
                     Check.FOOTNOTE_UNREFERENCED,
                     "footnote {} is defined but never referenced; omitted",
@@ -2477,12 +2478,25 @@ class Parser:
                     marks=[self._segment_location(fid)],
                     about=fid,
                 )
-        return [
-            self._footnote(fid, number)
-            for number, fid in sorted(
-                (number, fid) for fid, number in self._footnote_numbers.items()
+        notes: list[Footnote] = []
+        for fid, refs in list(self._references.items()):
+            candidate = self._footnote(fid, len(notes) + 1)
+            # Parsed blocks compare formatting and link destinations, ignoring Docs locations.
+            # An empty or missing definition says nothing about whether two notes agree.
+            note = next(
+                (n for n in notes if candidate.content and n.content == candidate.content),
+                None,
             )
-        ]
+            if note is None:
+                note = candidate
+                note.references = len(refs)
+                notes.append(note)
+            else:
+                note.references += len(refs)
+            for ref in refs:
+                ref.footnote_id = note.footnote_id
+                ref.number = note.number
+        return notes
 
     def _segment_location(self, fid: str) -> Location | None:
         """Where the whole of a footnote is, in its own segment."""
