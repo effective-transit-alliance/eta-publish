@@ -621,6 +621,8 @@ so adding a field to a future publication is safe.
   The header row names the series, one to a column.
   A second header row with its first cell empty names them instead,
   and what the row above says across them titles the axis the values are read along.
+  A cell of that row combined over only some of the series is part of their names,
+  so `Separate stops` under `Off-board fares` is `Off-board fares: Separate stops`.
   Every other cell is a number, written with its unit if it has one, like `60%`, `2.36 s`, or `$1,500`;
   the unit labels the axis, a currency before the number and commas between its thousands as the cells have them.
   Bars run sideways, since what they are for is often a phrase,

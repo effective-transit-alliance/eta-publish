@@ -243,6 +243,26 @@ def test_combined_cells_are_one_cell_where_the_format_has_them() -> None:
     assert "| Door channels | Off-board fares |  | Front boarding |  |" in markdown
 
 
+def test_a_header_cell_combined_over_some_of_the_series_is_part_of_their_names() -> None:
+    """As over every series it is what the values are, and titles their axis.
+    Named by the second row alone, the two pairs here would be one pair of names twice."""
+    plot = only_chart(charted(BY_STOP, field("Chart: line"))).plot
+    assert [series.name for series in plot.series] == [
+        "Off-board fares: Separate stops",
+        "Off-board fares: Same stops",
+        "Front boarding: Separate stops",
+        "Front boarding: Same stops",
+    ]
+    assert plot.value_title == ""
+    assert plot.category_title == "Door channels"
+    over_all = "Proportion of passengers"
+    shares = table(["Doors", over_all, ""], ["", "Boarding", "Alighting"], ["2", "60%", "75%"])
+    combined(shares, {"Doors": (1, 2), over_all: (2, 1)})
+    plot = only_chart(charted(shares, field("Chart: line"))).plot
+    assert [series.name for series in plot.series] == ["Boarding", "Alighting"]
+    assert plot.value_title == over_all
+
+
 def test_a_chart_kind_this_does_not_draw_is_warned_about_and_left_a_table() -> None:
     doc = charted(ACTIONS, field("Chart: pie"))
     assert isinstance(doc.blocks[0], Table)
