@@ -30,7 +30,7 @@ class Unit:
     char: str
     inserted: str | None = None
     deleted: set[str] = field(default_factory=set)
-    restyle: dict[str, tuple[str, object]] = field(default_factory=dict)
+    restyle: dict[str, tuple[tuple[str, object], ...]] = field(default_factory=dict)
     style: str = "NORMAL_TEXT"
     """The paragraph's named style, on its newline."""
     restyle_paragraph: dict[str, str] = field(default_factory=dict)
@@ -234,12 +234,16 @@ class FakeDocs:
                 if first.restyle:
                     text_run["suggestedTextStyleChanges"] = {
                         sid: {
-                            "textStyle": {name: {"url": value} if name == "link" else value}
-                            if value
-                            else {},
-                            "textStyleSuggestionState": {f"{name}Suggested": True},
+                            "textStyle": {
+                                name: {"url": value} if name == "link" else value
+                                for name, value in fields
+                                if name != "link" or value
+                            },
+                            "textStyleSuggestionState": {
+                                f"{name}Suggested": True for name, _ in fields
+                            },
                         }
-                        for sid, (name, value) in first.restyle.items()
+                        for sid, fields in first.restyle.items()
                     }
             element: JsonObject = {"endIndex": at + len(run), "textRun": text_run}
             if at:
@@ -336,13 +340,13 @@ class FakeDocs:
         if name == "updateTextStyle":
             start, end = self._span(segment, place)
             sid = self._new_suggestion()
-            (field_name,) = body["fields"].split(",")
-            value = body["textStyle"].get(field_name)
-            if field_name == "link":
-                # No link is a suggestion to take it off.
-                value = value["url"] if value else ""
+            style = body["textStyle"]
+            fields = tuple(
+                (name, style.get("link", {}).get("url", "") if name == "link" else style.get(name))
+                for name in body["fields"].split(",")
+            )
             for unit in units[start:end]:
-                unit.restyle[sid] = (field_name, value)
+                unit.restyle[sid] = fields
             return sid, None
         if name == "updateParagraphStyle":
             start, end = self._span(segment, place)

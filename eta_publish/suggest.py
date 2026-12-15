@@ -867,8 +867,8 @@ def _suggestion_requests(
                         "updateTextStyle": {
                             "range": _range(tab, segment, start, end),
                             # A field left out of `textStyle` is cleared.
-                            "textStyle": {"link": {"url": url}} if url else {},
-                            "fields": "link",
+                            "textStyle": {"link": {"url": url}} if url else {"underline": True},
+                            "fields": "link" if url else "link,underline",
                         }
                     }
                 )

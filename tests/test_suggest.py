@@ -279,15 +279,33 @@ def test_a_style_fix_is_suggested_and_kept() -> None:
     outcome = run(docs, *notices)
     assert [step.verb for step in outcome.steps] == [Verb.CREATE] * 4
     assert len(docs.open_suggestions()) == 4
-    # No link in the style is the link taken off.
     links = [
-        request["updateTextStyle"]["textStyle"]
+        (style["fields"], style["textStyle"])
         for requests, _ in docs.batches
         for request in requests
-        if "updateTextStyle" in request and request["updateTextStyle"]["fields"] == "link"
+        if (style := request.get("updateTextStyle")) and "link" in style["fields"].split(",")
     ]
-    assert links == [{"link": {"url": "https://example.org/"}}, {}]
+    assert links == [
+        ("link", {"link": {"url": "https://example.org/"}}),
+        ("link,underline", {"underline": True}),
+    ]
     again_changes_nothing(docs, *notices)
+
+
+def test_an_old_label_unlink_suggestion_is_replaced_with_an_underlined_unlink() -> None:
+    docs = FakeDocs(BODY)
+    where = docs.at("ETA")
+    notice = warned(fixed(docs, Link(where, "")), check=Check.LABEL_PARTLY_LINKED)
+    run(docs, notice)
+    (old,) = docs.open_suggestions()
+    for unit in docs.segments[None][where.start - 1 : where.end - 1]:
+        unit.restyle[old] = (("link", ""),)
+
+    outcome = run(docs, notice)
+    assert sorted(step.verb for step in outcome.steps) == [Verb.CREATE, Verb.DELETE]
+    (new,) = docs.open_suggestions()
+    assert new != old
+    again_changes_nothing(docs, notice)
 
 
 def test_a_suggestion_whose_fix_changed_is_deleted_and_made_again() -> None:
