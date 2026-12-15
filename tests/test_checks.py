@@ -36,7 +36,7 @@ def picture(name: str, flatness: float | None = None) -> dict[str, object]:
     return entry
 
 
-ALTS = {f"io.{n}": f"Alt text {n}" for n in range(1, 11)} | {
+ALTS = {f"io.{n}": f"Alt text {n}" for n in range(1, 12)} | {
     "io.8": "A cross-section of the station box"
 }
 
@@ -67,6 +67,7 @@ def test_a_draft_nobody_has_reviewed(tmp_path: Path) -> None:
         "someone@example.org"
     )
     pdf = "https://a.example/a.pdf"
+    article = "https://buzzer.translink.ca/2026/07/introducing-metro-vancouvers-newest-trolleybus/"
     content = [
         para("The Elephants in the Room", "HEADING_1"),
         # Each picture is missing one thing, or two.
@@ -102,6 +103,26 @@ def test_a_draft_nobody_has_reviewed(tmp_path: Path) -> None:
             field("Credit: ETA"),
         ),
         *figure("Chart with no credit", "station-costs", "io.10", para("Station costs.")),
+        # The `Credit:` line's link carried onto the `So` of the `Source:` line under it,
+        # as one was in Three Door Buses: Docs underlines both, so the label looks right.
+        # In two runs, as Docs splits a link, which are one part of the label.
+        *figure(
+            "Source named under a linked credit",
+            None,
+            "io.11",
+            para("A trolleybus."),
+            rich(("Credit: TransLink", link(article))),
+            rich(
+                ("S", {"underline": True, **link(article)}),
+                ("o", {"underline": True, **link(article)}),
+                ("urce", {"underline": True}),
+                ": ",
+                (
+                    "Solaris_trolly_bus_20260722_Web_012.jpg",
+                    link("https://a.example/Solaris_trolly_bus_20260722_Web_012.jpg"),
+                ),
+            ),
+        ),
         para("Fields where there are none", "HEADING_2"),
         field("SEO Description: A 125 St subway should be a slam dunk."),
         field("Sort: A 125 St subway."),
@@ -174,10 +195,13 @@ def test_a_draft_nobody_has_reviewed(tmp_path: Path) -> None:
             "io.8": picture("unnamed-2"),
             "io.9": picture("station-lengths", 0.97),
             "io.10": picture("station-costs", 0.97),
+            "io.11": picture("Solaris_trolly_bus_20260722_Web_012"),
         },
         archives={pdf: {"snapshot": "s", "timestamp": "t", "pages": 6}},
     )
     assert warned(site) == [
+        f"the `So` of `Source:` is linked to `{article}`, probably from the line above; "
+        "take the link off it: `Source: Solaris_trolly_bus_20260722_Web_012.jpg`",
         "a paragraph is broken with `Shift+Enter` rather than `Enter`, so lines that look "
         "separate are one paragraph; give each line its own:\n"
         "- `Some prose.`\n"

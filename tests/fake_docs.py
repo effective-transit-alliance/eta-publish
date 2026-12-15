@@ -339,7 +339,8 @@ class FakeDocs:
             (field_name,) = body["fields"].split(",")
             value = body["textStyle"].get(field_name)
             if field_name == "link":
-                value = value["url"]
+                # No link is a suggestion to take it off.
+                value = value["url"] if value else ""
             for unit in units[start:end]:
                 unit.restyle[sid] = (field_name, value)
             return sid, None

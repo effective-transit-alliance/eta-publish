@@ -444,6 +444,39 @@ def test_a_label_s_underline_is_taken_off_its_value() -> None:
     assert _edits(doc, "runs past it") == [("underline", 19, 25, False)]
 
 
+def test_a_link_carried_onto_a_label_is_taken_off_it_and_only_it() -> None:
+    title = _para(1, "Headline\n", style="TITLE")
+    picture = {
+        "startIndex": 10,
+        "endIndex": 12,
+        "paragraph": {
+            "paragraphStyle": {"namedStyleType": "NORMAL_TEXT"},
+            "elements": [
+                {"startIndex": 10, "endIndex": 11, "inlineObjectElement": {"inlineObjectId": "i"}},
+                _run("\n", 11),
+            ],
+        },
+    }
+    article: JsonObject = {"link": {"url": "https://a.example/article/"}}
+    credit = _para(12, ("Credit: A", article), "\n")
+    # The `Credit:` line's link, carried onto the `S` of the line under it.
+    source = _para(
+        _end(credit),
+        ("S", {**UNDERLINED, **article}),
+        ("ource", UNDERLINED),
+        ": ",
+        ("a.jpg", {"link": {"url": "https://a.example/a.jpg"}}),
+        "\n",
+    )
+    document = _doc(title, picture, credit, source)
+    properties: JsonObject = {}
+    document["inlineObjects"] = {
+        "i": {"inlineObjectProperties": {"embeddedObject": {"imageProperties": properties}}}
+    }
+    doc = parse(document)
+    assert _edits(doc, "`S` of `Source:`") == [("link", 22, 23, "")]
+
+
 def test_a_label_and_its_mark_are_where_they_are_written_after_spaces_or_a_bracket() -> None:
     for line, label_at, mark_at in [
         ("Credit: x", 0, 6),
