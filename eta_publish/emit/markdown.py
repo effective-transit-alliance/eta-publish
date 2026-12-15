@@ -19,6 +19,7 @@ and `doc.json` beside this file keeps every field verbatim.
 """
 
 import re
+from html import escape as html_escape
 from pathlib import PurePosixPath
 from typing import override
 from urllib.parse import quote
@@ -51,7 +52,14 @@ from ..nodes import (
     Text,
 )
 from ..sentences import split
-from .base import Emitter, contributors_note, embed_label, shown_url, warning_markup
+from .base import (
+    Emitter,
+    contributors_note,
+    embed_label,
+    fragment,
+    shown_url,
+    warning_markup,
+)
 
 
 def fence(value: str) -> str:
@@ -229,10 +237,9 @@ class MarkdownEmitter(Emitter):
         format provides and collects under a rule, and this is a section the
         publication has.
 
-        Numbered, and nothing more: a Markdown file has no anchors to hang a
-        backlink on that GitHub will honour, so the number in the text and the
-        number in this list are the whole of the connection, which is how a
-        bibliography has always worked.
+        Numbered, and nothing more: the number in the text and the number in
+        this list are the whole of the connection, which is how a bibliography
+        has always worked.
         """
         if not doc.sources:
             return ""
@@ -284,13 +291,20 @@ class MarkdownEmitter(Emitter):
 
     @override
     def heading(self, node: Heading) -> str:
-        """Just the heading, with no explicit identifier.
+        """The heading, marked where a link goes to it.
 
         Pandoc's `{#anchor}` syntax would match the published anchors,
         but GitHub, which is where this file is read, has no attribute syntax
         and renders it as literal text in the heading.
         """
-        return f"{'#' * node.level} {self.inlines(node.content)}"
+        return f"{'#' * node.level} {self.place(node.anchor)}{self.inlines(node.content)}"
+
+    def place(self, name: str) -> str:
+        """An empty `<a id>` for a link to land on, if one goes to `name`.
+
+        In lowercase, as `text` writes the link: GitHub lowercases an `id` but not a link to it.
+        """
+        return f'<a id="{html_escape(name.lower())}"></a>' if self.mark_place(name) else ""
 
     @override
     def paragraph(self, node: Paragraph) -> str:
@@ -334,6 +348,9 @@ class MarkdownEmitter(Emitter):
             lines.append(caption)
         if node.credit:
             lines.append(self.inlines(node.credit))
+
+        if lines:
+            lines[0] = self.place(node.image.filename) + lines[0]
 
         # A bare newline is a soft break, which would run the picture, its
         # caption and its credit together on one line.
@@ -452,7 +469,9 @@ class MarkdownEmitter(Emitter):
         if bool(node.color):
             out = f'<span style="color: {node.color}">{out}</span>'
         if bool(node.href):
-            out = f"[{out}]({url(node.href)}){self.source_ref(node.href)}"
+            place = fragment(node.href)
+            href = f"#{quote(place.lower())}" if place in self.linked else node.href
+            out = f"[{out}]({url(href)}){self.source_ref(node.href)}"
         return f"{lead}{out}{rest}"
 
     @override

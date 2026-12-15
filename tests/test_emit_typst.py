@@ -9,6 +9,7 @@ from shutil import copyfile, copytree
 from typing import Literal
 
 import pytest
+from docs_json import drafted, field, para, rich
 from paths import FIXTURE_DIR, HOST
 from pypdf import PdfReader
 
@@ -86,6 +87,53 @@ def test_the_pdf_links_a_contributor_on_staff(doc: Document, tmp_path: Path) -> 
     ]
     assert "https://www.etany.org/about-us#:~:text=Khyber%20Sen" in uris
     assert not any("Lovelace" in str(uri) for uri in uris)
+
+
+@pytest.mark.skipif(shutil.which("typst") is None, reason="typst is not installed")
+def test_a_link_to_a_section_or_a_figure_jumps_there_in_the_pdf(tmp_path: Path) -> None:
+    """Not to `#costs`, an address outside the PDF that goes nowhere.
+    Two sections by one name have one anchor, and a label can only be in a PDF once."""
+    chart = [
+        {
+            "table": {
+                "tableRows": [
+                    {"tableCells": [{"content": [para(text)]} for text in row]}
+                    for row in (["Bus", "Cost"], ["Diesel", "1"], ["Battery", "2"])
+                ]
+            }
+        },
+        field("Chart: bar"),
+        field("Title: Cost (2026), by fuel"),
+    ]
+    italic = {"italic": True}
+    doc = parse(
+        drafted(
+            [
+                rich("See ", ("Costs", italic), " and ", ("Cost (2026), by fuel", italic), "."),
+                para("Costs", "HEADING_2"),
+                *chart,
+                para("Costs", "HEADING_2"),
+                para("More of them."),
+            ]
+        )
+    )
+    (image,) = [figure.image for figure in doc.figures]
+    original = tmp_path / IMAGE_DIR / f"{image.filename}.png"
+    original.parent.mkdir()
+    original.write_bytes(PNG)
+    doc.image_files[image.object_id] = original.name
+    write_print_copies({image.object_id: original}, tmp_path / PRINT_DIR)
+    source = tmp_path / "report.typ"
+    source.write_text(TypstEmitter(site_url=HOST).emit(doc))
+    install_template(tmp_path)
+
+    pages = PdfReader(compile_pdf(source, _no_fonts(tmp_path))).pages
+    (page,) = [page for page in pages if "See Costs" in page.extract_text()]
+    links = [annot.get_object() for annot in page.get("/Annots", [])]
+    outside = [str(link["/A"]["/URI"]) for link in links if "/A" in link]
+    assert not any(uri.startswith("#") for uri in outside)
+    jumps = [link for link in links if "/Dest" in link]
+    assert len(jumps) == 2
 
 
 @pytest.mark.skipif(shutil.which("typst") is None, reason="typst is not installed")

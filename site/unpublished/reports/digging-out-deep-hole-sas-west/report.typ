@@ -76,7 +76,7 @@
 
 = Addendum
 
-#strong[The following clarifying text was added to “]#link("#station-depth")[#strong[Station Depth]]#strong[” on August 21, 2026: ]Note that while various cut-and-cover techniques should be investigated for SAS West stations, using TBMs for tunnels between stations is generally the most cost-effective option and global norm.
+#strong[The following clarifying text was added to “]#link(label("station-depth"))[#strong[Station Depth]]#strong[” on August 21, 2026: ]Note that while various cut-and-cover techniques should be investigated for SAS West stations, using TBMs for tunnels between stations is generally the most cost-effective option and global norm.
 Despite their name, deep-bored tunnels need not be that deep under the street, just deep enough to avoid most utilities and the existing stations they cross under.
 
 = The Elephants in the Room
@@ -199,6 +199,7 @@ Unless it changes course, the MTA is running headlong into repeating these same 
 = The Stations: Too Big and Too Deep
 
 == Station Depth
+#label("station-depth")
 
 By far the biggest issue facing the current plans for SAS West is the depth of its stations.
 According to current plans, the stations will be built incredibly deep: #link("https://www.mta.info/document/196361#page=26")[120 ft at Lenox Av]#super[#link(<src27>)[\[27\]]], #link("https://www.mta.info/document/196361#page=28")[130 ft at St Nicholas Av]#super[#link(<src1>)[\[1\]]], and #link("https://www.mta.info/document/196361#page=30")[100 ft at Broadway]#super[#link(<src10>)[\[10\]]].
@@ -351,7 +352,7 @@ A one-size-fits-all approach that locks the project into deep SEM stations also 
 There is a pressing time constraint when it comes to depth.
 Because SAS West will continue from the end of SAS Phase 2, the depth of the station at Lenox Av (2/3) will ultimately be determined by the depth of the tail tracks of the earlier project.
 First and foremost, for all the reasons listed above, all available measures should be taken to reduce the depth of Phase 2’s station at 125 St/Lexington Av. Even if that's not possible, however, there is still time to adjust the tail tracks: SAS 2’s TBMs won’t start digging until 2027, and won't #link("https://www.mta.info/document/196361#page=39")[reach Lenox Av until 2028]#super[#link(<src63>)[\[63\]]].
-See #link("#sas-phase-2-tail-tracks")[SAS Phase 2 Tail Tracks] for more information on how this can be done.
+See #link(label("sas-phase-2-tail-tracks"))[SAS Phase 2 Tail Tracks] for more information on how this can be done.
 
 #figure(
   link("https://effective-transit-alliance.github.io/eta-publish/reports/digging-out-deep-hole-sas-west/#/media/File:Screenshot_2026-07-18_100636-4392a78e.png")[#capped_image("print/Screenshot_2026-07-18_100636-4392a78e.jpg", alt: "A video rendering of the 125 St/Lexington Av station.")],
@@ -417,7 +418,7 @@ While an improvement, this is still far longer than the 620-660 ft that internat
 
 Like their Phase 1 counterparts, much of this extra space is planned to be filled by unnecessary back-of-house space.
 Because underground construction is so expensive, subterranean back-of-house functions should be minimized.
-This can mean locating them in other, less expensive locations, colocating different departments in shared spaces, ensuring that they are as compact as possible, and using the existing space above the platform wherever possible.#footnote[If the stations can be raised and built cut-and-cover as suggested in #link("#station-depth")[Station Depth], then a full length mezzanine is much less problematic, as all of it is already dug out anyways.
+This can mean locating them in other, less expensive locations, colocating different departments in shared spaces, ensuring that they are as compact as possible, and using the existing space above the platform wherever possible.#footnote[If the stations can be raised and built cut-and-cover as suggested in #link(label("station-depth"))[Station Depth], then a full length mezzanine is much less problematic, as all of it is already dug out anyways.
 Back-of-house space can be sited at unused parts of the mezzanine.]
 Indeed, as late as the 1980s, this was standard practice for American subway stations.
 For instance, the first underground segments on the LA Metro have back-of-house spaces that are shared between departments and sit within station boxes only slightly longer than the platform.
@@ -564,9 +565,10 @@ If the Broadway station is raised, they could cut-and-cover the station and its 
 This is even noted as an alternative in the feasibility study, but the MTA board meeting shows they are favoring the more expensive, lengthy option.
 
 If the MTA is insistent on more storage tracks, there is another much cheaper, much more expansive option that could be reviewed if necessary: the Freedom Tunnel, which is owned by Amtrak but has space for more tracks than it needs.
-For more details on possible Freedom Tunnel tail track configurations, see #link("#appendix-a-freedom-tunnel")[Appendix A].
+For more details on possible Freedom Tunnel tail track configurations, see #link(label("appendix-a-freedom-tunnel"))[Appendix A].
 
 === SAS Phase 2 Tail Tracks
+#label("sas-phase-2-tail-tracks")
 
 The MTA would also be well served to not build any storage tail tracks for Phase 2, or build them on a sufficient grade.
 Currently, they intend to have the Phase 2 tail tracks run all the way from Lexington Av to Lenox Av to store six trainsets.
@@ -641,6 +643,7 @@ Otherwise, it will simply become impossible for the region to build the transit 
 = Appendix
 
 == Appendix A: Freedom Tunnel
+#label("appendix-a-freedom-tunnel")
 
 #figure(
   link("https://effective-transit-alliance.github.io/eta-publish/reports/digging-out-deep-hole-sas-west/#/media/File:img-d4734d4b.jpg")[#capped_image("print/img-d4734d4b.jpg", alt: "Inside the Freedom Tunnel, showing room for 4 tracks.")],

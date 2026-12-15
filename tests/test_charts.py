@@ -644,7 +644,8 @@ def test_a_title_under_a_charted_table_titles_the_chart_and_its_table(
 
 def test_an_italicized_chart_title_becomes_a_link_to_the_chart() -> None:
     """As an italicized section name does, above the chart or below it or in a footnote;
-    a title that is also a section's name is the section's."""
+    a title that is also a section's name is the section's.
+    The Markdown marks each place linked to, once, in lowercase as GitHub makes an `id`."""
     italic = {"italic": True}
     document = drafted(
         [
@@ -671,6 +672,13 @@ def test_an_italicized_chart_title_becomes_a_link_to_the_chart() -> None:
     assert f'See <a {href}>{TITLE}</a>, or <a href="#times">Times</a>, <em>slowly</em>.' in html
     assert f"<a {href}>seconds per  passenger,</a><a {href}><strong> by action</strong></a>" in html
     assert f"As in <a {href}>{TITLE}</a>." in html
+    markdown = MarkdownEmitter().emit(doc)
+    to = "(<#seconds_per_passenger__by_action>)"
+    assert f"See [{TITLE}]{to}, or [Times](<#times>), _slowly_." in markdown
+    assert f"As in [{TITLE}]{to}." in markdown
+    assert '\n<a id="seconds_per_passenger__by_action"></a>![' in markdown
+    assert '\n### <a id="times"></a>Times\n' in markdown
+    assert markdown.count("<a id=") == 2
 
 
 def test_two_charts_with_one_title_keep_it_and_are_told_apart_by_a_hash() -> None:
