@@ -194,7 +194,7 @@ Unless it changes course, the MTA is running headlong into repeating these same 
 
 ## The Stations: Too Big and Too Deep
 
-### Station Depth
+### <a id="station-depth"></a>Station Depth
 
 By far the biggest issue facing the current plans for SAS West is the depth of its stations.
 According to current plans, the stations will be built incredibly deep: [120 ft at Lenox Av](<https://www.mta.info/document/196361#page=26>)<sup>\[27\]</sup>, [130 ft at St Nicholas Av](<https://www.mta.info/document/196361#page=28>)<sup>\[1\]</sup>, and [100 ft at Broadway](<https://www.mta.info/document/196361#page=30>)<sup>\[10\]</sup>.
@@ -532,7 +532,7 @@ This is even noted as an alternative in the feasibility study, but the MTA board
 If the MTA is insistent on more storage tracks, there is another much cheaper, much more expansive option that could be reviewed if necessary: the Freedom Tunnel, which is owned by Amtrak but has space for more tracks than it needs.
 For more details on possible Freedom Tunnel tail track configurations, see [Appendix A](<#appendix-a-freedom-tunnel>).
 
-#### SAS Phase 2 Tail Tracks
+#### <a id="sas-phase-2-tail-tracks"></a>SAS Phase 2 Tail Tracks
 
 The MTA would also be well served to not build any storage tail tracks for Phase 2, or build them on a sufficient grade.
 Currently, they intend to have the Phase 2 tail tracks run all the way from Lexington Av to Lenox Av to store six trainsets.
@@ -604,7 +604,7 @@ Otherwise, it will simply become impossible for the region to build the transit 
 
 ## Appendix
 
-### Appendix A: Freedom Tunnel
+### <a id="appendix-a-freedom-tunnel"></a>Appendix A: Freedom Tunnel
 
 ![Inside the Freedom Tunnel, showing room for 4 tracks.](images/img-d4734d4b.jpg)\
 A photo inside the Freedom Tunnel, showing room for 4 tracks.\

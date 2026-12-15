@@ -50,7 +50,14 @@ from ..nodes import (
     Text,
 )
 from ..sentences import split
-from .base import Emitter, contributors_note, embed_label, shown_url, warning_markup
+from .base import (
+    Emitter,
+    contributors_note,
+    embed_label,
+    fragment,
+    shown_url,
+    warning_markup,
+)
 
 # Typst's markup characters.
 # `#` and `@` start code and references, and the rest delimit markup,
@@ -90,6 +97,11 @@ def string(value: str) -> str:
     which JSON writes and Typst does not spell that way.
     """
     return json.dumps(value, ensure_ascii=False)
+
+
+def label(name: str) -> str:
+    """The Typst label called `name`."""
+    return f"label({string(name)})"
 
 
 class TypstEmitter(Emitter):
@@ -231,7 +243,17 @@ class TypstEmitter(Emitter):
     def heading(self, node: Heading) -> str:
         # Typst counts heading depth from 1,
         # where the tree counts the title as level 1 and the first section as 2.
-        return f"{'=' * (node.level - 1)} {self.inlines(node.content)}"
+        heading = f"{'=' * (node.level - 1)} {self.inlines(node.content)}"
+        return heading + self.place(node.anchor)
+
+    def place(self, name: str) -> str:
+        """The label after a heading or figure, for a link to land on, if one goes to `name`.
+
+        By `label` rather than `<name>`, which a name with a comma or a space in it can't be.
+        On its own line, since on a heading's it would be part of the heading's text,
+        which the table of contents repeats, and a label can only be in a PDF once.
+        """
+        return f"\n#{label(name)}" if self.mark_place(name) else ""
 
     @override
     def paragraph(self, node: Paragraph) -> str:
@@ -265,9 +287,10 @@ class TypstEmitter(Emitter):
         # Published without a picture, as in the HTML, where its SVG could not be had.
         unpublished = node.image.object_id in self.doc.unpublished
         body = "  []," if unpublished else f"  {self.image_call(node.image, lightbox=True)},"
+        place = self.place(node.image.filename)
         if caption:
-            return f"#figure(\n{body}\n  caption: [{caption}],\n)"
-        return f"#figure(\n{body}\n)"
+            return f"#figure(\n{body}\n  caption: [{caption}],\n){place}"
+        return f"#figure(\n{body}\n){place}"
 
     @override
     def embed(self, node: Embed, card: Card) -> str:
@@ -366,7 +389,10 @@ class TypstEmitter(Emitter):
         if bool(node.color):
             out = f"#text(fill: rgb({string(node.color)}))[{out}]"
         if bool(node.href):
-            out = f"#link({string(node.href)})[{out}]{self.source_ref(node.href)}"
+            place = fragment(node.href)
+            # A string is an address outside the PDF, even one that starts with `#`.
+            to = label(place) if place in self.linked else string(node.href)
+            out = f"#link({to})[{out}]{self.source_ref(node.href)}"
         return out
 
     @override

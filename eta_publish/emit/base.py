@@ -7,6 +7,7 @@ so an emitter can be tested against a fixture tree without credentials.
 
 from abc import ABC, abstractmethod
 from collections.abc import Callable
+from urllib.parse import unquote
 
 from ..naming import Kind, path_kind
 from ..nodes import (
@@ -140,6 +141,11 @@ def contributors_note(doc: Document) -> str:
     )
 
 
+def fragment(href: str) -> str:
+    """The place in this publication a link goes to, or nothing for a link out of it."""
+    return unquote(href[1:]) if href.startswith("#") else ""
+
+
 class Emitter(ABC):
     """Walks a `Document` and returns source in one output format.
 
@@ -164,10 +170,14 @@ class Emitter(ABC):
         # Node methods read it for document-wide context, so calling one directly fails.
         self.doc = Document()
         self.source_numbers: dict[str, int] = {}
+        self.linked: set[str] = set()
+        """Each heading's anchor and figure's name that a link in the text goes to."""
+        self._marked_places: set[str] = set()
 
     def emit(self, doc: Document) -> str:
         self.doc = doc
         self.number_sources(doc)
+        self.find_linked(doc)
         return self.document(doc)
 
     def number_sources(self, doc: Document) -> None:
@@ -187,6 +197,30 @@ class Emitter(ABC):
         citation.
         """
         return self.source_numbers.get(href or "", 0)
+
+    def find_linked(self, doc: Document) -> None:
+        """Find which headings and figures the text links to, once per document."""
+        places = {figure.image.filename for figure in doc.figures}
+        places |= {heading.anchor for heading in doc.headings()}
+        hrefs = {
+            node.href
+            for content, _ in doc.text_runs()
+            for node in content
+            if isinstance(node, Text) and node.href is not None
+        }
+        self.linked = {place for href in hrefs if (place := fragment(href)) in places}
+        self._marked_places = set()
+
+    def mark_place(self, place: str) -> bool:
+        """Whether to mark this heading or figure for a link to land on.
+
+        Only one a link goes to, since a mark for nothing is clutter in a file people read,
+        and only the first of a name, which is where the page's link goes too.
+        """
+        if place not in self.linked or place in self._marked_places:
+            return False
+        self._marked_places.add(place)
+        return True
 
     # ---- dispatch ---------------------------------------------------
 

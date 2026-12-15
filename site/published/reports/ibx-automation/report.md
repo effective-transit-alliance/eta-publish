@@ -211,7 +211,7 @@ This is not acceptable for an ALM system, which requires higher levels of safety
 Even without automation, pedestrian grade crossings at stations force trains to enter those stations at reduced speed, driving up runtimes.
 The MTA’s 32 minute runtime target, for example, would be difficult to meet if grade crossings for passengers were built.
 
-## Rolling Stock
+## <a id="rolling-stock"></a>Rolling Stock
 
 Almost four years after first selecting the IBX’s mode as light rail,[^27] the MTA has still yet to officially make a decision on what type of rolling stock to procure.
 As they have reiterated many times, they have been designing everything to be maximally flexible so that no choice is prematurely locked in.

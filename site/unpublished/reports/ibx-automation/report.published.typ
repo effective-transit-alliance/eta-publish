@@ -37,7 +37,7 @@ Jamie Torres-Springer, head of MTA Construction & Development, described the IBX
 
 However, other parts of the MTA perhaps didn’t get the memo.
 The IBX website still #link("https://ibx.mta.info/about/#:~:text=to%20travel%20through-,tight%20curves,-Fit%20through%20the")[claims light rail is necessary to deal with tight curves]#super[#link(<src6>)[\[6\]]], even though, due to the removal of the street-running segment, the #link("https://www.mta.info/document/114891#page=992")[minimum IBX curve radius]#super[#link(<src7>)[\[7\]]] is exceptionally gentle.
-Indeed, it is #link("https://www.wmata.com/business/procurement/solicitations/documents/General%20Design%20Criteria%20-%208K%202017%2001%2024.pdf#page=4")[twice as gentle as that of the Washington Metro]#super[#link(<src8>)[\[8\]]], which is more than enough to permit any type of train to run at over 30 mph#footnote[sqrt((6 in cant + 3 in cant deficiency) \* 465 ft curve radius \* 9.81 m/s#super[2] / (1435 mm rail gauge + 2.71875 in rail width) = 32.5 mph] on this curve (see #link("#rolling-stock")[Rolling Stock] for more detail).
+Indeed, it is #link("https://www.wmata.com/business/procurement/solicitations/documents/General%20Design%20Criteria%20-%208K%202017%2001%2024.pdf#page=4")[twice as gentle as that of the Washington Metro]#super[#link(<src8>)[\[8\]]], which is more than enough to permit any type of train to run at over 30 mph#footnote[sqrt((6 in cant + 3 in cant deficiency) \* 465 ft curve radius \* 9.81 m/s#super[2] / (1435 mm rail gauge + 2.71875 in rail width) = 32.5 mph] on this curve (see #link(label("rolling-stock"))[Rolling Stock] for more detail).
 Failure to cull unneeded constraints like this from the rolling stock procurement process will likely drive up costs without benefiting IBX riders in any way.
 
 Therefore, while there have been some welcome and encouraging words, the MTA has yet to commit to the concrete details underlying them: high-floor light metro vehicles.
@@ -260,6 +260,7 @@ Even without automation, pedestrian grade crossings at stations force trains to 
 The MTA’s 32 minute runtime target, for example, would be difficult to meet if grade crossings for passengers were built.
 
 = Rolling Stock
+#label("rolling-stock")
 
 Almost four years after first selecting the IBX’s mode as light rail,#footnote[The MTA chose light rail transit (LRT) as the mode for the IBX on January 10, 2023 in the #link("https://www.mta.info/document/103691")[PEL study]#super[#link(<src90>)[\[90\]]].] the MTA has still yet to officially make a decision on what type of rolling stock to procure.
 As they have reiterated many times, they have been designing everything to be maximally flexible so that no choice is prematurely locked in.
