@@ -7,11 +7,10 @@
 - the image `img-ae6ddd33` has no caption
 - the image `img-ae6ddd33` has no `Credit:` line
 - the image `img-cf3f2056` has a `Credit:` line under it that is not read as its credit, because `Credit` is not underlined; underline it in the doc
-- the image `img-6b5eb7d1` has no `Credit:` line
-- 3 images are unnamed, so each publishes under a hash; give each a `Source:` line naming its file:
+- the image `Worldwide_Monthly_Pass_Ratios` has no `Credit:` line
+- 2 images are unnamed, so each publishes under a hash; give each a `Source:` line naming its file:
   - `img-ae6ddd33`
   - `img-cf3f2056`: Image: Tapping onto the subway with OMNY
-  - `img-6b5eb7d1`: A comparison of monthly fare pass ratios. Note: for cities with multip...
 - 1 suggestion still open on this tab; the build publishes the document without them, as it reads today
 - 26 comment threads still open on this tab
 - 2 URLs typed out but not linked; link each in the doc:
@@ -102,7 +101,7 @@ To put that number in perspective, there are on average only 21 or 22 workdays i
 That means that a full-time worker commuting to and from their job every day would have only taken a maximum of 44 rides, not breaking even on an unlimited-ride MetroCard.
 Things are even worse under the current weekly fare capping scheme: at $35 per week, the equivalent of an unlimited pass now breaks even at **50 rides per month, the highest ratio in the world**.
 
-![Worldwide Monthly Pass Ratios: Column and line chart of Pass Ratio and Average for each City.](images/img-6b5eb7d1.svg)\
+![Worldwide Monthly Pass Ratios: Column and line chart of Pass Ratio and Average for each City.](images/Worldwide_Monthly_Pass_Ratios.svg)\
 _A comparison of monthly fare pass ratios. Note: for cities with multiple zones, only an inner zone pass is used._
 
 Other cities across both the country and the globe have taken a very different approach: they keep the cost of their monthly pass comparatively low in order to encourage as many riders as possible to use them.

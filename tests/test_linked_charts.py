@@ -17,12 +17,16 @@ from xml.sax.saxutils import escape
 from zipfile import ZipFile
 
 import pytest
-from docs_json import build, drafted, field, image, para, warned
+from docs_json import build, drafted, field, image, para, rich, warned
 from googleapiclient.errors import HttpError
 from httplib2 import Response
 
+from eta_publish.check_names import Check
+from eta_publish.checks import check
 from eta_publish.docs_json import JsonObject
 from eta_publish.fetch import RESPONSE_FORMAT, fetch
+from eta_publish.nodes import Figure, Paragraph, Text
+from eta_publish.parse import parse
 
 SVG_NAMESPACE = "http://www.w3.org/2000/svg"
 
@@ -501,14 +505,15 @@ CREDITS = {"io.mode": "Somebody Else"}
 """The charts credited to someone but ETA, which the others, credited to ETA, are not."""
 
 
-def linked_document() -> JsonObject:
-    """A draft with a figure for each linked chart, each named, captioned, and credited."""
+def linked_document(sources: bool = True) -> JsonObject:
+    """A draft with a figure for each linked chart, each captioned and credited,
+    and named by a `Source:` line unless not `sources`."""
     content: list[JsonObject] = []
     for object_id in LINKED:
         name = object_id.removeprefix("io.")
         content += [
             para(f"About {name}", "HEADING_2"),
-            field(f"Source: {name}.png"),
+            *([field(f"Source: {name}.png")] if sources else []),
             image(object_id),
             para(f"What {name} shows."),
             field(f"Credit: {CREDITS.get(object_id, 'ETA')}"),
@@ -869,3 +874,55 @@ def test_linked_charts_are_fetched_saved_and_drawn_offline(
     assert "Fare in dollars" in texts(dest / "images" / "fares.svg")
     # And the one that could not be read is the chart the last fetch saved, drawn as before.
     assert texts(dest / "images" / "riders.svg") == riders
+
+
+@pytest.mark.usefixtures("empty_build_cache")
+def test_a_linked_chart_with_no_source_line_is_named_for_its_title_in_sheets(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Sheets says what the chart is called, so it needs no `Source:` line to be named,
+    whether it can be drawn or only its picture published.
+    One Sheets could not answer for, or gives no title, is still unnamed.
+    Its title in italics links it, as a charted table's does."""
+    document = linked_document(sources=False)
+    italic: JsonObject = {"italic": True}
+    document["body"]["content"].append(
+        rich("See ", ("Riders by Mode", italic), " and ", ("Share by Mode", italic), ".")
+    )
+    document["format"] = RESPONSE_FORMAT
+
+    def whole_document(doc_id: str, suggestions: str = "rejected") -> JsonObject:
+        return {"tabs": []}
+
+    def one_tab(whole: JsonObject, wanted: str | None) -> JsonObject:
+        return document
+
+    def unasked(doc_id: str) -> str | None:
+        return "2026-01-01T00:00:00Z"
+
+    monkeypatch.setattr("eta_publish.fetch._ambient_credentials", lambda: object())
+    monkeypatch.setattr("eta_publish.fetch.fetch_document", whole_document)
+    monkeypatch.setattr("eta_publish.fetch.select_tab", one_tab)
+    monkeypatch.setattr("eta_publish.fetch.modified_time", unasked)
+    monkeypatch.setattr("eta_publish.fetch.spreadsheet_charts", spreadsheet_charts)
+    monkeypatch.setattr("eta_publish.fetch.formatted_values", formatted_values)
+    monkeypatch.setattr("eta_publish.fetch.hidden_dimensions", hidden_dimensions)
+    monkeypatch.setattr("eta_publish.fetch.spreadsheet_export", spreadsheet_export)
+    doc = parse(fetch("https://docs.google.com/document/d/abc/edit"))
+    check(doc)
+    figures = {b.image.object_id: b.image for b in doc.blocks if isinstance(b, Figure)}
+    # Drawn, and only pictured, since a pie chart is not drawn.
+    assert figures["io.mode"].filename == "Riders_by_Mode"
+    assert figures["io.pie"].filename == "Share_by_Mode"
+    # Untitled in Sheets, and three Sheets could not answer for.
+    unnamed = ["io.riders", "io.block", "io.gone", "io.locked"]
+    assert [i for i, image in figures.items() if not image.named] == unnamed
+    [warning] = [str(w) for w in doc.warnings if w.check is Check.IMAGE_UNNAMED]
+    assert warning.startswith("4 images are unnamed")
+    assert all(f"`{figures[i].filename}`" in warning for i in unnamed)
+    last = doc.blocks[-1]
+    assert isinstance(last, Paragraph)
+    assert [t.href for t in last.content if isinstance(t, Text) and t.href is not None] == [
+        "#Riders_by_Mode",
+        "#Share_by_Mode",
+    ]
