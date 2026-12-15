@@ -236,7 +236,7 @@ class Emitter(ABC):
             case List():
                 return self.list_(node)
             case Figure():
-                return self.figure(node)
+                return self.join([self.figure(node), *self.figure_data(node)])
             case Table():
                 return self.table(node)
             case Chart():
@@ -305,7 +305,15 @@ class Emitter(ABC):
 
     def chart(self, node: Chart) -> str:
         """The chart as a figure, and the table it is drawn from under it, for its numbers."""
-        return self.join([self.figure(node.figure), self.table(node.table)])
+        return self.join([self.figure(node.figure), self.chart_data(node.table)])
+
+    def figure_data(self, node: Figure) -> list[str]:
+        """The table under a figure that is a chart linked from Sheets, if it is one."""
+        return [self.chart_data(node.data)] if node.data is not None else []
+
+    def chart_data(self, node: Table) -> str:
+        """The table a chart is drawn from."""
+        return self.table(node)
 
     @abstractmethod
     def embed(self, node: Embed, card: Card) -> str:

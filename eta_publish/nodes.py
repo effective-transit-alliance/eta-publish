@@ -651,6 +651,10 @@ class Figure:
     location: Location | None = field(default=None, compare=False, repr=False)
     """The image's own paragraph; the lines around it carry their own runs' locations."""
 
+    data: Table | None = None
+    """The numbers a chart linked from Sheets is drawn from, published under it.
+    A `Chart` has its own table, which the document has, for the same."""
+
 
 @dataclass(frozen=True)
 class CellSpan:
