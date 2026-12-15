@@ -40,6 +40,7 @@ so this repository's offline build has its `doc.json`.
 Then it's rebuilt there from its document, and no other publication is.
 Commit in `drafts/` first, and then here,
 since `scripts/drafts-commit.sh head`, making the code commit's drafts commit, refuses a `drafts/` with changes not committed.
+`--commit` makes both commits, in that order, of only what it moved and rebuilt, and never pushes.
 
 The drafts already in this repository's history stay there:
 they've all been published since.

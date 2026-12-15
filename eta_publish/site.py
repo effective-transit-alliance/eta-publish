@@ -499,6 +499,7 @@ def publish_draft(
     published: Published,
     drafts: Path = DRAFTS / PUBLICATIONS,
     public: Path = PUBLICATIONS,
+    check: Callable[[Promoted], None] | None = None,
 ) -> Promoted:
     """Move the draft `ref` names from `drafts` into `public`, as `published` says it is out.
 
@@ -517,6 +518,7 @@ def publish_draft(
 
     Both lists are read and checked before either is written,
     so a refusal leaves everything as it was.
+    `check` is given what will move before anything does, and refuses it by raising `ValueError`.
     """
     if published is Published.DRAFT:
         raise ValueError(f"{ref}: a draft moved into `{public}` is published, so not `draft`")
@@ -559,12 +561,16 @@ def publish_draft(
             raise ValueError(f"`{destination}` is there already, so `{saved}` cannot move to it")
         moved = (saved, destination)
 
+    result = Promoted(promoted, moved)
+    if check is not None:
+        check(result)
+
     public.write_text(public_text)
     drafts.write_text(rest)
     if moved is not None:
         moved[1].parent.mkdir(parents=True, exist_ok=True)
         shutil.move(moved[0], moved[1])
-    return Promoted(promoted, moved)
+    return result
 
 
 def saved_responses(outdir: Path) -> dict[tuple[str, str], Path]:

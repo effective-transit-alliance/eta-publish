@@ -9,6 +9,8 @@
                                 in either list; a draft's name builds into `drafts/site/`
     eta-publish add <url>       write that document's entry into the drafts' list
     eta-publish publish <name>  move a draft into the list, as published, and rebuild it there
+    eta-publish publish <name> --commit
+                                the same, then commit in `drafts/`, and then here
     eta-publish logo            write the logo charts carry from the logo as drawn
     eta-publish fonts           download the fonts the publications are set in, if not yet cached
     eta-publish suggest all     say what the warnings would add to each document, or `--apply` it
@@ -416,6 +418,13 @@ def publish_listed_draft(
             " `manual` when it is a page built by hand",
         ),
     ] = PublishedAs.AUTOMATED,
+    commit: Annotated[
+        bool,
+        Option(
+            "--commit",
+            help="commit what it changed, in `drafts/`, and then here; it never pushes",
+        ),
+    ] = False,
 ) -> None:
     """Move a draft from `drafts/publications.toml` into `publications.toml`, and rebuild it there.
 
@@ -429,8 +438,14 @@ def publish_listed_draft(
     Both repositories are left to commit, `drafts/` first,
     since `scripts/drafts-commit.sh head`, making this one's drafts commit,
     needs `drafts/` committed.
+    `--commit` makes both commits, on whichever branches are checked out, with their hooks:
+    of the entry and the directory that left `drafts/`,
+    then of the entry and the publication's directories here,
+    and of nothing else, whatever else is changed or staged.
+    It is refused before anything moves if any of those has uncommitted changes.
+    If the build fails, nothing is committed.
     """
-    promote(draft, Published(published))
+    promote(draft, Published(published), commit=commit)
 
 
 EVERY = "all"

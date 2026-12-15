@@ -110,20 +110,22 @@ class Changed:
     """Each changed file in no publication's directory."""
 
 
-def git_env() -> dict[str, str]:
-    """The environment every `git` here runs in.
-
-    Without what a hook sets, `$GIT_DIR`, `$GIT_INDEX_FILE`, and the like,
-    for `eta-publish`'s repository,
-    which would make every `git -C drafts` act on `eta-publish` instead,
-    and with the bot as author and committer.
-    """
+def repo_env() -> dict[str, str]:
+    """This environment without what a hook sets for `eta-publish`'s repository,
+    `$GIT_DIR`, `$GIT_INDEX_FILE`, and the like,
+    which would make every `git -C drafts` act on `eta-publish` instead."""
     local = set(
         subprocess.run(
             ["git", "rev-parse", "--local-env-vars"], capture_output=True, text=True, check=True
         ).stdout.split()
     )
-    env = {name: value for name, value in os.environ.items() if name not in local}
+    return {name: value for name, value in os.environ.items() if name not in local}
+
+
+def git_env() -> dict[str, str]:
+    """The environment every `git` of the pull runs in: `repo_env`,
+    with the bot as author and committer."""
+    env = repo_env()
     for role in ("AUTHOR", "COMMITTER"):
         env[f"GIT_{role}_NAME"] = BOT_NAME
         env[f"GIT_{role}_EMAIL"] = BOT_EMAIL
@@ -157,14 +159,19 @@ def saved(drafts: Path) -> Saved:
     }
 
 
+def changed_files(repo: Path, env: dict[str, str], paths: list[Path]) -> list[Path]:
+    """Each file at or under `paths` that differs from `HEAD`'s, whatever is staged,
+    new and removed ones included, but not what `.gitignore` leaves out."""
+    named = [str(path) for path in paths]
+    tracked = git(repo, env, "diff", "HEAD", "--name-only", "--no-renames", "-z", "--", *named)
+    untracked = git(repo, env, "ls-files", "--others", "--exclude-standard", "-z", "--", *named)
+    return sorted({*listed(tracked.stdout), *listed(untracked.stdout)})
+
+
 def differing(drafts: Path, env: dict[str, str]) -> Differing:
     """Each file under `site/` whose content differs from `HEAD`'s, whatever is staged,
     but not what `.gitignore` leaves out, with what it holds."""
-    tracked = git(drafts, env, "diff", "HEAD", "--name-only", "--no-renames", "-z", "--", str(SITE))
-    untracked = git(
-        drafts, env, "ls-files", "--others", "--exclude-standard", "-z", "--", str(SITE)
-    )
-    paths = sorted({*listed(tracked.stdout), *listed(untracked.stdout)})
+    paths = changed_files(drafts, env, [SITE])
     present = [path for path in paths if (drafts / path).is_file()]
     ids = (
         git(
@@ -374,24 +381,35 @@ def staged_over(drafts: Path, env: dict[str, str], paths: list[Path]) -> dict[Pa
     return staged
 
 
-def commit_paths(
-    drafts: Path, env: dict[str, str], paths: list[Path], message: str, log: Console
-) -> None:
-    """Commit `paths` as they are in the work tree, and nothing else that is staged.
+def commit_only(repo: Path, env: dict[str, str], paths: list[Path], message: str) -> str:
+    """Commit the files `paths` as they are in the work tree, and nothing else that is staged,
+    and return the commit as `<id> <subject>`.
 
     `git commit --only`, after `git update-index` makes the new ones known to it,
     so the user's other staged changes stay staged.
+    A commit that fails, as by a hook's refusal or a merge in progress,
+    raises `CalledProcessError`, and leaves `paths` staged.
+    """
+    named = [str(path) for path in paths]
+    git(repo, env, "update-index", "--add", "--remove", "--", *named)
+    git(repo, env, "commit", "--only", "--quiet", "-F", "-", "--", *named, stdin=message)
+    return git(repo, env, "log", "-1", "--format=%h %s").stdout.strip()
+
+
+def commit_paths(
+    drafts: Path, env: dict[str, str], paths: list[Path], message: str, log: Console
+) -> None:
+    """Commit `paths` with `commit_only`, and say so.
+
     A file of `paths` that was staged is now staged as it is committed, and said so,
     with what was staged, which `git show <id>` still gives.
     A commit that fails, a hook's refusal or a merge in progress,
     leaves `paths` as the build wrote them, staged, and is warned of.
     """
-    named = [str(path) for path in paths]
     staged = staged_over(drafts, env, paths)
     subject = message.partition("\n")[0]
     try:
-        git(drafts, env, "update-index", "--add", "--remove", "--", *named)
-        git(drafts, env, "commit", "--only", "--quiet", "-F", "-", "--", *named, stdin=message)
+        made = commit_only(drafts, env, paths, message)
     except subprocess.CalledProcessError as e:
         console.write(
             console.warning(
@@ -402,8 +420,7 @@ def commit_paths(
             log,
         )
         return
-    made = git(drafts, env, "log", "-1", "--format=committed %h %s")
-    console.write(Text(made.stdout.strip()), log)
+    console.write(Text(f"committed {made}"), log)
     for path, blob in staged.items():
         was = "its removal" if blob is None else f"blob {blob}"
         console.write(

@@ -191,8 +191,9 @@ uv run eta-publish add <google-doc-url> -p publications.toml
 # Move a draft from `drafts/publications.toml` into `publications.toml`, once it is out,
 # by its name or its URL, with what its last build saved, as `automated` unless `--as manual`,
 # and rebuild it there from its document.
-# Commit both repositories after.
+# Commit both repositories after, or have `--commit` do it.
 uv run eta-publish publish <name>
+uv run eta-publish publish <name> --commit
 
 # Write `eta_publish/assets/logo.svg` from `logo.src.svg`, after editing the logo.
 # Every build does this first anyway.
@@ -368,6 +369,16 @@ If the build fails, the draft has moved all the same,
 and the command says how to rebuild it.
 Commit in `drafts/` after, and then here,
 since `scripts/drafts-commit.sh head`, making this commit's drafts commit, refuses a `drafts/` with changes not committed.
+
+`--commit` makes those two commits, on whichever branches are checked out, and pushes neither:
+in `drafts/`, the entry and the directory taken out of it,
+then here, `publications.toml` and the publication's directories in `site/unpublished/` and `site/published/`.
+Anything else changed, staged, or untracked stays as it was,
+and what else the build changed under `site/`, such as `staff.json`, is named to commit apart.
+It is refused before anything moves if what it would commit has uncommitted changes already.
+If the build fails, it commits nothing.
+If a hook refuses one of the commits, it says what is left to commit,
+with a command that commits only what it left staged.
 
 Putting a publication on the list is the act that says it is ready:
 nothing published is built from anything else.

@@ -233,8 +233,147 @@ def test_publish_never_builds_over_another_publication(
     result = publish(NAME)
     assert result.exit_code == 1
     assert f"are both at `/{SLUG}`" in result.stderr
-    assert "moved, but not rebuilt" in result.stderr
+    assert "moved, but its build failed, so nothing is committed" in result.stderr
     assert json.loads(live.read_text())["documentId"] == "live"
+
+
+def others_work(repo: Path) -> None:
+    """One file the user has staged, one changed and not staged, and one never added."""
+    for name in ("staged", "changed"):
+        write(repo / name, "before\n")
+    commit_all(repo, "The user's files")
+    for name in ("staged", "changed", "untracked"):
+        write(repo / name, "the user's\n")
+    git(repo, "add", "staged")
+
+
+OTHERS_WORK = ["M  staged", " M changed", "?? untracked"]
+
+
+def others(repo: Path) -> list[str]:
+    """What `git status` says of the files `others_work` left, in its order."""
+    lines = git(repo, "status", "--porcelain").splitlines()
+    return [line for name in OTHERS_WORK for line in lines if line[3:] == name[3:]]
+
+
+def subjects(repo: Path) -> list[str]:
+    return git(repo, "log", "--format=%s").splitlines()
+
+
+def test_publish_commit_commits_both_repositories_and_nothing_else(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """`drafts/` first, then here, each on the branch checked out, by whoever runs it."""
+    built = checkout(tmp_path, monkeypatch)
+    drafts = tmp_path / "drafts"
+    left = [f"site/{UNPUBLISHED_DIR}/{SLUG}/{p.name}" for p in sorted(built.iterdir())]
+    for repo in (tmp_path, drafts):
+        others_work(repo)
+        git(repo, "switch", "--quiet", "-c", "publishing")
+
+    result = publish(NAME, "--commit")
+    assert result.exit_code == 0, result.output
+
+    changed = git(drafts, "show", "--format=", "--name-status", "--no-renames").splitlines()
+    assert changed == ["M\tpublications.toml", *(f"D\t{path}" for path in left)]
+    assert subjects(drafts)[0] == f"Take out {NAME}, published at `{SLUG}`"
+
+    committed = git(tmp_path, "show", "--format=", "--name-only").splitlines()
+    assert committed[0] == "publications.toml"
+    for path in committed[1:]:
+        assert path.startswith((f"site/published/{SLUG}/", f"site/{UNPUBLISHED_DIR}/{SLUG}/"))
+    assert f"site/{UNPUBLISHED_DIR}/{SLUG}/report.html" in committed
+    assert f"site/published/{SLUG}/report.partial.html" in committed
+    assert subjects(tmp_path)[0] == f"Publish {NAME}, at `{SLUG}`"
+
+    for repo in (tmp_path, drafts):
+        assert others(repo) == OTHERS_WORK
+        assert git(repo, "branch", "--show-current") == "publishing"
+        assert git(repo, "log", "-1", "--format=%an") == "t"
+    assert len(git(drafts, "status", "--porcelain").splitlines()) == len(OTHERS_WORK)
+    # What every page shares is not the publication's own, so it is said and left.
+    assert "to commit apart" in result.stderr
+    assert f"`site/{UNPUBLISHED_DIR}/staff.json`" in result.stderr
+    assert "commit in `drafts/` first" not in result.stderr
+
+
+@pytest.mark.parametrize(
+    ("changed", "staged"),
+    [
+        ("publications.toml", False),
+        ("publications.toml", True),
+        ("drafts/publications.toml", False),
+        (f"drafts/site/{UNPUBLISHED_DIR}/{SLUG}/notes.md", False),
+        (f"site/published/{SLUG}/report.md", False),
+    ],
+)
+def test_publish_commit_refuses_what_it_commits_having_changes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, changed: str, staged: bool
+) -> None:
+    """Before anything moves, since its commits would take them in."""
+    built = checkout(tmp_path, monkeypatch)
+    path = tmp_path / changed
+    text = (path.read_text() if path.exists() else "") + "# the user's\n"
+    write(path, text)
+    if staged:
+        git(tmp_path, "add", changed)
+    result = publish(NAME, "--commit")
+    assert result.exit_code == 2
+    assert f"`{changed}`" in result.output
+    assert path.read_text() == text
+    assert (built / "doc.json").is_file()
+    assert NAME in (tmp_path / "drafts" / "publications.toml").read_text()
+    assert subjects(tmp_path) == subjects(tmp_path / "drafts") == ["Start"]
+
+
+def test_publish_commit_commits_nothing_when_the_build_fails(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    checkout(tmp_path, monkeypatch, saved=False)
+    result = publish(NAME, "--commit")
+    assert result.exit_code == 1
+    assert "moved, but its build failed, so nothing is committed" in result.stderr
+    assert load_publications(tmp_path / "publications.toml")[-1].name == NAME
+    assert subjects(tmp_path) == subjects(tmp_path / "drafts") == ["Start"]
+
+
+@pytest.mark.parametrize("refusing", ["drafts", "."])
+def test_publish_commit_says_what_is_left_when_a_hook_refuses(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, refusing: str
+) -> None:
+    """The second commit is not made without the first, and the first stays without the second."""
+    checkout(tmp_path, monkeypatch)
+    drafts = tmp_path / "drafts"
+    for repo in (tmp_path, drafts):
+        others_work(repo)
+    hook = tmp_path / refusing / ".git" / "hooks" / "pre-commit"
+    write(hook, "#!/bin/sh\necho the hook says no\nexit 1\n")
+    hook.chmod(0o755)
+
+    result = publish(NAME, "--commit")
+    assert result.exit_code == 1
+    assert "the hook says no" in result.stderr
+    assert subjects(tmp_path)[0] == "The user's files"
+    in_drafts = f"git -C drafts commit -- publications.toml site/{UNPUBLISHED_DIR}/{SLUG}"
+    in_here = f"git commit -- publications.toml site/{UNPUBLISHED_DIR}/{SLUG} site/published/{SLUG}"
+    then_here = "then commit in this repository: `publications.toml`"
+    if refusing == "drafts":
+        assert subjects(drafts)[0] == "The user's files"
+        left = in_drafts
+        assert then_here in result.stderr
+    else:
+        assert subjects(drafts)[0].startswith("Take out")
+        left = in_here
+        assert in_drafts not in result.stderr
+    assert f"commit only it with `{left}`\n" in result.stderr
+
+    # The command it gives finishes the commit, and takes nothing else staged.
+    hook.unlink()
+    monkeypatch.setenv("GIT_EDITOR", "echo Finished >")
+    git(tmp_path, *left.split()[1:])
+    assert subjects(tmp_path / refusing)[0] == "Finished"
+    for repo in (tmp_path, drafts):
+        assert others(repo) == OTHERS_WORK
 
 
 def test_publish_by_url_as_copied(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -257,7 +396,7 @@ def test_publish_says_what_is_left_when_the_build_fails(
     assert result.exit_code == 1
     assert load_publications(tmp_path / "publications.toml")[-1].name == NAME
     assert "nothing saved for it" in result.stderr
-    assert "moved, but not rebuilt" in result.stderr
+    assert "moved, but its build failed, so nothing is committed" in result.stderr
     assert f'rebuild it with `uv run eta-publish one "{NAME}"`' in result.stderr
     assert "then commit in `drafts/`: `publications.toml`\n" in result.stderr
 
