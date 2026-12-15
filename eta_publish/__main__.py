@@ -8,7 +8,7 @@
     eta-publish one <doc>       one document, wherever you point it or by its listed name,
                                 in either list; a draft's name builds into `drafts/site/`
     eta-publish add <url>       write that document's entry into the drafts' list
-    eta-publish publish <name>  move a draft's entry into the list, as published
+    eta-publish publish <name>  move a draft into the list, as published, and rebuild it there
     eta-publish logo            write the logo charts carry from the logo as drawn
     eta-publish fonts           download the fonts the publications are set in, if not yet cached
     eta-publish suggest all     say what the warnings would add to each document, or `--apply` it
@@ -53,6 +53,7 @@ from .fetch import FetchFailed
 from .format import ROOT
 from .logo import LOGO, write_logo
 from .naming import UNPUBLISHED_DIR
+from .promote import promote
 from .publish import (
     Archive,
     Comments,
@@ -80,7 +81,6 @@ from .site import (
     listed_publication,
     load_hosts,
     load_publications,
-    publish_draft,
     saved_for,
     saved_responses,
 )
@@ -417,35 +417,20 @@ def publish_listed_draft(
         ),
     ] = PublishedAs.AUTOMATED,
 ) -> None:
-    """Move a draft from `drafts/publications.toml` into `publications.toml`, as published.
+    """Move a draft from `drafts/publications.toml` into `publications.toml`, and rebuild it there.
 
     Its entry moves whole, `published` set to `--as`,
     `automated` unless it says `manual`, since new publications should be automated,
     and what its last build saved beside it goes from `drafts/site/` to `site/`,
     so the public list builds it offline as it did the drafts.
 
-    Files only: both repositories need a commit afterwards, after a rebuild,
-    `drafts/` first, since `scripts/drafts-commit.sh head`, making this one's drafts commit,
+    Then it is built from its document into `site/`, as `all` builds it, and nothing else is.
+
+    Both repositories are left to commit, `drafts/` first,
+    since `scripts/drafts-commit.sh head`, making this one's drafts commit,
     needs `drafts/` committed.
     """
-    try:
-        promoted = publish_draft(draft, Published(published))
-    except (OSError, ValueError) as e:
-        raise BadParameter(str(e), param_hint="DRAFT") from e
-    log = console.for_stream()
-    entry = promoted.publication
-    console.write(
-        console.promoted(
-            DRAFTS / PUBLICATIONS,
-            PUBLICATIONS,
-            entry.name or "",
-            entry.tab or "",
-            str(entry.published),
-            promoted.saved,
-            log,
-        ),
-        log,
-    )
+    promote(draft, Published(published))
 
 
 EVERY = "all"

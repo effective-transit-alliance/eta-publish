@@ -1,10 +1,14 @@
-"""`eta-publish publish`: a draft's entry, and what was saved for it, moved into the public list.
+"""`eta-publish publish`: a draft moved into the public list, and rebuilt there.
 
-Laid out as a checkout is, with a clone of `eta-drafts` in `drafts/`,
+Laid out as a checkout is, with a clone of `eta-drafts` in `drafts/`, each a repository made here,
 since the command works on both lists where they are.
+The rebuild is the real one, but from what was saved for the draft rather than from its document.
 """
 
 import json
+import os
+import subprocess
+from collections.abc import Sequence
 from pathlib import Path
 
 import pytest
@@ -12,11 +16,14 @@ from docs_json import PUBLICATION_URL as URL
 from paths import FIXTURE_DIR, HOSTS, SLUG
 from typer.testing import CliRunner, Result
 
+import eta_publish.promote as promoting
 from eta_publish.__main__ import app
 from eta_publish.archive import ARCHIVES_JSON
 from eta_publish.build import IMAGES_JSON
 from eta_publish.naming import UNPUBLISHED_DIR
-from eta_publish.site import Published, load_publications
+from eta_publish.publish import Suggestions
+from eta_publish.publish import publish as build
+from eta_publish.site import Hosts, Publication, Published, Site, load_publications
 
 NAME = "Digging Out of a Very Deep Hole"
 SITE = f'[site]\npublished = "{HOSTS.published}"\nunpublished = "{HOSTS.unpublished}"\n'
@@ -38,8 +45,72 @@ DRAFTS = (
 )
 
 
+IGNORED = (
+    "/drafts/\n/site/**/assets/fonts/\n/site/**/*.min.*\n/site/**/*.squarespace.html\n"
+    "/site/**/template.typ\n/site/unpublished/index.html\n/site/unpublished/robots.txt\n"
+)
+"""What each repository leaves out of what a build writes, and the clone in this one."""
+
+
+def offline(
+    publications: list[Publication],
+    outdir: Path,
+    suggestions: Suggestions,
+    *,
+    split: bool,
+    images: bool,
+    comments: bool,
+    listed: list[Publication],
+    beside: Sequence[Publication],
+    hosts: Hosts,
+) -> Site:
+    """The build `publish` runs, from the saved response and with nothing asked of the network."""
+    assert images
+    assert comments
+    return build(
+        publications,
+        outdir,
+        suggestions,
+        split,
+        images=False,
+        comments=False,
+        offline=True,
+        archive=False,
+        listed=listed,
+        beside=beside,
+        hosts=hosts,
+    )
+
+
+def git(repo: Path, *args: str) -> str:
+    return subprocess.run(
+        ["git", *args], cwd=repo, check=True, capture_output=True, text=True
+    ).stdout.rstrip()
+
+
+def write(path: Path, text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text)
+
+
+def commit_all(repo: Path, message: str) -> None:
+    git(repo, "add", "--all")
+    git(repo, "commit", "--quiet", "--allow-empty", "-m", message)
+
+
 def checkout(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, *, saved: bool = True) -> Path:
     """Both lists, and what the drafts' last build saved for the report, as a fetch writes it."""
+    # A commit hook sets these for the repository being committed to,
+    # and they would send every `git` here to it.
+    for name in [name for name in os.environ if name.startswith("GIT_")]:
+        monkeypatch.delenv(name)
+    # None of this machine's own configuration, hooks included.
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", os.devnull)
+    monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
+    for role in ("AUTHOR", "COMMITTER"):
+        monkeypatch.setenv(f"GIT_{role}_NAME", "t")
+        monkeypatch.setenv(f"GIT_{role}_EMAIL", "t@example.com")
+    monkeypatch.setattr(promoting, "publish", offline)
     monkeypatch.chdir(tmp_path)
     (tmp_path / "publications.toml").write_text(PUBLIC)
     (tmp_path / "drafts").mkdir()
@@ -53,6 +124,10 @@ def checkout(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, *, saved: bool = T
         (built / "doc.json").write_text(json.dumps(doc))
         (built / IMAGES_JSON).write_text((FIXTURE_DIR / IMAGES_JSON).read_text())
         (built / ARCHIVES_JSON).write_text("{}\n")
+    for repo in (tmp_path, tmp_path / "drafts"):
+        git(repo, "init", "--quiet", "-b", "main")
+        (repo / ".gitignore").write_text(IGNORED)
+        commit_all(repo, "Start")
     return built
 
 
@@ -87,34 +162,79 @@ def test_publish_moves_the_entry_whole(tmp_path: Path, monkeypatch: pytest.Monke
         '[[statement]]\nname = "Other"\ntab = "Tab 1"\n'
         'url = "https://docs.google.com/document/d/other/edit?tab=t.0"\npublished = "draft"\n'
     )
-    assert "commit in both repositories" in result.stderr
     assert result.stdout == ""
 
 
-def test_a_published_draft_builds_offline_in_the_public_list(
+def test_publish_rebuilds_the_draft_in_the_public_site(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """What was saved for it moves, and the public list builds it from that with no fetch.
+    """What was saved for it moves, it is built there, and what is left is the two commits.
 
-    As `manual`, which `--as manual` says.
-    The other entries here were never built, so have nothing saved, and fail offline:
-    only this one's outcome is the point.
+    What only another publication writes stays, as it does when `all` builds both:
+    a warning's poster, which the live page of the one with the video links.
     """
     built = checkout(tmp_path, monkeypatch)
+    unpublished = tmp_path / "site" / UNPUBLISHED_DIR
+    poster = unpublished / "assets" / "warning-Graphic_Content.svg"
+    write(poster, "<svg/>\n")
+    commit_all(tmp_path, "The live one")
+
+    result = publish(NAME)
+    assert result.exit_code == 0, result.output
+    assert not built.exists()
+    assert (unpublished / SLUG / "doc.json").is_file()
+    page = (unpublished / SLUG / "report.html").read_text()
+    assert "Automatically Published" in page
+    assert (tmp_path / "site" / "published" / SLUG / "report.partial.html").is_file()
+    assert poster.read_text() == "<svg/>\n"
+    assert git(tmp_path, "diff", "--name-only") == "publications.toml"
+
+    moved = f"site/{UNPUBLISHED_DIR}/{SLUG}"
+    assert f"commit in `drafts/` first: `publications.toml`, `{moved}`\n" in result.stderr
+    assert (
+        f"commit in this repository: `publications.toml`, `{moved}`, `site/published/{SLUG}`\n"
+    ) in result.stderr
+
+
+def test_publish_as_manual_writes_nothing_to_paste(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    checkout(tmp_path, monkeypatch)
     result = publish(NAME, "--as", "manual")
     assert result.exit_code == 0, result.output
     assert load_publications(tmp_path / "publications.toml")[-1].published is Published.MANUAL
-    moved = tmp_path / "site" / UNPUBLISHED_DIR / SLUG
-    assert not built.exists()
-    assert sorted(p.name for p in moved.iterdir()) == [ARCHIVES_JSON, "doc.json", IMAGES_JSON]
-    assert f"drafts/site/{UNPUBLISHED_DIR}/{SLUG}" in result.stderr
+    assert (tmp_path / "site" / UNPUBLISHED_DIR / SLUG / "report.html").is_file()
+    assert not (tmp_path / "site" / "published" / SLUG).exists()
 
-    result = CliRunner().invoke(
-        app, ["all", "--offline", "--no-images", "--no-archive", "--no-comments"]
-    )
-    public = result.output.partition("drafts/publications.toml")[0]
-    assert f"✓ {SLUG} · {NAME}" in public, result.output
-    assert (moved / "report.html").is_file()
+
+def test_publish_at_a_path_its_document_moved_to_leaves_nothing_at_the_old_one(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The document's `URL:` line can change after the drafts' last build of it."""
+    built = checkout(tmp_path, monkeypatch)
+    old = built.with_name("old-path")
+    built.rename(old)
+    result = publish(NAME)
+    assert result.exit_code == 0, result.output
+    unpublished = tmp_path / "site" / UNPUBLISHED_DIR
+    assert (unpublished / SLUG / "report.html").is_file()
+    assert not (unpublished / "reports" / "old-path").exists()
+
+
+def test_publish_never_builds_over_another_publication(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """One the drafts last built elsewhere, whose document now names a live publication's path."""
+    built = checkout(tmp_path, monkeypatch)
+    built.rename(built.with_name("old-path"))
+    live = tmp_path / "site" / UNPUBLISHED_DIR / SLUG / "doc.json"
+    write(live, json.dumps({"documentId": "live", "tabId": "t.0"}))
+    commit_all(tmp_path, "The live one")
+    result = publish(NAME)
+    assert result.exit_code == 1
+    assert f"are both at `/{SLUG}`" in result.stderr
+    assert "moved, but not rebuilt" in result.stderr
+    assert json.loads(live.read_text())["documentId"] == "live"
 
 
 def test_publish_by_url_as_copied(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -125,15 +245,21 @@ def test_publish_by_url_as_copied(tmp_path: Path, monkeypatch: pytest.MonkeyPatc
     assert load_publications(tmp_path / "publications.toml")[-1].name == NAME
 
 
-def test_publish_with_nothing_saved_moves_the_entry(
+def test_publish_says_what_is_left_when_the_build_fails(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """A draft never built has nothing to move, and the entry is all there is to publish."""
+    """The entry has moved, so `publish` cannot be run again, and building it is what is left.
+
+    A draft never built has nothing to move, and nothing to build from with no network.
+    """
     checkout(tmp_path, monkeypatch, saved=False)
     result = publish(NAME)
-    assert result.exit_code == 0, result.output
+    assert result.exit_code == 1
     assert load_publications(tmp_path / "publications.toml")[-1].name == NAME
     assert "nothing saved for it" in result.stderr
+    assert "moved, but not rebuilt" in result.stderr
+    assert f'rebuild it with `uv run eta-publish one "{NAME}"`' in result.stderr
+    assert "then commit in `drafts/`: `publications.toml`\n" in result.stderr
 
 
 def test_publish_refuses_to_publish_as_a_draft(

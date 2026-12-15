@@ -189,7 +189,8 @@ uv run eta-publish add <google-doc-url>
 uv run eta-publish add <google-doc-url> -p publications.toml
 
 # Move a draft from `drafts/publications.toml` into `publications.toml`, once it is out,
-# by its name or its URL, with what its last build saved, as `automated` unless `--as manual`.
+# by its name or its URL, with what its last build saved, as `automated` unless `--as manual`,
+# and rebuild it there from its document.
 # Commit both repositories after.
 uv run eta-publish publish <name>
 
@@ -359,8 +360,13 @@ and the `images.json`, `archives.json`, and `embeds.json` every build reads back
 It refuses a draft the drafts' list does not have, a name two drafts have,
 a document `publications.toml` already lists,
 and a path in `site/unpublished/` that something is at already.
-It only edits files:
-rebuild with `uv run eta-publish all`, then commit in `drafts/`, and then here,
+Then it builds that publication into `site/` from its document, as `all` does, and no other,
+so no other document's changes come with it.
+The gitignored `site/unpublished/index.html` lists only that one until the next `uv run eta-publish all`.
+It refuses to build at a path another publication in `publications.toml` was last built at.
+If the build fails, the draft has moved all the same,
+and the command says how to rebuild it.
+Commit in `drafts/` after, and then here,
 since `scripts/drafts-commit.sh head`, making this commit's drafts commit, refuses a `drafts/` with changes not committed.
 
 Putting a publication on the list is the act that says it is ready:

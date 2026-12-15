@@ -21,7 +21,7 @@ import json
 import re
 import shutil
 import tomllib
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime
@@ -902,6 +902,7 @@ def build_site(
     outdir: Path,
     options: BuildOptions,
     read_from: Path | None = None,
+    beside: Sequence[Publication] = (),
 ) -> Site:
     """Build every publication, keeping going when one of them cannot be built.
 
@@ -920,6 +921,9 @@ def build_site(
 
     What the last build left is read from `read_from`, `outdir` by default,
     and a publication built from another directory carries over what it reads.
+
+    `beside` is the publications not built that keep the paths the last build wrote them at,
+    which none built here may take.
     """
     # Always, not only offline: a fetch reuses one too, when Drive says
     # the document behind it has not been edited since it was written.
@@ -927,6 +931,11 @@ def build_site(
     site = Site()
     log = console.for_stream()
     placing = Placing()
+    for index, other in enumerate(beside, start=len(publications)):
+        directory = saved_for(other, saved)
+        if directory is not None:
+            path = directory.relative_to(read_from or outdir).as_posix()
+            placing.claim(index, other, path)
 
     def build(index: int, publication: Publication) -> tuple[Document, str]:
         previous = saved_for(publication, saved)
