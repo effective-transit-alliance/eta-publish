@@ -356,8 +356,8 @@ def test_inline_styles_and_links_are_read() -> None:
         ("bold", True, False, None, None),
         ("struck", False, True, None, None),
         ("orange", False, False, "#ff9900", None),
-        ("black", False, False, None, None),
-        ("near", False, False, None, None),
+        # Both the page's own color, so nothing tells them apart and they are one run.
+        ("blacknear", False, False, None, None),
         ("docs blue", False, False, None, "https://example.com/"),
         # An archive.today link naming its page is that page, which the Wayback Machine archives.
         ("long", False, False, None, "https://example.com/page?a=1"),

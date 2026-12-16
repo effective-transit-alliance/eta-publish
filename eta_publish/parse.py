@@ -970,6 +970,32 @@ def cross_references(content: list[Inline], anchors: dict[str, str]) -> list[Inl
     return out
 
 
+def joined(first: Text, second: Text) -> Text | None:
+    """`first` and `second` as one run, if they differ only in their text and where it is.
+
+    Docs splits a run at the edges of past edits, though nothing about its style
+    or its link changes there, and each piece of a link would otherwise be a link of its own,
+    with a source number of its own.
+
+    Where both say where they are, the second has to start where the first ends,
+    so that the joined location is exactly the joined text's.
+    """
+    if first.written_href != second.written_href:
+        return None
+    a, b = first.location, second.location
+    if replace(first, text=second.text) != second:
+        return None
+    if a is None or b is None:
+        location = None
+        if a is not b:
+            return None
+    else:
+        if (a.tab_id, a.segment_id, a.end) != (b.tab_id, b.segment_id, b.start):
+            return None
+        location = replace(a, end=b.end)
+    return replace(first, text=first.text + second.text, location=location)
+
+
 def plain(para: JsonObject) -> str:
     """The paragraph's text with styling dropped, for matching conventions."""
     return "".join(element_text(el) for el in para.get("elements", [])).strip()
@@ -1061,11 +1087,25 @@ class Parser:
 
     def inlines(self, para: JsonObject) -> list[Inline]:
         out: list[Inline] = []
+        after_run = False
+        """Whether the last element was a `textRun`: a smart chip is one unit of the document,
+        and never part of the text beside it."""
         for el in para.get("elements", []):
             where = self.location(el)
             if "textRun" in el:
-                out.extend(self._text_run(el["textRun"], where))
-            elif "footnoteReference" in el:
+                pieces = self._text_run(el["textRun"], where)
+                if after_run and out and pieces:
+                    last, first = out[-1], pieces[0]
+                    if isinstance(last, Text) and isinstance(first, Text):
+                        both = joined(last, first)
+                        if both is not None:
+                            out[-1] = both
+                            del pieces[0]
+                out.extend(pieces)
+                after_run = True
+                continue
+            after_run = False
+            if "footnoteReference" in el:
                 out.append(self._footnote_ref(el["footnoteReference"], where))
             elif "inlineObjectElement" in el:
                 image = self._image(el["inlineObjectElement"], where)
