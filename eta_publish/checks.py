@@ -46,6 +46,7 @@ from .parse import (
     CREDIT_LABEL,
     KNOWN_FIELDS,
     REQUIRED_FIELDS,
+    SOCIAL_CARD,
     Labelled,
     is_asset_note,
     is_credit_note,
@@ -99,6 +100,17 @@ def check(doc: Document) -> None:
                 Shown("Header"),
                 Shown(f"{field}:"),
                 marks=[doc.header],
+                about=field,
+            )
+        elif field == SOCIAL_CARD and not doc.meta[field].strip():
+            # "Empty" would read as wrong to a writer who pasted the picture there.
+            doc.warn(
+                Check.SOCIAL_CARD_WITHOUT_FILE,
+                "the {} line is missing the link to the card's file; "
+                "put the file's name after the colon, linked to the file, "
+                "and the picture itself on the line under it",
+                Shown(f"{field}:"),
+                marks=[doc.header_line(field)],
                 about=field,
             )
         elif field not in MAY_BE_EMPTY and not doc.meta[field].strip():
