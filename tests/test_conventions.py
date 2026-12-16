@@ -518,6 +518,12 @@ def test_a_crop_is_mirrored_onto_the_svg(
     assert out == expected if exact else out.startswith(expected)
 
 
+def with_bold(paragraph: JsonObject, at: int) -> JsonObject:
+    """`paragraph` with its run at `at` in bold too."""
+    paragraph["paragraph"]["elements"][at]["textRun"]["textStyle"]["bold"] = True
+    return paragraph
+
+
 def runs(*pieces: tuple[str, bool]) -> JsonObject:
     """A paragraph of text runs, each either italic or not."""
     return {
@@ -564,7 +570,7 @@ def test_an_italicized_section_name_becomes_a_link() -> None:
                     runs(("See ", False), ("Station Depth", True), (" for more.", False)),
                     # Docs splits a run wherever styling changes, mid-name included.
                     para("Tail Tracks", "HEADING_2"),
-                    runs(("Tail ", True), ("Tracks", True)),
+                    with_bold(runs(("Tail ", True), ("Tracks", True)), 1),
                     # Case and spacing are forgiven.
                     para("Ruling Grade", "HEADING_2"),
                     runs(("ruling  grade", True)),
@@ -595,7 +601,9 @@ def test_an_italicized_section_name_becomes_a_link() -> None:
     ]:
         assert f'<a href="#{anchor}">{name}</a>' in page, name
     assert 'as suggested in <a href="#station-depth">Station Depth</a>' in page
-    assert '<a href="#tail-tracks">Tail </a><a href="#tail-tracks">Tracks</a>' in page
+    assert (
+        '<a href="#tail-tracks">Tail </a><a href="#tail-tracks"><strong>Tracks</strong></a>' in page
+    )
     assert "<em>tens of billions</em>" in page
     assert '<a href="https://nfpa.test/130"><em>Fire Code</em></a>' in page
     assert "<em>Station Depth</em>" not in page

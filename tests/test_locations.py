@@ -4,10 +4,13 @@ Docs counts in UTF-16 code units and Python in code points,
 so every test here with an emoji in it is one the two would disagree on.
 """
 
+from paths import HOST
+
 from eta_publish.check_names import Check
 from eta_publish.checks import check
 from eta_publish.docs_json import JsonObject
 from eta_publish.embeds import check_embeds
+from eta_publish.emit.html import HtmlEmitter
 from eta_publish.nodes import (
     Card,
     Category,
@@ -123,7 +126,7 @@ def _texts(content: list[Inline]) -> list[Text]:
 
 def test_a_run_after_an_emoji_starts_where_docs_says() -> None:
     title = _para(1, "Headline\n", style="TITLE")
-    body = _para(_end(title), "Trains 🚇 ", "and TODO\n")
+    body = _para(_end(title), "Trains 🚇 ", ("and TODO\n", {"bold": True}))
     doc = parse(_doc(title, body))
     assert doc.tab_id == TAB
     paragraph = doc.blocks[0]
@@ -798,3 +801,43 @@ def test_each_warning_s_key_says_what_it_is_about() -> None:
         f"image-without-caption: {filename}",
         f"image-unnamed: {filename}",
     } <= keys
+
+
+def test_a_link_docs_split_into_several_runs_is_one_link_with_one_source_number() -> None:
+    """Docs splits a run at the edges of past edits, which made each piece a link of its own,
+    each with a source number. A chip is not such a piece, even linking the same page."""
+    cited: JsonObject = {"link": {"url": "https://example.com/photo"}}
+    title = _para(1, "Headline\n", style="TITLE")
+    credit = _para(
+        _end(title),
+        ("Credit: Casey O", cited),
+        ("\u2019", cited),
+        ("Neil", cited),
+        "\n",
+    )
+    start = _end(credit)
+    chip: JsonObject = {
+        "startIndex": start,
+        "endIndex": start + 1,
+        "richLink": {"richLinkProperties": {"title": "Map", "uri": "https://example.com/map"}},
+    }
+    after_chip = _run(" legend\n", start + 1, link={"url": "https://example.com/map"})
+    chipped: JsonObject = {
+        "startIndex": start,
+        "endIndex": _end(after_chip),
+        "paragraph": {"elements": [chip, after_chip]},
+    }
+
+    doc = parse(_doc(title, credit, chipped))
+    first, second = doc.blocks
+    assert isinstance(first, Paragraph) and isinstance(second, Paragraph)
+    [joined] = _texts(first.content)
+    assert joined.text == "Credit: Casey O\u2019Neil"
+    assert joined.location == Location(TAB, None, _end(title), _end(credit) - 1)
+    assert [t.text for t in _texts(second.content)] == ["Map", " legend"]
+
+    out = HtmlEmitter(site_url=HOST).emit(doc)
+    assert out.count('href="https://example.com/photo"') == 2  # the link, and its source
+    assert 'id="srcref1-1"' in out
+    assert 'id="srcref1-2"' not in out
+    assert "Credit: Casey O\u2019Neil</a>" in out
