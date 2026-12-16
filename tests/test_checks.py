@@ -193,6 +193,7 @@ def test_a_draft_nobody_has_reviewed(tmp_path: Path) -> None:
             "Goals": None,
             "Audience": None,
             "Phase": "",
+            "Social Title Card": "",
             "SEO Description": seo,
             "Public Contributors": contributors,
         },
@@ -272,6 +273,8 @@ def test_a_draft_nobody_has_reviewed(tmp_path: Path) -> None:
         "the `Header` section has no `Goals:` line",
         "the `Header` section has no `Audience:` line",
         "`SEO Description:` is still marked unfinished",
+        "the `Social Title Card:` line is missing the link to the card's file; put the file's "
+        "name after the colon, linked to the file, and the picture itself on the line under it",
         "`SEO Description:` is 316 characters, over the 300 a search result shows:\n> "
         "TODO write this " + "x" * 284 + "~~" + "x" * 16 + "~~",
         "the image `station-lengths` is credited to ETA and looks like a chart, but "

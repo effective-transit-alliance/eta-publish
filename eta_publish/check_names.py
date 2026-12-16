@@ -70,6 +70,7 @@ class Check(StrEnum):
     # What a publication should have: `checks.py`.
     HEADER_FIELD_MISSING = "header-field-missing"
     HEADER_FIELD_EMPTY = "header-field-empty"
+    SOCIAL_CARD_WITHOUT_FILE = "social-card-without-file"
     HEADER_FIELD_UNFINISHED = "header-field-unfinished"
     SEO_DESCRIPTION_TOO_LONG = "seo-description-too-long"
     CONTRIBUTORS_MISSING_COMMA = "contributors-missing-comma"
