@@ -127,6 +127,24 @@ def test_a_live_page_linking_a_missing_file_is_a_problem(tmp_path: Path) -> None
     assert write_published(tmp_path, [publication], complete=False, site_url=HOST) == []
 
 
+def test_the_share_card_is_hosted_though_the_live_page_does_not_link_it(tmp_path: Path) -> None:
+    """At the URL a build gives for Squarespace's social image. Only the preview page names it."""
+    built(tmp_path, "reports/a", "a", "")
+    directory = tmp_path / UNPUBLISHED_DIR / "reports/a"
+    (directory / "report.html").write_text(
+        '<meta\n    property="og:image"\n'
+        '    content="https://preview.example.org/reports/a/images/a%2C%20card.jpg"\n>'
+    )
+    publication = entry("a", Published.AUTOMATED)
+    [(_, problem)] = write_published(tmp_path, [publication], complete=True, site_url=HOST)
+    assert "`reports/a/images/a, card.jpg`" in problem
+
+    (directory / "images").mkdir()
+    (directory / "images/a, card.jpg").write_bytes(b"card")
+    assert write_published(tmp_path, [publication], complete=True, site_url=HOST) == []
+    assert "reports/a/images/a, card.jpg" in files(tmp_path)
+
+
 def test_a_publication_no_longer_automated_is_no_longer_hosted(tmp_path: Path) -> None:
     built(tmp_path, "reports/a", "a", "")
     write_published(tmp_path, [entry("a", Published.AUTOMATED)], complete=True, site_url=HOST)
