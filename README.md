@@ -1187,12 +1187,13 @@ It is what GitHub Pages serves.
 for each `published = "automated"` publication,
 its `report.partial.html` and any `--split` pieces, its `report.md`,
 its `report.partial.min.html` with the `.min` assets and their source maps,
-and every file that `report.partial.html` links on the site,
+every file that `report.partial.html` links on the site,
+and its share card, which a build gives the URL of as the `Social image` to upload to Squarespace,
 at the same paths, so either directory serves the same URLs.
 It is written from `site/unpublished/` after every build,
 so a publication that failed to build keeps hosting its last copy,
 and a build with the pictures on disk fails
-when a live page links one that is not there.
+when a live page links one that is not there, or its share card is not.
 Only its text is committed, as with the rest.
 It doubles as the project's main test corpus,
 because an actual `documents.get` response for a real publication

@@ -7,6 +7,8 @@ at the site's URL, since Squarespace has no way to be handed a directory of them
 Those files have to be served for as long as the page is up,
 so they are what this directory holds, beside the fragment itself and `report.md`,
 though not `report.html`, the preview's page, which nothing live links.
+So is the share card, which the fragment does not show:
+a build gives its URL here to upload as Squarespace's social image.
 
 Nothing a page built by hand needs, since it references nothing of ours,
 and nothing of a draft, which is not out.
@@ -21,13 +23,16 @@ and its live page still links every file of that copy.
 import html as markup
 import re
 import shutil
+from html.parser import HTMLParser
 from pathlib import Path, PurePosixPath
-from urllib.parse import unquote
+from typing import override
+from urllib.parse import unquote, urlsplit
 
 from .build import UNWARNED
 from .minify import MIN_ASSETS, is_min, min_name
 from .naming import (
     ASSET_DIR,
+    IMAGE_DIR,
     PARTIAL,
     PUBLISHED_DIR,
     UNPUBLISHED_DIR,
@@ -96,6 +101,32 @@ def referenced(html: str, path: str, site_url: str) -> set[str]:
     return found
 
 
+class _Card(HTMLParser):
+    """The URL a page gives as its share card, if it gives one."""
+
+    url = ""
+
+    @override
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        named = dict(attrs)
+        if tag == "meta" and named.get("property") == "og:image":
+            self.url = named.get("content") or ""
+
+
+def card_file(preview: Path, path: str) -> str:
+    """The share card of the publication at `path`, relative to the site, or nothing without one.
+
+    Read off its preview page, the only one that names it, and which links the preview's host:
+    only the file's name is the same on both.
+    """
+    if not preview.is_file():
+        return ""
+    card = _Card()
+    card.feed(preview.read_text())
+    name = PurePosixPath(unquote(urlsplit(card.url).path)).name
+    return f"{path}/{IMAGE_DIR}/{name}" if name else ""
+
+
 def published_copy(path: Path) -> Path:
     """The copy of a publication's output `path` written for `site/published/`.
 
@@ -118,7 +149,8 @@ def write_published(
     Replaced whole each time, so a publication no longer `automated` is no longer hosted.
 
     `complete` is a build that has every picture on disk to copy,
-    so a file the fragment links and that is not there is a broken live page:
+    so a file the fragment links and that is not there is a broken live page,
+    and a share card that is not there is a social image with nothing to upload:
     those come back as each publication's problem.
     A build without the pictures has none of them to copy and says nothing of it,
     and since none of them are committed, it writes the same committed files.
@@ -144,6 +176,8 @@ def write_published(
         pages = [page for page in pages if UNWARNED not in page.name and not is_min(page.name)]
         # What every live publication carries, whatever it links.
         files = {f"{path}/{partial_name(kind)}", f"{path}/{kind}.md"}
+        if card := card_file(directory / f"{kind}.html", path):
+            files.add(card)
         for page in pages:
             files.add(f"{path}/{page.name}")
             if published_copy(page).is_file():
@@ -167,9 +201,7 @@ def write_published(
                 link_or_copy(source, dest)
         if complete and missing:
             listed = ", ".join(f"`{name}`" for name in missing)
-            problems.append(
-                (publication, f"its `{partial_name(kind)}` links files it does not have: {listed}")
-            )
+            problems.append((publication, f"its live page needs files it does not have: {listed}"))
     published = root / PUBLISHED_DIR
     shutil.rmtree(published, ignore_errors=True)
     staging.rename(published)
