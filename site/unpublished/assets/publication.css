@@ -482,10 +482,11 @@
 .eta-report .toc + h2 {
     margin-top: 0;
 }
-/* The summary is the heading itself, with a triangle after it rather than
-   the browser's before it, which would sit on a line of its own above a
-   block heading. */
-.eta-report .toc summary {
+/* The contents list's heading and a chart's `Data Table` open what is under them,
+   with a triangle after the words rather than the browser's before them.
+   The browser's sits on a line of its own above a block heading,
+   and Squarespace sets every `summary` to `display: block`, which has none. */
+.eta-report :is(.toc, .chart-data) summary {
     list-style: none;
     cursor: pointer;
 }
@@ -497,10 +498,11 @@
     border-top: 0;
     padding-top: 0;
 }
-.eta-report .toc summary::-webkit-details-marker {
+.eta-report :is(.toc, .chart-data) summary::-webkit-details-marker {
     display: none;
 }
-.eta-report .toc summary h2::after {
+.eta-report .toc summary h2::after,
+.eta-report .chart-data summary::after {
     content: "\25B8";
     display: inline-block;
     margin-left: 0.4em;
@@ -508,7 +510,7 @@
     opacity: 0.6;
     transition: transform 0.15s;
 }
-.eta-report .toc details[open] summary h2::after {
+.eta-report :is(.toc details[open] summary h2, .chart-data[open] summary)::after {
     transform: rotate(90deg);
 }
 /* Printed whole: paper has nothing to click. */
@@ -520,7 +522,7 @@
     .eta-report .toc details {
         margin-bottom: 2rem;
     }
-    .eta-report .toc summary h2::after {
+    .eta-report :is(.toc summary h2, .chart-data summary)::after {
         display: none;
     }
 }
@@ -905,9 +907,13 @@ html:has(.eta-report .lightbox[open]) {
     min-width: 100%;
 }
 .eta-report .chart-data summary {
-    cursor: pointer;
     font-size: 0.9rem;
     opacity: 0.7;
+}
+/* As large and as dark as its label, which is smaller and lighter than a heading. */
+.eta-report .chart-data summary::after {
+    font-size: 1em;
+    opacity: 1;
 }
 .eta-report .chart-data[open] summary {
     margin-bottom: 0.5em;
@@ -917,9 +923,6 @@ html:has(.eta-report .lightbox[open]) {
     .eta-report .chart-data::details-content {
         content-visibility: visible;
         display: block;
-    }
-    .eta-report .chart-data summary {
-        list-style: none;
     }
 }
 /* Squarespace, outside the publication: the Embed block it is pasted into.

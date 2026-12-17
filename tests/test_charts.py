@@ -676,6 +676,35 @@ def test_a_chart_is_as_light_as_its_page(
     assert corner == (0xFF if light else LIGHTEST)
 
 
+@pytest.mark.parametrize("site_css", ["", "summary { display: block; }"])
+def test_a_charts_table_has_a_triangle_that_turns_as_it_opens(site_css: str) -> None:
+    """On etany.org too, whose `display: block` leaves a `summary` without the browser's."""
+    doc = charted(ACTIONS, field("Chart: bar"))
+    doc.image_files[only_chart(doc).figure.image.object_id] = "chart.svg"
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        page = browser.new_page()
+        page.set_content(f"<style>{site_css}</style>{HtmlEmitter(site_url=HOST).emit(doc)}")
+        label = page.locator(".chart-data summary")
+        closed = label.evaluate(
+            """(summary) => {
+                const { content, width, transform } = getComputedStyle(summary, "::after");
+                return [content, parseFloat(width) > 0, transform];
+            }"""
+        )
+        assert closed == ['"\u25b8"', True, "none"]
+        label.click()
+        # A quarter turn, pointing down at the table, once its transition ends.
+        page.wait_for_function(
+            """(summary) => {
+                const { transform } = getComputedStyle(summary, "::after");
+                return summary.parentElement.open && new DOMMatrix(transform).b > 0.99;
+            }""",
+            arg=label.element_handle(),
+        )
+        browser.close()
+
+
 @pytest.mark.parametrize("opened", [False, True])
 def test_a_charts_table_is_closer_to_it_than_to_the_text_after(opened: bool) -> None:
     doc = charted(ACTIONS, field("Chart: bar"), para("After the chart."))
