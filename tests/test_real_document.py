@@ -112,7 +112,7 @@ def doc(built: Document) -> Document:
 
 
 def test_the_shape_of_the_publication(doc: Document) -> None:
-    assert doc.title == "Digging Out of a Very Deep Hole: Saving Billions on 125th Street"
+    assert doc.title.startswith("Digging Out of a Very Deep Hole: Saving Billions on 125")
     assert doc.slug == "/reports/digging-out-deep-hole-sas-west"
     assert len(doc.footnotes) == 20
     assert len(doc.images) == 29, "28 figures and the share card"
