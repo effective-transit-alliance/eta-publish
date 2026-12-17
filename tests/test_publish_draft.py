@@ -295,6 +295,9 @@ def test_publish_commit_commits_both_repositories_and_nothing_else(
     assert "to commit apart" in result.stderr
     assert f"`site/{UNPUBLISHED_DIR}/staff.json`" in result.stderr
     assert "commit in `drafts/` first" not in result.stderr
+    # `drafts/` is pushed first, so that it is never both a draft and published.
+    steps = ["`git -C drafts pull --rebase`", "`git -C drafts push`", "`git push`"]
+    assert sorted(steps, key=result.stderr.index) == steps
 
 
 @pytest.mark.parametrize(
