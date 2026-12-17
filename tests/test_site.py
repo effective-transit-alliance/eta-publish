@@ -884,6 +884,25 @@ def test_the_fragment_links_its_images_where_the_site_serves_them(
     assert 'src="images/' in (out / site.built[0].path / "report.html").read_text()
 
 
+def test_a_draft_with_only_its_header_filled_in_builds(tmp_path: Path) -> None:
+    """As a new draft is, from the template, before anything is written: no headline, no text."""
+    content = docs_json.header({"Social Title Card": None})[:-1]
+    saved = tmp_path / "doc.json"
+    saved.write_text(json.dumps({**docs_json.drafted([]), "body": {"content": content}}))
+    out = tmp_path / "site"
+    options = BuildOptions(
+        images=False,
+        archive=False,
+        unpublished_url=HOSTS.unpublished,
+        published_url=HOSTS.published,
+    )
+    site = build_site([Publication(url=str(saved))], out, options)
+    assert site.failed == []
+    written = out / site.built[0].path
+    for name in ("report.html", "report.partial.html", "report.md"):
+        assert (written / name).is_file()
+
+
 def test_a_wrong_entry_leaves_no_files_behind(tmp_path: Path) -> None:
     """A publication that failed its own check must not leave a published directory:
     the next run compares against it and finds nothing wrong."""
