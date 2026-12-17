@@ -1,0 +1,78 @@
+{
+    "chart-25484d77": {
+        "alt": "Passenger Times for Single Door Channel: Bar chart of Seconds per Passenger per Channel for each Passenger Action.",
+        "file": "Passenger_Times_for_Single_Door_Channel.svg",
+        "sha256": "34235bcc0986dae1bcb8c5b7158340f3f4e6a534fd1ab2f1fe19b7d911dbb677"
+    },
+    "chart-4db82469": {
+        "alt": "Boarding and Alighting Times per Passenger: Line chart of Off-board fares: Separate stops, Off-board fares: Same stops, All-door boarding, on-board tap: Separate stops, All-door boarding, on-board tap: Same stops, Front boarding: Separate stops, and Front boarding: Same stops by Door channels.",
+        "file": "Boarding_and_Alighting_Times_per_Passenger.svg",
+        "sha256": "629a090ae774b21def4be36b2bba6e2b0fea457cfddd4d9496d38e50823df789"
+    },
+    "chart-ca9d9cd2": {
+        "alt": "Passengers per Busiest Door Channel: Line chart of Proportion of passengers through busiest door channel (Boarding and Alighting) by Door Channels.",
+        "file": "Passengers_per_Busiest_Door_Channel.svg",
+        "sha256": "463fbbe5aabcdaca06b175e2db1d4cdd5b547bca98ecf89435fbf2a0e197d502"
+    },
+    "kix.18bbf2b8ol1k": {
+        "file": "Solaris-video-frame-mt-pleasant-jul21.jpg",
+        "flatness": 0.06,
+        "height": 1365,
+        "pixels_sha256": "bbb015aa04c1c38c3e1b729bb24e03dfd42cbf0f61df759024fa4be3a62d16d9",
+        "width": 2048
+    },
+    "kix.2v9h3p762i5e": {
+        "file": "Solaris_trolly_bus_20260722_Web_012.png",
+        "flatness": 0.03,
+        "height": 1247,
+        "pixels_sha256": "1f7afa6424619ea880ed33e8ae3ea3058e242a9eb5a056c31acd60130dad34b7",
+        "width": 1920
+    },
+    "kix.4xzhqvoka2fe": {
+        "alt": "Cost of 40 ft Buses by Fuel Type in 2026 USD: Column chart of Median Cost per Bus (France and North America) for each Fuel Type.",
+        "file": "Cost_of_40_ft_Buses_by_Fuel_Type_in_2026_USD.svg",
+        "sha256": "960b1d211a0fbb37e5b10338a2c93b98fd313837385a652d5c35dcea41236423"
+    },
+    "kix.97a5xewtank1": {
+        "file": "three-doors-open.jpg",
+        "flatness": 0.19,
+        "height": 628,
+        "pixels_sha256": "c72c5cfed7ab1e6c8da40359956c10ad535428c66b6be9f09cdb04b10d5b30ec",
+        "width": 1200
+    },
+    "kix.9wynwo75cx36": {
+        "file": "labeled-double-channel-door.jpg",
+        "flatness": 0.05,
+        "height": 2048,
+        "pixels_sha256": "aed6304a5044c2bf2df57316f83a55ca982fc2b22cd706c631fda868d1fe099e",
+        "width": 1536
+    },
+    "kix.d2zdxnsyq2k5": {
+        "file": "Interior_of_a_Peter_Witt_streetcar_of_the_TTC,_showing_the_pay_upon_exit_system.jpg",
+        "flatness": 0.29,
+        "height": 766,
+        "pixels_sha256": "4493dd6220236b0540ac3ca6f21f3178ddf7e8778ca3df86fbbefa50456051e4",
+        "width": 1050
+    },
+    "kix.dxwmwrds7k8t": {
+        "file": "labeled-single-channel-door-aa8cb073.jpg",
+        "flatness": 0.02,
+        "height": 2044,
+        "pixels_sha256": "719070164e6a5ece8254efab1294e0544ce0e5756ec4816caec8c288b985cf6a",
+        "width": 1536
+    },
+    "kix.gcrpn08gciin": {
+        "file": "52579353189_4baca20653_b.jpg",
+        "flatness": 0.02,
+        "height": 1534,
+        "pixels_sha256": "07b90328871779b224e82818b244871534c62b9b3f7c356da002db1b0a664498",
+        "width": 2048
+    },
+    "kix.wbevu75e9m2t": {
+        "file": "Solaris_trolly_bus_20260722_Web_021.png",
+        "flatness": 0.04,
+        "height": 1280,
+        "pixels_sha256": "e79e1c0bdcf29558a43ef62f109f8e91284301f292aa5bfd38099d7323dbc480",
+        "width": 1920
+    }
+}

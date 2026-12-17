@@ -83,3 +83,9 @@ name = "Monthly Passes"
 tab = "Current v2 Draft (2026-04-21)"
 url = "https://docs.google.com/document/d/1DAySJvDse2ccdWFupVtTkD6bGxd_-ggwovVwXsVuHO0/edit?tab=t.coq3cg52up6c"
 published = "manual"
+
+[[report]]
+name = "Three Door Buses"
+tab = "Final Draft"
+url = "https://docs.google.com/document/d/1m6JmejPc-VdLc9lR9c0BtgiPLRSfg-tmvIOlX4bQs1c/edit?tab=t.uwzzm0dhbjjj"
+published = "automated"
