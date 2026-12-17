@@ -373,6 +373,8 @@ since `scripts/drafts-commit.sh head`, making this commit's drafts commit, refus
 `--commit` makes those two commits, on whichever branches are checked out, and pushes neither:
 in `drafts/`, the entry and the directory taken out of it,
 then here, `publications.toml` and the publication's directories in `site/unpublished/` and `site/published/`.
+It ends with the commands to push them, `drafts/` first,
+so that the drafts site never has the publication as both a draft and published, which it refuses to build.
 Anything else changed, staged, or untracked stays as it was,
 and what else the build changed under `site/`, such as `staff.json`, is named to commit apart.
 It is refused before anything moves if what it would commit has uncommitted changes already.

@@ -176,6 +176,11 @@ the code commit it pins is on GitHub,
 so `eta-publish` is pushed first.
 A `pre-push` hook in `drafts/` refuses to push a commit
 whose pinned code commit isn't on GitHub yet, and says so.
+Publishing a draft is the other way around:
+the commit taking it out of `drafts/` is pushed before the one adding it here,
+since a build refuses a draft at a path a publication here has.
+It moves no pin, so it can be.
+`eta-publish publish --commit` ends with the commands, in that order.
 
 Pulling new content from the Google Docs is its own step and its own commits in `drafts/`,
 which leaves the pin as it is.

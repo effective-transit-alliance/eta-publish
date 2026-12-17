@@ -4,7 +4,7 @@
 `site.publish_draft` moves the draft's entry and what was saved for it,
 and this builds it from its document, as `eta-publish all` would,
 then says which commits are left to make, one in `drafts/`, then one here,
-or with `--commit` makes them.
+or with `--commit` makes them, and says how to push them.
 In that order because `scripts/drafts-commit.sh head`, making this repository's drafts commit,
 refuses a `drafts/` with changes not committed.
 """
@@ -194,8 +194,31 @@ def commit_both(
     if not commit_in(HERE, env, here, here_message, log):
         commit_staged(HERE, here, log)
         return False
-    console.write(console.note("neither commit is pushed", console=log), log)
+    push_steps(log)
     return True
+
+
+def push_steps(log: Console) -> None:
+    """Say how to push both commits, and in which order, since `--commit` pushes neither.
+
+    `drafts/` first, or the drafts site would have it as a draft and as published, which is refused.
+    Pulled before that, since CI adds commits there after every push here.
+    """
+    in_drafts = ["git", "-C", str(DRAFTS)]
+    console.write(
+        console.note(
+            "neither commit is pushed; push in {} first: {}, then {}",
+            Shown(f"{DRAFTS}/"),
+            Shown(shlex.join([*in_drafts, "pull", "--rebase"])),
+            Shown(shlex.join([*in_drafts, "push"])),
+            console=log,
+        ),
+        log,
+    )
+    console.write(
+        console.note("then push here, which makes it public: {}", Shown("git push"), console=log),
+        log,
+    )
 
 
 def commit_in(
