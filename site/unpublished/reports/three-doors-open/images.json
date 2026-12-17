@@ -2,17 +2,17 @@
     "chart-25484d77": {
         "alt": "Passenger Times for Single Door Channel: Bar chart of Seconds per Passenger per Channel for each Passenger Action.",
         "file": "Passenger_Times_for_Single_Door_Channel.svg",
-        "sha256": "34235bcc0986dae1bcb8c5b7158340f3f4e6a534fd1ab2f1fe19b7d911dbb677"
+        "sha256": "2a4b4608259537a29b702cebeacf84af34a34406d51bc8dc8b71325e9cfed529"
     },
     "chart-4db82469": {
         "alt": "Boarding and Alighting Times per Passenger: Line chart of Off-board fares: Separate stops, Off-board fares: Same stops, All-door boarding, on-board tap: Separate stops, All-door boarding, on-board tap: Same stops, Front boarding: Separate stops, and Front boarding: Same stops by Door channels.",
         "file": "Boarding_and_Alighting_Times_per_Passenger.svg",
-        "sha256": "629a090ae774b21def4be36b2bba6e2b0fea457cfddd4d9496d38e50823df789"
+        "sha256": "7b4edb8e071b2774b9171a714fd4c825dd0f3a7ea02299b45c202c5a602af98e"
     },
     "chart-ca9d9cd2": {
         "alt": "Passengers per Busiest Door Channel: Line chart of Proportion of passengers through busiest door channel (Boarding and Alighting) by Door Channels.",
         "file": "Passengers_per_Busiest_Door_Channel.svg",
-        "sha256": "463fbbe5aabcdaca06b175e2db1d4cdd5b547bca98ecf89435fbf2a0e197d502"
+        "sha256": "74695e1c346333106d83c8d322418b59c9f210abca7e326b870e19e7928ff00b"
     },
     "kix.18bbf2b8ol1k": {
         "file": "Solaris-video-frame-mt-pleasant-jul21.jpg",
@@ -31,7 +31,7 @@
     "kix.4xzhqvoka2fe": {
         "alt": "Cost of 40 ft Buses by Fuel Type in 2026 USD: Column chart of Median Cost per Bus (France and North America) for each Fuel Type.",
         "file": "Cost_of_40_ft_Buses_by_Fuel_Type_in_2026_USD.svg",
-        "sha256": "960b1d211a0fbb37e5b10338a2c93b98fd313837385a652d5c35dcea41236423"
+        "sha256": "cb2de9c51099698193165ba005d4f4a2876c301848c9640793b91ec70b4852d3"
     },
     "kix.97a5xewtank1": {
         "file": "three-doors-open.jpg",
