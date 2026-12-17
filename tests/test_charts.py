@@ -580,6 +580,54 @@ def test_a_charts_table_is_as_wide_as_its_values() -> None:
     assert not overflows
 
 
+@pytest.mark.parametrize("width", [1000, 200])
+def test_a_charts_table_is_centered_under_it(width: int) -> None:
+    """Its label and title too, but not what its cells say;
+    and one wider than the page starts at its edge, where scrolling reaches all of it."""
+    shares = table(["Doors", "Boarding"], ["2", "60%"], ["3", "1,234,567,890,123,456,789,012,345%"])
+    doc = charted(shares, field("Chart: line"), field("Title: By door"))
+    doc.image_files[only_chart(doc).figure.image.object_id] = "chart.svg"
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        page = browser.new_page(viewport={"width": width, "height": 800})
+        page.set_content(HtmlEmitter(site_url=HOST).emit(doc))
+        # How far each is from the chart's center, how far a cell's text is from its left edge,
+        # and how far the table starts from where it scrolls.
+        off_center, indent, start = page.evaluate(
+            """() => {
+                const data = document.querySelector(".chart-data");
+                data.open = true;
+                const box = (node) => {
+                    const range = document.createRange();
+                    range.selectNodeContents(node);
+                    return range.getBoundingClientRect();
+                };
+                const center = ({ left, right }) => (left + right) / 2;
+                const figure = data.previousElementSibling.getBoundingClientRect();
+                const table = data.querySelector("table").getBoundingClientRect();
+                const cell = data.querySelector("tbody td");
+                return [
+                    [table, box(data.querySelector("summary")), box(data.querySelector("caption"))]
+                        .map((each) => Math.abs(center(each) - center(figure))),
+                    box(cell.querySelector("p")).left - cell.getBoundingClientRect().left,
+                    table.left - data.querySelector(".table-scroll").getBoundingClientRect().left,
+                ];
+            }"""
+        )
+        browser.close()
+    table_off, label_off, title_off = off_center
+    # Its triangle is centered with it, which this does not measure.
+    assert label_off < 10
+    assert indent < 12
+    if width == 1000:
+        assert table_off < 1
+        assert title_off < 1
+        assert start > 100
+    else:
+        assert table_off > 1
+        assert start == 0
+
+
 @pytest.mark.usefixtures("empty_build_cache")
 def test_a_chart_is_drawn_in_an_offline_build_that_skips_the_images(tmp_path: Path) -> None:
     """A chart is drawn from the document, so no download or image index is needed to name it."""
