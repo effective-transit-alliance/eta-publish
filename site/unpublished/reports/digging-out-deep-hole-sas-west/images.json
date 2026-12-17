@@ -48,13 +48,6 @@
         "pixels_sha256": "a4b797059d339b5ebe9d30be3dc164bb70ef24bfab3bb6fc5d8633ece0c4c6b6",
         "width": 1498
     },
-    "kix.6v8dr3hm2747": {
-        "file": "img-8827f5de.jpg",
-        "flatness": 0.14,
-        "height": 628,
-        "pixels_sha256": "8b9a47f283a363a2e64b621536eb9de25e683b34878bcb423f192b8df9287fba",
-        "width": 1200
-    },
     "kix.b4ia7kdtx0ue": {
         "file": "italian-case-study-139.jpg",
         "flatness": 0.01,
@@ -136,6 +129,13 @@
         "pixels_sha256": "fba78209a26e9c8b67c15019124b497c3ea270c91d8ed36893df4eaf851e1eae",
         "width": 1792
     },
+    "kix.s464mz2b27us": {
+        "file": "img-3bf5df52.jpg",
+        "flatness": 0.14,
+        "height": 628,
+        "pixels_sha256": "8b9a47f283a363a2e64b621536eb9de25e683b34878bcb423f192b8df9287fba",
+        "width": 1200
+    },
     "kix.t0qchj2qf8sg": {
         "file": "Express_Bus_Terminal_Station_-_Seoul_Line_9_-_Seungho_Kang.png",
         "flatness": 0.03,
@@ -179,7 +179,7 @@
         "width": 1500
     },
     "kix.wf2wyd22fy6t": {
-        "file": "img-e47b1bdb.png",
+        "file": "steinway04.png",
         "flatness": 0.78,
         "height": 729,
         "pixels_sha256": "6ee858750aa6f5affdce8f92f636accd38ead1242be381476f4a21271bfc85dc",

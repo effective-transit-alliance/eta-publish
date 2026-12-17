@@ -1,4 +1,4 @@
-# Digging Out of a Very Deep Hole: Saving Billions on 125th Street
+# Digging Out of a Very Deep Hole: Saving Billions on 125 St
 
 August 19, 2026
 
@@ -14,10 +14,12 @@ August 19, 2026
 - unfinished text in the document: `SVG: TODO`
 - write `Image Source` as a `Source:` line above the image instead; it takes a URL as well: [`https://www.theurbanist.org/content/images/2026/03/image-9.png`](<https://www.theurbanist.org/content/images/2026/03/image-9.png>)
 - write `Image Source` as a `Source:` line above the image instead; it takes a URL as well: [`https://www.metro4milano.it/wordpress/wp-content/uploads/2016/09/galleria-tratta-centrale.jpg`](<https://www.metro4milano.it/wordpress/wp-content/uploads/2016/09/galleria-tratta-centrale.jpg>)
+- write `Image Source` as a `Source:` line above the image instead; it takes a URL as well: [`https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:66ectx3gi4ffi3gtbnxrxvlh/bafkreidom44ppughz5qbrtguu6tlomavymtbrlsu7c6kj7hd74ddod6lou`](<https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:66ectx3gi4ffi3gtbnxrxvlh/bafkreidom44ppughz5qbrtguu6tlomavymtbrlsu7c6kj7hd74ddod6lou>)
+- write `Image Source` as a `Source:` line above the image instead; it takes a URL as well: [`https://images.cf.nycsubway.org/images/articles/steinway04.jpg`](<https://images.cf.nycsubway.org/images/articles/steinway04.jpg>)
 - write `Image Source` as a `Source:` line above the image instead; it takes a URL as well: [`https://www.flickr.com/photo_download.gne?id=4490800374&secret=db20eed4be&size=o&source=photoPageEngagement`](<https://www.flickr.com/photo_download.gne?id=4490800374&secret=db20eed4be&size=o&source=photoPageEngagement>)
 - write `Image Source` as a `Source:` line above the image instead; it takes a URL as well: [`https://pedestrianobservations.com/wp-content/uploads/2025/06/1000024411.jpg`](<https://pedestrianobservations.com/wp-content/uploads/2025/06/1000024411.jpg>)
 - write `Image Source` as a `Source:` line above the image instead; it takes a URL as well: [`https://londonreconnections.com/content/images/2026/01/diagram-station-edouard-montpetit-REM.png`](<https://londonreconnections.com/content/images/2026/01/diagram-station-edouard-montpetit-REM.png>)
-- 9 images are unnamed, so each publishes under a hash; give each a `Source:` line naming its file:
+- 8 images are unnamed, so each publishes under a hash; give each a `Source:` line naming its file:
   - `img-6fb0f9c4`: Composite image of the MTA’s SAS West St Nicholas Av station diagram a...
   - `img-4b8ff8de`: One of the two massive caverns blasted out of bedrock 140 ft below Gra...
   - `img-f5b8dae7`: Cross-section of Zhongsheng station.
@@ -25,49 +27,17 @@ August 19, 2026
   - `img-44bf278f`: Station length as a percentage of platform length.
   - `img-2a097531`: The nearly 10-story ventilation structure at 69 St and 2 Av on SAS Pha...
   - `img-3230dd0e`: The engineering schematic of the Port Authority’s 1957 plans to connec...
-  - `img-e47b1bdb`: A cross-section of the Steinway tubes, which carry the 7 under the Eas...
   - `img-d4734d4b`: A photo inside the Freedom Tunnel, showing room for 4 tracks.
-- 7 suggestions still open on this tab; the build publishes the document without them, as it reads today
-- 2 comment threads still open on this tab
+- 1 suggestion still open on this tab; the build publishes the document without them, as it reads today
+- 39 comment threads still open on this tab
 - 1 link shows its URL as its text; give it words in the doc:
   - [`https://link.nfpa.org/free-access/publications/130/2026`](<https://link.nfpa.org/free-access/publications/130/2026>)
-- the `Header` section has no `SME/Liaison:` line
-- the `Header` section has no `Goals:` line
-- the `Header` section has no `Audience:` line
-- the `Header` section has no `Social Title Card:` line
+- the `Header` section leaves `Goals:` empty
+- the `Header` section leaves `Audience:` empty
+- the `Social Title Card:` line is missing the link to the card's file; put the file's name after the colon, linked to the file, and the picture itself on the line under it
 - `SEO Description:` is 398 characters, over the 300 a search result shows:
   > A 125 St subway should be a slam dunk. But at $7.7B and with stations more than 100 ft underground, it would be the most expensive subway in the world, and cost riders more than 5 minutes every trip before ever stepping on a train. By using international best practices & building more shallowly, how~~ever, NY would not only be able to build more for less, but would also save riders time every day.~~
-- style: `125th Street` should be `125 St`: `Saving Billions on 125th Street`
-- style: `125th Street` should be `125 St`: `...enue Subway (SAS) west across 125th Street (SAS West) should be a slam d...`
-- style: `Second Ave Subway` should be `Second Avenue Subway`: `...nflation-adjusted cost of the Second Ave Subway’s first phase, a project that...`
-- style: `130 feet` should be `130 ft`: `...with stations between 100 and 130 feet beneath the surface. Accordin...`
-- style: an apostrophe should be `’`, not `'`: `...t of subway construction. That's why, in most projects, stati...`
-- style: an apostrophe should be `’`, not `'`: `...ould become GCM, however, didn't begin until 1999, with const...`
-- style: an apostrophe should be `’`, not `'`: `... finally starting in 2006. GCM's original sin came early on i...`
-- style: an apostrophe should be `’`, not `'`: `...e part because most riders don't see any major time improveme...`
 - style: `Hunterspoint Avenue` should be `Hunterspoint Av`: `...ed with using Penn Station or Hunterspoint Avenue and the 7 train. At a normal ...`
-- style: an apostrophe should be `’`, not `'`: `...s and ceiling caving in. There's no doubt that cut-and-cover ...`
-- style: a range should use an en dash, `–`, not a hyphen: `...o limit settlement to only 0.2-0.6 in, with both being in wat...`
-- style: an apostrophe should be `’`, not `'`: `...ctions, especially as New York's subway trains are quite long...`
-- style: an apostrophe should be `’`, not `'`: `... St/Lexington Av. Even if that's not possible, however, there...`
-- style: an apostrophe should be `’`, not `'`: `...rt digging until 2027, and won't reach Lenox Av until 2028. S...`
-- style: a range should use an en dash, `–`, not a hyphen: `... can be built an average of 60-70 ft deep based on the intern...`
-- style: an apostrophe should be `’`, not `'`: `Depth isn't the only problem driving up ...`
-- style: `Second Ave subway` should be `Second Avenue Subway`: `... even by the standards of the Second Ave subway. `
-- style: a range should use an en dash, `–`, not a hyphen: `... SAS, that would be around 620-660 ft. In contrast, the short...`
-- style: a range should use an en dash, `–`, not a hyphen: `...at Broadway around 800 ft (125-150% of train length). While a...`
-- style: a range should use an en dash, `–`, not a hyphen: `... still far longer than the 620-660 ft that international best...`
-- style: `6 inches` should be `6 in`: `...its ventilation openings only 6 inches above roadway height, obviati...`
-- style: `Second Ave subway` should be `Second Avenue Subway`: `...ive, oversize features of the Second Ave subway. The MTA and its contractors ...`
-- style: an apostrophe should be `’`, not `'`: `... train on the Manhattan Bridge's outdoor approaches, subject ...`
-- style: a range should use an en dash, `–`, not a hyphen: `...nd have enough room to store 8-10 trainsets. This is quite ex...`
-- style: an apostrophe should be `’`, not `'`: `...the feasibility study, the MTA's consultants proposed tail tr...`
-- style: a range should use an en dash, `–`, not a hyphen: `...There, soft costs are about 18-20% of total costs. The rest a...`
-- style: a range should use an en dash, `–`, not a hyphen: `...rty design costs are usually 7-8%, which is common in Spain, ...`
-- style: a range should use an en dash, `–`, not a hyphen: `...y, soft costs are quoted as 25-30%, but those include additio...`
-- style: a range should use an en dash, `–`, not a hyphen: `...he Continental norm, usually 3-5%. If the soft cost share wer...`
-- style: an apostrophe should be `’`, not `'`: `...7 St. So even if the MTA doesn't wish to reuse the Freedom Tu...`
-- style: an apostrophe should be `’`, not `'`: `... still simpler and cheaper: it's on publicly owned land, at a...`
 - the alt text of image `img-6fb0f9c4` says `image`, which a screen reader already says; give the image alt text without it in the doc (right-click, Alt text)
 - the image `img-44bf278f` is credited to ETA and looks like a chart, but has no `SVG:` line; link the chart's SVG on one under it, so the SVG publishes instead of the raster
 
@@ -77,12 +47,12 @@ Composite image of the MTA’s [SAS West St Nicholas Av station diagram](<https:
 
 ## Addendum
 
-**The following clarifying text was added to “**[**Station Depth**](<#station-depth>)**” on August 21, 2026:** Note that while various cut-and-cover techniques should be investigated for SAS West stations, using TBMs for tunnels between stations is generally the most cost-effective option and global norm.
+**The following clarifying text was added to** [**Station Depth**](<#station-depth>) **on August 21, 2026:** Note that while various cut-and-cover techniques should be investigated for SAS West stations, using TBMs for tunnels between stations is generally the most cost-effective option and global norm.
 Despite their name, deep-bored tunnels need not be that deep under the street, just deep enough to avoid most utilities and the existing stations they cross under.
 
 ## The Elephants in the Room
 
-On paper, the [MTA’s proposed extension of the Second Avenue Subway (SAS) west across 125th Street](<https://www.mta.info/document/196361>)<sup>\[2\]</sup> (SAS West) should be a slam dunk.
+On paper, the [MTA’s proposed extension of the Second Avenue Subway (SAS) west across 125 St](<https://www.mta.info/document/196361>)<sup>\[2\]</sup> (SAS West) should be a slam dunk.
 It is the right route: a logical extension of SAS Phase 2 underneath the main street of Harlem, through a dense neighborhood full of homes, offices, shops, and entertainment venues.
 It is designed to replace buses that, even though they are slower than walking, still carry [over 25,000 riders per day](<https://reorientations.medium.com/where-should-nyc-build-brt-8d9dd852fc72#dbaf>)<sup>\[3\]</sup>.
 It will also be the only crosstown rail route north of Midtown, connecting ten different subway lines and Metro-North, speeding a host of trips that are slow and difficult to make today.
@@ -96,14 +66,14 @@ All these potential benefits, however, are overshadowed by a pair of massive ele
 
 The first and hardest to miss of these is the absolutely gargantuan price tag: $7.7 billion for 1.25 route-miles of subway and three stations.
 No matter how you approach it, that number is both astronomical and unjustifiable.
-To put it in context, on a per-mile basis, SAS West is projected to be 1.4 times[^1] the inflation-adjusted cost of the Second Ave Subway’s first phase, a project that itself was already [by far the most expensive subway line in the world](<https://www.nytimes.com/2017/12/28/nyregion/new-york-subway-construction-costs.html>)<sup>\[5\]</sup>.
+To put it in context, on a per-mile basis, SAS West is projected to be 1.4 times[^1] the inflation-adjusted cost of the Second Avenue Subway’s first phase, a project that itself was already [by far the most expensive subway line in the world](<https://www.nytimes.com/2017/12/28/nyregion/new-york-subway-construction-costs.html>)<sup>\[5\]</sup>.
 It would clock in at seven times the currently projected per-mile cost of Los Angeles’ new [D Line extension](<https://www.nbclosangeles.com/news/local/los-angeles-metro-d-line-opening/3888138/>)<sup>\[6\]</sup>, a project that itself has suffered badly from the [American transit cost explosion](<https://transitcosts.com/>)<sup>\[7\]</sup>.
 To compare to a project across the Atlantic, the [Grand Paris Express](<https://www.grandparisexpress.fr/benefit-metro-ile-de-france>)<sup>\[8\]</sup> is currently building 125 miles of new rail lines and 68 stations, [90% of it underground](<https://www.herrenknecht.com/en/references/referencesdetail/grand-paris-express/>)<sup>\[9\]</sup>, for $530 million per mile.
 This means that the MTA is currently projecting the 125 St subway to cost 12 times per mile[^2] what Paris has been able to achieve.
 This goes far beyond things simply being expensive to build in New York: SAS West will be more than an order of magnitude more expensive than similar metro lines in other cities.
 
 Right behind the price tag lies an equally mammoth issue that not only directly inflates the extension’s cost, but also strikes right at the heart of its utility in the first place: the planned depth of its stations.
-The 125 St subway is currently planned to be built with stations between 100 and 130 feet beneath the surface.
+The 125 St subway is currently planned to be built with stations between 100 and 130 ft beneath the surface.
 According to the [MTA’s feasibility study](<https://www.mta.info/document/196361>)<sup>\[2\]</sup>, one-way escalator rides will take up to five minutes.
 An additional ten minutes of round-trip travel time to simply travel between the street and platform will negate a huge amount of the project’s usefulness, especially for crosstown trips.
 Just as many travellers today would rather walk than take a painfully slow bus, many will continue to walk rather than take subway trips where descending into the ground and returning to the surface takes more time than the train ride itself.
@@ -164,15 +134,15 @@ The station box of 96 St/2 Av shown on the MTA app. Dark gray is the whole stati
 
 [Many decisions created this mammoth price tag](<https://www.masstransitmag.com/rail/article/12227191/project-update-second-avenue-subway>)<sup>\[21\]</sup>, a number of which have a direct impact on plans for a 125 St extension:
 
-- **Station caverns that are far longer than the platform.** Because they require substantial excavation and cannot easily be streamlined by devices like TBMs, stations can easily become the most expensive part of subway construction. That's why, in most projects, stations are kept as small as possible, usually just a little longer than the platform. In SAS Phase 1, however, [stations ranged from 60% to 160% longer than the platform](<https://transitcosts.com/wp-content/uploads/NewYork_Case_Study.pdf>)<sup>\[22\]</sup>. The vast majority of this extra, incredibly expensive-to-construct space is not open to passengers, but is back-of-house facilities that would be far more cost-effective if placed literally anywhere else but underground.
+- **Station caverns that are far longer than the platform.** Because they require substantial excavation and cannot easily be streamlined by devices like TBMs, stations can easily become the most expensive part of subway construction. That’s why, in most projects, stations are kept as small as possible, usually just a little longer than the platform. In SAS Phase 1, however, [stations ranged from 60% to 160% longer than the platform](<https://transitcosts.com/wp-content/uploads/NewYork_Case_Study.pdf>)<sup>\[22\]</sup>. The vast majority of this extra, incredibly expensive-to-construct space is not open to passengers, but is back-of-house facilities that would be far more cost-effective if placed literally anywhere else but underground.
 - **Full-length mezzanines due to an uncommon and overly conservative interpretation of the fire code.** These mezzanines, which are not considered necessary in other countries using the exact same rules, National Fire Prevention Association (NFPA) 130, expanded the amount of excavation required, massively increasing the final project cost.
 - **Deep-mined stations purporting to reduce surface impact.** Rather than dig up the entire street to build shallow cut-and-cover stations, for both 72 St and 86 St, only access shafts were built to the surface, while the rest of the station caverns were mined. While this procedure might have promised to reduce surface impacts on paper, it did little to quell neighborhood anger, as [many residents complained](<https://nypost.com/2011/09/27/second-ave-subway-dust-harmless-says-mta/>)<sup>\[14\]</sup> bitterly about blasting noise, narrowed sidewalks, and construction walls. Construction still required blocks-long on-street staging areas, which for many residents were functionally indistinguishable from a construction pit. It also took longer. Surface impact needs to be measured in both time and area; taking less street space but for longer can be more disruptive overall. If staging areas and construction pits are in practice equally disruptive, then the argument for quicker construction methods becomes even stronger.
 - **Long access times because of the station depth**. Each of the stations along SAS Phase 1 requires a several-minute-long escalator trip to reach the platforms or to return to the surface, for stations that are notably shallower than what’s being proposed for 125 St. This is particularly notable at Lexington Av/63 St, a station built in the 1980s but refurbished during the SAS work, and built deep underground due to its proximity to the East River. To reach that station’s Queens-bound platform from the uptown 4/5/6 platform at Lexington Av/59th St (a free out-of-system transfer) takes seven minutes.[^3]
 
 The MTA echoed many of these same missteps in GCM, built largely simultaneously with SAS Phase 1.
 The original idea for GCM traces back to plans made in the 1950s to allow the LIRR to access the East Side of Manhattan, not just Penn Station.
-Final planning on what would become GCM, however, didn't begin until 1999, with construction finally starting in 2006.
-GCM's original sin came early on in this process.
+Final planning on what would become GCM, however, didn’t begin until 1999, with construction finally starting in 2006.
+GCM’s original sin came early on in this process.
 While the MTA [initially envisioned the LIRR using Grand Central Terminal (GCT)’s existing lower level](<https://bsky.app/profile/ndhapple.bsky.social/post/3mquejjk7z22f>)<sup>\[23\]</sup>, disagreements between the MTA’s two commuter railroads, combined with a very overconservative analysis of the grade required for tracks to reach the lower level, led the MTA to select a final plan centered on building two massive new caverns 140 ft under GCT.
 
 ![One of the two massive caverns blasted out of bedrock 140 ft below Grand Central Terminal.](images/img-4b8ff8de.jpg)\
@@ -182,7 +152,7 @@ One of the two massive caverns blasted out of bedrock 140 ft below Grand Central
 
 In no small part because of this complex, deep design, GCM wound up wildly over budget, exploding from [$4.3 to $11 billion and more than 14 years behind schedule](<https://www.newsday.com/long-island/east-side-access-tour-1.18020231>)<sup>\[25\]</sup>.
 More importantly for the final project, GCM’s depth has significantly impacted its utility to travelers.
-The terminal has never lived up to ridership expectations, in large part because [most riders don't see any major time improvement from traveling to GCM](<https://www.thelirrtoday.com/2026/01/esa-hasnt-reduced-travel-times.html>)<sup>\[26\]</sup> compared with using Penn Station or Hunterspoint Avenue and the 7 train.
+The terminal has never lived up to ridership expectations, in large part because [most riders don’t see any major time improvement from traveling to GCM](<https://www.thelirrtoday.com/2026/01/esa-hasnt-reduced-travel-times.html>)<sup>\[26\]</sup> compared with using Penn Station or Hunterspoint Avenue and the 7 train.
 At a normal walking pace, it takes 8 minutes to travel from GCM’s lower mezzanine to GCT’s Main Concourse, and 10 minutes to reach the 4/5/6 trains[^4].
 Given that it only takes around 15 minutes to travel between Penn Station and Grand Central by subway, it’s easy to see why many riders have stuck with their traditional station.
 
@@ -230,7 +200,7 @@ The most watery part of the soil is right at the top of the water table; further
 Luckily, however, the [variable-density shielded slurry TBMs](<https://www.governor.ny.gov/sites/default/files/2025-08/Presentation_2025-08-15_SAS2_NOTES_SCRUBBED.pdf#page=24>)<sup>\[30\]</sup> already selected for Phase 2 line the tunnel as they dig, and are perfect for digging tunnels even in the watery, sandy conditions located close to the surface.
 
 By contrast, when it comes to station construction, mining a [sequential excavation method (SEM)](<https://www.mta.info/document/196361#page=23>)<sup>\[28\]</sup> cavern in loose sand with running water is difficult, with a high risk of the walls and ceiling caving in.
-There's no doubt that cut-and-cover construction is harder in wet ground as well, but there are a host of proven technologies that make it possible.
+There’s no doubt that cut-and-cover construction is harder in wet ground as well, but there are a host of proven technologies that make it possible.
 The current plan, however, seems based on an unquestioned assumption that any cut-and-cover method must be avoided.
 This forces the station caverns deeper to make SEM construction more feasible.
 This is also why the current plans avoid long, diagonal escalators: they are far harder to construct in watery sand, leading instead to vertical cut-and-cover shafts with multiple escalator switchbacks.
@@ -279,7 +249,7 @@ Examples from subways in China’s Yangtze Delta, full of soft and fertile alluv
 Zhongsheng station on Nanjing Metro Line 7 (a busy station with [40,000 daily riders](<https://mp.weixin.qq.com/s/nJyWc3B0LYJPGPE1Up5iCA>)<sup>\[42\]</sup>) was built cut-and-cover only [2 ft beneath](<https://mp.weixin.qq.com/s/4l7RbnS01yLp1p2Zdee_yA#:~:text=%E5%87%80%E8%B7%9D%E4%BB%85-,0.6m,-%EF%BC%8C%E8%80%83%E8%99%91%E6%97%A2%E6%9C%89%E7%AB%99>)<sup>\[43\]</sup> the existing Line 10 station in [watery sand](<https://mp.weixin.qq.com/s/4l7RbnS01yLp1p2Zdee_yA#:~:text=%E5%9B%BD%E5%86%85%E6%89%BF%E5%8E%8B-,%E5%AF%8C%E6%B0%B4%E7%A0%82%E5%B1%82,-%E4%B8%AD%E9%A6%96%E6%AC%A1%E8%AE%BE%E8%AE%A1>)<sup>\[44\]</sup>.
 [Settlement was limited to 2.9 mm (0.11 in)](<https://mp.weixin.qq.com/s/SBoJE69QTtuc8mzZgKiWwQ>)<sup>\[45\]</sup> through [ground freezing](<https://mp.weixin.qq.com/s/E93D6tELgYmRYaiNY6hhAw>)<sup>\[46\]</sup>, a [technique already used in SAS Phase 1](<https://urbanny.com/project/mta-second-avenue-subway-tunneling-structural-geotechnical/#:~:text=despite%20numerous%20borings.-,Ground%20freezing,-was%20determined%20as>)<sup>\[47\]</sup>.
 For comparison, the [maximum allowed settlement in historic sections of Rome](<https://transitcosts.com/wp-content/uploads/Italian_Case_Study.pdf#page=120>)<sup>\[48\]</sup>, with priceless monuments from Antiquity like the Colosseum, is 3 mm (0.12 in).
-Similarly, the city-center Yuyuan Garden station on Shanghai Line 14 was built only [4 ft beneath](<https://mp.weixin.qq.com/s/fE7l03P3F4j28NoO6eoegA#:~:text=10%E5%8F%B7%E7%BA%BF%EF%BC%8C-,%E5%9E%82%E7%9B%B4%E8%B7%9D%E7%A6%BB1.2%E7%B1%B3,-%E3%80%82>)<sup>\[49\]</sup> Line 10, and Jing’an Temple station on Shanghai Metro Line 14 used [rectangular pipe-jacking](<https://mp.weixin.qq.com/s/R7QkLaX_Mt3iPXfBini8rw>)<sup>\[50\]</sup> and [thixotropic mud](<https://mp.weixin.qq.com/s/R7QkLaX_Mt3iPXfBini8rw#:~:text=%E6%96%B0%E5%9E%8B%E5%87%8F%E6%91%A9-,%E8%A7%A6%E5%8F%98%E6%B3%A5,-%E6%B5%86%E5%92%8C%E7%9B%B8%E5%BA%94>)<sup>\[51\]</sup> to [limit settlement to only 0.2-0.6 in](<https://mp.weixin.qq.com/s/R7QkLaX_Mt3iPXfBini8rw#:~:text=%E6%8E%A7%E5%88%B6%E5%9C%A8%2D-,15%EF%BD%9E5%20mm,-%E3%80%82>)<sup>\[52\]</sup>, with both being in watery soft soil and clays.
+Similarly, the city-center Yuyuan Garden station on Shanghai Line 14 was built only [4 ft beneath](<https://mp.weixin.qq.com/s/fE7l03P3F4j28NoO6eoegA#:~:text=10%E5%8F%B7%E7%BA%BF%EF%BC%8C-,%E5%9E%82%E7%9B%B4%E8%B7%9D%E7%A6%BB1.2%E7%B1%B3,-%E3%80%82>)<sup>\[49\]</sup> Line 10, and Jing’an Temple station on Shanghai Metro Line 14 used [rectangular pipe-jacking](<https://mp.weixin.qq.com/s/R7QkLaX_Mt3iPXfBini8rw>)<sup>\[50\]</sup> and [thixotropic mud](<https://mp.weixin.qq.com/s/R7QkLaX_Mt3iPXfBini8rw#:~:text=%E6%96%B0%E5%9E%8B%E5%87%8F%E6%91%A9-,%E8%A7%A6%E5%8F%98%E6%B3%A5,-%E6%B5%86%E5%92%8C%E7%9B%B8%E5%BA%94>)<sup>\[51\]</sup> to [limit settlement to only 0.2–0.6 in](<https://mp.weixin.qq.com/s/R7QkLaX_Mt3iPXfBini8rw#:~:text=%E6%8E%A7%E5%88%B6%E5%9C%A8%2D-,15%EF%BD%9E5%20mm,-%E3%80%82>)<sup>\[52\]</sup>, with both being in watery soft soil and clays.
 
 ![Cross-section of Zhongsheng station.](images/img-f5b8dae7.jpg)\
 Cross-section of Zhongsheng station.\
@@ -331,14 +301,14 @@ Heping South Street station utilized cut-and-cover except for the intersection w
 
 Some combination of one or all of these methods could be used along SAS West to not only massively reduce cost, but make the stations far more useful once completed.
 Different stations along 125 St may well require different construction techniques due to different ground profiles, impacts to existing different ground profiles, impacts to existing stations and buildings, or traffic requirements.
-The same holds for individual station sections, especially as New York's subway trains are quite long by international standards.
+The same holds for individual station sections, especially as New York’s subway trains are quite long by international standards.
 
 All this only underlines the need for project designers to be familiar with state-of-the-art construction methods from all over the world.
 A one-size-fits-all approach that locks the project into deep SEM stations also locks in eye-watering costs.
 
 There is a pressing time constraint when it comes to depth.
 Because SAS West will continue from the end of SAS Phase 2, the depth of the station at Lenox Av (2/3) will ultimately be determined by the depth of the tail tracks of the earlier project.
-First and foremost, for all the reasons listed above, all available measures should be taken to reduce the depth of Phase 2’s station at 125 St/Lexington Av. Even if that's not possible, however, there is still time to adjust the tail tracks: SAS 2’s TBMs won’t start digging until 2027, and won't [reach Lenox Av until 2028](<https://www.mta.info/document/196361#page=39>)<sup>\[63\]</sup>.
+First and foremost, for all the reasons listed above, all available measures should be taken to reduce the depth of Phase 2’s station at 125 St/Lexington Av. Even if that’s not possible, however, there is still time to adjust the tail tracks: SAS 2’s TBMs won’t start digging until 2027, and won’t [reach Lenox Av until 2028](<https://www.mta.info/document/196361#page=39>)<sup>\[63\]</sup>.
 See [SAS Phase 2 Tail Tracks](<#sas-phase-2-tail-tracks>) for more information on how this can be done.
 
 ![A video rendering of the 125 St/Lexington Av station.](images/Screenshot_2026-07-18_100636-4392a78e.png)\
@@ -346,13 +316,13 @@ A video rendering of the 125 St/Lexington Av station.\
 [Credit: MTA](<https://youtu.be/h6-MVzb58E4?si=rJ-vaBdp1zjrMAAn&t=137>)<sup>\[64\]</sup>
 <!-- Uncropped Source: [Screenshot 2026-07-18 100636.png](<https://drive.google.com/file/d/1_UuQs5LygSlFd62nZK6yndl0gDIPlxyq/view>) -->
 
-Coming closer to the surface would save considerable sums of money for the stations on SAS West: if for example, the stations can be built an average of 60-70 ft deep based on the international precedents, then the cost can follow the [A Better Billion model](<https://transitcosts.com/a-better-billion.html>)<sup>\[65\]</sup> based on SAS costs, $770 million per station and a total of $3.4 billion for SAS West in 2025 prices.
+Coming closer to the surface would save considerable sums of money for the stations on SAS West: if for example, the stations can be built an average of 60–70 ft deep based on the international precedents, then the cost can follow the [A Better Billion model](<https://transitcosts.com/a-better-billion.html>)<sup>\[65\]</sup> based on SAS costs, $770 million per station and a total of $3.4 billion for SAS West in 2025 prices.
 
 ### Station Width
 
-Depth isn't the only problem driving up costs; so is the size of the stations.
+Depth isn’t the only problem driving up costs; so is the size of the stations.
 The feasibility study assumes station boxes, the basic excavated area a station is built within, to be [75 ft wide](<https://www.mta.info/document/196361#page=24>)<sup>\[66\]</sup>.
-This is excessive, even by the standards of the Second Ave subway.
+This is excessive, even by the standards of the Second Avenue Subway.
 
 For example, the station box at [72 St is 64 ft wide](<https://www.ohla-usa.com/projects/second-avenue-subway-72nd-street-station-fit-out-finishes>)<sup>\[67\]</sup>, while the station itself has a 28 ft-wide platform.
 Measurements are similar at 86 St and 96 St (which has a 30 ft-wide platform).[^6] Even the plans for the very busy transfer station at 125 St/Lexington Av, with connections to the 4/5/6 and Metro-North, will be built inside a 63 ft-wide station box with a [30 ft-wide platform](<https://www.mta.info/document/131306#page=12>)<sup>\[68\]</sup>.
@@ -383,7 +353,7 @@ They can also significantly lower station costs by isolating platform air from t
 
 One of the largest drivers of cost inflation on SAS Phase 1 was the construction of stations far longer than the trains they serve.
 Underground construction is phenomenally expensive, and as a result, international best practice is usually to build stations that are as short as practicable, generally between [105% and 120% of train length](<https://transitcosts.com/wp-content/uploads/TCP_Final_Report.pdf#page=36>)<sup>\[72\]</sup>[^7].
-For the 600 ft trains used on the SAS, that would be around 620-660 ft. In contrast, the shortest station on SAS Phase 1 was 86 St at [969 ft](<https://transitcosts.com/wp-content/uploads/TCP_Final_Report.pdf#page=370>)<sup>\[73\]</sup> (162% of train length), and 96 St was a mammoth [1,591 ft](<https://transitcosts.com/wp-content/uploads/TCP_Final_Report.pdf#page=370>)<sup>\[73\]</sup> (265% of train length).
+For the 600 ft trains used on the SAS, that would be around 620–660 ft. In contrast, the shortest station on SAS Phase 1 was 86 St at [969 ft](<https://transitcosts.com/wp-content/uploads/TCP_Final_Report.pdf#page=370>)<sup>\[73\]</sup> (162% of train length), and 96 St was a mammoth [1,591 ft](<https://transitcosts.com/wp-content/uploads/TCP_Final_Report.pdf#page=370>)<sup>\[73\]</sup> (265% of train length).
 None of this extra space is accessible to passengers.
 Instead, as a general rule, most of it is deeply underutilized back-of-house space for MTA employees.
 
@@ -393,9 +363,8 @@ Credit: ETA
 <!-- SVG: TODO -->
 
 Here, the MTA and its consultants have learned at least a little from the cost explosion of SAS Phase 1—but nowhere near enough.
-The stations for SAS Phase 2 are projected to be around [1,000 ft long](<https://www.mta.info/document/179396#page=26>)<sup>\[74\]</sup> each[^8].
-On SAS West, the station at [Lenox Av](<https://www.mta.info/document/196361#page=25>)<sup>\[75\]</sup> is planned to be around 750 ft, at [St Nicholas Av](<https://www.mta.info/document/196361#page=27>)<sup>\[76\]</sup> around 900 ft, and at [Broadway](<https://www.mta.info/document/196361#page=29>)<sup>\[77\]</sup> around 800 ft (125-150% of train length).
-While an improvement, this is still far longer than the 620-660 ft that international best practices would recommend, driving up costs.
+The stations for SAS Phase 2 are projected to be around [1,000 ft long](<https://www.mta.info/document/179396#page=26>)<sup>\[74\]</sup> each.[^8] On SAS West, the station at [Lenox Av](<https://www.mta.info/document/196361#page=25>)<sup>\[75\]</sup> is planned to be around 750 ft, at [St Nicholas Av](<https://www.mta.info/document/196361#page=27>)<sup>\[76\]</sup> around 900 ft, and at [Broadway](<https://www.mta.info/document/196361#page=29>)<sup>\[77\]</sup> around 800 ft (125–150% of train length).
+While an improvement, this is still far longer than the 620–660 ft that international best practices would recommend, driving up costs.
 
 Like their Phase 1 counterparts, much of this extra space is planned to be filled by unnecessary back-of-house space.
 Because underground construction is so expensive, subterranean back-of-house functions should be minimized.
@@ -451,7 +420,7 @@ Recently built subways elsewhere across the world, however, adhere to NFPA 130 w
 
 Another example is above-ground ventilation structures.
 As previously discussed, the MTA plans for some stations to have multiple ancillary structures used primarily for ventilation in high-value locations.
-However, NFPA 130 permits ventilation openings only 6 inches above roadway height, obviating the need for an above-ground structure and its attendant real estate acquisition costs.
+However, NFPA 130 permits ventilation openings only 6 in above roadway height, obviating the need for an above-ground structure and its attendant real estate acquisition costs.
 Instead, ventilation fans can be included as part of the station structure or within ventilation shafts, with ventilation grates built in roadway medians or on sidewalk structures.
 
 ![Milan Metro Line 4 includes ventilation fans within station structures constructed via cut-and-cover.](images/galleria-tratta-centrale.png)\
@@ -462,7 +431,7 @@ Milan Metro Line 4 includes ventilation fans within station structures construct
 Ventilation structures may also be greatly reduced in scope.
 Indeed, one such structure built for SAS Phase 1 broke and the MTA found that the system worked fine without it, and tried unsuccessfully to ask the FTA to allow a modification to Phase 2 to eliminate the unnecessary structure.[^11]
 
-Other cities around the world show that subways can achieve NFPA 130 compliance without many of the massive, oversize features of the Second Ave subway.
+Other cities around the world show that subways can achieve NFPA 130 compliance without many of the massive, oversize features of the Second Avenue Subway.
 The MTA and its contractors should import these global lessons: they allow transit to achieve the same level of safety at a greatly reduced price tag.
 
 ### Ruling Grade: The Wrong Place to Scale Back
@@ -470,17 +439,19 @@ The MTA and its contractors should import these global lessons: they allow trans
 The SAS West feasibility study indicates that it may be possible to build the station at Broadway more cheaply using cut-and-cover, but still deeper than might otherwise be ideal, because the grade is limited to 3% when climbing from the incredibly deep station at St Nicholas Av. Indeed, the feasibility study claims that a [3% grade](<https://www.mta.info/document/196361#page=18>)<sup>\[41\]</sup> is the maximum allowed on the New York City subway.
 
 In an age of highly capable electric multiple-unit trains, however, this shallow slope is incredibly conservative.
-Indeed, [NYCT’s ruling grade](<https://www.mta.info/document/172206#page=6>)<sup>\[83\]</sup> (the steepest part of the network) today is 5.5%, which includes the Q train on the Manhattan Bridge's outdoor approaches, subject to rain, deicing fluid, and the elements.
+Indeed, [NYCT’s ruling grade](<https://www.mta.info/document/172206#page=6>)<sup>\[83\]</sup> (the steepest part of the network) today is 5.5%, which includes the Q train on the Manhattan Bridge’s outdoor approaches, subject to rain, deicing fluid, and the elements.
 All NYCT trains, except for some soon-to-be-retired work trains, can already manage this 5.5% grade.
 Even in 1957, when electric traction technology was more primitive than it is today, the Port Authority was comfortable [proposing a track connection](<https://bsky.app/profile/ndhapple.bsky.social/post/3mjaivx2t3k22>)<sup>\[84\]</sup> containing a 4.5% grade between the predecessor of the current PATH WTC station and the 6 train near Brooklyn Bridge-City Hall.
 
 ![The engineering schematic of the Port Authority’s 1957 plans to connect the now-PATH to the 6.](images/img-3230dd0e.png)\
 The engineering schematic of the Port Authority’s 1957 plans to connect the now-PATH to the 6.\
 Credit: Port Authority, [via Nolan Hicks](<https://bsky.app/profile/ndhapple.bsky.social/post/3mjaivx2t3k22>)<sup>\[84\]</sup>
+<!-- [Image Source](<https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:66ectx3gi4ffi3gtbnxrxvlh/bafkreidom44ppughz5qbrtguu6tlomavymtbrlsu7c6kj7hd74ddod6lou>): -->
 
-![A cross-section of the Steinway tubes, which carry the 7 under the East River. It shows a 4.6% grade on the Queens side.](images/img-e47b1bdb.png)\
+![A cross-section of the Steinway tubes, which carry the 7 under the East River. It shows a 4.6% grade on the Queens side.](images/steinway04.png)\
 A cross-section of the Steinway tubes, which carry the 7 under the East River. It shows a 4.6% grade on the Queens side.\
 Credit: historic design document, [via David Rogoff (NYCSubway.org)](<https://www.nycsubway.org/wiki/The_Steinway_Tunnels_(1960)#Ground_Breaking_Finally_Starts>)<sup>\[85\]</sup>
+<!-- [Image Source](<https://images.cf.nycsubway.org/images/articles/steinway04.jpg>): -->
 
 Using NYCT’s actual ruling grade, or at least something far closer, could be a trivial adjustment to make the Broadway station far shallower and thus cheaper than currently planned.
 
@@ -497,8 +468,8 @@ The MTA proposed extending tail tracks all the way up 12 Av to 137 St in a board
 [Credit: MTA](<https://www.youtube.com/live/syjWBXSAbyM?t=2940s>)<sup>\[88\]</sup>
 <!-- Uncropped Source: [Screenshot 2026-04-27 160823.png](<https://drive.google.com/file/d/1wP8kC13_147MWx12IOlPU0jtMU0VOw1f/view>) -->
 
-In the feasibility study, the MTA's consultants proposed [tail tracks](<https://www.mta.info/document/196361#page=23>)<sup>\[28\]</sup> west of Broadway long enough to [store 6 trainsets](<https://www.mta.info/document/196361#page=23>)<sup>\[28\]</sup>.
-In a subsequent board meeting, however, it was proposed to extend these tail tracks all the way up to 12 Av to 137 St. At around 3000 ft, these would travel essentially the same distance as it would take to reach another station, and have enough room to store 8-10 trainsets.
+In the feasibility study, the MTA’s consultants proposed [tail tracks](<https://www.mta.info/document/196361#page=23>)<sup>\[28\]</sup> west of Broadway long enough to [store 6 trainsets](<https://www.mta.info/document/196361#page=23>)<sup>\[28\]</sup>.
+In a subsequent board meeting, however, it was proposed to extend these tail tracks all the way up to 12 Av to 137 St. At around 3000 ft, these would travel essentially the same distance as it would take to reach another station, and have enough room to store 8–10 trainsets.
 This is quite excessive.
 
 Tail tracks are used for three main purposes:
@@ -555,9 +526,9 @@ Simply reducing SAS West’s soft cost percentage to that of Phase 1 would save 
 
 Internationally, this is an absurd figure.
 The most detailed breakdowns between hard and soft costs are available in Italy.
-There, soft costs are about 18-20% of total costs.[^16] The rest are hard costs: tunneling, systems, station digs, and fittings.
-Third-party design costs are usually 7-8%, which is common in Spain, France, and Sweden.
-[In Turkey, soft costs are quoted as 25-30%](<https://transitcosts.com/wp-content/uploads/Istanbul_Case_Study.pdf>)<sup>\[93\]</sup>, but those include additional finance charges, and third-party design costs are actually lower than the Continental norm, usually 3-5%.
+There, soft costs are about 18–20% of total costs.[^16] The rest are hard costs: tunneling, systems, station digs, and fittings.
+Third-party design costs are usually 7–8%, which is common in Spain, France, and Sweden.
+[In Turkey, soft costs are quoted as 25–30%](<https://transitcosts.com/wp-content/uploads/Istanbul_Case_Study.pdf>)<sup>\[93\]</sup>, but those include additional finance charges, and third-party design costs are actually lower than the Continental norm, usually 3–5%.
 If the soft cost share were reduced from 43% to 19%, without changing the hard cost, it would reduce the total cost of SAS West by 29%.[^17]
 
 ![A bar graph comparing SAS West anticipated hard and soft costs versus global hard and soft costs.](images/project_cost_comparison.svg)\
@@ -624,7 +595,7 @@ If they can manage corridor sharing for the IBX, they should be able to for the 
 The ~1400 ft between the north end of the Freedom Tunnel and 129 St is at-grade, making this an easy site for a portal and TBM extraction pit.
 It also contains an off-ramp from the Henry Hudson Pkwy, but luckily the off-ramp is about to be closed, presenting a perfect opportunity.
 
-Between Broadway and the 129 St highway off-ramp is only ~1000 ft long, three times shorter than the MTA’s proposed tail tracks all the way to 137 St. So even if the MTA doesn't wish to reuse the Freedom Tunnel, a southern route is probably still simpler and cheaper: it's on publicly owned land, at a higher elevation with a lower flood risk, not under the landmarked Riverside Viaduct, and could be built cut-and-cover or at-grade for those ~1400 intermediary ft.
+Between Broadway and the 129 St highway off-ramp is only ~1000 ft long, three times shorter than the MTA’s proposed tail tracks all the way to 137 St. So even if the MTA doesn’t wish to reuse the Freedom Tunnel, a southern route is probably still simpler and cheaper: it’s on publicly owned land, at a higher elevation with a lower flood risk, not under the landmarked Riverside Viaduct, and could be built cut-and-cover or at-grade for those ~1400 intermediary ft.
 
 ### Appendix B: Endless Escalators, or High-Speed Elevator Stations?
 
