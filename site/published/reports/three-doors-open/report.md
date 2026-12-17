@@ -20,7 +20,7 @@ There is one potential solution to these problems that is rarely used in the US:
 Three- and four-door buses are common in Europe, and are commonly used in bus rapid transit (BRT) systems in Asia and Latin America (some cities even have bi-articulated buses with six doors).
 They improve passenger circulation, reduce dwell time, and make transit faster to ride and easier to use.
 Three-door buses are a proven technology with tangible benefits for North American transit agencies.
-In fact, in New York City alone, three-door buses could provide around $250 million in passenger time savings every year.
+In fact, in New York City alone, three-door buses could provide up to $255 million in passenger time savings every year.
 Their lack of adoption here not only speaks to issues facing bus procurement, but also presents a potentially easy opportunity to improve service.
 
 ## An Extra Door
@@ -126,26 +126,26 @@ Boarding and Alighting Times per Passenger
 |               | Separate stops  | Same stops | Separate stops                  | Same stops | Separate stops | Same stops |
 | 2             | 2.36 s          | 2.1 s      | 2.96 s                          | 2.75 s     | 4.06 s         | 2.75 s     |
 | 3             | 1.58 s          | 1.4 s      | 2.03 s                          | 2.2 s      | 3.54 s         | 2.75 s     |
-| 6             | 0.88 s          | 0.7 s      | 1.13 s                          | 1.1 s      | 3.19 s         | 1.38 s     |
-| 8             | 0.66 s          | 0.53 s     | 0.84 s                          | 0.83 s     | 3.08 s         | 1.38 s     |
+| 6             | 0.88 s          | 0.7 s      | 1.13 s                          | 1.1 s      | 2.09 s         | 1.38 s     |
+| 8             | 0.66 s          | 0.53 s     | 0.84 s                          | 0.83 s     | 1.98 s         | 1.38 s     |
 
 When there are separate stops for boarding and alighting, each passenger contributes to the bus’s total dwell time first when boarding, and then when alighting.[^3] But when the same stops are used for a mix, while a passenger boards, others simultaneously alight, and therefore only the busier of the two processes (boarding and alighting) matters, and so, for the most part, the per-passenger dwell times are lower.
 
 When the same stops are used for boarding and alighting, however, the [Passengers per Busiest Door Channel](<#passengers_per_busiest_door_channel>) table must be modified.
 For example, if there are 4 door channels, 2 used for boarding and 2 for alighting, then 50% of each channel is used for boarding or alighting, and not 35% per the table.
-Moreover, the TCQSM assumes a [20% increase](<https://www.nationalacademies.org/read/29449/chapter/7#389>)<sup>\[10\]</sup> in boarding and alighting time per passenger if the same door is used for both.
+Moreover, the TCQSM assumes a [20% increase](<https://www.nationalacademies.org/read/29449/chapter/7#389>)<sup>\[10\]</sup> in boarding and alighting time per passenger if the same door channel is used for both.
 Despite the malus, because the time comes from only the larger of the two figures for boarding and alighting and not their sum, the overall figure is usually lower.[^4]
 
 ## Time Benefits for New York City Transit
 
 Per the 2019 National Transit Database, [buses on New York City Transit (NYCT)](<https://www.transit.dot.gov/sites/fta.dot.gov/files/transit_agency_profile_doc/2019/20008.pdf>)<sup>\[11\]</sup> and the technically separate [MTA Bus Company](<https://www.transit.dot.gov/sites/fta.dot.gov/files/transit_agency_profile_doc/2019/20188.pdf>)<sup>\[12\]</sup> averaged 53.5 boardings per revenue hour.
 This includes SBS, which has prepayment and longer stop spacing, but not NYCT’s express buses, which have just one door and premium fares and are designed for point-to-point service from outlying neighborhoods to the Manhattan core.
-Figures from 2019 are used because, during the pandemic and the recovery, [fare evasion rose so much](<https://www.osc.ny.gov/files/reports/osdc/2026/pdf/2026-mta-july-plan-report.pdf>)<sup>\[13\]</sup>, [reaching 48% compared with 18% in 2019](<https://ncst.ucdavis.edu/project/accounting-fare-evasion-estimates-transit-ridership>)<sup>\[14\]</sup>, that the published figures are no longer reliable indicators of actual ridership.
+Figures from 2019 are used because, during the pandemic and the recovery, [fare evasion rose so much](<https://www.osc.ny.gov/files/reports/osdc/2026/pdf/2026-mta-july-plan-report.pdf>)<sup>\[13\]</sup>, from [24% in 2019](<https://data.ny.gov/resource/uv5h-dfhp.json?$select=avg(fare_evasion)&$where=spatial_grain=%27system%27%20and%20time_grain=%27quarterly%27%20and%20quarter%20like%20%272019%25%27%20and%20trip_type=%27Local%27>)<sup>\[14\]</sup>[^5] on local buses to [45% in 2025](<https://data.ny.gov/resource/uv5h-dfhp.json?$select=avg(fare_evasion)&$where=spatial_grain=%27system%27%20and%20time_grain=%27quarterly%27%20and%20quarter%20like%20%272025%25%27%20and%20trip_type=%27Local%27>)<sup>\[15\]</sup>[^6], that the published figures are no longer reliable indicators of actual ridership.
 
 Moving from two-door, two-channel buses to three-door, six-channel buses saves 1.4–1.5 seconds per passenger if there is already prepayment or 1.7–1.8 if there isn’t. Moving from three-door, three-channel articulated buses to four-door, eight-channel buses saves 0.9 seconds per passenger if there is already prepayment or 1.2–1.4 seconds if there isn’t. A large majority of NYCT’s fleet is standard-length.
-Systemwide, one can expect to save 70–90 seconds per service hour, or 1.9–2.5% of the total travel time.[^5]
+Systemwide, one can expect to save 70–90 seconds per service hour, or 1.9–2.5% of the total travel time.[^7]
 
-MTA-wide, saving 1.9–2.5% of bus travel time translates to saving 4.9–6.5 million passenger-hours annually.[^6] Estimates for the value of time vary widely, but are usually [benchmarked to wages](<https://rpa.org/news/lab/what-it-means-to-save-time>)<sup>\[15\]</sup> or [GDP per capita](<https://www.macrotrends.net/global-metrics/countries/usa/united-states/gdp-per-capita>)<sup>\[16\]</sup>, and [using older MTA data](<https://www.mta.info/document/23156#page=17>)<sup>\[17\]</sup>,[^7] we can provide one estimate of $39/hour, for about $190–250 million a year’s worth of benefits to passengers from faster buses.
+MTA-wide, saving 1.9–2.5% of bus travel time translates to saving 5.0–6.6 million passenger-hours annually.[^8] Estimates for the value of time vary widely, but are usually [benchmarked to wages](<https://rpa.org/news/lab/what-it-means-to-save-time>)<sup>\[16\]</sup> or [GDP per capita](<https://www.macrotrends.net/global-metrics/countries/usa/united-states/gdp-per-capita>)<sup>\[17\]</sup>, and [using older MTA data](<https://www.mta.info/document/23156#page=17>)<sup>\[18\]</sup>,[^9] we can provide one estimate of $39/hour, for about $195–255 million a year’s worth of benefits to passengers from faster buses.
 
 ## Cost Matters and North American Buses
 
@@ -162,7 +162,7 @@ However, because of the close ties between U.S. and Canadian transit professions
 
 Procurement standards across North America are also rarely homogenized.
 Even if the range of bus models is limited, the options available to agencies are vast, and vary significantly across orders.
-A [report from the Eno Center for Transportation](<https://enotrans.org/eno-resources/customization-competition-and-costs-findings-and-recommendations-for-the-u-s-transit-bus-industry/>)<sup>\[18\]</sup> found that a bus manufacturer can support 95 unique window configurations in a single year, and that three of the U.S.’s largest transit agencies each have a unique specification for air-conditioning fan belt covers.
+A [report from the Eno Center for Transportation](<https://enotrans.org/eno-resources/customization-competition-and-costs-findings-and-recommendations-for-the-u-s-transit-bus-industry/>)<sup>\[19\]</sup> found that a bus manufacturer can support 95 unique window configurations in a single year, and that three of the U.S.’s largest transit agencies each have a unique specification for air-conditioning fan belt covers.
 The result is production line inefficiency, resulting in higher costs and longer lead times, and even some manufacturers refusing to bid on many orders, further increasing monopolization.
 In contrast, France and Italy both have standardized procurement with public itemized pricing, which we use in our database; costs for individual purchases follow these standards.
 
@@ -189,7 +189,7 @@ For less than the price of a median diesel bus in North America, a European agen
 These extra costs and production inefficiencies often mean that some customizations that are necessary for case-specific operations cannot be supplied.
 Five North American cities—Dayton, Philadelphia, San Francisco, Seattle, and Vancouver—operate trolleybus systems.
 Orders from these systems are small in number relative to other propulsion types, attaching a cost and time premium to trolleybus procurement.
-For its RapidRide G Line route, Seattle’s [King County Metro sought a highly bespoke vehicle](<https://www.seattletimes.com/seattle-news/transportation/metro-and-seattle-promised-electric-trolleybuses-on-a-new-madison-rapidride-turns-out-that-wont-work/>)<sup>\[19\]</sup> from an industry well-used to customization, requesting a 60 ft trolleybus with doors on the left side to handle island platforms in a median.
+For its RapidRide G Line route, Seattle’s [King County Metro sought a highly bespoke vehicle](<https://www.seattletimes.com/seattle-news/transportation/metro-and-seattle-promised-electric-trolleybuses-on-a-new-madison-rapidride-turns-out-that-wont-work/>)<sup>\[20\]</sup> from an industry well-used to customization, requesting a 60 ft trolleybus with doors on the left side to handle island platforms in a median.
 While both of these features were available from New Flyer, the sole North American trolleybus manufacturer, King County Metro was informed that it was not possible to provide a bus to those specifications given the limits of production capacity.
 The line was forced to open using diesel-hybrid buses, forgoing its zero-emission goal.
 
@@ -201,13 +201,13 @@ A small number of agencies have ordered and operated three-door buses in the rec
 The first major order of three-door buses came from AC Transit in Northern California.
 These were produced by Belgian manufacturer Van Hool and entered service in 2003.
 These buses appeared when low-floor buses were still a novelty in much of North America, and were ordered in part to transform AC Transit into a more modern system.
-However, at the time the buses were [criticized](<https://eastbayexpress.com/the-buses-from-hell-1/>)<sup>\[20\]</sup> for their high costs (not being eligible for federal funds) and were received poorly by drivers and passengers.
-AC Transit faced a budget crisis soon after ordering the buses, and [sold several](<https://ggwash.org/view/93740/the-circulator-is-dead-long-live-the-circulator>)<sup>\[21\]</sup> to Washington, DC’s Circulator system, having never run them in revenue service.
+However, at the time the buses were [criticized](<https://eastbayexpress.com/the-buses-from-hell-1/>)<sup>\[21\]</sup> for their high costs (not being eligible for federal funds) and were received poorly by drivers and passengers.
+AC Transit faced a budget crisis soon after ordering the buses, and [sold several](<https://ggwash.org/view/93740/the-circulator-is-dead-long-live-the-circulator>)<sup>\[22\]</sup> to Washington, DC’s Circulator system, having never run them in revenue service.
 Both agencies believed that the third door lacked merit, and coupled with frustrations with the specific model of bus, returned to ordering two-door buses from Van Hool and other manufacturers.
 
 ![A Solaris Trollino 12 on a test run in Vancouver.](images/Solaris-video-frame-mt-pleasant-jul21.jpg)\
 A Solaris Trollino 12 on a test run in Vancouver.\
-[Credit: Akana-tel](<https://commons.wikimedia.org/wiki/File:Solaris-video-frame-mt-pleasant-jul21.jpg>)<sup>\[22\]</sup>
+[Credit: Akana-tel](<https://commons.wikimedia.org/wiki/File:Solaris-video-frame-mt-pleasant-jul21.jpg>)<sup>\[23\]</sup>
 <!-- Source: [Solaris-video-frame-mt-pleasant-jul21.jpg](<https://upload.wikimedia.org/wikipedia/commons/c/c4/Solaris-video-frame-mt-pleasant-jul21.jpg>) -->
 
 The most recent foray into three-door buses comes in the form of Vancouver’s trolleybus fleet renewal program.
@@ -219,18 +219,18 @@ Including associated equipment and systems, the additional door costs an additio
 
 ![Second and third doors on a Vancouver Trollino](images/Solaris_trolly_bus_20260722_Web_021.png)\
 Second and third doors on a Vancouver Trollino\
-[Credit: TransLink](<https://buzzer.translink.ca/2026/07/introducing-metro-vancouvers-newest-trolleybus/>)<sup>\[23\]</sup>
+[Credit: TransLink](<https://buzzer.translink.ca/2026/07/introducing-metro-vancouvers-newest-trolleybus/>)<sup>\[24\]</sup>
 <!-- Source: [Solaris\_trolly\_bus\_20260722\_Web\_021.jpg](<https://buzzer.translink.ca/wp-content/uploads/2026/07/Solaris_trolly_bus_20260722_Web_021.jpg>) -->
 
 The innovations on the Solaris buses go far beyond the additional doors, however, and indeed represent a leap forward from typical North American bus design.
-The Trollinos (13.7 t) are around a metric ton lighter than the New Flyer E40LFR (14.6 t), which they are slated to replace, even while including a 60 kWh battery for off-wire operation.
+The Trollinos (13.7 t) are around a metric ton lighter than the New Flyer E40LFR (14.6 t), which they are slated to replace, even while including a 60 kWh battery[^10] for off-wire operation.
 In part, this is achieved by an all-new chassis design purpose-built for electric power, in contrast to North American electric buses, which are typically adapted from their diesel counterparts.
 Additional weight savings come from incorporating European construction techniques: whereas window glass on North American buses is placed in frames mounted to the body, most European buses use bonded glass similar to that used in most automobiles.
 Bonded glass is capable of taking some of the structural loads imposed on the vehicle body, reducing the need for separate load-bearing structures and thus total weight.
 
 ![The interior view of a Vancouver Trollino showing its fully low floor.](images/Solaris_trolly_bus_20260722_Web_012.png)\
-The interior view of a Vancouver Trollino showing its fully low floor.[^8]\
-[Credit: TransLink](<https://buzzer.translink.ca/2026/07/introducing-metro-vancouvers-newest-trolleybus/>)<sup>\[23\]</sup>
+The interior view of a Vancouver Trollino showing its fully low floor.[^11]\
+[Credit: TransLink](<https://buzzer.translink.ca/2026/07/introducing-metro-vancouvers-newest-trolleybus/>)<sup>\[24\]</sup>
 <!-- Source: [Solaris\_trolly\_bus\_20260722\_Web\_012.jpg](<https://buzzer.translink.ca/wp-content/uploads/2026/07/Solaris_trolly_bus_20260722_Web_012.jpg>) -->
 
 The Trollinos also bring new improvements to accessibility that many North American buses lack.
@@ -255,7 +255,7 @@ As has been seen with Vancouver’s Trollinos, the adoption of European-style bu
 
 However, if we want to see these advantages in North America, we have to look ourselves in the mirror and think critically about how we procure our transit vehicles.
 Protectionist domestic content requirements and agency conservatism have left us buying worse buses that cost more, keeping us technologically stuck in the past and impeding our zero-emission transition.
-The MTA is now [considering European and Asian manufacturers](<https://nyc.streetsblog.org/2026/11/25/how-the-mta-plans-to-build-up-americas-bus-manufacturing-base>)<sup>\[24\]</sup>,[^9] after becoming fed up with domestic options just like Vancouver did.
+The MTA is now [considering European and Asian manufacturers](<https://nyc.streetsblog.org/2026/11/25/how-the-mta-plans-to-build-up-americas-bus-manufacturing-base>)<sup>\[25\]</sup>,[^12] after becoming fed up with domestic options just like Vancouver did.
 Vancouver and now the MTA’s actions should be the beginning of a trend.
 If the North American transit industry wants to get on par with the best international examples, it has to open itself up to the international transit world and learn new ways we can make our rider experiences better.
 It’s time for North America to break out of its bubble; there’s so much we’re missing out on.
@@ -266,7 +266,7 @@ It’s time for North America to break out of its bubble; there’s so much we�
 
 [^3]: The computation is based on adding, for each passenger, the boarding and alighting time.
 If there is all-door boarding, boarding time is 1.75 s times the percentage of passengers boarding through the busiest door if there is off-board fare collection, or 2.75 s times the same percentage if there is on-board tapping.
-Front-door only boarding time is fixed at 2.75 s (the percentage is by definition 100%).
+Front-door only boarding time is 2.75 s (the percentage is by definition 100%) if there are 2–3 channels, or 60% of that if there are 6–8 (representing a wider front door with two channels).
 Alighting time is 1.75 s times the proportion of passengers through the busiest door channel.
 With 8 channels, the proportions are (6/8) \* 25% = 18.75%.
 
@@ -275,27 +275,33 @@ If there’s all-door boarding with off-board fare collection, then this is 1.75
 With contactless payment, change 1.75 s to 2.75 s, but eliminate the 20% additional boarding time if there are only 2 channels, as passengers can distribute themselves to board through one door and alight through the other.
 With front door boarding, the 20% additional boarding or alighting time vanishes, but boarding can only be done from one door channel if there are 2–3 channels or from two if there are 6–8 (representing a wider front door), giving 2.75 s/passenger or 1.375 s/passenger.
 
-[^5]: Computations:
+[^5]: Determined by [manual counting surveys](<https://data.ny.gov/Transportation/MTA-Bus-Fare-Evasion-2019-to-Present/uv5h-dfhp/about_data#:~:text=surveys%20conducted%20by%20traffic%20checkers>)<sup>\[26\]</sup>.
+
+[^6]: Determined by [automated passenger counters](<https://data.ny.gov/Transportation/MTA-Bus-Fare-Evasion-2019-to-Present/uv5h-dfhp/about_data#:~:text=Automated%20Passenger%20Counters>)<sup>\[27\]</sup> (APCs).
+
+[^7]: Computations:
 
     Standard, prepayment: 1.48 s = 2.36 s - 0.88 s (separate stops); 1.4 s = 2.1 s - 0.7 s (same stops)
 
     Standard, pay on board: 1.83 s = 2.96 s - 1.13 s (separate stops); 1.65 s = 2.75 s - 1.1 s (same stops)
 
-    Artic, prepayment: 0.92 s = 1.58 s - 0.66 s (separate stops); 0.87 s = 1.4 s - 0.53 s (same stops)
+    Articulated, prepayment: 0.92 s = 1.58 s - 0.66 s (separate stops); 0.87 s = 1.4 s - 0.53 s (same stops)
 
-    Artic, pay on board: 1.19 s = 2.03 s - 0.84 s (separate stops); 1.37 s = 2.2 s - 0.83 s (same stops)
+    Articulated, pay on board: 1.19 s = 2.03 s - 0.84 s (separate stops); 1.37 s = 2.2 s - 0.83 s (same stops)
 
-    [26% of the NYCT bus fleet is articulated](<https://sites.google.com/view/newyorkcitytransitfanpage/new-york-city-bus/all-active-bus-fleet/mta-new-york-city-bus-fleet>)<sup>\[25\]</sup> and so the weighted average, assuming prepayment, is ((0.75 \* 1.48 s/pax) + (0.25 \* 0.92 s/pax)) \* 53.5 pax/service hour = 72 s/service hour if there are separate stops or 68 s/service hour if it’s the same stops.
+    [25.7% of the NYCT bus fleet is articulated](<https://sites.google.com/view/newyorkcitytransitfanpage/new-york-city-bus/all-active-bus-fleet/mta-new-york-city-bus-fleet>)<sup>\[28\]</sup> and so the weighted average, assuming prepayment, is ((0.743 \* 1.4875 s/pax) + (0.257 \* 0.91875 s/pax)) \* 53.5 pax/service hour = 72 s/service hour if there are separate stops or 68 s/service hour if it’s the same stops.
     Without prepayment, the numbers are 89 s/service hour if there are separate stops and 84 s/service hour if there aren’t.
 
-[^6]: Total passenger hours are estimated by summing passenger miles / vehicle miles \* vehicle hours for NYCT local buses, NYCT SBS, and MTA Bus, giving 260 million as of 2019.
+[^8]: Total passenger hours are estimated by summing passenger miles / vehicle miles \* vehicle hours for NYCT local buses, NYCT SBS, and MTA Bus, giving [265 million in 2019](<https://data.transportation.gov/resource/npsm-38gk.json?$query=select%20ntd_id,mode,sum(case(field%3D%27Passenger%20Miles%20Traveled%27,value))/sum(case(field%3D%27Vehicle%20Revenue%20Miles%27,value))*sum(case(field%3D%27Vehicle%20Revenue%20Hours%27,value))%20as%20h%20where%20report_year%3D%272019%27%20and%20ntd_id%20in(%2720008%27,%2720188%27)%20and%20mode%20in(%27MB%27,%27RB%27)%20group%20by%20ntd_id,mode%20%7C%3E%20select%20sum(h)%20as%20passenger_hours>)<sup>\[29\]</sup>.
 
-[^7]: Table D.1-2 states the value of time in 2000 as $15/hour.
+[^9]: Table D.1-2 states the value of time in 2000 as $15/hour.
 Nominal GDP per capita US-wide has risen from $36,330 in 2000 to $94,128 in 2026, a factor of 2.59 increase, for $38.86/hour.
 
-[^8]: The navigable floor space is low floor, but not some of the foot holds.
+[^10]: According to the CMBC interviewee, in contrast with the standard [Solaris Trollino 12 spec](<https://www.solarisbus.com/public/assets/Biuro_prasowe/Innotrans/Solaris_Trollino_12_technical_specification_en.pdf>)<sup>\[30\]</sup>, which has a 58 kWh battery.
 
-[^9]: This pilot was announced shortly prior to the publication of this report.
+[^11]: The navigable floor space is low floor, but not some of the foot holds.
+
+[^12]: This pilot was announced shortly prior to the publication of this report.
 Future ETA reports will have more to say about it and the future of vehicle (bus or rail) procurement in North America.
 
 ## Sources
@@ -313,18 +319,23 @@ Future ETA reports will have more to say about it and the future of vehicle (bus
 11. (archived [Nov 24, 2026](<https://web.archive.org/web/20261124031026/https://www.transit.dot.gov/sites/fta.dot.gov/files/transit_agency_profile_doc/2019/20008.pdf>)) [transit.dot.gov/sites/fta.dot.gov/files/transit\_agency\_profile\_doc/2019/20008.pdf](<https://www.transit.dot.gov/sites/fta.dot.gov/files/transit_agency_profile_doc/2019/20008.pdf>)
 12. (archived [Nov 24, 2026](<https://web.archive.org/web/20261124021117/https://www.transit.dot.gov/sites/fta.dot.gov/files/transit_agency_profile_doc/2019/20188.pdf>)) [transit.dot.gov/sites/fta.dot.gov/files/transit\_agency\_profile\_doc/2019/20188.pdf](<https://www.transit.dot.gov/sites/fta.dot.gov/files/transit_agency_profile_doc/2019/20188.pdf>)
 13. (archived [Nov 14, 2026](<https://web.archive.org/web/20261114055046/https://www.osc.ny.gov/files/reports/osdc/2026/pdf/2026-mta-july-plan-report.pdf>)) [osc.ny.gov/files/reports/osdc/2026/pdf/2026-mta-july-plan-report.pdf](<https://www.osc.ny.gov/files/reports/osdc/2026/pdf/2026-mta-july-plan-report.pdf>)
-14. (archived [Dec 16, 2026](<https://web.archive.org/web/20261216173858/https://ncst.ucdavis.edu/project/accounting-fare-evasion-estimates-transit-ridership>)) [ncst.ucdavis.edu/project/accounting-fare-evasion-estimates-transit-ridership](<https://ncst.ucdavis.edu/project/accounting-fare-evasion-estimates-transit-ridership>)
-15. (archived [Jul 12, 2026](<https://web.archive.org/web/20260712003433/https://rpa.org/news/lab/what-it-means-to-save-time>)) [rpa.org/news/lab/what-it-means-to-save-time](<https://rpa.org/news/lab/what-it-means-to-save-time>)
-16. (archived [Sep 13, 2026](<https://web.archive.org/web/20260913230628/https://www.macrotrends.net/global-metrics/countries/usa/united-states/gdp-per-capita>)) [macrotrends.net/global-metrics/countries/usa/united-states/gdp-per-capita](<https://www.macrotrends.net/global-metrics/countries/usa/united-states/gdp-per-capita>)
-17. (archived [Apr 7, 2026](<https://web.archive.org/web/20260407105540id_/https://www.mta.info/document/23156#page=17>)) [mta.info/document/23156#page=17](<https://www.mta.info/document/23156#page=17>)
-18. (archived [Nov 25, 2026](<https://web.archive.org/web/20261125005659/https://enotrans.org/eno-resources/customization-competition-and-costs-findings-and-recommendations-for-the-u-s-transit-bus-industry/>)) [enotrans.org/eno-resources/customization-competition-and-costs-findings-and-recommendations-for-the-u-s-transit-bus-industry/](<https://enotrans.org/eno-resources/customization-competition-and-costs-findings-and-recommendations-for-the-u-s-transit-bus-industry/>)
-19. (archived [Feb 27, 2026](<https://web.archive.org/web/20260227093605/https://www.seattletimes.com/seattle-news/transportation/metro-and-seattle-promised-electric-trolleybuses-on-a-new-madison-rapidride-turns-out-that-wont-work/>)) [seattletimes.com/seattle-news/transportation/metro-and-seattle-promised-electric-trolleybuses-on-a-new-madison-rapidride-turns-out-that-wont-work/](<https://www.seattletimes.com/seattle-news/transportation/metro-and-seattle-promised-electric-trolleybuses-on-a-new-madison-rapidride-turns-out-that-wont-work/>)
-20. (archived [Sep 28, 2026](<https://web.archive.org/web/20260928102533/https://eastbayexpress.com/the-buses-from-hell-1/>)) [eastbayexpress.com/the-buses-from-hell-1/](<https://eastbayexpress.com/the-buses-from-hell-1/>)
-21. (archived [Mar 3, 2026](<https://web.archive.org/web/20260303165342/https://ggwash.org/view/93740/the-circulator-is-dead-long-live-the-circulator>)) [ggwash.org/view/93740/the-circulator-is-dead-long-live-the-circulator](<https://ggwash.org/view/93740/the-circulator-is-dead-long-live-the-circulator>)
-22. (versioned [Dec 4, 2026](<https://commons.wikimedia.org/w/index.php?title=File%3ASolaris-video-frame-mt-pleasant-jul21.jpg&oldid=1284003306>)) [commons.wikimedia.org/wiki/File:Solaris-video-frame-mt-pleasant-jul21.jpg](<https://commons.wikimedia.org/wiki/File:Solaris-video-frame-mt-pleasant-jul21.jpg>)
-23. (archived [Nov 25, 2026](<https://web.archive.org/web/20261125220305/https://buzzer.translink.ca/2026/07/introducing-metro-vancouvers-newest-trolleybus/>)) [buzzer.translink.ca/2026/07/introducing-metro-vancouvers-newest-trolleybus/](<https://buzzer.translink.ca/2026/07/introducing-metro-vancouvers-newest-trolleybus/>)
-24. (archived [Dec 2, 2026](<https://web.archive.org/web/20261202193737/https://nyc.streetsblog.org/2026/11/25/how-the-mta-plans-to-build-up-americas-bus-manufacturing-base>)) [nyc.streetsblog.org/2026/11/25/how-the-mta-plans-to-build-up-americas-bus-manufacturing-base](<https://nyc.streetsblog.org/2026/11/25/how-the-mta-plans-to-build-up-americas-bus-manufacturing-base>)
-25. (archived [Mar 4, 2026](<https://web.archive.org/web/20260304162644/https://sites.google.com/view/newyorkcitytransitfanpage/new-york-city-bus/all-active-bus-fleet/mta-new-york-city-bus-fleet>)) [sites.google.com/view/newyorkcitytransitfanpage/new-york-city-bus/all-active-bus-fleet/mta-new-york-city-bus-fleet](<https://sites.google.com/view/newyorkcitytransitfanpage/new-york-city-bus/all-active-bus-fleet/mta-new-york-city-bus-fleet>)
+14. (archived [Dec 17, 2026](<https://web.archive.org/web/20261217083447/https://data.ny.gov/resource/uv5h-dfhp.json?$select=avg(fare_evasion)&$where=spatial_grain=%27system%27%20and%20time_grain=%27quarterly%27%20and%20quarter%20like%20%272019%25%27%20and%20trip_type=%27Local%27>)) [data.ny.gov/resource/uv5h-dfhp.json?$select=avg(fare\_evasion)&$where=spatial\_grain=%27system%27%20and%20time\_grain=%27quarterly%27%20and%20quarter%20like%20%272019%25%27%20and%20trip\_type=%27Local%27](<https://data.ny.gov/resource/uv5h-dfhp.json?$select=avg(fare_evasion)&$where=spatial_grain=%27system%27%20and%20time_grain=%27quarterly%27%20and%20quarter%20like%20%272019%25%27%20and%20trip_type=%27Local%27>)
+15. (not archived: the archive did not answer) [data.ny.gov/resource/uv5h-dfhp.json?$select=avg(fare\_evasion)&$where=spatial\_grain=%27system%27%20and%20time\_grain=%27quarterly%27%20and%20quarter%20like%20%272025%25%27%20and%20trip\_type=%27Local%27](<https://data.ny.gov/resource/uv5h-dfhp.json?$select=avg(fare_evasion)&$where=spatial_grain=%27system%27%20and%20time_grain=%27quarterly%27%20and%20quarter%20like%20%272025%25%27%20and%20trip_type=%27Local%27>)
+16. (archived [Jul 12, 2026](<https://web.archive.org/web/20260712003433/https://rpa.org/news/lab/what-it-means-to-save-time>)) [rpa.org/news/lab/what-it-means-to-save-time](<https://rpa.org/news/lab/what-it-means-to-save-time>)
+17. (archived [Sep 13, 2026](<https://web.archive.org/web/20260913230628/https://www.macrotrends.net/global-metrics/countries/usa/united-states/gdp-per-capita>)) [macrotrends.net/global-metrics/countries/usa/united-states/gdp-per-capita](<https://www.macrotrends.net/global-metrics/countries/usa/united-states/gdp-per-capita>)
+18. (archived [Apr 7, 2026](<https://web.archive.org/web/20260407105540id_/https://www.mta.info/document/23156#page=17>)) [mta.info/document/23156#page=17](<https://www.mta.info/document/23156#page=17>)
+19. (archived [Nov 25, 2026](<https://web.archive.org/web/20261125005659/https://enotrans.org/eno-resources/customization-competition-and-costs-findings-and-recommendations-for-the-u-s-transit-bus-industry/>)) [enotrans.org/eno-resources/customization-competition-and-costs-findings-and-recommendations-for-the-u-s-transit-bus-industry/](<https://enotrans.org/eno-resources/customization-competition-and-costs-findings-and-recommendations-for-the-u-s-transit-bus-industry/>)
+20. (archived [Feb 27, 2026](<https://web.archive.org/web/20260227093605/https://www.seattletimes.com/seattle-news/transportation/metro-and-seattle-promised-electric-trolleybuses-on-a-new-madison-rapidride-turns-out-that-wont-work/>)) [seattletimes.com/seattle-news/transportation/metro-and-seattle-promised-electric-trolleybuses-on-a-new-madison-rapidride-turns-out-that-wont-work/](<https://www.seattletimes.com/seattle-news/transportation/metro-and-seattle-promised-electric-trolleybuses-on-a-new-madison-rapidride-turns-out-that-wont-work/>)
+21. (archived [Sep 28, 2026](<https://web.archive.org/web/20260928102533/https://eastbayexpress.com/the-buses-from-hell-1/>)) [eastbayexpress.com/the-buses-from-hell-1/](<https://eastbayexpress.com/the-buses-from-hell-1/>)
+22. (archived [Mar 3, 2026](<https://web.archive.org/web/20260303165342/https://ggwash.org/view/93740/the-circulator-is-dead-long-live-the-circulator>)) [ggwash.org/view/93740/the-circulator-is-dead-long-live-the-circulator](<https://ggwash.org/view/93740/the-circulator-is-dead-long-live-the-circulator>)
+23. (versioned [Dec 4, 2026](<https://commons.wikimedia.org/w/index.php?title=File%3ASolaris-video-frame-mt-pleasant-jul21.jpg&oldid=1284003306>)) [commons.wikimedia.org/wiki/File:Solaris-video-frame-mt-pleasant-jul21.jpg](<https://commons.wikimedia.org/wiki/File:Solaris-video-frame-mt-pleasant-jul21.jpg>)
+24. (archived [Nov 25, 2026](<https://web.archive.org/web/20261125220305/https://buzzer.translink.ca/2026/07/introducing-metro-vancouvers-newest-trolleybus/>)) [buzzer.translink.ca/2026/07/introducing-metro-vancouvers-newest-trolleybus/](<https://buzzer.translink.ca/2026/07/introducing-metro-vancouvers-newest-trolleybus/>)
+25. (archived [Dec 2, 2026](<https://web.archive.org/web/20261202193737/https://nyc.streetsblog.org/2026/11/25/how-the-mta-plans-to-build-up-americas-bus-manufacturing-base>)) [nyc.streetsblog.org/2026/11/25/how-the-mta-plans-to-build-up-americas-bus-manufacturing-base](<https://nyc.streetsblog.org/2026/11/25/how-the-mta-plans-to-build-up-americas-bus-manufacturing-base>)
+26. (archived [Dec 17, 2026](<https://web.archive.org/web/20261217083450/https://data.ny.gov/Transportation/MTA-Bus-Fare-Evasion-2019-to-Present/uv5h-dfhp/about_data#:~:text=surveys%20conducted%20by%20traffic%20checkers>)) [data.ny.gov/Transportation/MTA-Bus-Fare-Evasion-2019-to-Present/uv5h-dfhp/about\_data](<https://data.ny.gov/Transportation/MTA-Bus-Fare-Evasion-2019-to-Present/uv5h-dfhp/about_data#:~:text=surveys%20conducted%20by%20traffic%20checkers>)
+27. (archived [Dec 17, 2026](<https://web.archive.org/web/20261217083450/https://data.ny.gov/Transportation/MTA-Bus-Fare-Evasion-2019-to-Present/uv5h-dfhp/about_data#:~:text=Automated%20Passenger%20Counters>)) [data.ny.gov/Transportation/MTA-Bus-Fare-Evasion-2019-to-Present/uv5h-dfhp/about\_data](<https://data.ny.gov/Transportation/MTA-Bus-Fare-Evasion-2019-to-Present/uv5h-dfhp/about_data#:~:text=Automated%20Passenger%20Counters>)
+28. (archived [Mar 4, 2026](<https://web.archive.org/web/20260304162644/https://sites.google.com/view/newyorkcitytransitfanpage/new-york-city-bus/all-active-bus-fleet/mta-new-york-city-bus-fleet>)) [sites.google.com/view/newyorkcitytransitfanpage/new-york-city-bus/all-active-bus-fleet/mta-new-york-city-bus-fleet](<https://sites.google.com/view/newyorkcitytransitfanpage/new-york-city-bus/all-active-bus-fleet/mta-new-york-city-bus-fleet>)
+29. (not archived: the archive did not answer) [data.transportation.gov/resource/npsm-38gk.json?$query=select%20ntd\_id,mode,sum(case(field%3D%27Passenger%20Miles%20Traveled%27,value))/sum(case(field%3D%27Vehicle%20Revenue%20Miles%27,value))\*sum(case(field%3D%27Vehicle%20Revenue%20Hours%27,value))%20as%20h%20where%20report\_year%3D%272019%27%20and%20ntd\_id%20in(%2720008%27,%2720188%27)%20and%20mode%20in(%27MB%27,%27RB%27)%20group%20by%20ntd\_id,mode%20%7C%3E%20select%20sum(h)%20as%20passenger\_hours](<https://data.transportation.gov/resource/npsm-38gk.json?$query=select%20ntd_id,mode,sum(case(field%3D%27Passenger%20Miles%20Traveled%27,value))/sum(case(field%3D%27Vehicle%20Revenue%20Miles%27,value))*sum(case(field%3D%27Vehicle%20Revenue%20Hours%27,value))%20as%20h%20where%20report_year%3D%272019%27%20and%20ntd_id%20in(%2720008%27,%2720188%27)%20and%20mode%20in(%27MB%27,%27RB%27)%20group%20by%20ntd_id,mode%20%7C%3E%20select%20sum(h)%20as%20passenger_hours>)
+30. (archived [Oct 26, 2026](<https://web.archive.org/web/20261026204627/https://www.solarisbus.com/public/assets/Biuro_prasowe/Innotrans/Solaris_Trollino_12_technical_specification_en.pdf>)) [solarisbus.com/public/assets/Biuro\_prasowe/Innotrans/Solaris\_Trollino\_12\_technical\_specification\_en.pdf](<https://www.solarisbus.com/public/assets/Biuro_prasowe/Innotrans/Solaris_Trollino_12_technical_specification_en.pdf>)
 
 ## Contributors
 
