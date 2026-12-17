@@ -14,6 +14,26 @@
         "version": "https://commons.wikimedia.org/w/index.php?title=File%3ASolaris-video-frame-mt-pleasant-jul21.jpg&oldid=1284003306",
         "versioned": "20261204"
     },
+    "https://data.ny.gov/Transportation/MTA-Bus-Fare-Evasion-2019-to-Present/uv5h-dfhp/about_data": {
+        "job": "spn2-55a2364fcbdb65904907be3bf3de08d8d885c6a3",
+        "snapshot": "https://web.archive.org/web/20261217083450/https://data.ny.gov/Transportation/MTA-Bus-Fare-Evasion-2019-to-Present/uv5h-dfhp/about_data",
+        "timestamp": "20261217083450"
+    },
+    "https://data.ny.gov/resource/uv5h-dfhp.json?$select=avg(fare_evasion)&$where=spatial_grain=%27system%27%20and%20time_grain=%27quarterly%27%20and%20quarter%20like%20%272019%25%27%20and%20trip_type=%27Local%27": {
+        "job": "spn2-35f12090fe1cf54db5ed3998909468289c5df570",
+        "snapshot": "https://web.archive.org/web/20261217083447/https://data.ny.gov/resource/uv5h-dfhp.json?$select=avg(fare_evasion)&$where=spatial_grain=%27system%27%20and%20time_grain=%27quarterly%27%20and%20quarter%20like%20%272019%25%27%20and%20trip_type=%27Local%27",
+        "timestamp": "20261217083447"
+    },
+    "https://data.ny.gov/resource/uv5h-dfhp.json?$select=avg(fare_evasion)&$where=spatial_grain=%27system%27%20and%20time_grain=%27quarterly%27%20and%20quarter%20like%20%272025%25%27%20and%20trip_type=%27Local%27": {
+        "job": "spn2-e9471b986feab05913f1e3031dfb09f4c7bd7b76",
+        "snapshot": "https://web.archive.org/web/20261217084128/https://data.ny.gov/resource/uv5h-dfhp.json?$select=avg(fare_evasion)&$where=spatial_grain=%27system%27%20and%20time_grain=%27quarterly%27%20and%20quarter%20like%20%272025%25%27%20and%20trip_type=%27Local%27",
+        "timestamp": "20261217084128"
+    },
+    "https://data.transportation.gov/resource/npsm-38gk.json?$query=select%20ntd_id,mode,sum(case(field%3D%27Passenger%20Miles%20Traveled%27,value))/sum(case(field%3D%27Vehicle%20Revenue%20Miles%27,value))*sum(case(field%3D%27Vehicle%20Revenue%20Hours%27,value))%20as%20h%20where%20report_year%3D%272019%27%20and%20ntd_id%20in(%2720008%27,%2720188%27)%20and%20mode%20in(%27MB%27,%27RB%27)%20group%20by%20ntd_id,mode%20%7C%3E%20select%20sum(h)%20as%20passenger_hours": {
+        "job": "spn2-dcafa32c143caf19f3562b07e7d8bdcc4357cdff",
+        "snapshot": "https://web.archive.org/web/20261217084138/https://data.transportation.gov/resource/npsm-38gk.json?$query=select%20ntd_id,mode,sum(case(field%3D%27Passenger%20Miles%20Traveled%27,value))/sum(case(field%3D%27Vehicle%20Revenue%20Miles%27,value))*sum(case(field%3D%27Vehicle%20Revenue%20Hours%27,value))%20as%20h%20where%20report_year%3D%272019%27%20and%20ntd_id%20in(%2720008%27,%2720188%27)%20and%20mode%20in(%27MB%27,%27RB%27)%20group%20by%20ntd_id,mode%20%7C%3E%20select%20sum(h)%20as%20passenger_hours",
+        "timestamp": "20261217084138"
+    },
     "https://eastbayexpress.com/the-buses-from-hell-1/": {
         "snapshot": "https://web.archive.org/web/20260928102533/https://eastbayexpress.com/the-buses-from-hell-1/",
         "timestamp": "20260928102533"
@@ -30,11 +50,6 @@
     "https://ggwash.org/view/93740/the-circulator-is-dead-long-live-the-circulator": {
         "snapshot": "https://web.archive.org/web/20260303165342/https://ggwash.org/view/93740/the-circulator-is-dead-long-live-the-circulator",
         "timestamp": "20260303165342"
-    },
-    "https://ncst.ucdavis.edu/project/accounting-fare-evasion-estimates-transit-ridership": {
-        "job": "spn2-6ed47b371a397ae0e13f6b3480bf6bced568ac3c",
-        "snapshot": "https://web.archive.org/web/20261216173858/https://ncst.ucdavis.edu/project/accounting-fare-evasion-estimates-transit-ridership",
-        "timestamp": "20261216173858"
     },
     "https://nyc.streetsblog.org/2026/11/25/how-the-mta-plans-to-build-up-americas-bus-manufacturing-base": {
         "snapshot": "https://web.archive.org/web/20261202193737/https://nyc.streetsblog.org/2026/11/25/how-the-mta-plans-to-build-up-americas-bus-manufacturing-base",
@@ -87,6 +102,10 @@
     "https://www.seattletimes.com/seattle-news/transportation/metro-and-seattle-promised-electric-trolleybuses-on-a-new-madison-rapidride-turns-out-that-wont-work/": {
         "snapshot": "https://web.archive.org/web/20260227093605/https://www.seattletimes.com/seattle-news/transportation/metro-and-seattle-promised-electric-trolleybuses-on-a-new-madison-rapidride-turns-out-that-wont-work/",
         "timestamp": "20260227093605"
+    },
+    "https://www.solarisbus.com/public/assets/Biuro_prasowe/Innotrans/Solaris_Trollino_12_technical_specification_en.pdf": {
+        "snapshot": "https://web.archive.org/web/20261026204627/https://www.solarisbus.com/public/assets/Biuro_prasowe/Innotrans/Solaris_Trollino_12_technical_specification_en.pdf",
+        "timestamp": "20261026204627"
     },
     "https://www.transit.dot.gov/sites/fta.dot.gov/files/transit_agency_profile_doc/2019/20008.pdf": {
         "snapshot": "https://web.archive.org/web/20261124031026/https://www.transit.dot.gov/sites/fta.dot.gov/files/transit_agency_profile_doc/2019/20008.pdf",

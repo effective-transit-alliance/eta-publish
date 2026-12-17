@@ -4,10 +4,10 @@
         "file": "Passenger_Times_for_Single_Door_Channel.svg",
         "sha256": "2a4b4608259537a29b702cebeacf84af34a34406d51bc8dc8b71325e9cfed529"
     },
-    "chart-4db82469": {
+    "chart-c9519ed5": {
         "alt": "Boarding and Alighting Times per Passenger: Line chart of Off-board fares: Separate stops, Off-board fares: Same stops, All-door boarding, on-board tap: Separate stops, All-door boarding, on-board tap: Same stops, Front boarding: Separate stops, and Front boarding: Same stops by Door channels.",
         "file": "Boarding_and_Alighting_Times_per_Passenger.svg",
-        "sha256": "7b4edb8e071b2774b9171a714fd4c825dd0f3a7ea02299b45c202c5a602af98e"
+        "sha256": "446866db8a3c811202d23939b4c02041c38e30c52bf47c7375e24484ce306119"
     },
     "chart-ca9d9cd2": {
         "alt": "Passengers per Busiest Door Channel: Line chart of Proportion of passengers through busiest door channel (Boarding and Alighting) by Door Channels.",
