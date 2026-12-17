@@ -20,6 +20,7 @@ import re
 import shutil
 import subprocess
 from pathlib import Path
+from urllib.parse import unquote
 
 import pytest
 from paths import ROOT, SITE, UNPUBLISHED
@@ -138,7 +139,7 @@ def test_ids_are_unique_and_every_link_resolves(publication: Path) -> None:
         backlinks = set(re.findall(r'href="#fnref(\d+)"', html))
         assert refs == notes == backlinks, name
         for target in re.findall(r'href="#([^"]+)"', html):
-            assert target in ids, f"{name}: #{target}"
+            assert unquote(target) in ids, f"{name}: #{target}"
 
 
 def test_no_editorial_note_reaches_a_published_output(publication: Path) -> None:
