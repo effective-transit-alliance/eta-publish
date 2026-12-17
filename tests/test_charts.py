@@ -634,20 +634,34 @@ def test_a_charts_table_is_centered_under_it(width: int) -> None:
 
 
 @pytest.mark.parametrize(
-    ("system", "squarespace", "light"),
-    [("light", True, True), ("dark", True, True), ("light", False, True), ("dark", False, False)],
+    ("system", "theme", "light"),
+    [
+        ("light", "", True),
+        ("dark", "", False),
+        ("light", "white", True),
+        ("dark", "white", True),
+        ("dark", "bright-inverse", True),
+        ("light", "bright", False),
+        ("light", "dark", False),
+        ("light", "black-bold", False),
+        ("dark", "black-bold", False),
+    ],
 )
 def test_a_chart_is_as_light_as_its_page(
-    tmp_path: Path, system: Literal["light", "dark"], squarespace: bool, light: bool
+    tmp_path: Path, system: Literal["light", "dark"], theme: str, light: bool
 ) -> None:
-    """etany.org is white whatever the reader's system is set to; the preview page follows it."""
+    """The preview page, with no `theme`, follows the reader's system;
+    on Squarespace, a section is as light as its theme, whatever the system is set to."""
     doc = charted(ACTIONS, field("Chart: bar"))
     (drawn,) = draw_charts(doc, tmp_path).values()
     doc.image_files["io.card"] = "card.png"
     fragment = HtmlEmitter(site_url=HOST).emit(doc)
+    white = 'data-section-theme="white"'
+    html = squarespace_page(fragment, "Title", HOST)
+    assert html.count(white) == 1
     html = (
-        squarespace_page(fragment, "Title", HOST)
-        if squarespace
+        html.replace(white, f'data-section-theme="{theme}"')
+        if theme
         else publication_page(doc, site_url=HOST)
     )
 

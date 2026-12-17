@@ -937,11 +937,24 @@ html:has(.eta-report .lightbox[open]) {
     /* biome-ignore lint/complexity/noImportantStyles: the padding is an inline style. */
     padding-bottom: 0 !important;
 }
-/* The site is light whatever the reader's system is set to, but does not say so,
+/* A section is as light or dark as the theme picked for it in the editor,
+   whatever the reader's system is set to, but does not say so,
    and a chart with a dark mode takes the system's where its page names none:
-   a dark chart on a white page. The preview page, which has a dark mode, names both. */
+   a dark chart on a white page. The preview page, which has a dark mode, names both.
+   The dark themes are the ones with white text in the site's colors, where `bright` is navy. */
 .embed-block-wrapper > .eta-report {
     color-scheme: light;
+}
+.page-section:is(
+        [data-section-theme="bright"],
+        [data-section-theme="dark"],
+        [data-section-theme="dark-bold"],
+        [data-section-theme="black"],
+        [data-section-theme="black-bold"]
+    )
+    .embed-block-wrapper
+    > .eta-report {
+    color-scheme: dark;
 }
 /* The section's top padding, which left a white bar between the site's
    header and the masthead's navy, where the site's own title sections
