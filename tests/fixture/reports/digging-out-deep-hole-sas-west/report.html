@@ -927,8 +927,9 @@ html:has(.eta-report .lightbox[open]) {
     }
 }
 /* Squarespace, outside the publication: the Embed block it is pasted into.
-   The block pads its bottom by 56.25% for a 16:9 video, which the publication is
-   not, and the editor sets the block's height in grid rows, which is never
+   Some blocks have a wrapper that pads its bottom by 56.25% for a 16:9 video,
+   which the publication is not,
+   and the editor sets the block's height in grid rows, which is never
    the publication's own height for long: it changes with every paste and every
    screen width. Where the publication is the section's only block, the section
    is one row as tall as the publication; where it shares the section with other
@@ -941,8 +942,10 @@ html:has(.eta-report .lightbox[open]) {
    whatever the reader's system is set to, but does not say so,
    and a chart with a dark mode takes the system's where its page names none:
    a dark chart on a white page. The preview page, which has a dark mode, names both.
-   The dark themes are the ones with white text in the site's colors, where `bright` is navy. */
-.embed-block-wrapper > .eta-report {
+   The dark themes are the ones with white text in the site's colors, where `bright` is navy.
+   The section holds the publication whatever the Embed block wraps it in:
+   some blocks have an `.embed-block-wrapper` around it, and some do not. */
+.page-section .eta-report {
     color-scheme: light;
 }
 .page-section:is(
@@ -952,8 +955,7 @@ html:has(.eta-report .lightbox[open]) {
         [data-section-theme="black"],
         [data-section-theme="black-bold"]
     )
-    .embed-block-wrapper
-    > .eta-report {
+    .eta-report {
     color-scheme: dark;
 }
 /* The section's top padding, which left a white bar between the site's
