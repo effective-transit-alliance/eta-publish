@@ -285,7 +285,7 @@ With front door boarding, the 20% additional boarding or alighting time vanishes
 
     Artic, pay on board: 1.19 s = 2.03 s - 0.84 s (separate stops); 1.37 s = 2.2 s - 0.83 s (same stops)
 
-    [26% of the NYCT bus fleet is articulated](<https://sites.google.com/view/newyorkcitytransitfanpage/new-york-city-bus/all-active-bus-fleet/mta-new-york-city-bus-fleet?pli=1&authuser=0>)<sup>\[24\]</sup> and so the weighted average, assuming prepayment, is ((0.75 \* 1.48 s/pax) + (0.25 \* 0.92 s/pax)) \* 53.5 pax/service hour = 72 s/service hour if there are separate stops or 68 s/service hour if it’s the same stops.
+    [26% of the NYCT bus fleet is articulated](<https://sites.google.com/view/newyorkcitytransitfanpage/new-york-city-bus/all-active-bus-fleet/mta-new-york-city-bus-fleet>)<sup>\[24\]</sup> and so the weighted average, assuming prepayment, is ((0.75 \* 1.48 s/pax) + (0.25 \* 0.92 s/pax)) \* 53.5 pax/service hour = 72 s/service hour if there are separate stops or 68 s/service hour if it’s the same stops.
     Without prepayment, the numbers are 89 s/service hour if there are separate stops and 84 s/service hour if there aren’t.
 
 [^6]: Total passenger hours are estimated by summing passenger miles / vehicle miles \* vehicle hours for NYCT local buses, NYCT SBS, and MTA Bus, giving 260 million as of 2019.
@@ -323,7 +323,7 @@ Future ETA reports will have more to say about it and the future of vehicle (bus
 21. (versioned [Dec 4, 2026](<https://commons.wikimedia.org/w/index.php?title=File%3ASolaris-video-frame-mt-pleasant-jul21.jpg&oldid=1284003306>)) [commons.wikimedia.org/wiki/File:Solaris-video-frame-mt-pleasant-jul21.jpg](<https://commons.wikimedia.org/wiki/File:Solaris-video-frame-mt-pleasant-jul21.jpg>)
 22. (archived [Nov 25, 2026](<https://web.archive.org/web/20261125220305/https://buzzer.translink.ca/2026/07/introducing-metro-vancouvers-newest-trolleybus/>)) [buzzer.translink.ca/2026/07/introducing-metro-vancouvers-newest-trolleybus/](<https://buzzer.translink.ca/2026/07/introducing-metro-vancouvers-newest-trolleybus/>)
 23. (archived [Dec 2, 2026](<https://web.archive.org/web/20261202193737/https://nyc.streetsblog.org/2026/11/25/how-the-mta-plans-to-build-up-americas-bus-manufacturing-base>)) [nyc.streetsblog.org/2026/11/25/how-the-mta-plans-to-build-up-americas-bus-manufacturing-base](<https://nyc.streetsblog.org/2026/11/25/how-the-mta-plans-to-build-up-americas-bus-manufacturing-base>)
-24. (archived [Dec 13, 2026](<https://web.archive.org/web/20261213194706/https://sites.google.com/view/newyorkcitytransitfanpage/new-york-city-bus/all-active-bus-fleet/mta-new-york-city-bus-fleet?pli=1&authuser=0>)) [sites.google.com/view/newyorkcitytransitfanpage/new-york-city-bus/all-active-bus-fleet/mta-new-york-city-bus-fleet?pli=1&authuser=0](<https://sites.google.com/view/newyorkcitytransitfanpage/new-york-city-bus/all-active-bus-fleet/mta-new-york-city-bus-fleet?pli=1&authuser=0>)
+24. (archived [Mar 4, 2026](<https://web.archive.org/web/20260304162644/https://sites.google.com/view/newyorkcitytransitfanpage/new-york-city-bus/all-active-bus-fleet/mta-new-york-city-bus-fleet>)) [sites.google.com/view/newyorkcitytransitfanpage/new-york-city-bus/all-active-bus-fleet/mta-new-york-city-bus-fleet](<https://sites.google.com/view/newyorkcitytransitfanpage/new-york-city-bus/all-active-bus-fleet/mta-new-york-city-bus-fleet>)
 
 ## Contributors
 

@@ -48,10 +48,9 @@
         "snapshot": "https://web.archive.org/web/20260712003433/https://rpa.org/news/lab/what-it-means-to-save-time",
         "timestamp": "20260712003433"
     },
-    "https://sites.google.com/view/newyorkcitytransitfanpage/new-york-city-bus/all-active-bus-fleet/mta-new-york-city-bus-fleet?pli=1&authuser=0": {
-        "job": "spn2-3baf5bc4e530748327352d8a728283fcbc692607",
-        "snapshot": "https://web.archive.org/web/20261213194706/https://sites.google.com/view/newyorkcitytransitfanpage/new-york-city-bus/all-active-bus-fleet/mta-new-york-city-bus-fleet?pli=1&authuser=0",
-        "timestamp": "20261213194706"
+    "https://sites.google.com/view/newyorkcitytransitfanpage/new-york-city-bus/all-active-bus-fleet/mta-new-york-city-bus-fleet": {
+        "snapshot": "https://web.archive.org/web/20260304162644/https://sites.google.com/view/newyorkcitytransitfanpage/new-york-city-bus/all-active-bus-fleet/mta-new-york-city-bus-fleet",
+        "timestamp": "20260304162644"
     },
     "https://www.flickr.com/photos/theisbman/52579353189/": {
         "job": "spn2-9b5c88dde659f8d8299c06ebf1a62e00d46a7703",
