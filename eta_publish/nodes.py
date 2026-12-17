@@ -2065,7 +2065,7 @@ def inlines_in(block: Block) -> list[tuple[list[Inline], Where]]:
     A figure's `Source:` line is included, unlike `_links_in`:
     what reads these is asking what the document says, not what it publishes,
     and an editorial note is still something somebody typed.
-    A table contributes nothing of its own; `_walk` reaches its cells.
+    A table contributes its title; `_walk` reaches its cells.
     """
     match block:
         case Figure():
@@ -2084,6 +2084,8 @@ def inlines_in(block: Block) -> list[tuple[list[Inline], Where]]:
             return [(block.content, Where.BODY)]
         case List():
             return [(item.content, Where.BODY) for item in _items(block.items)]
+        case Table():
+            return [(block.title, Where.CAPTION)] if block.title else []
     return []
 
 
@@ -2100,6 +2102,8 @@ def _links_in(block: Block) -> list[str]:
             return _hrefs(block.content)
         case List():
             return [href for item in _items(block.items) for href in _hrefs(item.content)]
+        case Table():
+            return _hrefs(block.title)
         case Embed():
             # A copied video is served from the publication, so its download URL
             # is not a source the published page points readers to.
