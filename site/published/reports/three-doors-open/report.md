@@ -1,5 +1,3 @@
-**Phase: Final**
-
 # Three Doors Open
 
 How an Extra Bus Door can Save Time and Money

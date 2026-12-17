@@ -4,7 +4,7 @@
   title: "Three Doors Open",
   headline: [Three Doors Open],
   subtitle: [How an Extra Bus Door can Save Time and Money],
-  phase: "Final",
+  phase: "",
   dateline: "December 17, 2026",
   contributors: ("John Ericson", "Darius Jankauskas", "Thor Kargatis", [#link("https://www.etany.org/about-us#:~:text=Alon%20Levy")[Alon Levy]], [#link("https://www.etany.org/about-us#:~:text=Blair%20Lorenzo")[Blair Lorenzo]], [#link("https://www.etany.org/about-us#:~:text=Khyber%20Sen")[Khyber Sen]], ),
   contributors_note: "We wish to acknowledge the following ETA members who contributed to this report, and without whose hard work it would not be possible:",
