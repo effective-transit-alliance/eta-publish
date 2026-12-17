@@ -634,24 +634,27 @@ def test_a_charts_table_is_centered_under_it(width: int) -> None:
 
 
 @pytest.mark.parametrize(
-    ("system", "theme", "light"),
+    ("system", "theme", "wrapped", "light"),
     [
-        ("light", "", True),
-        ("dark", "", False),
-        ("light", "white", True),
-        ("dark", "white", True),
-        ("dark", "bright-inverse", True),
-        ("light", "bright", False),
-        ("light", "dark", False),
-        ("light", "black-bold", False),
-        ("dark", "black-bold", False),
+        ("light", "", True, True),
+        ("dark", "", True, False),
+        ("light", "white", True, True),
+        ("dark", "white", True, True),
+        ("dark", "white", False, True),
+        ("dark", "bright-inverse", True, True),
+        ("light", "bright", True, False),
+        ("light", "dark", True, False),
+        ("light", "black-bold", True, False),
+        ("light", "black-bold", False, False),
+        ("dark", "black-bold", True, False),
     ],
 )
 def test_a_chart_is_as_light_as_its_page(
-    tmp_path: Path, system: Literal["light", "dark"], theme: str, light: bool
+    tmp_path: Path, system: Literal["light", "dark"], theme: str, wrapped: bool, light: bool
 ) -> None:
     """The preview page, with no `theme`, follows the reader's system;
-    on Squarespace, a section is as light as its theme, whatever the system is set to."""
+    on Squarespace, a section is as light as its theme, whatever the system is set to,
+    and whether or not its Embed block is one that wraps what is pasted into it."""
     doc = charted(ACTIONS, field("Chart: bar"))
     (drawn,) = draw_charts(doc, tmp_path).values()
     doc.image_files["io.card"] = "card.png"
@@ -659,6 +662,13 @@ def test_a_chart_is_as_light_as_its_page(
     white = 'data-section-theme="white"'
     html = squarespace_page(fragment, "Title", HOST)
     assert html.count(white) == 1
+    if not wrapped:
+        before, after = html.split(fragment)
+        before, wrapper, _ = before.rpartition('<div class="intrinsic"')
+        assert wrapper
+        # Without the two `div`s around it, and their ends.
+        html = f"{before}{fragment}{after.split('</div>', 2)[2]}"
+        assert 'class="embed-block-wrapper' not in html
     html = (
         html.replace(white, f'data-section-theme="{theme}"')
         if theme
