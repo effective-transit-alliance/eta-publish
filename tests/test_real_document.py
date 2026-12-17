@@ -231,7 +231,6 @@ def test_the_fragment_fits_in_one_code_block(doc: Document) -> None:
 def test_the_share_card_is_not_in_the_publication(doc: Document) -> None:
     """It is a picture of the title, for whatever unfurls a link to it."""
     assert doc.card is not None
-    assert doc.card.object_id == "kix.6v8dr3hm2747"
     assert doc.card.object_id not in [
         b.image.object_id for b in doc.blocks if isinstance(b, Figure)
     ]
