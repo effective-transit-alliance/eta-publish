@@ -864,7 +864,8 @@ html:has(.eta-report .lightbox[open]) {
     font-size: 0.9rem;
 }
 /* A table's title, from the `Title:` line under it: set as a figure's caption
-   is, but above, where a table is titled, and ranged left as the text is. */
+   is, but above, where a table is titled, and ranged left as the text is,
+   except over a chart's table, below. */
 .eta-report caption {
     caption-side: top;
     text-align: left;
@@ -878,15 +879,26 @@ html:has(.eta-report .lightbox[open]) {
     vertical-align: top;
 }
 /* A chart's table, closed under it: the chart is what is read,
-   and the numbers are there for whoever wants them. */
+   and the numbers are there for whoever wants them.
+   Centered under the chart, as the chart is in the column, and its label and title with it. */
 .eta-report .chart-data {
-    margin: 0 0 1em;
+    margin: 0 0 2.5em;
+}
+/* Closer to its chart than to the text after it, so that it reads as the chart's:
+   the space a figure leaves under itself goes under the table instead,
+   and under the last one where charts side by side have several. */
+.eta-report :is(figure, .figure-row, .chart-data):has(+ .chart-data) {
+    margin-bottom: 1em;
+}
+.eta-report .chart-data :is(summary, caption) {
+    text-align: center;
 }
 /* As wide as its values rather than the page, for reading a row across:
    a header wraps to the column it heads instead of widening it,
    down to its longest word. */
 .eta-report .chart-data table {
     width: auto;
+    margin-inline: auto;
 }
 .eta-report .chart-data thead td > * {
     width: min-content;

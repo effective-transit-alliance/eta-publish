@@ -104,12 +104,18 @@
   // Ranged left, as the page sets it.
   // Typst centres a caption by default, which reads as a title under the
   // picture rather than as the sentence about it that it is.
-  show figure.caption: it => block(width: 100%, align(left, it))
+  // A chart's table keeps Typst's centering, since what is over it is a title.
+  show figure.caption: it => block(
+    width: 100%,
+    align(if it.kind == "chart-data" { center } else { left }, it),
+  )
   show figure: set block(above: 1.6em, below: 1.6em)
   // A titled table is a figure, for its caption, and otherwise set as a table is:
   // ranged left, and run on over a page break rather than pushed whole to the next page.
   show figure.where(kind: table): set align(start)
   show figure.where(kind: table): set block(breakable: true)
+  // The table a chart is drawn from is centered, as the chart above it is.
+  show figure.where(kind: "chart-data"): set block(breakable: true)
 
   if warnings.len() > 0 {
     // Not in the outline: the contents list what the publication contains,

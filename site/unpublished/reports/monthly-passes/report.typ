@@ -116,6 +116,7 @@ Things are even worse under the current weekly fare capping scheme: at \$35 per 
 #figure(
   table(
     columns: 3,
+    align: start,
     [City],
     [Pass Ratio],
     [Average],
@@ -256,6 +257,8 @@ Things are even worse under the current weekly fare capping scheme: at \$35 per 
     [29],
   ),
   caption: figure.caption(position: top)[Worldwide Monthly Pass Ratios],
+  kind: "chart-data",
+  supplement: none,
   numbering: none,
 )
 

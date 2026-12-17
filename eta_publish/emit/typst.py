@@ -17,6 +17,7 @@ which carries the house style.
 
 import json
 import re
+import textwrap
 from typing import override
 from urllib.parse import quote
 
@@ -345,6 +346,38 @@ class TypstEmitter(Emitter):
     def table(self, node: Table) -> str:
         if not node.rows:
             return ""
+        table = self.table_call(node)
+        if not node.title:
+            return f"#{table}"
+        return self.table_figure(node, table)
+
+    @override
+    def chart_data(self, node: Table) -> str:
+        """The table a chart is drawn from, titled or not, centered under it as the page has it.
+
+        A kind of figure of its own, which is how the template tells it from a table in the text.
+        What centers the table would center the text in its cells too, so it says where that goes.
+        """
+        if not node.rows:
+            return ""
+        # Typst asks a kind it does not know for its supplement, what it would call one in a number.
+        return self.table_figure(
+            node, self.table_call(node, "align: start"), 'kind: "chart-data"', "supplement: none"
+        )
+
+    def table_figure(self, node: Table, table: str, *options: str) -> str:
+        """A table as a figure, captioned as one is if it has a title,
+        above it as the page has it, and unnumbered: the page says `Table 3:` of none.
+        """
+        arguments = [textwrap.indent(table, "  ")]
+        if node.title:
+            caption = self.inlines(node.title)
+            arguments.append(f"  caption: figure.caption(position: top)[{caption}]")
+        arguments += [f"  {option}" for option in (*options, "numbering: none")]
+        return "#figure(\n" + ",\n".join(arguments) + ",\n)"
+
+    def table_call(self, node: Table, *options: str) -> str:
+        """The call that sets a table, with no `#`, to be put in the text or in a figure."""
         columns = max(len(row) for row in node.rows)
         cells: list[str] = []
         for row, laid_out in zip(node.rows, node.laid_out(), strict=True):
@@ -357,19 +390,9 @@ class TypstEmitter(Emitter):
                 call = f"table.cell({', '.join(sizes)})" if sizes else ""
                 cells.append(f"  {call}[{' '.join(self.blocks(cell).split())}],")
             cells += ["  [],"] * (columns - len(row))
+        arguments = "\n".join(f"  {option}," for option in (f"columns: {columns}", *options))
         body = "\n".join(cells)
-        if not node.title:
-            return f"#table(\n  columns: {columns},\n{body}\n)"
-        # Captioned as a figure is, above it as the page has it,
-        # and unnumbered: the page says `Table 3:` of none.
-        table = "\n".join(
-            f"  {line}" for line in f"table(\n  columns: {columns},\n{body}\n)".split("\n")
-        )
-        caption = self.inlines(node.title)
-        return (
-            f"#figure(\n{table},\n  caption: figure.caption(position: top)[{caption}],\n"
-            "  numbering: none,\n)"
-        )
+        return f"table(\n{arguments}\n{body}\n)"
 
     # ---- inline -----------------------------------------------------
 
