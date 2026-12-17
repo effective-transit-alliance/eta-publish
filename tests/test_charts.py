@@ -4,16 +4,20 @@ The tables are the three in Three Door Buses, as the document writes them.
 """
 
 import json
+from io import BytesIO
 from math import radians, sin
 from pathlib import Path
+from typing import Literal
 from xml.etree import ElementTree
 
 import pytest
 from docs_json import cites, drafted, field, footnote, para, rich
 from paths import HOST, HOSTS
-from playwright.sync_api import sync_playwright
+from PIL import Image as Pillow
+from playwright.sync_api import Route, sync_playwright
 
 from eta_publish import branding
+from eta_publish.assets import read
 from eta_publish.branding import draw_svg
 from eta_publish.build import BuildOptions
 from eta_publish.charts import (
@@ -24,10 +28,10 @@ from eta_publish.charts import (
     chart_svg,
     number,
 )
-from eta_publish.dark import LOGO_CLASS
+from eta_publish.dark import LIGHTEST, LOGO_CLASS
 from eta_publish.docs_json import JsonObject
 from eta_publish.emit.base import Emitter
-from eta_publish.emit.html import HtmlEmitter
+from eta_publish.emit.html import HtmlEmitter, publication_page
 from eta_publish.emit.markdown import MarkdownEmitter
 from eta_publish.emit.typst import TypstEmitter
 from eta_publish.images import draw_charts, svg_description
@@ -43,6 +47,7 @@ from eta_publish.nodes import (
 )
 from eta_publish.parse import parse
 from eta_publish.site import Publication, build_site
+from eta_publish.squarespace import squarespace_page
 
 
 def cell(text: str, bold: bool = False) -> JsonObject:
@@ -626,6 +631,49 @@ def test_a_charts_table_is_centered_under_it(width: int) -> None:
     else:
         assert table_off > 1
         assert start == 0
+
+
+@pytest.mark.parametrize(
+    ("system", "squarespace", "light"),
+    [("light", True, True), ("dark", True, True), ("light", False, True), ("dark", False, False)],
+)
+def test_a_chart_is_as_light_as_its_page(
+    tmp_path: Path, system: Literal["light", "dark"], squarespace: bool, light: bool
+) -> None:
+    """etany.org is white whatever the reader's system is set to; the preview page follows it."""
+    doc = charted(ACTIONS, field("Chart: bar"))
+    (drawn,) = draw_charts(doc, tmp_path).values()
+    doc.image_files["io.card"] = "card.png"
+    fragment = HtmlEmitter(site_url=HOST).emit(doc)
+    html = (
+        squarespace_page(fragment, "Title", HOST)
+        if squarespace
+        else publication_page(doc, site_url=HOST)
+    )
+
+    def serve(route: Route) -> None:
+        """The page, its chart, and our stylesheets: etany.org's are not the test's to fetch."""
+        name = route.request.url.rpartition("/")[2]
+        if name == "":
+            route.fulfill(body=html, content_type="text/html")
+        elif name == drawn.name:
+            route.fulfill(path=drawn)
+        elif name in ("page.css", "publication.css"):
+            route.fulfill(body=read(name), content_type="text/css")
+        else:
+            route.abort()
+
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        page = browser.new_page(color_scheme=system)
+        page.route("**/*", serve)
+        page.goto(f"{HOST}/")
+        chart = page.locator(".eta-report figure img").first
+        chart.scroll_into_view_if_needed()
+        page.wait_for_function("(img) => img.naturalWidth > 0", arg=chart.element_handle())
+        corner = Pillow.open(BytesIO(chart.screenshot())).convert("L").getpixel((5, 5))
+        browser.close()
+    assert corner == (0xFF if light else LIGHTEST)
 
 
 @pytest.mark.parametrize("opened", [False, True])
