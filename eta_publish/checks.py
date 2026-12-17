@@ -12,7 +12,7 @@ and appear both in the build log and on the site's index page.
 
 import re
 from dataclasses import replace
-from itertools import groupby
+from itertools import groupby, zip_longest
 
 from .branding import credited_to_eta
 from .check_names import Check
@@ -363,7 +363,7 @@ def _check_figures(doc: Document) -> None:
     Named by the file it is written as rather than by its Docs object id,
     which nothing in the document shows anybody.
     """
-    for block, after in zip(doc.blocks, [*doc.blocks[1:], None], strict=True):
+    for block, after in zip_longest(doc.blocks, doc.blocks[1:]):
         if not isinstance(block, Figure):
             continue
         named = Shown(block.image.filename)
