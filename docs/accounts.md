@@ -179,6 +179,7 @@ Its ID is in `eta-drafts`'s `CLOUDFLARE_ACCOUNT_ID` secret and in every dashboar
 
 - **Address:** <https://eta-drafts.pages.dev>, with previews at `<alias>.eta-drafts.pages.dev`,
   the alias being the branch name lowercased, with anything not a letter or digit turned into `-`,
+  and cut to 28 characters,
   and local ones at `<alias>-<commit>.eta-drafts.pages.dev`.
   Pages projects can't be renamed, so neither can these addresses.
 - **Direct upload,** not connected to Git: CI builds the site and uploads it on every push,

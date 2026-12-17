@@ -41,8 +41,12 @@ Deployed from CI, from what is committed, never as a preview of a working copy.
 PRODUCTION_URL = f"https://{PROJECT}.pages.dev"
 """Where the production branch is served, which the drafts' `[site]` hosts are at."""
 
-ALIAS_LENGTH = 63
-"""The most characters in one label of a host name (RFC 1035), so in a branch's alias."""
+ALIAS_LENGTH = 28
+"""The most characters in a branch's alias, which Cloudflare cuts a longer name to.
+
+It does not document that. It is what `wrangler` says the alias is after each upload:
+`test-builds-without-minifying`, one longer, is at `test-builds-without-minifyin`.
+"""
 
 ACCOUNT_ID = "3b54e32145fe627e6aa1f3d96eb32b4c"
 """The Cloudflare account the project is in.
@@ -101,8 +105,12 @@ def local_name(built: Provenance) -> str:
     `-dirty` follows when a tracked file has uncommitted edits,
     since the preview is then of the working copy and not of the commit it names.
     Untracked files are not counted: a checkout always has some, and the build reads none.
+
+    A long branch is cut to leave room for the commit within `ALIAS_LENGTH`:
+    Cloudflare would cut the commit off instead, which is what keeps this from being CI's preview.
     """
-    return f"{branch()}-{built.shown}"
+    commit = f"-{built.shown}"
+    return branch()[: ALIAS_LENGTH - len(commit)].rstrip("-") + commit
 
 
 def alias(name: str) -> str:
@@ -110,22 +118,21 @@ def alias(name: str) -> str:
 
     Cloudflare's preview deployments page says "Branch name aliases are lowercased
     and non-alphanumeric characters are replaced with a hyphen",
-    with `fix/api` becoming `fix-api`.
+    with `fix/api` becoming `fix-api`, and one longer than `ALIAS_LENGTH` is cut to it.
     It does not say what happens to a name with a non-ASCII letter,
-    to a hyphen at either end, or to one too long for a host name's label,
+    or to a hyphen at either end, the end a long name is cut to included,
     so those are refused rather than guessed at: a wrong alias is a preview
     whose fragments load from a host that does not exist.
     """
     undocumented = "and what Cloudflare makes of that is not documented"
     if not name.isascii():
         raise Refused(f"`{name}` has a character that is not ASCII, {undocumented}")
-    result = "".join(c.lower() if c.isalnum() else "-" for c in name)
+    result = "".join(c.lower() if c.isalnum() else "-" for c in name[:ALIAS_LENGTH])
     if result.startswith("-") or result.endswith("-"):
         raise Refused(
-            f"`{name}` starts or ends with a hyphen, or a character made one, {undocumented}"
+            f"`{name}`, served as `{result}`,"
+            f" starts or ends with a hyphen, or a character made one, {undocumented}"
         )
-    if len(result) > ALIAS_LENGTH:
-        raise Refused(f"`{name}` is longer than {ALIAS_LENGTH} characters, {undocumented}")
     return result
 
 

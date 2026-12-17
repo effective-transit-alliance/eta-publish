@@ -98,6 +98,14 @@ def test_local_name_says_dirty_with_an_edited_tracked_file(repo: Path) -> None:
     assert preview.local_name(local()) == f"foo-{commit_of(repo)}-dirty"
 
 
+def test_local_name_of_a_long_branch_keeps_its_commit_in_the_address(repo: Path) -> None:
+    """Or it would be served at CI's preview of the branch, in place of it."""
+    git(repo, "switch", "-c", "test-builds-without-minifying")
+    name = preview.local_name(local())
+    assert name == f"test-builds-without-{commit_of(repo)}"
+    assert preview.alias(name) == name
+
+
 def test_local_name_does_not_count_an_untracked_file(repo: Path) -> None:
     git(repo, "checkout", "-b", "foo")
     (repo / "notes.pdf").write_text("")
@@ -346,12 +354,15 @@ def test_preview_with_a_failed_draft_uploads_nothing(
         ("x/", None),
         ("-x", None),
         ("é", None),
-        ("a" * 64, None),
-        ("a" * 63, "a" * 63),
+        # Cut right after a hyphen.
+        ("a" * 27 + "-b", None),
+        # Each as `wrangler` gave it for a branch of `eta-publish`.
+        ("source-name-percent-decoding", "source-name-percent-decoding"),
+        ("test-builds-without-minifying", "test-builds-without-minifyin"),
     ],
 )
-def test_alias_refuses_what_cloudflare_does_not_say(name: str, expected: str | None) -> None:
-    """A label is at most 63 characters, and the longest one is allowed."""
+def test_alias_is_cloudflares_or_refused(name: str, expected: str | None) -> None:
+    """A long name is cut as Cloudflare cuts it, and what it does not document is refused."""
     if expected is None:
         with pytest.raises(preview.Refused):
             preview.alias(name)

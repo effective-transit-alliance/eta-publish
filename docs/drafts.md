@@ -98,11 +98,14 @@ which `eta-publish` ignores. It's a separate repository with its own commits.
    with `-dirty` after it when a tracked file has uncommitted edits,
    where the alias is the branch name as Cloudflare writes it:
    lowercased, with anything not a letter or digit turned into `-`,
+   and cut to 28 characters,
    and the commit is its first 7 hex digits.
+   A long branch name is cut shorter here, so the commit fits in the 28 too.
    Its pages say that commit too (see [what the drafts site shows](#what-the-drafts-site-shows)).
-   A branch name that isn't ASCII, that would start or end with `-`,
-   or that is longer than 63 characters is refused,
+   A branch name that isn't ASCII, or that would start or end with `-`, once cut, is refused,
    since Cloudflare doesn't document what it makes of those.
+   Two branches whose names start with the same 28 characters have one preview between them,
+   so keep names shorter than that.
    Not `<alias>.eta-drafts.pages.dev`, which is CI's preview of the branch, on every push:
    the two would overwrite each other.
    Its pages link within that preview, not to production or the public site;
