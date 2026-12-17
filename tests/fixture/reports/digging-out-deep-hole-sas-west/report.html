@@ -883,7 +883,13 @@ html:has(.eta-report .lightbox[open]) {
    and the numbers are there for whoever wants them.
    Centered under the chart, as the chart is in the column, and its label and title with it. */
 .eta-report .chart-data {
-    margin: 0 0 1em;
+    margin: 0 0 2.5em;
+}
+/* Closer to its chart than to the text after it, so that it reads as the chart's:
+   the space a figure leaves under itself goes under the table instead,
+   and under the last one where charts side by side have several. */
+.eta-report :is(figure, .figure-row, .chart-data):has(+ .chart-data) {
+    margin-bottom: 1em;
 }
 .eta-report .chart-data :is(summary, caption) {
     text-align: center;

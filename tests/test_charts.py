@@ -628,6 +628,30 @@ def test_a_charts_table_is_centered_under_it(width: int) -> None:
         assert start == 0
 
 
+@pytest.mark.parametrize("opened", [False, True])
+def test_a_charts_table_is_closer_to_it_than_to_the_text_after(opened: bool) -> None:
+    doc = charted(ACTIONS, field("Chart: bar"), para("After the chart."))
+    doc.image_files[only_chart(doc).figure.image.object_id] = "chart.svg"
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        page = browser.new_page()
+        page.set_content(HtmlEmitter(site_url=HOST).emit(doc))
+        above, below = page.evaluate(
+            """(opened) => {
+                const data = document.querySelector(".chart-data");
+                data.open = opened;
+                const { top, bottom } = data.getBoundingClientRect();
+                return [
+                    top - data.previousElementSibling.getBoundingClientRect().bottom,
+                    data.nextElementSibling.getBoundingClientRect().top - bottom,
+                ];
+            }""",
+            opened,
+        )
+        browser.close()
+    assert 0 < above < below
+
+
 @pytest.mark.usefixtures("empty_build_cache")
 def test_a_chart_is_drawn_in_an_offline_build_that_skips_the_images(tmp_path: Path) -> None:
     """A chart is drawn from the document, so no download or image index is needed to name it."""

@@ -222,7 +222,10 @@ def test_the_fragment_fits_in_one_code_block(doc: Document) -> None:
     # And from 275,000 when each figure's lightbox was written into the page,
     # so one opens without the script: its picture, a copy of its caption and
     # credit, and its links, about 37 KB for the 28 figures here.
-    assert size < 315_000, f"grown to {size:,} bytes; still fits, worth a look"
+    #
+    # And from 315,000 when a chart's table moved closer to its chart:
+    # about 350 bytes of stylesheet on a fragment that was about 200 under.
+    assert size < 320_000, f"grown to {size:,} bytes; still fits, worth a look"
 
 
 def test_the_share_card_is_not_in_the_publication(doc: Document) -> None:
