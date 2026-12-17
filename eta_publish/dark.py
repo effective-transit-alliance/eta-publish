@@ -24,9 +24,9 @@ from .images import svg_size
 LOGO_CLASS = "eta-logo"
 """What the logo is marked with, so its white glyphs are not swapped with the chart's white."""
 
-LIGHTEST = 0x1A
-"""What white becomes: a dark grey, a little lighter than a dark page,
-so the chart still reads as one."""
+LIGHTEST = 0x14
+"""What white becomes: the background of a dark page, `--bg` in `page.css`,
+so a chart has no box around it there, as a white one has none on a white page."""
 
 DARKEST = 0xEA
 """What black becomes: the light grey a dark page sets its text in."""

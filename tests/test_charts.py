@@ -686,8 +686,11 @@ def test_a_chart_is_as_light_as_its_page(
         chart.scroll_into_view_if_needed()
         page.wait_for_function("(img) => img.naturalWidth > 0", arg=chart.element_handle())
         corner = Pillow.open(BytesIO(chart.screenshot())).convert("L").getpixel((5, 5))
+        background = page.evaluate("getComputedStyle(document.body).backgroundColor")
         browser.close()
     assert corner == (0xFF if light else LIGHTEST)
+    if not theme:
+        assert background == f"rgb({corner}, {corner}, {corner})"
 
 
 @pytest.mark.parametrize("site_css", ["", "summary { display: block; }"])
