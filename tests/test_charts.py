@@ -860,6 +860,28 @@ def test_a_title_line_under_a_table_is_its_caption_in_every_format() -> None:
         assert "Title:" not in out
 
 
+@pytest.mark.parametrize("chart", [[], [field("Chart: bar")]], ids=["table", "chart"])
+def test_a_link_in_a_tables_title_is_a_source_in_every_format(chart: list[JsonObject]) -> None:
+    """Numbered where it is read, above the table's cells and the text after it."""
+    cited = "https://nationalacademies.org/read/29449"
+    later = "https://example.org/later"
+    titled = rich(
+        ("Title:", {"underline": True}), " ", ("Passengers by Door", {"link": {"url": cited}})
+    )
+    after = rich("After, ", ("a later source", {"link": {"url": later}}), ".")
+    doc = charted(ACTIONS, *chart, titled, after)
+    if chart:
+        doc.image_files[only_chart(doc).figure.image.object_id] = "chart.svg"
+    assert doc.sources == [cited, later]
+    html = HtmlEmitter(inline_css=False, site_url=HOST).emit(doc)
+    caption = html.partition("<caption>")[2].partition("</caption>")[0]
+    assert 'id="srcref1-1"' in caption
+    assert 'href="#src1"' in caption
+    assert 'href="#srcref1-1"' in html.partition('id="src1"')[2]
+    assert rf"[Passengers by Door](<{cited}>)<sup>\[1\]</sup>" in MarkdownEmitter().emit(doc)
+    assert "[Passengers by Door]#super[#link(<src1>)" in TypstEmitter(site_url=HOST).emit(doc)
+
+
 @pytest.mark.usefixtures("empty_build_cache")
 @pytest.mark.parametrize(
     "lines",
