@@ -711,12 +711,31 @@ so adding a field to a future publication is safe.
   Bars run sideways, since what they are for is often a phrase,
   and columns stand upright, for what is short enough to label under one,
   both grouped where there are several series,
+  A table may say what its rows are for in two columns, a group and then each row's own name,
+  told by a cell of the first column combined down over two or more rows,
+  as `SAS West` is beside `Lenox Ave` and `Broadway`;
+  columns and points along a line are then labeled by the second column,
+  with each group's name written once under its own, its header left off the chart,
+  and a bar is labeled with its group after its name, as `Broadway (SAS West)`, there being room up the side.
   and lines have a marker on every value and a legend where there are several.
   Where two lines are the same from one value to the next, their colors alternate in dashes,
   so that neither hides the other.
   Where a line chart's series are a grid, as `Separate stops` and `Same stops` under each of three fares are,
   each group has a color and each name in it a marker and dashes,
   and the legend is the same grid, with a row for each group, if it fits the chart's width.
+  A `Reference: <name>, <value>` line under a `Chart:` table, its `Reference` underlined as every label is,
+  draws a line across the plot at that value, and `Reference: <name>, <low>–<high>`, with an en dash, a line at each end of the range.
+  Each reference is drawn in a color of its own, the next of the series' colors after the ones its series use.
+  A chart can have any number of them, named in its legend after its series, which they give a chart of one series too.
+  A grid's legend keeps its rows and columns, with the references as a small column of their own after its names.
+  They run along the value axis: up a bar chart, across a column or line chart,
+  and the axis reaches every one.
+  Values are written as the table's cells are, in the same unit, both ends of a range too, like `105%–120%`;
+  the name is what comes before the first comma, so `$1,500` keeps its own.
+  A line that cannot be read, with no name or comma, a value that is not a number or not in the chart's unit,
+  or a range that does not run from lower to higher, is warned about and the chart is drawn without it,
+  and so is one that is not directly under a chart.
+  The alt text says them too: `with a reference range, Best practice, from 105% to 120%`.
   A chart it cannot draw, a kind it does not know, a cell that is not a number,
   or numbers in different units, is warned about and published as the table.
   The chart is an SVG drawn with `matplotlib`, its text set in Yaldevi and carried in the file,

@@ -419,6 +419,21 @@ class Unit:
 
 
 @dataclass(frozen=True)
+class Reference:
+    """A value the values of a chart are held against, drawn across it: a line at one value,
+    or a range between two, as a `Reference:` line under the chart's table asks for."""
+
+    name: str
+    """What the legend calls it."""
+
+    low: float
+    """The value a line is at, or the lower end of a range."""
+
+    high: float | None = None
+    """The upper end of a range, or `None` for a line."""
+
+
+@dataclass(frozen=True)
 class Plot:
     """A table read as the chart a `Chart:` line under it asks for.
 
@@ -450,6 +465,17 @@ class Plot:
     """What the chart is titled, drawn above it:
     a linked Sheets chart's own title, or the `Title:` line under a `Chart:` table."""
 
+    references: tuple[Reference, ...] = ()
+    """The lines and ranges the `Reference:` lines under a `Chart:` table ask for,
+    drawn across the plot along its value axis, in the unit of `unit`."""
+
+    groups: tuple[str, ...] = ()
+    """Each category's group, from a combined cell beside it in a table that has one,
+    written once under its columns; empty for a table without."""
+
+    groups_title: str = ""
+    """What the header calls the groups, for the alt text; the axis is not titled by it."""
+
     @property
     def description(self) -> str:
         """The chart in a sentence, as alt text says what is in a picture.
@@ -463,6 +489,8 @@ class Plot:
         else:
             plotted = _listed(names) or self.value_title or "values"
         across = self.category_title or "category"
+        if self.groups:
+            across = f"{across} by {self.groups_title or 'group'}"
         marks = {series.mark or self.kind for series in self.series}
         if marks == {ChartKind.COLUMN, ChartKind.LINE}:
             sentence = f"Column and line chart of {plotted} for each {across}."
@@ -472,7 +500,19 @@ class Plot:
             sentence = f"Column chart of {plotted} for each {across}."
         else:
             sentence = f"Line chart of {plotted} by {across}."
+        if self.references:
+            sentence = f"{sentence.removesuffix('.')} with {_listed(self._reference_phrases())}."
         return f"{self.title}: {sentence}" if self.title else sentence
+
+    def _reference_phrases(self) -> list[str]:
+        """What each reference says, as `a reference line, Goal, at 30`."""
+        written = self.unit.written
+        return [
+            f"a reference line, {r.name}, at {written(r.low)}"
+            if r.high is None
+            else f"a reference range, {r.name}, from {written(r.low)} to {written(r.high)}"
+            for r in self.references
+        ]
 
 
 def _listed(names: list[str]) -> str:

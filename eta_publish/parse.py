@@ -21,7 +21,16 @@ from datetime import UTC, date, datetime
 from urllib.parse import parse_qs, quote, unquote, urlsplit
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from .charts import CHART_LABEL, Unplottable, chart_id, chart_kind, header_rows, plotted
+from .charts import (
+    CHART_LABEL,
+    REFERENCE_LABEL,
+    Unplottable,
+    chart_id,
+    chart_kind,
+    header_rows,
+    plotted,
+    reference,
+)
 from .check_names import Check
 from .docs_json import JsonObject
 from .json_values import json_number, json_str
@@ -678,6 +687,13 @@ def is_credit_note(note: Labelled) -> bool:
 def is_title_note(note: Labelled) -> bool:
     """Whether `note` is a `Title:` line, under a table, saying what the table is."""
     return _written_as_a_label(note) and note.mark == ":" and note.label.casefold() == TITLE_LABEL
+
+
+def is_reference_note(note: Labelled) -> bool:
+    """Whether `note` is a `Reference:` line, under a chart, saying what to draw across it."""
+    return (
+        _written_as_a_label(note) and note.mark == ":" and note.label.casefold() == REFERENCE_LABEL
+    )
 
 
 def trimmed(line: list[Inline]) -> list[Inline]:
@@ -1829,8 +1845,23 @@ class Parser:
                 else:
                     # Read again, titled: drawn already, it reads the same but for that.
                     last.table.title = title
-                    chart = self._chart(last.table, plotted(last.table, last.plot.kind))
-                    last.figure.image = chart.figure.image
+                    plot = replace(
+                        plotted(last.table, last.plot.kind), references=last.plot.references
+                    )
+                    last.figure.image = self._chart(last.table, plot).figure.image
+                continue
+            if is_reference_note(note):
+                self._check_label(inlines, note)
+                if isinstance(last, Chart):
+                    self._referenced(last, note, self.location(item))
+                    continue
+                self.doc.warn(
+                    Check.REFERENCE_LINE_NOT_UNDER_CHART,
+                    "{} line not directly under a chart, dropped: {}",
+                    Shown("Reference:"),
+                    Shown(clipped(text.strip())),
+                    marks=[self.location(item)],
+                )
                 continue
             if isinstance(last, Embed) and not last.warning and is_warning_note(note):
                 self._check_label(inlines, note)
@@ -2047,6 +2078,26 @@ class Parser:
             )
             return table
         return self._chart(table, plot)
+
+    def _referenced(self, chart: Chart, note: Labelled, where: Location | None) -> None:
+        """`chart` drawn with the line or band `note` asks for across it,
+        or as it was, warning why where the line cannot be read."""
+        plot = chart.plot
+        try:
+            drawn = reference(note.value, plot.unit)
+        except Unplottable as e:
+            self.doc.warn(
+                Check.REFERENCE_UNREADABLE,
+                f"the {{}} line under the chart headed {{}} cannot be read, "
+                f"so the chart is drawn without it: {e.template}",
+                Shown("Reference:"),
+                _headed(chart.table),
+                *e.values,
+                marks=[where],
+            )
+            return
+        plot = replace(plot, references=(*plot.references, drawn))
+        chart.figure.image = self._chart(chart.table, plot).figure.image
 
     @staticmethod
     def _chart(table: Table, plot: Plot) -> Chart:
