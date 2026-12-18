@@ -50,7 +50,6 @@ from ..nodes import (
     Table,
     Text,
 )
-from ..sentences import split
 from .base import (
     Emitter,
     contributors_note,
@@ -260,7 +259,7 @@ class TypstEmitter(Emitter):
 
     @override
     def paragraph(self, node: Paragraph) -> str:
-        return "\n".join(split(self.inlines(node.content)))
+        return self.sentences(node.content)
 
     @override
     def list_(self, node: List) -> str:
