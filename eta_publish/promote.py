@@ -25,6 +25,7 @@ from .publish import Suggestions, publication_outcome, publish
 from .pull import changed_files, commit_only, differing, git, repo_env
 from .site import (
     DRAFTS,
+    HERE,
     PUBLICATIONS,
     SITE,
     Built,
@@ -37,9 +38,6 @@ from .site import (
     load_publications,
     publish_draft,
 )
-
-HERE = Path()
-"""This repository, as the commands run from its top."""
 
 
 def promote(draft: str, published: Published, *, commit: bool) -> None:

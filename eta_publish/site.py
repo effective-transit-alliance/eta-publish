@@ -66,6 +66,9 @@ PUBLICATIONS = Path("publications.toml")
 SITE = Path("site")
 """Where the site is built, committed beside the list."""
 
+HERE = Path()
+"""This repository, as the commands run from its top."""
+
 DRAFTS = Path("drafts")
 """A clone of the private `eta-drafts`, laid out as this checkout is:
 its own `PUBLICATIONS`, built into its own `SITE`."""

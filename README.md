@@ -160,6 +160,12 @@ and sources with no capture publish saying they have no archive, which is true.
 # Only for this list and this output: not with another list, `-o`, or `--into`.
 uv run eta-publish all
 
+# Pull the documents: `publications.toml` alone, then a commit here
+# for each publication or other file under `site/` that changed,
+# as the drafts' pull commits in `drafts/` (see `docs/drafts.md`).
+# Not with another list, `-o`, or `--into`.
+uv run eta-publish all --commit
+
 # Build the drafts site into `out`, uploading nothing:
 # `publications.toml` and `drafts/publications.toml` laid out as one site,
 # each page labeled with its kind and the commit it was built from,
