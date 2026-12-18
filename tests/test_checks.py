@@ -224,7 +224,7 @@ def test_a_draft_nobody_has_reviewed(tmp_path: Path) -> None:
     assert by_address.assignee == "someone@example.org"
     # And it speaks to them: anyone can make a chip of their own name.
     assert str(replace(by_address, parts=by_address.to_them)) == (
-        "the `Public Contributors:` line credits you by your address, as a person chip Docs "
+        "the `Public Contributors:` line credits you by your email, as a person chip Docs "
         "couldn't name; replace it with a chip of your own name: type `@` and pick yourself"
     )
     assert warned(site) == [
