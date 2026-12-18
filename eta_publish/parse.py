@@ -1625,35 +1625,16 @@ class Parser:
 
     def blocks(self, content: list[JsonObject]) -> list[Block]:
         out: list[Block] = []
-        pending_source: list[Inline] | None = None
-        pending_links = range(0)
-        # Where the paragraph `pending_source` was read from is.
-        pending_where: Location | None = None
         # 1 while the paragraph directly after a figure is still unclaimed.
         caption_slot = 0
         # The embed whose `Captions:` the indented lines that follow belong to.
         captioning: Embed | None = None
-
-        def drop_pending() -> None:
-            nonlocal pending_source
-            if pending_source is not None:
-                text = plain_text(pending_source)
-                self.doc.warn(
-                    Check.SOURCE_LINE_WITHOUT_IMAGE,
-                    "{} line not under an image, dropped: {}",
-                    Shown("Source:"),
-                    Shown(text[:80]),
-                    marks=[pending_where],
-                    about=clipped(text.strip()),
-                )
-                pending_source = None
 
         i = 0
         while i < len(content):
             item = content[i]
 
             if "table" in item:
-                drop_pending()
                 caption_slot = 0
                 out.append(self.table(item["table"], self.location(item)))
                 i += 1
@@ -1665,7 +1646,6 @@ class Parser:
                 continue
 
             if "bullet" in para:
-                drop_pending()
                 caption_slot = 0
                 captioning = None
                 node, i = self._consume_list(content, i)
@@ -1709,7 +1689,6 @@ class Parser:
                 style = "NORMAL_TEXT"
 
             if style in HEADING_LEVELS:
-                drop_pending()
                 caption_slot = 0
                 out.append(
                     Heading(
@@ -1760,10 +1739,15 @@ class Parser:
                     if is_asset_note(note) and starts_with_label(inlines, "svg"):
                         self._attach_vector(last, para)
                     continue
-                drop_pending()
-                pending_links = links
-                pending_source = unmarked(inlines)
-                pending_where = self.location(item)
+                # Only ever under its image: one anywhere else names no image.
+                self.doc.warn(
+                    Check.SOURCE_LINE_WITHOUT_IMAGE,
+                    "{} line not under an image, dropped: {}",
+                    Shown(f"{note.label}:"),
+                    Shown(text[:80]),
+                    marks=[self.location(item)],
+                    about=clipped(text.strip()),
+                )
                 caption_slot = 0
                 continue
 
@@ -1790,7 +1774,6 @@ class Parser:
                 embed.name = video_title(
                     [i for i in after_label(inlines) if isinstance(i, Text) and bool(i.href)]
                 )
-                drop_pending()
                 caption_slot = 0
                 out.append(embed)
                 continue
@@ -1800,14 +1783,9 @@ class Parser:
             if any(isinstance(i, Image) for i in inlines):
                 figure = Figure(
                     image=self._only_image(inlines, self.location(item)),
-                    source=pending_source or [],
                     location=self.location(item),
                 )
-                if pending_source is not None:
-                    self._label_images.update(dict.fromkeys(pending_links, figure))
-                self._claim_name(figure, pending_source or [])
                 out.append(figure)
-                pending_source = None
                 caption_slot = 1
                 continue
 
@@ -1924,7 +1902,6 @@ class Parser:
             caption_slot = 0
             out.append(Paragraph(content=inlines, location=self.location(item)))
 
-        drop_pending()
         for block in out:
             if isinstance(block, Figure) and not block.image.alt and block.caption:
                 # The published page uses the caption as alt text as well as showing it,

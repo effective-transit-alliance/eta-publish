@@ -191,8 +191,8 @@ def test_a_qualified_source_line_is_still_editorial() -> None:
                 para("Header", "HEADING_2"),
                 field("URL: /reports/x"),
                 para("Headline", "TITLE"),
-                field(f"{label} sas-west-036.jpg"),
                 image(),
+                field(f"{label} sas-west-036.jpg"),
                 para("A caption."),
             ]
         )
