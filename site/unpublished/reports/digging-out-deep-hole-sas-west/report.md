@@ -32,8 +32,6 @@ August 19, 2026
   - [`https://pedestrianobservations.com/wp-content/uploads/2025/06/1000024411.jpg`](<https://pedestrianobservations.com/wp-content/uploads/2025/06/1000024411.jpg>)
   - [`https://londonreconnections.com/content/images/2026/01/diagram-station-edouard-montpetit-REM.png`](<https://londonreconnections.com/content/images/2026/01/diagram-station-edouard-montpetit-REM.png>)
   - [`https://link.nfpa.org/free-access/publications/130/2026`](<https://link.nfpa.org/free-access/publications/130/2026>)
-- the `Header` section leaves `Goals:` empty
-- the `Header` section leaves `Audience:` empty
 - the `Social Title Card:` line is missing the link to the card's file; put the file's name after the colon, linked to the file, and the picture itself on the line under it
 - `SEO Description:` is 398 characters, over the 300 a search result shows:
   > A 125 St subway should be a slam dunk. But at $7.7B and with stations more than 100 ft underground, it would be the most expensive subway in the world, and cost riders more than 5 minutes every trip before ever stepping on a train. By using international best practices & building more shallowly, how~~ever, NY would not only be able to build more for less, but would also save riders time every day.~~
