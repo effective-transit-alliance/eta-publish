@@ -2284,6 +2284,18 @@ class Parser:
             )
         return [content[i] for i in pictures if i < end] + content[end:]
 
+    def _is_pseudo_field(self, para: JsonObject | None) -> bool:
+        """Whether `para` opens with a `Label:` that is not underlined.
+
+        Writers keep such a line above the headline on purpose, as a note to
+        themselves that looks like a field without being one, so it is left
+        alone rather than warned about as dropped.
+        """
+        if para is None:
+            return False
+        note = labelled(split_lines(self.inlines(para))[0])
+        return note.mark == ":" and bool(note.label) and not note.underlined
+
     def _names_social_card(self, para: JsonObject) -> bool:
         """Whether `para` opens with the `Social Title Card:` field."""
         field = key_line(labelled(split_lines(self.inlines(para))[0]))
@@ -2638,6 +2650,20 @@ class Parser:
             )
         if self.doc.card is None:
             self.doc.card = self.card(above)
+        for item in above:
+            para = item.get("paragraph")
+            text = plain(para).strip() if para is not None else ""
+            if text and not self._is_pseudo_field(para):
+                # Nothing publishes what sits between the header and the headline,
+                # so a line there is lost unless it is said.
+                self.doc.warn(
+                    Check.LINE_BEFORE_TITLE,
+                    "dropped a line between the {} section and the headline: {}",
+                    Shown("Header"),
+                    Shown(text[:80]),
+                    marks=[self.location(item)],
+                    about=clipped(text),
+                )
         below = self.subtitle(below)
         if self.doc.subtitle and self.doc.title.rstrip().endswith(":"):
             # The headline set over two lines, the second as its subtitle:

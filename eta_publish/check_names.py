@@ -45,6 +45,7 @@ class Check(StrEnum):
     TEXT_BESIDE_IMAGE = "text-beside-image"
     NO_HEADER = "no-header"
     LINE_BEFORE_HEADER = "line-before-header"
+    LINE_BEFORE_TITLE = "line-before-title"
     HEADER_WITHOUT_FIELDS = "header-without-fields"
     VIDEO_CAPTION_UNREADABLE = "video-caption-unreadable"
     VIDEO_CAPTION_ENDS_BEFORE_START = "video-caption-ends-before-start"

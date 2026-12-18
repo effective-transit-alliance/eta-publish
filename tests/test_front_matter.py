@@ -597,3 +597,47 @@ def test_prose_after_the_last_field_goes_to_the_body_with_notes_above_it() -> No
         "Thesis: this is body prose, not a key.",
         "More body prose.",
     ]
+
+
+def test_a_line_between_the_header_and_the_headline_is_warned_about() -> None:
+    """Nothing publishes it, so it is said to be dropped, with where it is."""
+    doc = parse(
+        {
+            "title": "x",
+            "body": {
+                "content": [
+                    para("Header", "HEADING_2"),
+                    field("URL: /reports/x"),
+                    para("A stray line."),
+                    para("The Real Headline", "TITLE"),
+                    para("Body prose."),
+                ]
+            },
+        }
+    )
+    assert doc.title == "The Real Headline"
+    assert [str(w) for w in doc.warnings if "line-before-title" in str(w) or "stray" in str(w)] == [
+        "dropped a line between the `Header` section and the headline: `A stray line.`"
+    ]
+
+
+def test_a_pseudo_field_between_the_header_and_the_headline_is_not_warned_about() -> None:
+    """A `Label:` line that is not underlined is kept there on purpose; prose still is warned."""
+    doc = parse(
+        {
+            "title": "x",
+            "body": {
+                "content": [
+                    para("Header", "HEADING_2"),
+                    field("URL: /reports/x"),
+                    para("Read more: https://example.com/more"),
+                    para("A stray line."),
+                    para("The Real Headline", "TITLE"),
+                    para("Body prose."),
+                ]
+            },
+        }
+    )
+    assert [str(w) for w in doc.warnings if "line-before-title" in str(w) or "stray" in str(w)] == [
+        "dropped a line between the `Header` section and the headline: `A stray line.`"
+    ]

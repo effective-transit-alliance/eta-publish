@@ -11,6 +11,8 @@
   warnings: (
     [the #raw("Header") section has an unrecognized #raw("Related Document:") line; check it for a typo],
     [the #raw("Header") section has an unrecognized #raw("Video:") line; check it for a typo],
+    [dropped a line between the #raw("Header") section and the headline: #raw("In its new brief report, ETA outlines the best practices for transit audio desig")],
+    [dropped a line between the #raw("Header") section and the headline: #raw("It's time to stop the cacophony. It's time to let riders travel in peace.")],
     [2 images share one paragraph; only the first becomes a figure],
     [the image #raw("img-831248b1") has no caption],
     [the image #raw("img-831248b1") has no #raw("Credit:") line],
