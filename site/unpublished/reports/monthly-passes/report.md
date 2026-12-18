@@ -2,7 +2,7 @@
 
 **Warnings**
 
-- the `Header` section has an unrecognized `Description:` line; check it for a typo
+- the `Header` section has an unrecognized `Description:` line; check it for a typo, or take the underline off its label if it is a note for writers
 - no `Title`-styled paragraph, so the document name `Monthly Passes` is being used as the headline; style the headline as `Title` in the doc
 - the image `img-ae6ddd33` has no caption
 - the image `img-ae6ddd33` has no `Credit:` line

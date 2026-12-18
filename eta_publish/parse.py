@@ -2459,7 +2459,8 @@ class Parser:
             # and a misspelled `URL:` publishes nowhere at all.
             self.doc.warn(
                 Check.HEADER_FIELD_UNKNOWN,
-                "the {} section has an unrecognized {} line; check it for a typo",
+                "the {} section has an unrecognized {} line; check it for a typo, "
+                "or take the underline off its label if it is a note for writers",
                 Shown("Header"),
                 Shown(f"{key}:"),
                 marks=[named],

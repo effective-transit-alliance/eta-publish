@@ -9,7 +9,7 @@
   contributors: (),
   contributors_note: "We wish to acknowledge the following ETA members who contributed to this report, and without whose hard work it would not be possible:",
   warnings: (
-    [the #raw("Header") section has an unrecognized #raw("MTA SAS West Feasibility Study:") line; check it for a typo],
+    [the #raw("Header") section has an unrecognized #raw("MTA SAS West Feasibility Study:") line; check it for a typo, or take the underline off its label if it is a note for writers],
   ),
 )
 

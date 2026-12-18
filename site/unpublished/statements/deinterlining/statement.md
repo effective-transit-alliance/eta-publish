@@ -3,8 +3,8 @@
 **Warnings**
 
 - dropped a line before the `Header` section: `Deinterlining`
-- the `Header` section has an unrecognized `Before:` line; check it for a typo
-- the `Header` section has an unrecognized `Thesis:` line; check it for a typo
+- the `Header` section has an unrecognized `Before:` line; check it for a typo, or take the underline off its label if it is a note for writers
+- the `Header` section has an unrecognized `Thesis:` line; check it for a typo, or take the underline off its label if it is a note for writers
 - the image `img-a199edea` has a `Credit:` line under it that is not read as its credit, because `Credit` is not underlined; underline it in the doc
 - the image `img-da01ab69` has no `Credit:` line
 - the image `img-5f0a3a08` has a `Credit:` line under it that is not read as its credit, because `Credit` is not underlined; underline it in the doc
