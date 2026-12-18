@@ -99,12 +99,27 @@ def _is_abbreviation(before: str) -> bool:
     return bool(re.fullmatch(r"[a-z]", word)) or bool(re.fullmatch(r"(?:[a-z]\.)+[a-z]", word))
 
 
+NOTE_FIRST = 0xE000
+"""The first of the characters standing in for footnote references while a paragraph is split.
+
+From the Private Use Area, which no document's text uses,
+one to each reference, in order: see `Emitter.sentences`.
+A reference is markup of a size and shape each format sets differently,
+`[^1]` in Markdown and a whole `#footnote[...]` in Typst,
+so the split sees one character in its place and leaves putting it back to the emitter.
+"""
+
+NOTES = f"[{chr(NOTE_FIRST)}-{chr(0xF8FF)}]"
+"""Any footnote reference's stand-in, as a character class."""
+
 # A sentence ends at `.`, `!`, or `?`, optionally closed by a quote or bracket,
+# and then by its footnote references, which go after the punctuation,
 # followed by a space and something that can start a sentence.
 BOUNDARY = re.compile(
-    r"""
+    rf"""
     (?<=[.!?])            # the terminator
     (?P<close>["'”’)\]]*)   # any closing quote or bracket
+    (?P<notes>{NOTES}*)   # any footnote references
     [ ]                   # exactly one space; newlines are already breaks
     (?=["'“‘(\[]*[A-Z0-9])  # next sentence starts here
     """,
@@ -124,9 +139,9 @@ def split(text: str) -> list[str]:
     sentences: list[str] = []
     start = 0
     for match in BOUNDARY.finditer(text):
-        end = match.end("close")
-        if _is_abbreviation(text[start:end]):
+        if _is_abbreviation(text[start : match.end("close")]):
             continue
+        end = match.end("notes")
         sentences.append(text[start:end])
         start = match.end()
     sentences.append(text[start:])

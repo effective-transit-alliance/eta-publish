@@ -139,7 +139,8 @@ The value of deinterlining was proven by a recent natural experiment.
 Two years ago, the 63 St tunnel was closed for track replacement, eliminating these delay-causing merges.
 The MTA used the closure as an opportunity to collect data on how these changes might affect train service.
 During the work, #link("https://rooseveltislander.com/2025/06/03/mta-plans-big-changes-coming-to-roosevelt-island-subway-service/")[riders saw faster and more reliable trips, including at peak commute times]#super[#link(<src12>)[\[12\]]].
-Based on this data, the MTA expects #link("https://www.mta.info/document/176416#page=6")[that for every rider who sees a longer commute, 2.5 riders will have shorter trips]#super[#link(<src14>)[\[14\]]], #link("https://www.mta.info/document/186641#page=3")[saving riders a cumulative 2 months]#super[#link(<src15>)[\[15\]]] of time during rush hour every day.#footnote[47,000 AM riders \* 2 \* 1 min saved/rider = 65.3 days per rush hour] Only #link("https://www.mta.info/document/186641#page=3")[2% of riders will see their trips slowed by more than 4 minutes]#super[#link(<src15>)[\[15\]]].
+Based on this data, the MTA expects #link("https://www.mta.info/document/176416#page=6")[that for every rider who sees a longer commute, 2.5 riders will have shorter trips]#super[#link(<src14>)[\[14\]]], #link("https://www.mta.info/document/186641#page=3")[saving riders a cumulative 2 months]#super[#link(<src15>)[\[15\]]] of time during rush hour every day.#footnote[47,000 AM riders \* 2 \* 1 min saved/rider = 65.3 days per rush hour]
+Only #link("https://www.mta.info/document/186641#page=3")[2% of riders will see their trips slowed by more than 4 minutes]#super[#link(<src15>)[\[15\]]].
 And all riders will see far more reliable service.
 
 Crucially, the MTA has committed to improving peak M train frequency on the 63 St line from every 6–7 minutes to #link("https://www.mta.info/document/186641#page=3")[every 6 minutes]#super[#link(<src15>)[\[15\]]], 1 minute longer than average waits for the current F (every 4 minutes).
@@ -237,8 +238,7 @@ At face value, then, deinterlining DeKalb poses the potential for seriously inco
 
 This theoretical rationale for not deinterlining DeKalb, however, falls apart in practice.
 For one, few stations even benefit from one-seat rides.
-11 express stations#footnote[4 on 4 Av and its branches (36 St, 59 St, New Utrecht Av-62 St, Coney Island-Stillwell Av) and 7 on Brighton (7 Av, Prospect Park, Church Av, Newkirk Av, Kings Hwy, Sheepshead Bay, Brighton Beach).
-Coney Island is not counted as it will always retain one-seat rides to both Manhattan trunks no matter what deinterlining plan is used.] see a choice between trunks in southern Brooklyn, but 29 local or branch stations do not.
+11 express stations#footnote[4 on 4 Av and its branches (36 St, 59 St, New Utrecht Av-62 St, Coney Island-Stillwell Av) and 7 on Brighton (7 Av, Prospect Park, Church Av, Newkirk Av, Kings Hwy, Sheepshead Bay, Brighton Beach). Coney Island is not counted as it will always retain one-seat rides to both Manhattan trunks no matter what deinterlining plan is used.] see a choice between trunks in southern Brooklyn, but 29 local or branch stations do not.
 The increased convenience for riders at a minority of stations is paid for by increased delays and lower frequencies at all of them.
 Worse, the value of the added convenience of the one-seat rides created by deinterlining is very low.
 Every Broadway Express stop is less than a half-mile (10 minute) walk from a 6 Av Express stop; most stops are closer still.

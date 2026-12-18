@@ -53,7 +53,6 @@ from ..nodes import (
     Text,
     bullet_runs,
 )
-from ..sentences import split
 from .base import (
     Emitter,
     contributors_note,
@@ -310,11 +309,7 @@ class MarkdownEmitter(Emitter):
 
     @override
     def paragraph(self, node: Paragraph) -> str:
-        return self.wrap(self.inlines(node.content))
-
-    def wrap(self, text: str) -> str:
-        """One line per sentence, so a one-word fix is a one-line diff."""
-        return "\n".join(split(text))
+        return self.sentences(node.content)
 
     @override
     def list_(self, node: List) -> str:
