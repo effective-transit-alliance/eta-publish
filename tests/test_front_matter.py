@@ -509,3 +509,91 @@ def test_a_subtitle_below_the_publication_s_first_words_is_not_the_subtitle() ->
         },
     }
     assert parse(document).subtitle == []
+
+
+DEINTERLINING_HEADER: list[JsonObject] = [
+    para("Header", "HEADING_2"),
+    field("Project Manager: Khyber Sen"),
+    field("SME/Liaison: Someone"),
+    field("Phase: draft"),
+    field("URL: /reports/deinterlining"),
+    para("Before: F/M swap on"),
+    field("Public Contributors: Khyber Sen"),
+    field("Private Contributors: Someone Else"),
+    para("Thesis: deinterlining pays for itself"),
+    field("Social Title Card: card.png"),
+]
+
+
+def test_a_note_between_fields_does_not_end_the_header() -> None:
+    """Deinterlining's header has writers' notes among its fields.
+
+    Their labels are not underlined, so they are not fields, and nobody is warned about them.
+    The fields below them are still the header's."""
+    doc = parse(
+        {
+            "title": "x",
+            "body": {
+                "content": [
+                    *DEINTERLINING_HEADER,
+                    para("Deinterlining the Lines", "TITLE"),
+                    para("The first paragraph."),
+                ]
+            },
+        }
+    )
+    assert doc.meta["Public Contributors"] == "Khyber Sen"
+    assert doc.meta["Private Contributors"] == "Someone Else"
+    assert doc.meta["Social Title Card"] == "card.png"
+    assert "Before" not in doc.meta
+    assert "Thesis" not in doc.meta
+    assert doc.title == "Deinterlining the Lines"
+    warned = " ".join(map(str, doc.warnings))
+    assert "Before" not in warned
+    assert "Thesis" not in warned
+    assert "Public Contributors" not in warned
+    assert [text_of(b.content) for b in doc.blocks if isinstance(b, Paragraph)] == [
+        "The first paragraph."
+    ]
+
+
+def test_an_underlined_unknown_label_between_fields_is_still_warned_about() -> None:
+    doc = parse(
+        {
+            "title": "x",
+            "body": {
+                "content": [
+                    para("Header", "HEADING_2"),
+                    field("URL: /reports/x"),
+                    field("Thesis: a claim"),
+                    field("Short: A summary."),
+                    para("The Real Headline", "TITLE"),
+                ]
+            },
+        }
+    )
+    assert doc.meta["Short"] == "A summary."
+    assert any("unrecognized `Thesis:` line" in w for w in map(str, doc.warnings))
+
+
+def test_prose_after_the_last_field_goes_to_the_body_with_notes_above_it() -> None:
+    doc = parse(
+        {
+            "title": "x",
+            "body": {
+                "content": [
+                    para("Header", "HEADING_2"),
+                    field("URL: /reports/x"),
+                    para("Before: a note for writers"),
+                    field("Short: A summary."),
+                    para("Thesis: this is body prose, not a key."),
+                    para("More body prose."),
+                ]
+            },
+        }
+    )
+    assert set(doc.meta) == {"URL", "Short"}
+    assert [text_of(b.content) for b in doc.blocks if isinstance(b, Paragraph)] == [
+        "Thesis: this is body prose, not a key.",
+        "More body prose.",
+    ]
