@@ -82,6 +82,15 @@ Offline = Annotated[
     bool,
     Option(help="rebuild from the responses saved by the last build; no network"),
 ]
+Committed = Annotated[
+    bool,
+    Option(
+        "--committed",
+        help="build the text from the responses saved by the last build, "
+        "fetching the documents only for their images, "
+        "and fail a publication whose pictures differ from its `images.json`",
+    ),
+]
 EmbedAssets = Annotated[
     bool,
     Option(
@@ -127,6 +136,7 @@ def publish(
     hosts: Hosts,
     built: Piece | None = None,
     beside: Sequence[Publication] = (),
+    committed: bool = False,
 ) -> Site:
     """Build these publications and write the index over them.
 
@@ -164,6 +174,7 @@ def publish(
         archive=archive,
         comments=comments,
         offline=offline,
+        committed=committed,
         hosted_media=hosted_media,
         embed_assets=embed_assets,
         source_brackets=source_brackets,
@@ -246,11 +257,14 @@ def write_site(
     and what it lists is saved for the next build: see `staff.STAFF_JSON`.
     So is the page `report.squarespace.html` copies, to warn where the copy is out of date:
     see `squarespace_check`.
+    A build from what is committed does not read the staff page:
+    the names it lists decide what the pages link, and the pages are committed.
     """
     outdir = root / UNPUBLISHED_DIR
     staff = read_staff(read_from / UNPUBLISHED_DIR)
-    if not options.offline:
+    if not options.offline and not options.committed:
         staff = look_up(staff)
+    if not options.offline:
         check_copy()
     options = replace(options, staff=staff)
     site = build_site(

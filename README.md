@@ -390,9 +390,10 @@ Build a document on its own first with `uv run eta-publish one <url> -o out`.
 
 ## Publishing to GitHub Pages
 
-`.github/workflows/pages.yml` runs `eta-publish all`,
+`.github/workflows/pages.yml` runs `eta-publish all --committed`,
 which builds **every publication in `publications.toml`**
-from its live document and deploys them as one site.
+from its committed `doc.json`, with the images from its live document,
+and deploys them as one site.
 Each lands at the path its own front matter names,
 so `/reports/digging-out-deep-hole-sas-west` in the header
 becomes `<unpublished>/reports/digging-out-deep-hole-sas-west/`,
@@ -1073,11 +1074,24 @@ a publication goes out when someone decides it is ready,
 where a schedule would put whatever the doc said at 3 a.m.
 onto a public URL with nobody looking.
 
-The job fetches the document rather than deploying the committed
-`site/`, because the images are not in the repository
+The job builds each publication's text from its committed `doc.json`,
+so a merge publishes what was reviewed,
+not whatever the document says by the time the job runs.
+It still fetches the document, but only for its images,
+because the images are not in the repository
 and cannot be recovered from what is:
 the `contentUri` values in a saved `doc.json` are signed and short-lived,
 and are already `403` the next day.
+Each image is matched to the committed `doc.json` by its object id,
+and a publication fails if an image is gone from the document
+or its decoded pixels differ from the `pixels_sha256` in the committed `images.json`,
+since that picture is not the one that was reviewed.
+Pixels rather than bytes, because Docs re-encodes a picture between downloads.
+The archive, the staff page, and the embeds are not asked about either,
+since their answers would change committed pages;
+the build uses what the last commit recorded.
+An embed with no record shows as a link, as in an `--offline` build,
+and the videos of the recorded ones are downloaded, since they are not committed.
 What it makes from them is kept between runs, though,
 since CI keeps `~/.cache/eta-publish` with `actions/cache`
 (see `.github/actions/build-setup/action.yml`),
@@ -1169,14 +1183,14 @@ so it runs the same in CI as on a machine that has built the site.
 
 One more hook runs on push rather than on commit:
 `scripts/check-committed-site.sh` rebuilds `site/` by fetching the documents
-and fails if that differs from what is committed.
-The Pages workflow runs the same script before it deploys,
-so this is the deploy's own check,
-run on the way out rather than after the push.
-It runs on every branch, not only `main`:
-a branch whose site is already stale is a merge that will fail.
+and fails if that differs from what is committed,
+so a branch is pushed with its documents as they are.
+It runs on every branch, not only `main`.
+The Pages workflow runs the same script with `--committed` before it deploys:
+it builds the committed text with the documents' images,
+and fails if an image changed since the commit or if `site/` then differs.
 
-It needs credentials and the network, unlike everything else here,
+The hook needs credentials and the network, unlike everything else here,
 and `git push --no-verify` skips it when those are what is missing.
 When it fails, the rebuilt files are left in the working tree,
 which is what to read and commit.

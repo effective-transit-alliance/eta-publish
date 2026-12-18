@@ -1,11 +1,15 @@
 #!/usr/bin/env bash
 #
-# Build the site from the documents
+# Build the site, passing on any arguments to `eta-publish all`,
 # and refuse the result if it differs from what is committed.
 #
 # What is deployed has to be what was reviewed.
-# A push to `main` republishes the site by fetching the documents,
-# so without this it would publish whatever Google Docs said at that moment.
+# With no arguments, as the pre-push hook runs it,
+# it builds from the documents as they are now,
+# so a branch whose documents changed since its last commit fails before it is pushed.
+# The Pages workflow passes `--committed`,
+# which builds the committed text and fetches only the images,
+# so what can still differ is the code's output or a picture the document has since changed.
 #
 # A build is deterministic, so unchanged documents rewrite the committed files
 # byte for byte and there is no diff.
@@ -31,7 +35,7 @@ if ! git diff --quiet HEAD -- site; then
     fail "site/ has uncommitted changes and this rebuilds into it; commit or stash them first"
 fi
 
-uv run eta-publish all
+uv run eta-publish all "$@"
 
 # The whole diff, not a summary:
 # reading it is the review the commit stands for.
@@ -41,7 +45,7 @@ uv run eta-publish all
 if ! git diff --quiet HEAD -- site; then
     git --no-pager diff --stat HEAD -- site >&2
     git --no-pager diff HEAD -- site >&2
-    fail "the documents have changed since site/ was committed; \
+    fail "the build differs from the site/ that was committed; \
 read the diff above, and commit the rebuilt files now in the working tree"
 fi
 
