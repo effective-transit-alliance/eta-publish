@@ -469,6 +469,13 @@ class Plot:
     """The lines and ranges the `Reference:` lines under a `Chart:` table ask for,
     drawn across the plot along its value axis, in the unit of `unit`."""
 
+    groups: tuple[str, ...] = ()
+    """Each category's group, from a combined cell beside it in a table that has one,
+    written once under its columns; empty for a table without."""
+
+    groups_title: str = ""
+    """What the header calls the groups, for the alt text; the axis is not titled by it."""
+
     @property
     def description(self) -> str:
         """The chart in a sentence, as alt text says what is in a picture.
@@ -482,6 +489,8 @@ class Plot:
         else:
             plotted = _listed(names) or self.value_title or "values"
         across = self.category_title or "category"
+        if self.groups:
+            across = f"{across} by {self.groups_title or 'group'}"
         marks = {series.mark or self.kind for series in self.series}
         if marks == {ChartKind.COLUMN, ChartKind.LINE}:
             sentence = f"Column and line chart of {plotted} for each {across}."

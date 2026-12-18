@@ -182,10 +182,13 @@ def chart_id(plot: Plot) -> str:
 def plot_key(plot: Plot) -> str:
     """A plot as text, to name and cache it by.
 
-    A plot with no references is written without that field, which is the last,
-    as it was written before references existed,
+    A plot with no references or groups is written without those fields, which are the last,
+    as it was written before they existed,
     so no chart that has none changes its name or has to be drawn again."""
     written = repr(plot)
+    if plot.groups:
+        return written
+    written = written.removesuffix(", groups=(), groups_title='')") + ")"
     if plot.references:
         return written
     return written.removesuffix(", references=())") + ")"
@@ -264,7 +267,9 @@ def header_rows(table: Table) -> int:
     """
 
     def numeric(row: list[str]) -> bool:
-        return all(not cell or number(cell) is not None for cell in row[1:])
+        # A row under a group's combined cell has its category in the second column.
+        values = row[2:] if row[1] and number(row[1]) is None else row[1:]
+        return all(not cell or number(cell) is not None for cell in values)
 
     rows = _cells(table)
     headers = 1
@@ -273,13 +278,36 @@ def header_rows(table: Table) -> int:
     return headers
 
 
-def _groups(table: Table, rows: list[list[str]], headers: int, column: int) -> list[str]:
+def _groups(
+    table: Table, rows: list[list[str]], headers: int, column: int, first: int
+) -> list[str]:
     """What the combined header cells over `column` say, from the top,
-    but for one over every series, which says what the values are instead."""
+    but for one over every series, which says what the values are instead.
+    `rows` start at the table's column `first`."""
     covering = table.covering()
-    cells = dict.fromkeys(covering[r, column] for r in range(headers) if (r, column) in covering)
+    at = column + first
+    cells = dict.fromkeys(covering[r, at] for r in range(headers) if (r, at) in covering)
     series = len(rows[0]) - 1
-    return [rows[r][c] for r, c in cells if 1 < table.spans[r, c].columns < series and rows[r][c]]
+    return [
+        rows[r][c - first]
+        for r, c in cells
+        if 1 < table.spans[r, c].columns < series and rows[r][c - first]
+    ]
+
+
+def _grouped_rows(table: Table, rows: list[list[str]], headers: int) -> tuple[str, ...]:
+    """Each row's group, for a table whose second column, too, says what its rows are for:
+    the first column's cell beside it, combined down over the rows in that group.
+
+    Told by a cell of the first column combined down over two or more rows of values,
+    since a second column like `72 St` reads as a number in a unit, as `2.36 s` does.
+    Empty for any other table, whose values start in its second column."""
+    if len(rows[0]) < 3 or not any(
+        r >= headers and c == 0 and span.rows > 1 for (r, c), span in table.spans.items()
+    ):
+        return ()
+    covering = table.covering()
+    return tuple(rows[covering.get((r, 0), (r, 0))[0]][0] for r in range(headers, len(rows)))
 
 
 def plotted(table: Table, kind: ChartKind) -> Plot:
@@ -295,6 +323,11 @@ def plotted(table: Table, kind: ChartKind) -> Plot:
         )
 
     headers = header_rows(table)
+    in_groups = _grouped_rows(table, rows, headers)
+    first = 1 if in_groups else 0
+    groups_title = next((row[0] for row in rows[:headers] if row[0]), "") if in_groups else ""
+    rows = [row[first:] for row in rows]
+    width -= first
     header, body = rows[:headers], rows[headers:]
     if not body:
         raise Unplottable("the table has a header and no rows of values under it")
@@ -334,7 +367,7 @@ def plotted(table: Table, kind: ChartKind) -> Plot:
         # The name nearest the values: the second header row's, if it has one.
         name = next((row[column] for row in reversed(header) if row[column]), "")
         # `Separate stops` is under each of three ways to pay, so it is told apart by which.
-        groups = _groups(table, rows, headers, column)
+        groups = _groups(table, rows, headers, column, first)
         names.update(groups, [name])
         group = ""
         if name and name not in groups:
@@ -375,6 +408,8 @@ def plotted(table: Table, kind: ChartKind) -> Plot:
         value_title=value_title,
         unit=replace(next(iter(units), Unit()), grouped=grouped),
         title=" ".join(plain_text(table.title).split()),
+        groups=in_groups,
+        groups_title=groups_title,
     )
 
 
@@ -489,6 +524,8 @@ def _chart_code() -> str:
         _references,
         _from_zero,
         _fit_categories,
+        _runs,
+        _name_groups,
         _below,
         _turned_apart,
         _end_top,
@@ -685,7 +722,10 @@ def _bars(drawing: Drawing, plot: Plot) -> None:
             padding=4,
             color=TEXT,
         )
-    axes.set_yticks(range(len(plot.categories)), [_wrapped(c) for c in plot.categories])
+    # Up the side there is room for each one's group beside it, and no row under them for it.
+    named = [f"{c} ({g})" for c, g in zip(plot.categories, plot.groups, strict=False)]
+    labels = named or plot.categories
+    axes.set_yticks(range(len(plot.categories)), [_wrapped(c) for c in labels])
     axes.invert_yaxis()
     axes.tick_params(axis="y", length=0)
     axes.xaxis.set_major_formatter(_ticks(plot.unit))
@@ -733,6 +773,7 @@ def _columns(drawing: Drawing, plot: Plot) -> None:
         _set_apart(bars, series)
         if series.labels is not None:
             _label_columns(axes, bars, plot, series, index)
+    runs = _runs(plot)
     axes.set_xticks(columns, [_wrapped(c) for c in plot.categories])
     axes.tick_params(axis="x", length=0)
     axes.yaxis.set_major_formatter(_ticks(plot.unit))
@@ -749,6 +790,7 @@ def _columns(drawing: Drawing, plot: Plot) -> None:
         axes.set_xlabel(fill(plot.category_title, LINE_WRAP))
     _legend(drawing, axes, plot)
     _fit_categories(drawing, axes)
+    _name_groups(drawing, axes, runs)
 
 
 def _lines(drawing: Drawing, plot: Plot) -> None:
@@ -760,6 +802,7 @@ def _lines(drawing: Drawing, plot: Plot) -> None:
     xs = plot.xs if plot.xs is not None else tuple(range(len(plot.categories)))
     for index, series in enumerate(plot.series):
         _line(axes, xs, series, _look(plot, index), plot.unit, shared=_shared(plot, index))
+    runs = _runs(plot)
     if plot.xs is None:
         axes.set_xticks(xs, list(plot.categories))
     else:
@@ -787,6 +830,7 @@ def _lines(drawing: Drawing, plot: Plot) -> None:
     _legend(drawing, axes, plot)
     if plot.xs is None:
         _fit_categories(drawing, axes)
+        _name_groups(drawing, axes, runs)
 
 
 REFERENCE_WIDTH = 2.0
@@ -1088,6 +1132,72 @@ def _fit_categories(drawing: Drawing, axes: Axes) -> None:
             for label in labels:
                 label.set_fontsize(size)
     taller = _below(drawing, axes, labels) - below
+    drawing.set_figheight(drawing.get_figheight() + taller / drawing.dpi)
+
+
+GROUP_GAP = 4.0
+"""How far, in points, a group's line is under its columns' labels, and its name under that."""
+
+
+Run = tuple[str, int, int]
+"""A group's name, and its first and last columns."""
+
+
+def _runs(plot: Plot) -> list[Run]:
+    """The groups of `plot`'s categories, each with the columns it spans,
+    from the combined cell beside them in the table.
+
+    Only for categories along the bottom, where a group's name under its columns
+    saves writing it in each label;
+    a bar chart's run up the side, with room for each one's group beside it instead."""
+    runs: list[Run] = []
+    column = 0
+    for group, members in groupby(plot.groups):
+        count = len(list(members))
+        runs.append((group, column, column + count - 1))
+        column += count
+    return runs
+
+
+def _name_groups(drawing: Drawing, axes: Axes, runs: Sequence[Run]) -> None:
+    """Each group's name written once, under its columns' labels, wherever they end up,
+    with a line over it as wide as its columns, so it reads as a bracket;
+    and the axis's title moved under them, and the chart made taller by as much,
+    so the plot keeps its height."""
+    if not runs:
+        return
+    labels = [label for label in axes.get_xticklabels() if label.get_text()]
+    below = _below(drawing, axes, labels) * 72 / drawing.dpi
+    line_at = ScaledTranslation(0, -(below + GROUP_GAP) / 72, drawing.dpi_scale_trans)
+    name_at = ScaledTranslation(0, -(below + 2 * GROUP_GAP) / 72, drawing.dpi_scale_trans)
+    names = []
+    for group, first, last in runs:
+        axes.add_line(
+            Line2D(
+                [first - 0.4, last + 0.4],
+                [0, 0],
+                color=MUTED,
+                linewidth=0.8,
+                transform=axes.get_xaxis_transform() + line_at,
+                clip_on=False,
+            )
+        )
+        names.append(
+            axes.text(
+                (first + last) / 2,
+                0,
+                _wrapped(group),
+                ha="center",
+                va="top",
+                transform=axes.get_xaxis_transform() + name_at,
+                clip_on=False,
+            )
+        )
+    drawing.draw_without_rendering()
+    lowest = min(name.get_window_extent().y0 for name in names)
+    reach = axes.get_window_extent().y0 - lowest
+    taller = reach - below * drawing.dpi / 72
+    axes.xaxis.labelpad += taller * 72 / drawing.dpi
     drawing.set_figheight(drawing.get_figheight() + taller / drawing.dpi)
 
 

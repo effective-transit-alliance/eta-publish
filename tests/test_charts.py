@@ -1077,6 +1077,42 @@ def test_a_reference_line_runs_along_a_bar_charts_values_and_a_column_charts_ali
     ).figure.image.alt.endswith("for each Passenger Action with a reference line, Goal, at 3.")
 
 
+@pytest.mark.usefixtures("empty_build_cache")
+def test_columns_beside_a_combined_cell_are_labeled_short_under_its_name() -> None:
+    """`72 St` under its column, and `SAS Phase 1`, combined beside three stations,
+    once under all three; `SAS Phase 2` beside one is a group of one.
+    The same table without combined cells is a chart of two columns of values, as before."""
+    rows = [
+        ["Project", "Station", "Station length as a percentage of platform length"],
+        ["SAS Phase 1", "72 St", "218%"],
+        ["", "86 St", "162%"],
+        ["", "96 St", "265%"],
+        ["SAS Phase 2", "Average", "167%"],
+        ["SAS West", "Lenox Ave", "125%"],
+        ["", "Broadway", "133%"],
+    ]
+    lengths = combined(table(*rows), {"SAS Phase 1": (1, 3), "SAS West": (1, 2)})
+    doc = charted(lengths, field("Chart: column"), field("Title: Station lengths"))
+    assert [str(w) for w in doc.warnings] == []
+    chart = only_chart(doc)
+    texts = drawn_texts(chart.plot)
+    for name in ("72 St", "86 St", "96 St", "Average", "Lenox Ave", "Broadway", "Station"):
+        assert texts.count(name) == 1
+    for group in ("SAS Phase 1", "SAS Phase 2", "SAS West"):
+        assert texts.count(group) == 1
+    assert "Project" not in texts
+    assert chart.figure.image.alt == (
+        "Station lengths: Column chart of Station length as a percentage of platform length "
+        "for each Station by Project."
+    )
+    bars = drawn_texts(only_chart(charted(lengths, field("Chart: bar"))).plot)
+    assert "Broadway (SAS West)" in bars
+    assert "SAS West" not in bars
+    # Uncombined, the empty cells under `SAS Phase 1` are rows with no label, as before.
+    plain = charted(table(*rows), field("Chart: column"))
+    assert "has nothing in its first column" in str(plain.warnings[0])
+
+
 def test_a_reference_that_cannot_be_read_is_warned_about_and_left_off_the_chart() -> None:
     doc = charted(
         STATIONS,

@@ -709,6 +709,12 @@ so adding a field to a future publication is safe.
   Bars run sideways, since what they are for is often a phrase,
   and columns stand upright, for what is short enough to label under one,
   both grouped where there are several series,
+  A table may say what its rows are for in two columns, a group and then each row's own name,
+  told by a cell of the first column combined down over two or more rows,
+  as `SAS West` is beside `Lenox Ave` and `Broadway`;
+  columns and points along a line are then labeled by the second column,
+  with each group's name written once under its own, its header left off the chart,
+  and a bar is labeled with its group after its name, as `Broadway (SAS West)`, there being room up the side.
   and lines have a marker on every value and a legend where there are several.
   Where two lines are the same from one value to the next, their colors alternate in dashes,
   so that neither hides the other.
