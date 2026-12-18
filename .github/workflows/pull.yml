@@ -1,0 +1,251 @@
+# Pull the Google Docs in `publications.toml` every day at 5 a.m. Eastern, as a pull request to review.
+#
+# Pages deploys the committed text of each publication (see `pages.yml`),
+# so what a document says reaches the site only once it is committed and merged:
+# this makes the commit, and leaves the merge to a reviewer. It never deploys.
+#
+# It pulls with `eta-publish all --commit`, `publications.toml` alone,
+# which makes one commit for each publication or other file whose files under `site/` changed,
+# each ending in `Pulled-by: pull.yml`, so they can be found and reworded later.
+# With nothing changed, it makes no commit, pushes nothing, and opens nothing.
+#
+# The commits go on one branch, `pull-<yyyy-mm-dd>`, named for the Eastern date of the run that made it.
+# If the app's pull request from a `pull-*` branch is still open, the run pulls on top of that branch,
+# pushes to it without forcing, and lists every commit in its description,
+# so the pulls not yet merged wait in one pull request rather than one each.
+# Otherwise it branches from `main` and opens a new pull request.
+#
+# It pushes and opens the pull request as the `eta-publish-ci-pull` app, not with `GITHUB_TOKEN`,
+# whose pushes and pull requests start no workflow: CI has to run on them like on any other.
+# The commits themselves are the bot's, as `eta-publish` makes every pull's commits.
+#
+# A document that fails to build doesn't stop the others:
+# the run commits and pushes every publication that built, leaving the one that didn't as it was
+# for the next day's pull, and then fails, with an error naming each publication that failed.
+# The open pull's branch may change only `site/`, or the run stops before building,
+# since the run signs in to Google and holds a token that pushes.
+# Whether it failed that way, over a document, in its push, or anywhere else,
+# it comments on the open issue titled `Daily pull failed`, opening one if there is none, assigned to `kkysen`:
+# GitHub's own email for a failed run goes to whoever last changed the schedule.
+# The app can't write issues, so that uses `GITHUB_TOKEN`.
+# The issue is closed by hand.
+name: Pull
+run-name: Pull the documents
+
+on:
+  schedule:
+    # GitHub's own time zone for the schedule, which follows daylight saving time.
+    - cron: "0 5 * * *"
+      timezone: "America/New_York"
+  workflow_dispatch:
+
+# One at a time, so two runs never both open a pull request, or push to one branch.
+concurrency:
+  group: pull
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  pull:
+    runs-on: ubuntu-latest
+    # The `eta-publish` provider signs in only runs in this environment or `github-pages`,
+    # and each admits only `main` (see the README's Pages setup).
+    # Its own, so a run, which GitHub lists as a deployment to it,
+    # isn't listed as the site's latest deployment.
+    environment:
+      name: pull
+    permissions:
+      # To check out the repository; the app's token pushes.
+      contents: read
+      # To open the issue that says a pull failed, or comment on it.
+      issues: write
+      # For `build-setup`'s sign-in to Google, which the pull reads the documents with.
+      id-token: write
+    steps:
+      - name: Get a token for the pull's branch and pull request
+        id: token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.PUBLISH_CI_PULL_CLIENT_ID }}
+          private-key: ${{ secrets.PUBLISH_CI_PULL_APP_KEY }}
+          owner: effective-transit-alliance
+          repositories: eta-publish
+          permission-contents: write
+          permission-pull-requests: write
+
+      # The oldest open pull request the app opened from a `pull-*` branch, if there is one,
+      # and otherwise today's branch, to be made from `main`.
+      - name: Find the branch to pull on
+        id: branch
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+        run: |
+          open="$(gh pr list --repo "$GITHUB_REPOSITORY" --state open --base main \
+            --app eta-publish-ci-pull --json number,headRefName,isCrossRepository \
+            --jq '[.[] | select((.isCrossRepository | not) and (.headRefName | startswith("pull-")))]
+              | sort_by(.number) | first | select(. != null) | "\(.number) \(.headRefName)"')"
+          if [[ -n $open ]]; then
+            echo "number=${open%% *}" >> "$GITHUB_OUTPUT"
+            echo "name=${open#* }" >> "$GITHUB_OUTPUT"
+            echo "pulling on ${open#* }, the branch of the open pull request #${open%% *}"
+          else
+            name="pull-$(TZ=America/New_York date +%F)"
+            echo "name=$name" >> "$GITHUB_OUTPUT"
+            echo "pulling on $name, a new branch from main"
+          fi
+
+      # With the app's token, which the push then uses.
+      # The whole history, for the commits since `main` that the pull request lists.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ steps.branch.outputs.number && steps.branch.outputs.name || 'main' }}
+          token: ${{ steps.token.outputs.token }}
+          fetch-depth: 0
+
+      # The run signs in to Google and holds a token that pushes,
+      # so the code it runs has to be `main`'s, as the environment means it to be:
+      # an open pull's branch may differ from where it left `main` only under `site/`,
+      # which is what the pull and its review change.
+      - name: Check the branch changes nothing but `site/`
+        id: guard
+        if: steps.branch.outputs.number
+        env:
+          BRANCH: ${{ steps.branch.outputs.name }}
+        run: |
+          changed="$(git diff --name-only "$(git merge-base origin/main HEAD)" HEAD -- . ':!site')"
+          if [[ -n $changed ]]; then
+            echo "::error::\`$BRANCH\` changes more than \`site/\`, so the pull won't run its code:"
+            echo "$changed"
+            exit 1
+          fi
+
+      - name: Note where the pull starts
+        id: start
+        run: |
+          echo "before=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          git log -1 --format='starting at %h: %s'
+
+      # Saving its cache, since a pull fetches the pictures and the archive lookups too.
+      - uses: ./.github/actions/build-setup
+        with:
+          workload-identity-provider: projects/635412927675/locations/global/workloadIdentityPools/github-actions/providers/eta-publish
+
+      # `publications.toml` alone, built into `site/`.
+      # A publication that fails doesn't stop the others being written and committed, and exits non-zero:
+      # its directories are put back as the branch has them, so it gets no commit.
+      # `--failed` names each in `$RUNNER_TEMP/failed.txt`, written only once the commits are made,
+      # so a failure with names there is a publication failing, and anything else stops the run here.
+      # The names go to `names`.
+      - name: Pull the documents and commit each publication that changed
+        id: pull
+        run: |
+          status=0
+          uv run eta-publish all --commit --failed "$RUNNER_TEMP/failed.txt" || status=$?
+          if ((status == 0)); then
+            exit 0
+          fi
+          if [[ ! -s "$RUNNER_TEMP/failed.txt" ]]; then
+            echo "::error::the pull failed with status $status, and not by a document failing to build"
+            exit "$status"
+          fi
+          {
+            echo "failed=true"
+            echo "names<<END_OF_NAMES"
+            cat "$RUNNER_TEMP/failed.txt"
+            echo "END_OF_NAMES"
+          } >>"$GITHUB_OUTPUT"
+
+      # Never forced: a push to the branch meanwhile, as a reviewer's fix, refuses this one,
+      # which fails the run rather than overwrite it, and the next day's pull starts from it.
+      - name: Push
+        id: push
+        env:
+          BEFORE: ${{ steps.start.outputs.before }}
+          BRANCH: ${{ steps.branch.outputs.name }}
+        run: |
+          if [[ "$(git rev-parse HEAD)" == "$BEFORE" ]]; then
+            echo "nothing to push"
+            exit 0
+          fi
+          git push origin "HEAD:refs/heads/$BRANCH"
+          git log --format='pushed %h %s' "$BEFORE..HEAD"
+          echo "pushed=true" >> "$GITHUB_OUTPUT"
+
+      # The title names the date the pull request was opened, and stays;
+      # the description lists every commit since `main`, so it is written afresh each time.
+      - name: Open the pull request, or list the new commits in it
+        if: steps.push.outputs.pushed == 'true'
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+          BRANCH: ${{ steps.branch.outputs.name }}
+          NUMBER: ${{ steps.branch.outputs.number }}
+        run: |
+          body="$RUNNER_TEMP/pr-body.md"
+          {
+            echo "The daily pull of the documents in \`publications.toml\`, by \`.github/workflows/pull.yml\`: one commit for each publication or other file whose files under \`site/\` changed."
+            echo
+            git log --reverse --no-merges --format='- %s' origin/main..HEAD
+          } >"$body"
+          if [[ -n $NUMBER ]]; then
+            gh pr edit "$NUMBER" --repo "$GITHUB_REPOSITORY" --body-file "$body"
+          else
+            gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$BRANCH" \
+              --title "Pull the documents: ${BRANCH#pull-}" --body-file "$body"
+          fi
+
+      # The one open issue titled `Daily pull failed`, or a new one: a comment on it is a notification
+      # to whoever it is assigned to, for a run that failed over a document or for any other reason.
+      - name: Say that the pull failed
+        if: >-
+          always() && (failure() || steps.pull.outputs.failed == 'true')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NAMES: ${{ steps.pull.outputs.names }}
+          PUSH: ${{ steps.push.outcome }}
+          GUARD: ${{ steps.guard.outcome }}
+          BRANCH: ${{ steps.branch.outputs.name }}
+        run: |
+          title="Daily pull failed"
+          body="$RUNNER_TEMP/issue-body.md"
+          {
+            echo "The daily pull failed: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID."
+            if [[ -n $NAMES ]]; then
+              echo
+              echo "These documents failed to build, and are tried again at the next pull:"
+              echo
+              while IFS= read -r name; do
+                echo "- $name"
+              done <<<"$NAMES"
+            fi
+            if [[ $GUARD == failure ]]; then
+              echo
+              echo "\`$BRANCH\` changes more than \`site/\` since \`main\`, so the pull did not run: merge or close its pull request."
+            fi
+            if [[ $PUSH == failure ]]; then
+              echo
+              echo "Its push to \`$BRANCH\` failed, so that pull is not pushed: the run's log says why."
+            fi
+            if [[ -z $NAMES && $GUARD != failure && $PUSH != failure ]]; then
+              echo
+              echo "The run's log says which step failed, and why."
+            fi
+          } >"$body"
+          number="$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"$title\" in:title" \
+            --json number,title --jq ".[] | select(.title == \"$title\") | .number" | head -n 1)"
+          if [[ -n $number ]]; then
+            gh issue comment "$number" --repo "$GITHUB_REPOSITORY" --body-file "$body"
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --assignee kkysen --body-file "$body"
+          fi
+
+      # Last, after everything that built is pushed, so the run is red for what didn't.
+      - name: Fail for the publications that did not build
+        if: always() && steps.pull.outputs.failed == 'true'
+        env:
+          NAMES: ${{ steps.pull.outputs.names }}
+        run: |
+          while IFS= read -r name; do
+            echo "::error::$name did not build, so it has no commit today; the next pull tries it again"
+          done <<<"$NAMES"
+          exit 1

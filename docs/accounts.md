@@ -31,13 +31,17 @@ The code, the tests, and the publications built here
 - **No Google key:** the Pages build reads the documents as `eta-publish-ci`
   by signing in with Workload Identity Federation,
   through the `eta-publish` provider (see [Google](#google)),
-  which accepts only runs in the `github-pages` environment.
+  which accepts only runs in the `github-pages` environment, and the daily pull's in `pull`.
 - **Variable `DRAFTS_CI_DISPATCH_CLIENT_ID` and secret `DRAFTS_CI_DISPATCH_APP_KEY`,** on the repository:
   the client ID and private key of the App `eta-drafts-ci-dispatch` (see [GitHub Apps](#github-apps)),
   for `.github/workflows/drafts.yml` to start `eta-drafts`'s sync on every push,
   and to read which branch `eta-drafts`'s runs were for, on the commits a force-push drops,
   and for `.github/workflows/drafts-pull-request.yml` to start a branch's deploy again for a pull request opened
   (see [`drafts.md`](drafts.md)).
+- **Variable `PUBLISH_CI_PULL_CLIENT_ID` and secret `PUBLISH_CI_PULL_APP_KEY`,** on the repository:
+  the client ID and private key of the App `eta-publish-ci-pull` (see [GitHub Apps](#github-apps)),
+  for `.github/workflows/pull.yml` to push the daily pull and open its pull request
+  (see [Pulling the documents every day](../README.md#pulling-the-documents-every-day)).
 
 ### `effective-transit-alliance/eta-drafts` (private)
 
@@ -63,8 +67,9 @@ with `.github/workflows/sweep.yml` and `.github/workflows/reconcile.yml` settlin
 
 ### GitHub Apps
 
-A workflow in one repository acts on the other through a GitHub App,
-owned by the organization and installed on that other repository only.
+A workflow acts through a GitHub App where `GITHUB_TOKEN` can't:
+on the other repository, or with pushes and pull requests that start workflows, as `GITHUB_TOKEN`'s don't.
+Each App is owned by the organization and installed on the one repository it acts on.
 The workflow makes a token from the App's client ID and private key
 with `actions/create-github-app-token`,
 asking for just the permission it uses, on just that repository.
@@ -74,6 +79,7 @@ The token lasts an hour at most, and is revoked when the job ends.
 | --- | --- | --- | --- | --- |
 | `eta-drafts-ci-dispatch` | `eta-drafts` | Actions: Read and write | `eta-publish`'s `drafts.yml`, to start `eta-drafts`'s sync, and to read which branch its runs were for; `drafts-pull-request.yml`, to start a deploy | variable `DRAFTS_CI_DISPATCH_CLIENT_ID` and secret `DRAFTS_CI_DISPATCH_APP_KEY` in `eta-publish` |
 | `eta-drafts-ci-status` | `eta-publish` | Commit statuses: Read and write | `eta-drafts`'s `sync.yml`, `deploy.yml`, and `sweep.yml`, to read and set commit statuses on `eta-publish`'s commits | variable `DRAFTS_CI_STATUS_CLIENT_ID` and secret `DRAFTS_CI_STATUS_APP_KEY` in `eta-drafts` |
+| `eta-publish-ci-pull` | `eta-publish` | Contents: Read and write; Pull requests: Read and write | `eta-publish`'s `pull.yml`, to push the daily pull and open or update its pull request | variable `PUBLISH_CI_PULL_CLIENT_ID` and secret `PUBLISH_CI_PULL_APP_KEY` in `eta-publish` |
 
 Every App can also read its repositories' metadata (Metadata: Read), as GitHub requires.
 The client ID isn't a secret, so it's a variable, shown in the repository's settings.
@@ -141,9 +147,10 @@ the run trades the token GitHub signs for it for short-lived Google credentials.
   and accepts only those its condition allows:
   - **`eta-drafts`:** `assertion.repository=='effective-transit-alliance/eta-drafts'`.
     Its sync and deploy run on every branch, for the previews, so it isn't limited further.
-  - **`eta-publish`:** `assertion.repository=='effective-transit-alliance/eta-publish' && assertion.environment=='github-pages'`,
-    and that environment admits only `main`.
-    The Pages workflow's build job signs in through it.
+  - **`eta-publish`:** `assertion.repository=='effective-transit-alliance/eta-publish' && assertion.environment in ['github-pages', 'pull']`,
+    and each of those environments admits only `main`.
+    The Pages workflow's build job signs in through it in `github-pages`,
+    and the daily pull in `pull`, so its runs aren't listed as deployments of the site.
 - **Grant:** each repository's runs have `roles/iam.workloadIdentityUser` on `eta-publish-ci`,
   as `principalSet://iam.googleapis.com/projects/635412927675/locations/global/workloadIdentityPools/github-actions/attribute.repository/effective-transit-alliance/<repository>`.
 - **Revoke:** disabling a provider stops its repository's sign-ins at once.
@@ -248,6 +255,8 @@ each file readable only by its owner (`chmod 600`).
 | `github-app-eta-drafts-ci-dispatch.json` | that App's ID, client ID, owner, and permissions |
 | `github-app-eta-drafts-ci-status.pem` | private key of the GitHub App `eta-drafts-ci-status` |
 | `github-app-eta-drafts-ci-status.json` | that App's ID, client ID, owner, and permissions |
+| `github-app-eta-publish-ci-pull.pem` | private key of the GitHub App `eta-publish-ci-pull` |
+| `github-app-eta-publish-ci-pull.json` | that App's ID, client ID, owner, and permissions |
 
 To save a new token without it appearing on screen or in shell history,
 and without overwriting a file that's already there:

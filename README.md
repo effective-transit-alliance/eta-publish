@@ -442,7 +442,7 @@ gcloud iam workload-identity-pools providers create-oidc eta-publish \
   --display-name eta-publish \
   --issuer-uri https://token.actions.githubusercontent.com \
   --attribute-mapping google.subject=assertion.sub,attribute.repository=assertion.repository,attribute.repository_id=assertion.repository_id \
-  --attribute-condition "assertion.repository=='effective-transit-alliance/eta-publish' && assertion.environment=='github-pages'"
+  --attribute-condition "assertion.repository=='effective-transit-alliance/eta-publish' && assertion.environment in ['github-pages', 'pull']"
 
 gcloud iam service-accounts add-iam-policy-binding \
   eta-publish-ci@eta-publish.iam.gserviceaccount.com \
@@ -462,6 +462,17 @@ the document links as `SVG:` charts in one action,
 and it covers the next publication in that folder without another visit.
 Without the chart files, the vectors fall back to the rasters with a warning.
 
+The [daily pull](#pulling-the-documents-every-day) signs in from an environment of its own,
+`pull`, which admits only `main`, as `github-pages` does:
+
+```sh
+gh api -X PUT repos/:owner/:repo/environments/pull \
+  -F deployment_branch_policy[protected_branches]=false \
+  -F deployment_branch_policy[custom_branch_policies]=true
+gh api -X POST repos/:owner/:repo/environments/pull/deployment-branch-policies \
+  -f name=main -f type=branch
+```
+
 Finally, have Pages serve what the workflow uploads, rather than a branch:
 
 ```sh
@@ -473,9 +484,12 @@ or from the Actions tab.
 
 Two things to know about the sign-in:
 
-- **Only `main`'s Pages workflow can sign in.**
-  The provider's condition requires this repository and the `github-pages` environment,
-  and that environment admits only `main`.
+- **Only `main`'s Pages workflow and [daily pull](#pulling-the-documents-every-day) can sign in,
+  running `main`'s code.**
+  The provider's condition requires this repository and the `github-pages` or `pull` environment,
+  and each admits only `main`.
+  The pull may run on an open pull request's branch,
+  but only one that changes nothing but `site/` since `main`, so its code is still `main`'s.
   Fork pull requests never get a token to trade,
   and `pull_request_target`, which would hand one to unreviewed code,
   is deliberately not used here.
@@ -490,6 +504,39 @@ which is a decision rather than a detail:
 build it as a plain artifact instead
 (swap the last two steps for `actions/upload-artifact`)
 if a publication should stay inside the repository until it ships.
+
+## Pulling the documents every day
+
+`.github/workflows/pull.yml` runs `eta-publish all --commit` every day at 5 a.m. Eastern,
+and can be started by hand.
+It builds `publications.toml` from the live documents
+and makes one commit for each publication, or other file under `site/`, that changed,
+as the drafts' pull does in `eta-drafts` (see `docs/drafts.md`),
+each ending in `Pulled-by: pull.yml`.
+It never deploys: the commits go out in a pull request,
+and reach the site only once it is merged.
+
+The pull request's branch is `pull-<yyyy-mm-dd>`, for the Eastern date it was opened,
+and its title names that date.
+While one the App opened from a `pull-*` branch is open, each day's pull is made on top of its branch
+and pushed to it, never forced, and its description lists every commit since `main`;
+otherwise the pull branches from `main` and opens a new one.
+With nothing changed, it pushes nothing and opens nothing.
+A push the branch refuses, as when someone pushed to it meanwhile, fails the run,
+and so does an open pull's branch that changes anything but `site/` since `main`,
+before it builds, since the run signs in to Google and holds a token that pushes.
+
+It signs in to Google as the Pages workflow does, but in an environment of its own, `pull`,
+so its runs don't show as deployments of the site.
+It pushes and opens the pull request as the GitHub App `eta-publish-ci-pull`,
+so CI runs on them, as it does not on what `GITHUB_TOKEN` pushes or opens
+(see `docs/accounts.md`).
+
+A document that fails to build doesn't stop the others:
+its files are left as they were, for the next day's pull to try again,
+the rest are committed and pushed, and the run fails, naming it.
+A run that fails, in any of these ways or another, comments on the open issue titled `Daily pull failed`,
+opening one, assigned to `kkysen`, if there is none.
 
 ## Writing a publication
 
