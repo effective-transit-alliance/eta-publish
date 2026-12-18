@@ -186,7 +186,13 @@ def _check_contributors(doc: Document) -> None:
                 marks=[None if written is None else written.find(name)],
                 about=name,
                 # Their name is theirs to give, and the address is how to ask them.
+                # A person can make a chip of their own name, so the comment asks for that.
                 assignee=name,
+                to_them=(
+                    "the {} line credits you by your address, as a person chip Docs couldn't name; "
+                    "replace it with a chip of your own name: type {} and pick yourself",
+                    (Shown("Public Contributors:"), Shown("@")),
+                ),
             )
 
 
