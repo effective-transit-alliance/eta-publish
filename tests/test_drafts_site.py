@@ -120,6 +120,22 @@ def test_the_index_groups_every_list_by_kind() -> None:
     assert manual < page.index('href="reports/m/"')
 
 
+def test_the_index_puts_the_drafts_beside_both_published_kinds() -> None:
+    public = Site(
+        built=[built(Published.AUTOMATED, "reports/a"), built(Published.MANUAL, "reports/m")]
+    )
+    drafts = Site(built=[built(Published.DRAFT, "reports/d")])
+
+    page = drafts_site.index_page([public, drafts])
+
+    columns = page.split('<div class="kind-columns">', 1)[1].split("</div>\n<div>")
+    assert len(columns) == 2
+    assert "Draft</h2>" in columns[0]
+    assert "Published</h2>" not in columns[0]
+    assert "Automatically Published</h2>" in columns[1]
+    assert "Manually Published</h2>" in columns[1]
+
+
 def test_the_index_says_each_kind_as_its_pages_banners_do() -> None:
     """Less what only one publication has to link: its live page, and the file pasted live."""
     page = drafts_site.index_page([Site(built=[built(Published.DRAFT, "reports/d")])])
