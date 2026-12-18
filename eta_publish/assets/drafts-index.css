@@ -22,3 +22,15 @@
 .kind-banner.kind-drafts-site {
     --kind: #253551;
 }
+/* The drafts beside the published kinds, where the window is wide enough
+   for two columns of `index.css`'s width: one column, as `index.css` has it, below that. */
+@media (min-width: 64rem) {
+    body {
+        max-width: 80rem;
+    }
+    .kind-columns {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        column-gap: 4rem;
+    }
+}

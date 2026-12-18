@@ -40,6 +40,7 @@ from .site import (
     INDEX_CSS,
     KINDS,
     Hosts,
+    Published,
     Site,
     index_entry,
     index_order,
@@ -107,21 +108,28 @@ def index_page(sites: list[Site], built_from: Piece | None = None) -> str:
 
     Grouped by the kind each entry says it is, whichever list it is in,
     with what did not build in its group, as the public site's index has them.
+    The drafts in one column and both published kinds in another,
+    side by side where the window is wide enough for two.
     Under a banner as the preview pages have, saying this is the drafts site,
     in navy rather than any kind's color, since the page is of every kind,
     and what it was built from, `built_from`, in the banner's corner, as theirs say it.
     """
-    sections: list[Piece] = []
+    drafts: list[Piece] = []
+    published: list[Piece] = []
     for kind, (name, says) in KINDS.items():
         built = [b for site in sites for b in site.built if b.publication.published is kind]
         failed = [f for site in sites for f in site.failed if f.publication.published is kind]
         entries = [index_entry(b) for b in sorted(built, key=index_order)]
-        sections += [
-            tag.h2(class_=f"kind-heading {kind_class(name)}")[name],
-            tag.p(class_="kind-says")[says],
-            tag.ul["\n", lines(entries), "\n"] if entries else tag.p(class_="meta")["None yet."],
-            *(tag.p(class_="failed")[f"{label(f.publication)}: {f.error}"] for f in failed),
-        ]
+        (drafts if kind is Published.DRAFT else published).extend(
+            [
+                tag.h2(class_=f"kind-heading {kind_class(name)}")[name],
+                tag.p(class_="kind-says")[says],
+                tag.ul["\n", lines(entries), "\n"]
+                if entries
+                else tag.p(class_="meta")["None yet."],
+                *(tag.p(class_="failed")[f"{label(f.publication)}: {f.error}"] for f in failed),
+            ]
+        )
     page: list[Piece] = [
         htpy.meta(charset="utf-8"),
         htpy.meta(name="viewport", content="width=device-width, initial-scale=1"),
@@ -137,7 +145,11 @@ def index_page(sites: list[Site], built_from: Piece | None = None) -> str:
             "Every ETA publication, the drafts included, built from the Google Docs "
             "by the same code, warnings included. Not the published pages."
         ],
-        *sections,
+        tag.div(class_="kind-columns")[
+            "\n",
+            lines([tag.div["\n", lines(column), "\n"] for column in (drafts, published)]),
+            "\n",
+        ],
         # The banner carries `local-time.js` where it says what the site was built from.
         *(local_time_script(b for site in sites for b in site.built) if built_from is None else []),
     ]
