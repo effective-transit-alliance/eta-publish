@@ -1,8 +1,12 @@
-"""`eta-publish all --drafts --commit`, the daily pull's commits, in repositories made here.
+"""`eta-publish all --commit` and `eta-publish all --drafts --commit`, the daily pulls' commits,
+in repositories made here.
 
 What can go wrong is which files a commit takes, what its message says,
 and what is done with a publication that failed to build,
-so the build is a stand-in that writes files into `drafts/site/` as a pull would.
+so the build is a stand-in that writes files into the repository's `site/` as a pull would.
+Both pulls commit the same way, each in the repository its list is in,
+so most of these commit in a clone of `eta-drafts`,
+and one runs the pull of `eta-publish` in a repository laid out the same.
 """
 
 import json
@@ -21,7 +25,7 @@ from eta_publish.build import markdown_name
 from eta_publish.naming import path_kind
 from eta_publish.nodes import Document
 from eta_publish.pull import BOT_NAME, Before, before_pull, commit_pull
-from eta_publish.site import Built, Failed, Publication, Site
+from eta_publish.site import Built, Failed, Publication, Site, label
 
 DOC = "https://docs.google.com/document/d/{}/edit?tab=t.0"
 UNPUBLISHED = Path("site/unpublished")
@@ -422,12 +426,13 @@ def test_a_hooks_git_variables_do_not_reach_the_drafts(
 @pytest.mark.parametrize(
     ("args", "hint"),
     [
-        (["all", "--commit"], "--commit"),
+        (["all", "--commit", "-o", "elsewhere"], "--commit"),
+        (["all", "--commit", "--into", "elsewhere"], "--commit"),
         (["all", "--drafts", "--commit", "--into", "elsewhere"], "--commit"),
         (["all", "--drafts", "--failed", "failed.txt"], "--failed"),
     ],
 )
-def test_commit_and_failed_need_the_drafts_pull(args: list[str], hint: str) -> None:
+def test_commit_and_failed_need_a_pull_into_its_own_site(args: list[str], hint: str) -> None:
     result = CliRunner().invoke(app, args, prog_name="eta-publish")
 
     assert result.exit_code == 2
@@ -493,3 +498,61 @@ def test_a_directory_with_no_entry_does_not_stop_the_pull(
     assert result.exit_code == 0, result.output
     assert failed.read_text() == ""
     assert subjects(drafts, head) == ["reports/unlisted: added, though its document has no entry"]
+
+
+def test_the_pull_of_eta_publish_commits_there_and_leaves_the_drafts(
+    drafts: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Run from `eta-publish`, laid out as `eta-drafts` is, with a clone of `eta-drafts` in it:
+    only `publications.toml` is built, and its commits are made in `eta-publish`,
+    each publication's files in `site/published/` with the rest of its own,
+    and a failed one's put back there too."""
+    repo = drafts
+    monkeypatch.chdir(repo)
+    published = repo / "site/published"
+    for publication in (BUSES, BOARDING):
+        (published / PATHS[publication]).mkdir(parents=True)
+        (published / PATHS[publication] / "report.md").write_text("live\n")
+    git(repo, "add", ".")
+    git(repo, "commit", "-m", "Publish two")
+    (repo / "drafts").mkdir()
+    (repo / "drafts" / "publications.toml").write_text("[site]\n")
+    head = git(repo, "rev-parse", "HEAD")
+    lists: list[tuple[str, list[str]]] = []
+
+    def pull(publications: list[Publication], outdir: Path, *_: object, **__: object) -> Site:
+        lists.append((str(outdir), [label(publication) for publication in publications]))
+        write(repo, PATHS[BOARDING], "boarding", "## Platforms\n\nhigh\n")
+        (published / PATHS[BOARDING] / "report.md").write_text("## Platforms\n\nhigh\n")
+        write(repo, PATHS[BUSES], "buses", "## Costs\n\nhalf built\n")
+        (published / PATHS[BUSES] / "report.md").write_text("## Costs\n\nhalf built\n")
+        (published / PATHS[BUSES] / "new.png").write_text("new")
+        (repo / "site/unpublished/staff.json").write_text('["someone"]\n')
+        named = {publication.name: publication for publication in publications}
+        return Site(
+            built=[
+                built(named[publication.name], path)
+                for publication, path in PATHS.items()
+                if publication != BUSES
+            ],
+            failed=[Failed(publication=named[BUSES.name], error="no")],
+        )
+
+    monkeypatch.setattr("eta_publish.__main__.publish", pull)
+
+    result = CliRunner().invoke(app, ["all", "--commit"], prog_name="eta-publish")
+
+    assert result.exit_code == 1, result.output
+    assert lists == [("site", ["Three Door Buses", "Level Boarding", "Fare Capping"])]
+    assert subjects(repo, head) == [
+        "Level Boarding: changes from its document",
+        "staff.json: changes from the documents",
+    ]
+    assert git(repo, "show", "--format=", "--name-only", "HEAD~1").splitlines() == [
+        "site/published/reports/level-boarding/report.md",
+        "site/unpublished/reports/level-boarding/report.md",
+    ]
+    assert git(repo, "log", "-1", "--format=%B").endswith("Pulled-by: pull.yml")
+    assert git(repo, "status", "--porcelain", "--untracked-files=all") == (
+        "?? drafts/publications.toml"
+    )

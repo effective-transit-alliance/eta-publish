@@ -1,17 +1,21 @@
-"""Commit what a pull from the drafts' Google Docs changed in `drafts/`,
+"""Commit what a pull from a list's Google Docs changed in the repository holding it,
 one commit for each publication and one for each other file (see `docs/drafts.md`).
 
-`eta-publish all --drafts --commit` is the pull: it saves each draft's document,
-rebuilds its files from it, and then commits here
+The repository is the one the list is in, which builds its publications into its own `site/`:
+this one, for `publications.toml`, or `drafts/`, a clone of `eta-drafts`, for the drafts' list.
+`eta-publish all --commit` is the pull of this one,
+and `eta-publish all --drafts --commit` of the drafts:
+each saves each listed publication's document, rebuilds its files from it, and then commits there
 the files of each publication that the pull changed,
-each with a message naming the publication by its entry in `drafts/publications.toml`,
+each with a message naming the publication by its entry in that repository's `publications.toml`,
 the files in each directory holding a response from a document with no entry, named by its path,
 and each changed file in no publication's directory (the staff list), and leaves the others,
-and the pin, as they are.
+and the drafts' pin, as they are.
 
 A publication's directories are where the build wrote it,
 and any other holding a response saved from its document, before the build or after it:
-where it was before its `URL:` line moved it, or where a failed build of it got to.
+where it was before its `URL:` line moved it, or where a failed build of it got to,
+and in this repository the same paths in `site/published/`, which copies a live one's files.
 
 The build writes the rest of the site when a publication fails,
 so a failed publication's directory may differ from `HEAD`'s
@@ -21,9 +25,9 @@ a publication that did not build gets no commit, and is tried again at the next 
 The messages are mechanical, and end with a `Pulled-by:` trailer
 so a later session can find them with `git log --grep '^Pulled-by: pull.yml$'` and reword them.
 
-Nothing found in `drafts/` stops the pull.
+Nothing found in the repository stops the pull.
 A file is the pull's to commit only if the build changed it,
-so what was already changed or staged in `drafts/` before it stays as it was, and uncommitted;
+so what was already changed or staged there before it stays as it was, and uncommitted;
 each commit takes only its own files, whatever else is staged.
 What can't be committed is left as the build wrote it, with a warning, and the rest is committed.
 """
@@ -39,7 +43,7 @@ from rich.text import Text
 
 from . import console
 from .build import markdown_name
-from .naming import UNPUBLISHED_DIR
+from .naming import PUBLISHED_DIR, UNPUBLISHED_DIR
 from .nodes import Shown
 from .site import (
     PUBLICATIONS,
@@ -54,11 +58,18 @@ from .site import (
 )
 
 UNPUBLISHED = SITE / UNPUBLISHED_DIR
-"""Where, in `drafts/`, the build writes each publication, at its site-relative path,
-which is what the published drafts site serves, so a path under it is named as the site has it."""
+"""Where, in either repository, the build writes each publication, at its site-relative path,
+which is what that repository's site serves, so a path under it is named as the site has it."""
+
+PUBLISHED = SITE / PUBLISHED_DIR
+"""Where the build copies what each live publication's page needs, at its path under `UNPUBLISHED`,
+so a file under it is that publication's too; the drafts, none of which is live, have none."""
+
+ROOTS = (UNPUBLISHED, PUBLISHED)
+"""Each tree a publication's files are in, at the same path in each."""
 
 TRAILER = "Pulled-by: pull.yml"
-"""What marks a commit as made by the daily pull."""
+"""What marks a commit as made by a daily pull: `pull.yml` is each repository's workflow for it."""
 
 BOT_NAME = "github-actions[bot]"
 BOT_EMAIL = "41898282+github-actions[bot]@users.noreply.github.com"
@@ -77,7 +88,7 @@ with the id of the blob it holds, or `None` where it is gone."""
 
 @dataclass
 class Before:
-    """What the commits need from `drafts/` before the build changes it."""
+    """What the commits need from the repository before the build changes it."""
 
     saved: Saved
     """Its saved responses: the build removes the directory a publication moved away from,
@@ -89,7 +100,7 @@ class Before:
 
 @dataclass
 class Directories:
-    """Whose each directory under `UNPUBLISHED` is."""
+    """Whose each directory is, by its path under any of `ROOTS`."""
 
     owners: dict[Path, Publication]
     """Each publication's directories, with the publication."""
@@ -111,9 +122,9 @@ class Changed:
 
 
 def repo_env() -> dict[str, str]:
-    """This environment without what a hook sets for `eta-publish`'s repository,
+    """This environment without what a hook sets for the repository it runs for,
     `$GIT_DIR`, `$GIT_INDEX_FILE`, and the like,
-    which would make every `git -C drafts` act on `eta-publish` instead."""
+    which would make every `git -C` of the pull act on the hook's repository instead."""
     local = set(
         subprocess.run(
             ["git", "rev-parse", "--local-env-vars"], capture_output=True, text=True, check=True
@@ -133,11 +144,11 @@ def git_env() -> dict[str, str]:
 
 
 def git(
-    drafts: Path, env: dict[str, str], *args: str, stdin: str | None = None
+    repo: Path, env: dict[str, str], *args: str, stdin: str | None = None
 ) -> subprocess.CompletedProcess[str]:
-    """`git -C drafts`, checked, its output kept."""
+    """`git -C repo`, checked, its output kept."""
     return subprocess.run(
-        ["git", "-C", str(drafts), *args],
+        ["git", "-C", str(repo), *args],
         env=env,
         input=stdin,
         capture_output=True,
@@ -151,9 +162,9 @@ def listed(output: str) -> list[Path]:
     return [Path(name) for name in output.split("\0") if name]
 
 
-def saved(drafts: Path) -> Saved:
-    """Each directory in `drafts/` holding a saved response, as `saved_directories` reads them."""
-    outdir = drafts / UNPUBLISHED
+def saved(repo: Path) -> Saved:
+    """Each directory in `repo` holding a saved response, as `saved_directories` reads them."""
+    outdir = repo / UNPUBLISHED
     return {
         directory.relative_to(outdir): key for directory, key in saved_directories(outdir).items()
     }
@@ -168,14 +179,14 @@ def changed_files(repo: Path, env: dict[str, str], paths: list[Path]) -> list[Pa
     return sorted({*listed(tracked.stdout), *listed(untracked.stdout)})
 
 
-def differing(drafts: Path, env: dict[str, str]) -> Differing:
+def differing(repo: Path, env: dict[str, str]) -> Differing:
     """Each file under `site/` whose content differs from `HEAD`'s, whatever is staged,
     but not what `.gitignore` leaves out, with what it holds."""
-    paths = changed_files(drafts, env, [SITE])
-    present = [path for path in paths if (drafts / path).is_file()]
+    paths = changed_files(repo, env, [SITE])
+    present = [path for path in paths if (repo / path).is_file()]
     ids = (
         git(
-            drafts, env, "hash-object", "--stdin-paths", stdin="".join(f"{p}\n" for p in present)
+            repo, env, "hash-object", "--stdin-paths", stdin="".join(f"{p}\n" for p in present)
         ).stdout.split()
         if present
         else []
@@ -184,10 +195,10 @@ def differing(drafts: Path, env: dict[str, str]) -> Differing:
     return {path: held.get(path) for path in paths}
 
 
-def before_pull(drafts: Path) -> Before:
-    """What the commits need from `drafts/` before the build: its saved responses,
+def before_pull(repo: Path) -> Before:
+    """What the commits need from `repo` before the build: its saved responses,
     and what already differs from `HEAD`, which a pull run by hand may find there."""
-    return Before(saved=saved(drafts), differing=differing(drafts, git_env()))
+    return Before(saved=saved(repo), differing=differing(repo, git_env()))
 
 
 def directories(site: Site, *found: Saved) -> Directories:
@@ -213,13 +224,15 @@ def directories(site: Site, *found: Saved) -> Directories:
 
 
 def publication_directory(path: Path, known: Directories) -> Path | None:
-    """The innermost directory holding `path` known to be a publication's, if any is."""
-    if not path.is_relative_to(UNPUBLISHED):
+    """The innermost directory holding `path` known to be a publication's, if any is,
+    as its path under whichever of `ROOTS` holds `path`."""
+    root = next((root for root in ROOTS if path.is_relative_to(root)), None)
+    if root is None:
         return None
     return next(
         (
             parent
-            for parent in path.relative_to(UNPUBLISHED).parents
+            for parent in path.relative_to(root).parents
             if parent in known.owners or parent in known.unlisted
         ),
         None,
@@ -240,10 +253,10 @@ def changed(paths: list[Path], known: Directories) -> Changed:
     return found
 
 
-def committed_text(drafts: Path, env: dict[str, str], path: Path) -> str | None:
+def committed_text(repo: Path, env: dict[str, str], path: Path) -> str | None:
     """The file as `HEAD` has it, or `None` if `HEAD` has none."""
     result = subprocess.run(
-        ["git", "-C", str(drafts), "show", f"HEAD:{path}"],
+        ["git", "-C", str(repo), "show", f"HEAD:{path}"],
         env=env,
         capture_output=True,
         text=True,
@@ -252,10 +265,10 @@ def committed_text(drafts: Path, env: dict[str, str], path: Path) -> str | None:
     return result.stdout if result.returncode == 0 else None
 
 
-def in_head(drafts: Path, env: dict[str, str], path: Path) -> bool:
+def in_head(repo: Path, env: dict[str, str], path: Path) -> bool:
     """Whether `HEAD` has anything at `path`."""
     result = subprocess.run(
-        ["git", "-C", str(drafts), "cat-file", "-e", f"HEAD:{path}"],
+        ["git", "-C", str(repo), "cat-file", "-e", f"HEAD:{path}"],
         env=env,
         capture_output=True,
         check=False,
@@ -278,11 +291,11 @@ def sections(text: str) -> dict[tuple[str, int], list[str]]:
     return found
 
 
-def publication_message(drafts: Path, env: dict[str, str], built: Built) -> str:
+def publication_message(repo: Path, env: dict[str, str], built: Built) -> str:
     """The commit message for a publication that built.
 
     The subject is `<name>: changes from its document`,
-    the `name` of its entry in `drafts/publications.toml`.
+    the `name` of its entry in its repository's `publications.toml`.
     The body, when there is one, names the `##` headings in its Markdown,
     `report.md` or `statement.md`,
     of each section whose text differs from `HEAD`'s at the same path,
@@ -290,10 +303,10 @@ def publication_message(drafts: Path, env: dict[str, str], built: Built) -> str:
     """
     lines = [f"{label(built.publication)}: changes from its document", ""]
     markdown = UNPUBLISHED / built.path / markdown_name(publication_kind(built.doc))
-    old_markdown = committed_text(drafts, env, markdown)
+    old_markdown = committed_text(repo, env, markdown)
     if old_markdown is not None:
         before = sections(old_markdown)
-        new_markdown = drafts / markdown
+        new_markdown = repo / markdown
         after = sections(new_markdown.read_text()) if new_markdown.is_file() else {}
         # In the new order, then any that were taken out.
         keys = [*after, *(key for key in before if key not in after)]
@@ -304,17 +317,17 @@ def publication_message(drafts: Path, env: dict[str, str], built: Built) -> str:
     return "\n".join(lines) + "\n"
 
 
-def unlisted_change(drafts: Path, env: dict[str, str], directory: Path) -> UnlistedChange:
+def unlisted_change(repo: Path, env: dict[str, str], directory: Path) -> UnlistedChange:
     """What happened to a directory of a document with no entry: gone, new, or neither."""
     path = UNPUBLISHED / directory
-    if not (drafts / path).is_dir():
+    if not (repo / path).is_dir():
         return "removed"
-    return "changed" if in_head(drafts, env, path) else "added"
+    return "changed" if in_head(repo, env, path) else "added"
 
 
 def unlisted_message(directory: Path, change: UnlistedChange, key: tuple[str, str]) -> str:
     """The commit message for a directory of a document with no entry,
-    named by its path in the published drafts site.
+    named by its path in its repository's site.
 
     Not `changes from its document`: the build builds only what has an entry,
     so whatever changed it, it wasn't its document.
@@ -333,36 +346,38 @@ def unlisted_message(directory: Path, change: UnlistedChange, key: tuple[str, st
 
 def other_message(path: Path) -> str:
     """The commit message for a file in no publication's directory,
-    named by its path in the published drafts site,
-    which is its path under `site/unpublished/` (`staff.json`)."""
+    named by its path in its repository's site,
+    which is its path under `site/unpublished/` (`staff.json`), or else under `site/`."""
     named = path.relative_to(UNPUBLISHED if path.is_relative_to(UNPUBLISHED) else SITE)
     return f"{named}: changes from the documents\n\n{TRAILER}\n"
 
 
-def put_back(drafts: Path, env: dict[str, str], paths: list[Path]) -> None:
+def put_back(repo: Path, env: dict[str, str], paths: list[Path]) -> None:
     """Put `paths` back as `HEAD` has them, removing each `HEAD` doesn't have,
     and any directory that leaves empty, but leave what is staged as it is."""
     head = listed(
-        git(
-            drafts, env, "ls-tree", "-r", "-z", "--name-only", "HEAD", "--", *map(str, paths)
-        ).stdout
+        git(repo, env, "ls-tree", "-r", "-z", "--name-only", "HEAD", "--", *map(str, paths)).stdout
     )
     if head:
-        git(drafts, env, "restore", "--source=HEAD", "--worktree", "--quiet", "--", *map(str, head))
-    outdir = drafts / UNPUBLISHED
+        git(repo, env, "restore", "--source=HEAD", "--worktree", "--quiet", "--", *map(str, head))
+    roots = [repo / root for root in ROOTS]
     for path in set(paths) - set(head):
-        (drafts / path).unlink(missing_ok=True)
-        for parent in (drafts / path).parents:
-            if parent == outdir or not parent.is_relative_to(outdir) or any(parent.iterdir()):
+        (repo / path).unlink(missing_ok=True)
+        for parent in (repo / path).parents:
+            if (
+                parent in roots
+                or not any(parent.is_relative_to(root) for root in roots)
+                or any(parent.iterdir())
+            ):
                 break
             parent.rmdir()
 
 
-def staged_over(drafts: Path, env: dict[str, str], paths: list[Path]) -> dict[Path, str | None]:
+def staged_over(repo: Path, env: dict[str, str], paths: list[Path]) -> dict[Path, str | None]:
     """Each of `paths` staged as something else than `HEAD` has,
     with the id of the blob staged, or `None` for a removal."""
     raw = git(
-        drafts,
+        repo,
         env,
         "diff",
         "--cached",
@@ -397,7 +412,7 @@ def commit_only(repo: Path, env: dict[str, str], paths: list[Path], message: str
 
 
 def commit_paths(
-    drafts: Path, env: dict[str, str], paths: list[Path], message: str, log: Console
+    repo: Path, env: dict[str, str], paths: list[Path], message: str, log: Console
 ) -> None:
     """Commit `paths` with `commit_only`, and say so.
 
@@ -406,10 +421,10 @@ def commit_paths(
     A commit that fails, a hook's refusal or a merge in progress,
     leaves `paths` as the build wrote them, staged, and is warned of.
     """
-    staged = staged_over(drafts, env, paths)
+    staged = staged_over(repo, env, paths)
     subject = message.partition("\n")[0]
     try:
-        made = commit_only(drafts, env, paths, message)
+        made = commit_only(repo, env, paths, message)
     except subprocess.CalledProcessError as e:
         console.write(
             console.warning(
@@ -433,11 +448,11 @@ def commit_paths(
         )
 
 
-def commit_pull(drafts: Path, site: Site, before: Before, log: Console) -> None:
-    """Commit what the pull changed in `drafts/`:
+def commit_pull(repo: Path, site: Site, before: Before, log: Console) -> None:
+    """Commit what the pull changed in `repo`:
     each publication, then each directory of a document with no entry, then each other file.
 
-    `site` is what the build of the drafts' list, `drafts/publications.toml`, built and failed,
+    `site` is what the build of `repo`'s list, its `publications.toml`, built and failed,
     and `before` what `before_pull` found before it.
     The pull changed a file that differs from `HEAD` now, unless it differed the same way before.
     Each failed publication's changed files go back to what `HEAD` has, new files removed,
@@ -445,13 +460,13 @@ def commit_pull(drafts: Path, site: Site, before: Before, log: Console) -> None:
     A file `.gitignore` leaves out, such as the index, is not seen.
     """
     env = git_env()
-    now = differing(drafts, env)
+    now = differing(repo, env)
     pulled = [
         path
         for path, held in now.items()
         if path not in before.differing or before.differing[path] != held
     ]
-    known = directories(site, before.saved, saved(drafts))
+    known = directories(site, before.saved, saved(repo))
     found = changed(pulled, known)
     failed = {failed.publication for failed in site.failed}
     built = {built.publication: built for built in site.built}
@@ -459,12 +474,12 @@ def commit_pull(drafts: Path, site: Site, before: Before, log: Console) -> None:
     commits: list[tuple[list[Path], str]] = []
     for publication, paths in found.publications.items():
         if publication in failed:
-            put_back(drafts, env, paths)
+            put_back(repo, env, paths)
             console.write(Text(f"not committed, as it failed to build: {label(publication)}"), log)
         else:
-            commits.append((paths, publication_message(drafts, env, built[publication])))
+            commits.append((paths, publication_message(repo, env, built[publication])))
     for directory, paths in found.unlisted.items():
-        change = unlisted_change(drafts, env, directory)
+        change = unlisted_change(repo, env, directory)
         # A directory whose entry is gone is removed by the build, as expected;
         # one changed or added is not the pull's doing, so it is pointed out.
         if change != "removed":
@@ -484,4 +499,4 @@ def commit_pull(drafts: Path, site: Site, before: Before, log: Console) -> None:
         console.write(Text("nothing changed, so nothing to commit"), log)
         return
     for paths, message in commits:
-        commit_paths(drafts, env, paths, message, log)
+        commit_paths(repo, env, paths, message, log)
