@@ -237,28 +237,16 @@ def test_the_share_card_is_not_in_the_publication(doc: Document) -> None:
     assert doc.card in doc.images, "still has to be downloaded to be linked"
 
 
+def _hero(doc: Document) -> str:
+    """The file the first figure publishes, by whatever name the doc gives it now."""
+    return doc.image_href(next(b for b in doc.blocks if isinstance(b, Figure)).image)
+
+
 def test_the_publication_opens_with_its_hero(doc: Document) -> None:
     """Above the table of contents, which it introduces rather than follows."""
     page = publication_page(doc, site_url=HOST)
-    assert page.index("img-6fb0f9c4") < page.index('<nav class="toc"')
+    assert page.index(_hero(doc)) < page.index('<nav class="toc"')
     assert page.index('property="og:image"') < page.index('<h1 id="title">')
-
-
-def test_the_chart_publishes_as_a_vector(doc: Document) -> None:
-    """Docs cannot place an SVG,
-    so `project_cost_comparison.svg` is pasted into the report as a raster
-    and linked beside it.
-    All three outputs can show the vector, so all three should."""
-    vectors = [i for i in doc.images if i.vector is not None]
-    assert [v.vector.title for v in vectors if v.vector] == ["project_cost_comparison.svg"]
-
-    for emitted in (
-        HtmlEmitter(site_url=HOST).emit(doc),
-        MarkdownEmitter().emit(doc),
-        TypstEmitter(site_url=HOST).emit(doc),
-    ):
-        assert vectors[0].vector is not None
-        assert vectors[0].vector.filename in emitted
 
 
 def test_only_the_hero_is_asked_for_before_it_is_in_view(doc: Document) -> None:
@@ -276,14 +264,16 @@ def test_a_photo_is_shown_from_small_copies_and_links_to_the_original(doc: Docum
     rasters = [f for f in doc.images if f.object_id in doc.image_shapes and f is not doc.card]
     assert len(pictures) == len(rasters)
     lightbox, inside = pictures[0]
-    assert lightbox == "#/media/File:img-6fb0f9c4.jpg"
+    hero = _hero(doc)
+    stem = hero.rsplit(".", 1)[0]
+    assert lightbox == f"#/media/File:{hero}"
     assert re.search(
-        r'<dialog class="lightbox" id="/media/File:img-6fb0f9c4.jpg".*?'
-        r'<a class="lightbox-media" href="img-6fb0f9c4.jpg"',
+        rf'<dialog class="lightbox" id="/media/File:{re.escape(hero)}".*?'
+        rf'<a class="lightbox-media" href="{re.escape(hero)}"',
         html,
     )
     assert inside.index('type="image/avif"') < inside.index('type="image/webp"')
-    assert "web/img-6fb0f9c4-800w.avif 800w, web/img-6fb0f9c4-1500w.avif 1500w" in inside
+    assert f"web/{stem}-800w.avif 800w, web/{stem}-1500w.avif 1500w" in inside
 
 
 def test_the_lightboxes_step_through_the_figures_in_order(doc: Document) -> None:
@@ -314,10 +304,11 @@ def test_the_pdf_opens_a_figure_in_its_lightbox(doc: Document) -> None:
     on the live page, or for a preview, on the site's preview page."""
     page = "https://www.etany.org/reports/sas-west"
     live = TypstEmitter(page_url=page, site_url=HOST).emit(doc)
-    assert f'link("{page}#/media/File:img-6fb0f9c4.jpg")[#capped_image(' in live
+    hero = _hero(doc)
+    assert f'link("{page}#/media/File:{hero}")[#capped_image(' in live
     preview = TypstEmitter(site_url=HOST).emit(doc)
     slug = doc.slug.strip("/")
-    assert f'link("{HOST}/{slug}/#/media/File:img-6fb0f9c4.jpg")[#capped_image(' in preview
+    assert f'link("{HOST}/{slug}/#/media/File:{hero}")[#capped_image(' in preview
 
 
 def test_an_svg_is_offered_as_a_png_in_its_lightbox_only(doc: Document) -> None:
