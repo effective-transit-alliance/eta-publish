@@ -34,6 +34,8 @@ class Unit:
     style: str = "NORMAL_TEXT"
     """The paragraph's named style, on its newline."""
     restyle_paragraph: dict[str, str] = field(default_factory=dict)
+    link: str = ""
+    """The URL the character is linked to, if it is."""
 
 
 class Refused(Exception):
@@ -75,6 +77,12 @@ class FakeDocs:
             start = preview.index(text, start + 1)
         start += self.offset(segment)
         return Location(TAB, segment, start, start + len(text))
+
+    def link(self, text: str, url: str) -> None:
+        """`text`, where it first is, linked to `url`, as the document was written."""
+        start = self.inline_text().index(text)
+        for unit in self.segments[None][start : start + len(text)]:
+            unit.link = url
 
     def point(self, before: str, segment: str | None = None) -> Location:
         """The point just after `before`, where the build reads it."""
@@ -219,13 +227,19 @@ class FakeDocs:
 
         def key(unit: Unit) -> tuple[object, ...]:
             if not inline:
-                return ()
-            return (unit.inserted, tuple(sorted(unit.deleted)), tuple(sorted(unit.restyle.items())))
+                return (unit.link,)
+            return (
+                unit.link,
+                unit.inserted,
+                tuple(sorted(unit.deleted)),
+                tuple(sorted(unit.restyle.items())),
+            )
 
         for _, run in groupby(units, key=key):
             run = list(run)
-            text_run: JsonObject = {"content": "".join(u.char for u in run), "textStyle": {}}
             first = run[0]
+            style: JsonObject = {"link": {"url": first.link}} if first.link else {}
+            text_run: JsonObject = {"content": "".join(u.char for u in run), "textStyle": style}
             if inline:
                 if bool(first.inserted):
                     text_run["suggestedInsertionIds"] = [first.inserted]

@@ -456,6 +456,11 @@ def _check_named(doc: Document) -> None:
         f"hash; give each a {{}} line naming its file:{{}}",
         Shown("Source:"),
         Listed(*items),
+        each=(
+            "this image is unnamed, so it publishes under a hash; "
+            "give it a {} line naming its file:{}",
+            (Shown("Source:"), Listed()),
+        ),
         marks=[
             Mark(block.image.location, text=item, subject=block.image.filename)
             for block, item in zip(unnamed, items, strict=True)
@@ -514,6 +519,11 @@ def _check_tracked(doc: Document) -> None:
         f"{plural(len(tracked), 'source')} still {carry} the tag it was copied with; "
         f"take it off the link in the doc:{{}}",
         Listed(*items),
+        each=(
+            "this source still carries the tag it was copied with; "
+            "take it off the link in the doc:{}",
+            (Listed(),),
+        ),
         marks=marks,
     )
 
@@ -579,6 +589,7 @@ def check_pages(doc: Document) -> None:
         Check.PDF_PAGE_OUT_OF_RANGE,
         f"{plural(len(wrong), 'PDF citation')} {cites} a page the PDF does not have:{{}}",
         Listed(*wrong),
+        each=("this PDF citation cites a page the PDF does not have:{}", (Listed(),)),
         marks=marks,
     )
 
@@ -629,6 +640,7 @@ def _check_bare_urls(doc: Document) -> None:
         f"{plural(len(bare), 'URL')} typed out but not linked; "
         f"link {'it' if len(bare) == 1 else 'each'} in the doc:{{}}",
         listed,
+        each=("this URL is typed out but not linked; link it in the doc:{}", (Listed(),)),
         marks=marks,
     )
 
@@ -670,6 +682,7 @@ def _check_url_text(doc: Document) -> None:
         f"{plural(len(shown), 'link')} {'shows its' if one else 'show their'} URL as "
         f"{'its' if one else 'their'} text; give {'it' if one else 'each'} words in the doc:{{}}",
         listed,
+        each=("this link shows its URL as its text; give it words in the doc:{}", (Listed(),)),
         marks=marks,
     )
 
