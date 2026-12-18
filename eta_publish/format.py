@@ -33,7 +33,7 @@ def biome() -> str:
     Through `mise` rather than off `PATH`, so that pin is the only answer to
     which version runs. The output is committed, and a different `biome`
     would rewrite every publication without a publication having changed, which
-    `check-committed-site.sh` would report as the documents changing.
+    `tests/test_committed_site.py` would report as a change to the site.
     """
     return pinned("biome", "biome")
 

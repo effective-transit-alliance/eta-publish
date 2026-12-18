@@ -60,14 +60,10 @@ jobs:
       # An embed with no record in `embeds.json` is not looked up, so it publishes as a link
       # and the build changes nothing committed; the recorded embeds' videos are downloaded.
       #
-      # Building and checking are one script, which the pre-push hook also runs,
-      # there without `--committed`, to build from the documents as they are now,
-      # so what may be published is decided in one place
-      # rather than by a workflow step and a hook that have to be kept in step.
       # Failing here publishes nothing and keeps the previous deploy up,
       # which is the safe direction.
       - name: Build the committed publications, and check they are what was committed
-        run: scripts/check-committed-site.sh --committed
+        run: scripts/check-committed-site.sh
 
       # The deploy is a copy of `site/unpublished/`, minus one file,
       # plus `site/published/` inside it.
