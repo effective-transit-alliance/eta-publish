@@ -1,14 +1,15 @@
-# Publish the site to GitHub Pages, built from the live Google Doc.
+# Publish the site to GitHub Pages, built from the committed text and the Google Docs' images.
 #
 # On every push to `main`, so what is published is what the repository says.
 # Publishing was manual, on the reasoning that a publication goes out
 # when someone decides it is ready; merging to `main` is that decision,
 # and a deploy remembered separately is one that gets forgotten.
 #
-# Note what this means: the deploy fetches the documents rather than serving
-# the committed `site/`, so a push republishes whatever the Google Doc says
-# at that moment. It has to be:
-# the images are not in the repository (18 MB, and every fetch rewrites them),
+# The text is each publication's committed `doc.json`, so a merge publishes what was reviewed,
+# not whatever the Google Doc says by the time this runs.
+# The images still come from the documents:
+# they are not in the repository (18 MB, and every fetch rewrites them),
+# and the links in a saved `doc.json` have expired,
 # so a checkout alone is not a site.
 name: Pages
 
@@ -52,23 +53,31 @@ jobs:
       # Which documents to build lives in `publications.toml`,
       # so adding the next publication is a pull request rather than an edit to this file.
       #
-      # Building and checking are one script, which is also what the pre-push hook runs,
+      # `--committed` builds each publication's committed text,
+      # fetching its document only for the images,
+      # and fails a publication whose picture is no longer the one `images.json` records,
+      # since that picture was never reviewed.
+      # An embed with no record in `embeds.json` is not looked up, so it publishes as a link
+      # and the build changes nothing committed; the recorded embeds' videos are downloaded.
+      #
+      # Building and checking are one script, which the pre-push hook also runs,
+      # there without `--committed`, to build from the documents as they are now,
       # so what may be published is decided in one place
       # rather than by a workflow step and a hook that have to be kept in step.
       # Failing here publishes nothing and keeps the previous deploy up,
       # which is the safe direction.
-      - name: Build the publications, and check they are what was committed
-        run: scripts/check-committed-site.sh
+      - name: Build the committed publications, and check they are what was committed
+        run: scripts/check-committed-site.sh --committed
 
       # The deploy is a copy of `site/unpublished/`, minus one file,
       # plus `site/published/` inside it.
       #
-      # `doc.json` is the API response as fetched,
+      # `doc.json` is the API response as committed,
       # so it carries the email address behind every person chip,
       # and `Public Contributors:` is made of person chips.
       # The publication shows the names;
       # publishing the response would publish the addresses at a stable URL.
-      # It is also 441 KB of raw JSON and signed image URLs that nothing reads.
+      # It is also 441 KB of raw JSON that nothing the site serves reads.
       #
       # `template.typ` stays: `report.typ` or `statement.typ` imports it,
       # and serving the Typst source without it would be serving source that cannot compile.

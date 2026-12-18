@@ -268,14 +268,14 @@ A publication's images aren't committed (18 MB, rewritten by every fetch),
 and the saved `doc.json` can't recover them:
 its image links are signed and stop working the next day.
 So a rebuild from saved data alone has no images,
-which is why this repository's Pages workflow fetches the live documents
-instead of deploying the committed `site/`
+which is why this repository's Pages workflow fetches the live documents for their images,
+though it builds the text from the committed `doc.json`
 (see [the Pages pipeline](../README.md#the-pages-pipeline)).
 
-Deploying the drafts site does the same,
-both from CI and with `eta-publish drafts preview`:
-it fetches the live documents, images included,
-so a deploy shows the documents as they are now, not as of the commit.
+Deploying the drafts site fetches the live documents too,
+both from CI and with `eta-publish drafts preview`,
+but takes their text from them as well as their images,
+so a drafts deploy shows the documents as they are now, not as of the commit.
 The drafts commits above still rebuild from the saved data,
 since what they record is the committed text, which needs no images.
 
