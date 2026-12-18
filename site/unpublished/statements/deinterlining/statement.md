@@ -9,29 +9,13 @@
 - the image `img-da01ab69` has no `Credit:` line
 - the image `img-5f0a3a08` has a `Credit:` line under it that is not read as its credit, because `Credit` is not underlined; underline it in the doc
 - the image `img-c1aacb22` has a `Credit:` line under it that is not read as its credit, because `Credit` is not underlined; underline it in the doc
-- the image `img-96810135` has no caption
-- the image `img-96810135` has no `Credit:` line
-- the image `img-5a4ea5b9` has no caption
-- the image `img-5a4ea5b9` has no `Credit:` line
-- 6 images are unnamed, so each publishes under a hash; give each a `Source:` line naming its file:
+- 4 images are unnamed, so each publishes under a hash; give each a `Source:` line naming its file:
   - `img-a199edea`: Reverse branching makes scheduling transit systems incredibly complex...
   - `img-da01ab69`: Many of New York’s subway lines are interconnected through delicate ac...
   - `img-5f0a3a08`: Credit: MTA
   - `img-c1aacb22`: Credit: MTA, via Roosevelt Islander
-  - `img-96810135`
-  - `img-5a4ea5b9`
-- 11 links show their URL as their text; give each words in the doc:
+- 1 link shows its URL as its text; give it words in the doc:
   - [`https://images-prod.gothamist.com/images/Nostr.2e16d0ba.fill-1336x852.format-webp.webpquality-60.webp`](<https://images-prod.gothamist.com/images/Nostr.2e16d0ba.fill-1336x852.format-webp.webpquality-60.webp>)
-  - [`https://www.mta.info/document/174186`](<https://www.mta.info/document/174186>)
-  - [`https://nyc.streetsblog.org/2025/06/03/mta-to-finally-untangle-notorious-brooklyn-subway-pinch-point`](<https://nyc.streetsblog.org/2025/06/03/mta-to-finally-untangle-notorious-brooklyn-subway-pinch-point>)
-  - [`https://rooseveltislander.com/2025/06/03/mta-plans-big-changes-coming-to-roosevelt-island-subway-service/`](<https://rooseveltislander.com/2025/06/03/mta-plans-big-changes-coming-to-roosevelt-island-subway-service/>)
-  - [`https://future.mta.info/documents/20-YearNeedsAssessment_ReportandAppendix.pdf`](<https://future.mta.info/documents/20-YearNeedsAssessment_ReportandAppendix.pdf>)
-  - [`https://ia601408.us.archive.org/15/items/irt-capacity-study-final-reportt-redacted/IRT%20Capacity%20Study%20Final%20Reportt_Redacted_.pdf`](<https://ia601408.us.archive.org/15/items/irt-capacity-study-final-reportt-redacted/IRT%20Capacity%20Study%20Final%20Reportt_Redacted_.pdf>)
-  - [`https://www.youtube.com/live/0AEaaKvpMQw`](<https://www.youtube.com/live/0AEaaKvpMQw>)
-  - [`https://www.mta.info/document/179856`](<https://www.mta.info/document/179856>)
-  - [`https://nyc.streetsblog.org/2025/08/11/the-mta-begins-to-untangle-a-notorious-subway-snarl-in-brooklyn`](<https://nyc.streetsblog.org/2025/08/11/the-mta-begins-to-untangle-a-notorious-subway-snarl-in-brooklyn>)
-  - [`https://www.mta.info/map/40511`](<https://www.mta.info/map/40511>)
-  - [`https://www.etany.org/statements/deinterlining`](<https://www.etany.org/statements/deinterlining>)
 - the `Header` section has no `SME/Liaison:` line
 - the `Header` section has no `Publish Due Date:` line
 - the `Header` section has no `Goals:` line
@@ -56,15 +40,10 @@
 - style: an apostrophe should be `’`, not `'`: `...d causes issues that often don't arise elsewhere. At worst, t...`
 - style: a sentence should end with 1 space, not 2: `...rain did not increase service.··The schedule does include a mo...`
 - style: an apostrophe should be `’`, not `'`: `...ncorrectly stated that the MTA's new schedule for the M train...`
-- style: a range should use an en dash, `–`, not a hyphen: `25-29 Capital Plan: https://www.m...`
-- the image `img-96810135` has no alt text and no caption; add a description to it in the doc
-- the image `img-5a4ea5b9` has no alt text and no caption; add a description to it in the doc
 - the image `img-a199edea` has no credit, so is taken to be ETA's, and looks like a chart, but has no `SVG:` line; link the chart's SVG on one under it, so the SVG publishes instead of the raster
 - the image `img-da01ab69` has no credit, so is taken to be ETA's, and looks like a chart, but has no `SVG:` line; link the chart's SVG on one under it, so the SVG publishes instead of the raster
 - the image `img-5f0a3a08` has no credit, so is taken to be ETA's, and looks like a chart, but has no `SVG:` line; link the chart's SVG on one under it, so the SVG publishes instead of the raster
 - the image `img-c1aacb22` has no credit, so is taken to be ETA's, and looks like a chart, but has no `SVG:` line; link the chart's SVG on one under it, so the SVG publishes instead of the raster
-- the image `img-96810135` has no credit, so is taken to be ETA's, and looks like a chart, but has no `SVG:` line; link the chart's SVG on one under it, so the SVG publishes instead of the raster
-- the image `img-5a4ea5b9` has no credit, so is taken to be ETA's, and looks like a chart, but has no `SVG:` line; link the chart's SVG on one under it, so the SVG publishes instead of the raster
 
 Deinterlining: Simpler Service, Fewer Delays
 
@@ -316,32 +295,6 @@ It is one of the easiest, most cost-effective ways to build a subway system that
 
 - An earlier version of this piece incorrectly stated that the MTA's new schedule for the M train did not increase service. The schedule does include a modest service increase, just not one that reaches the levels promised.
 
-NO CONTENT BELOW THIS LINE
-
-(insert the following images above, where marked)
-
-![](images/img-96810135.jpg)
-
-![](images/img-5a4ea5b9.jpg)
-
-Sources:
-
-- 25-29 Capital Plan: [https://www.mta.info/document/174186](<https://www.mta.info/document/174186>)<sup>\[30\]</sup>
-  - Covered in e.g. [https://nyc.streetsblog.org/2025/06/03/mta-to-finally-untangle-notorious-brooklyn-subway-pinch-point](<https://nyc.streetsblog.org/2025/06/03/mta-to-finally-untangle-notorious-brooklyn-subway-pinch-point>)<sup>\[23\]</sup>
-- F/M Swap article: [https://rooseveltislander.com/2025/06/03/mta-plans-big-changes-coming-to-roosevelt-island-subway-service/](<https://rooseveltislander.com/2025/06/03/mta-plans-big-changes-coming-to-roosevelt-island-subway-service/>)<sup>\[11\]</sup>
-- 20-Year Needs Assessment: [https://future.mta.info/documents/20-YearNeedsAssessment\_ReportandAppendix.pdf](<https://future.mta.info/documents/20-YearNeedsAssessment_ReportandAppendix.pdf>)<sup>\[31\]</sup>
-- IRT Capacity Study: [https://ia601408.us.archive.org/15/items/irt-capacity-study-final-reportt-redacted/IRT%20Capacity%20Study%20Final%20Reportt\_Redacted\_.pdf](<https://ia601408.us.archive.org/15/items/irt-capacity-study-final-reportt-redacted/IRT%20Capacity%20Study%20Final%20Reportt_Redacted_.pdf>)<sup>\[24\]</sup>
-- Manhattan CB8 presentation [https://www.youtube.com/live/0AEaaKvpMQw](<https://www.youtube.com/live/0AEaaKvpMQw>)<sup>\[32\]</sup>
-- DeKalb Interlocking RFI: [https://www.mta.info/document/179856](<https://www.mta.info/document/179856>)<sup>\[26\]</sup>
-  - Relevant Streetsblog: [https://nyc.streetsblog.org/2025/08/11/the-mta-begins-to-untangle-a-notorious-subway-snarl-in-brooklyn](<https://nyc.streetsblog.org/2025/08/11/the-mta-begins-to-untangle-a-notorious-subway-snarl-in-brooklyn>)<sup>\[33\]</sup>
-- Diagram: [https://www.mta.info/map/40511](<https://www.mta.info/map/40511>)<sup>\[34\]</sup>
-
-Tweets:
-
-1. This morning, the MTA swapped the F/M trains at 8 stations in Manhattan and Queens. This is an example of "deinterlining" reverse branches, which can improve frequency and reliability. ETA is excited to see this change happen. [https://www.etany.org/statements/deinterlining](<https://www.etany.org/statements/deinterlining>)<sup>\[35\]</sup>
-2. In addition to the F/M swap, ETA is eager to see the MTA pursue deinterlining at Nostrand Junction, where the 2, 3, and 5 trains currently have to share tracks. This has the potential to speed up service for over 300k daily riders.
-3. We encourage the MTA to consider deinterlining the B/D/N/Q trains through DeKalb Interlocking as well. This is one of the worst sources of delays in the system, and deinterlining has the potential for huge cost savings in the upcoming 6 Av CBTC project.
-
 [^1]: 47,000 AM riders \* 2 \* 1 min saved/rider = 65.3 days per rush hour
 
 [^2]: 319,900 daily riders \* 1.7 min = 378 rider-days per day
@@ -380,12 +333,6 @@ Coney Island is not counted as it will always retain one-seat rides to both Manh
 27. (archived [Sep 2, 2026](<https://web.archive.org/web/20260902194302/https://images-prod.gothamist.com/images/DE_KAL.2e16d0ba.fill-700x467.format-webp.webpquality-70.webp>)) [images-prod.gothamist.com/images/DE\_KAL.2e16d0ba.fill-700x467.format-webp.webpquality-70.webp](<https://images-prod.gothamist.com/images/DE_KAL.2e16d0ba.fill-700x467.format-webp.webpquality-70.webp>)
 28. (archived [Apr 23, 2026](<https://web.archive.org/web/20260423010831/https://gothamist.com/news/every-nyc-subway-signal-upgrade-is-far-behind-schedule-mta-consultant-says#:~:text=there%20aren%E2%80%99t%20enough%20people%20who%20know%20how%20to%20work%20on%20the%20older%20equipment.>)) [gothamist.com/news/every-nyc-subway-signal-upgrade-is-far-behind-schedule-mta-consultant-says](<https://gothamist.com/news/every-nyc-subway-signal-upgrade-is-far-behind-schedule-mta-consultant-says#:~:text=there%20aren%E2%80%99t%20enough%20people%20who%20know%20how%20to%20work%20on%20the%20older%20equipment.>)
 29. (archived [Oct 9, 2026](<https://web.archive.org/web/20261009183637/https://www.railtech-europe.com/wp-content/uploads/2024/03/03.-Case-study-New-York_-Propelling-into-a-digital-era-David-Chabanon.pdf>)) [railtech-europe.com/wp-content/uploads/2024/03/03.-Case-study-New-York\_-Propelling-into-a-digital-era-David-Chabanon.pdf](<https://www.railtech-europe.com/wp-content/uploads/2024/03/03.-Case-study-New-York_-Propelling-into-a-digital-era-David-Chabanon.pdf>)
-30. (archived [May 18, 2026](<https://web.archive.org/web/20260518015538/https://www.mta.info/document/174186>)) [mta.info/document/174186](<https://www.mta.info/document/174186>)
-31. (archived [May 31, 2026](<https://web.archive.org/web/20260531195109/https://future.mta.info/documents/20-YearNeedsAssessment_ReportandAppendix.pdf>)) [future.mta.info/documents/20-YearNeedsAssessment\_ReportandAppendix.pdf](<https://future.mta.info/documents/20-YearNeedsAssessment_ReportandAppendix.pdf>)
-32. (archived [Oct 9, 2026](<https://web.archive.org/web/20261009033515/https://www.youtube.com/live/0AEaaKvpMQw>)) [youtube.com/live/0AEaaKvpMQw](<https://www.youtube.com/live/0AEaaKvpMQw>)
-33. (archived [Jun 15, 2026](<https://web.archive.org/web/20260615050241/https://nyc.streetsblog.org/2025/08/11/the-mta-begins-to-untangle-a-notorious-subway-snarl-in-brooklyn>)) [nyc.streetsblog.org/2025/08/11/the-mta-begins-to-untangle-a-notorious-subway-snarl-in-brooklyn](<https://nyc.streetsblog.org/2025/08/11/the-mta-begins-to-untangle-a-notorious-subway-snarl-in-brooklyn>)
-34. (archived [May 18, 2026](<https://web.archive.org/web/20260518011635/https://www.mta.info/map/40511>)) [mta.info/map/40511](<https://www.mta.info/map/40511>)
-35. (archived [Dec 15, 2025](<https://web.archive.org/web/20251215222408/https://www.etany.org/statements/deinterlining>)) [etany.org/statements/deinterlining](<https://www.etany.org/statements/deinterlining>)
 
 ## Contributors
 
