@@ -166,7 +166,8 @@ Audio announcements should remain solely the domain of important, actionable inf
 #strong[Accessibility]
 
 Audio announcements are a vital tool for creating transit systems that are accessible and usable for all.
-Indeed, public address systems are required on transit vehicles by the Americans With Disabilities Act.#footnote[#link("https://chanrobles.com/usa/uslaws/cfr/title36/36-3.0.9.1.7.2.1.8.php")[36 CFR 1192.35]#super[#link(<src8>)[\[8\]]] #link("https://www.ecfr.gov/current/title-49/subtitle-A/part-37/subpart-G/section-37.167")[49 CFR 37.167(b) & (c)]#super[#link(<src9>)[\[9\]]]] The ADA is neutral about whether the announcements are automated, but in practice, automated announcements are enunciated more clearly for riders and with more neutral accent and diction.
+Indeed, public address systems are required on transit vehicles by the Americans With Disabilities Act.#footnote[#link("https://chanrobles.com/usa/uslaws/cfr/title36/36-3.0.9.1.7.2.1.8.php")[36 CFR 1192.35]#super[#link(<src8>)[\[8\]]] #link("https://www.ecfr.gov/current/title-49/subtitle-A/part-37/subpart-G/section-37.167")[49 CFR 37.167(b) & (c)]#super[#link(<src9>)[\[9\]]]]
+The ADA is neutral about whether the announcements are automated, but in practice, automated announcements are enunciated more clearly for riders and with more neutral accent and diction.
 
 Proper design is critical for announcements to serve as an effective accessibility aid.
 The key is to keep the needs of various different groups in mind when designing announcements.
@@ -192,7 +193,8 @@ New York is a world city of the highest order, welcoming untold numbers of visit
 As such, the needs of non-native and non-fluent English speakers needs to be taken into account in any system of announcements.
 
 Unfortunately, the subway’s current user interface is not at all legible to passengers who speak poor English, especially if they only speak languages that don’t use the Latin alphabet, like Mandarin.
-They can’t parse the verbal announcements and often can’t even read the station names; an ethnography found that one Chinese rider navigated by the first letters of the station names on the Flushing Line.#footnote[Yu, Shaolu, 2016. "’I am like a deaf, dumb and blind person’: Mobility and immobility of Chinese (im)migrants in Flushing, Queens, New York City,” #emph[Journal of Transport Geography], 54(C) (June 2016): 10–21. #link("https://www.sciencedirect.com/science/article/abs/pii/S0966692316302393")[https://www.sciencedirect.com/science/article/abs/pii/S0966692316302393]#super[#link(<src10>)[\[10\]]]] In countries used to either illiteracy or tourism by people who can’t read the alphabet, such as Japan or China, stations are numbered sequentially within each line.
+They can’t parse the verbal announcements and often can’t even read the station names; an ethnography found that one Chinese rider navigated by the first letters of the station names on the Flushing Line.#footnote[Yu, Shaolu, 2016. "’I am like a deaf, dumb and blind person’: Mobility and immobility of Chinese (im)migrants in Flushing, Queens, New York City,” #emph[Journal of Transport Geography], 54(C) (June 2016): 10–21. #link("https://www.sciencedirect.com/science/article/abs/pii/S0966692316302393")[https://www.sciencedirect.com/science/article/abs/pii/S0966692316302393]#super[#link(<src10>)[\[10\]]]]
+In countries used to either illiteracy or tourism by people who can’t read the alphabet, such as Japan or China, stations are numbered sequentially within each line.
 
 #strong[Things that should be Avoided or Minimized]
 

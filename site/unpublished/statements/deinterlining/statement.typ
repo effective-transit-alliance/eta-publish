@@ -285,8 +285,7 @@ At face value, then, deinterlining DeKalb poses the potential for seriously inco
 
 This theoretical rationale for not deinterlining DeKalb, however, falls apart in practice.
 For one, few stations even benefit from one-seat rides.
-11 express stations#footnote[4 on 4 Av and its branches (36 St, 59 St, New Utrecht Av-62 St, Coney Island-Stillwell Av) and 7 on Brighton (7 Av, Prospect Park, Church Av, Newkirk Av, Kings Hwy, Sheepshead Bay, Brighton Beach).
-Coney Island is not counted as it will always retain one-seat rides to both Manhattan trunks no matter what deinterlining plan is used.] see a choice between trunks in southern Brooklyn, but 29 local or branch stations do not.
+11 express stations#footnote[4 on 4 Av and its branches (36 St, 59 St, New Utrecht Av-62 St, Coney Island-Stillwell Av) and 7 on Brighton (7 Av, Prospect Park, Church Av, Newkirk Av, Kings Hwy, Sheepshead Bay, Brighton Beach). Coney Island is not counted as it will always retain one-seat rides to both Manhattan trunks no matter what deinterlining plan is used.] see a choice between trunks in southern Brooklyn, but 29 local or branch stations do not.
 The increased convenience for riders at a minority of stations is paid for by increased delays and lower frequencies at all of them.
 Worse, the value of the added convenience of the one-seat rides created by deinterlining is very low.
 Every Broadway Express stop is less than a half-mile (10-minute) walk from a 6 Av Express stop; most stops are closer still.
