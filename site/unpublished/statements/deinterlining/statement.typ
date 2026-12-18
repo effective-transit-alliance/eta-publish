@@ -9,53 +9,33 @@
   contributors: ("John Ericson", [#link("https://www.etany.org/about-us#:~:text=Madison%20Feinberg")[Madison Feinberg]], [#link("https://www.etany.org/about-us#:~:text=Robert%20Hale")[Robert Hale]], "Darius Jankauskas", [#link("https://www.etany.org/about-us#:~:text=Blair%20Lorenzo")[Blair Lorenzo]], [#link("https://www.etany.org/about-us#:~:text=William%20Meehan")[William Meehan]], "Samuel Santaella", [#link("https://www.etany.org/about-us#:~:text=Khyber%20Sen")[Khyber Sen]], ),
   contributors_note: "We wish to acknowledge the following ETA members who contributed to this statement, and without whose hard work it would not be possible:",
   warnings: (
-    [dropped a line before the #raw("Header") section: #raw("Deinterlining")],
-    [the #raw("Header") section has an unrecognized #raw("Before:") line; check it for a typo, or take the underline off its label if it is a note for writers],
-    [the #raw("Header") section has an unrecognized #raw("Thesis:") line; check it for a typo, or take the underline off its label if it is a note for writers],
-    [the image #raw("img-a199edea") has a #raw("Credit:") line under it that is not read as its credit, because #raw("Credit") is not underlined; underline it in the doc],
-    [the image #raw("img-da01ab69") has no #raw("Credit:") line],
+    [the image #raw("img-da01ab69") has a #raw("Credit:") line under it that is not read as its credit, because #raw("Credit") is not underlined; underline it in the doc],
     [the image #raw("img-5f0a3a08") has a #raw("Credit:") line under it that is not read as its credit, because #raw("Credit") is not underlined; underline it in the doc],
-    [the image #raw("img-c1aacb22") has a #raw("Credit:") line under it that is not read as its credit, because #raw("Credit") is not underlined; underline it in the doc],
-    [4 images are unnamed, so each publishes under a hash; give each a #raw("Source:") line naming its file:#list([#raw("img-a199edea"): Reverse branching makes scheduling transit systems incredibly complex...], [#raw("img-da01ab69"): Many of New York’s subway lines are interconnected through delicate ac...], [#raw("img-5f0a3a08"): Credit: MTA], [#raw("img-c1aacb22"): Credit: MTA, via Roosevelt Islander], )],
+    [the image #raw("img-c1aacb22") has no caption],
+    [4 images are unnamed, so each publishes under a hash; give each a #raw("Source:") line naming its file:#list([#raw("img-a199edea"): Reverse branching makes scheduling transit systems incredibly complex...], [#raw("img-da01ab69"): Many of New York’s subway lines are interconnected through delicate ac...], [#raw("img-5f0a3a08"): Credit: MTA], [#raw("img-c1aacb22")], )],
+    [4 suggestions still open on this tab; the build publishes the document without them, as it reads today],
+    [22 comment threads still open on this tab],
     [1 link shows its URL as its text; give it words in the doc:#list([#link("https://images-prod.gothamist.com/images/Nostr.2e16d0ba.fill-1336x852.format-webp.webpquality-60.webp")[#raw("https://images-prod.gothamist.com/images/Nostr.2e16d0ba.fill-1336x852.format-webp.webpquality-60.webp")]], )],
-    [the #raw("Header") section has no #raw("SME/Liaison:") line],
     [the #raw("Header") section has no #raw("Publish Due Date:") line],
     [the #raw("Header") section has no #raw("Goals:") line],
     [the #raw("Header") section has no #raw("Audience:") line],
     [the #raw("Header") section has no #raw("Short:") line],
     [the #raw("Header") section has no #raw("SEO Description:") line],
-    [the #raw("Header") section has no #raw("Social Title Card:") line],
-    [style: an apostrophe should be #raw("’"), not #raw("'"): #raw("...ry train is running at a snail's pace, all due to an incident...")],
-    [style: an apostrophe should be #raw("’"), not #raw("'"): #raw("...iddle. In this way, trains don't conflict with one another, a...")],
-    [style: an apostrophe should be #raw("’"), not #raw("'"): #raw("...k-hour service, however, today's interlined network requires ...")],
+    [the #raw("Social Title Card:") line is missing the link to the card's file; put the file's name after the colon, linked to the file, and the picture itself on the line under it],
     [style: an apostrophe should be #raw("’"), not #raw("'"): #raw("...er, even with a transfer. What's more, this service simplific...")],
     [style: an apostrophe should be #raw("’"), not #raw("'"): #raw("...ion will make it so delays can't spread, making massive meltd...")],
-    [style: a range should use an en dash, #raw("–"), not a hyphen: #raw("...on the 63 St line from every 6-7 minutes to every 6 minutes, ...")],
-    [style: a sentence should end with 1 space, not 2: #raw("...ce over the course of the day.··There will be 9 tph both befor...")],
-    [style: #raw("6-minute") should be #raw("6 minute"), with no hyphen: #raw("... M trains having the promised 6-minute headways or better. We hope t...")],
-    [style: #raw("6-minute") should be #raw("6 minute"), with no hyphen: #raw("..., at least up to the promised 6-minute headways, to ensure that as m...")],
-    [style: a range should use an en dash, #raw("–"), not a hyphen: #raw("...nterlining in the updated 2025-2029 Capital Plan, with a new ...")],
-    [style: #raw("1-minute") should be #raw("1 minute"), with no hyphen: #raw("...will only incur an additional 1-minute penalty in return for far mor...")],
-    [style: a range should use an en dash, #raw("–"), not a hyphen: #raw("...crossovers in the updated 2025-2029 Capital Plan. And while t...")],
-    [style: #raw("10-minute") should be #raw("10 minute"), with no hyphen: #raw("...top is less than a half-mile (10-minute) walk from a 6 Av Express sto...")],
-    [style: an apostrophe should be #raw("’"), not #raw("'"): #raw("...torical artifact of the system's creation is almost unique in...")],
-    [style: an apostrophe should be #raw("’"), not #raw("'"): #raw("...d causes issues that often don't arise elsewhere. At worst, t...")],
-    [style: a sentence should end with 1 space, not 2: #raw("...rain did not increase service.··The schedule does include a mo...")],
-    [style: an apostrophe should be #raw("’"), not #raw("'"): #raw("...ncorrectly stated that the MTA's new schedule for the M train...")],
-    [the image #raw("img-a199edea") has no credit, so is taken to be ETA's, and looks like a chart, but has no #raw("SVG:") line; link the chart's SVG on one under it, so the SVG publishes instead of the raster],
+    [the image #raw("img-c1aacb22") has no alt text and no caption; add a description to it in the doc],
+    [the image #raw("img-a199edea") is credited to ETA and looks like a chart, but has no #raw("SVG:") line; link the chart's SVG on one under it, so the SVG publishes instead of the raster],
     [the image #raw("img-da01ab69") has no credit, so is taken to be ETA's, and looks like a chart, but has no #raw("SVG:") line; link the chart's SVG on one under it, so the SVG publishes instead of the raster],
     [the image #raw("img-5f0a3a08") has no credit, so is taken to be ETA's, and looks like a chart, but has no #raw("SVG:") line; link the chart's SVG on one under it, so the SVG publishes instead of the raster],
-    [the image #raw("img-c1aacb22") has no credit, so is taken to be ETA's, and looks like a chart, but has no #raw("SVG:") line; link the chart's SVG on one under it, so the SVG publishes instead of the raster],
   ),
 )
-
-Deinterlining: Simpler Service, Fewer Delays
 
 === A House of Cards
 
 Every New York subway rider knows the frustration of train stops and delays.
 One minute, you are speeding along; the next, you slow to a crawl and stop, for no obvious reason.
-Even worse, at times #emph[every] train is running at a snail's pace, all due to an incident that happened miles away, on a completely different line.
+Even worse, at times #emph[every] train is running at a snail’s pace, all due to an incident that happened miles away, on a completely different line.
 Obviously, no transit agency can completely prevent unexpected mishaps.
 They can, however, structure their services to prevent a single incident from spreading delays across the entire system, cascading for hours on end.
 
@@ -66,14 +46,13 @@ It is this complexity that not only creates the potential for delays, but allows
 Most well-designed transit networks use branches to fill a central trunk, if branched at all.
 For example, the A train has branches running to both Far Rockaway and Lefferts Blvd, which allows higher frequency at busier stations in Brooklyn and Manhattan.
 The same is true of D and N trains, which have separate branches toward Coney Island, but share tracks running express on 4 Av. This type of branching is relatively easy to schedule, as trains can be made to arrive at their merge point at staggered times so that they fit into a neatly spaced pattern in the middle.
-In this way, trains don't conflict with one another, and they provide more service to denser areas.
+In this way, trains don’t conflict with one another, and they provide more service to denser areas.
 
 #figure(
   link("https://effective-transit-alliance.github.io/eta-publish/statements/deinterlining/#/media/File:img-a199edea.png")[#capped_image("print/img-a199edea.jpg", alt: "Reverse branching makes scheduling transit systems incredibly complex and allows delays to propagate.")],
-  caption: [Reverse branching makes scheduling transit systems incredibly complex and allows delays to propagate.],
+  caption: [Reverse branching makes scheduling transit systems incredibly complex and allows delays to propagate. \
+  Credit: ETA (#link("https://thetransitgirl.tumblr.com/")[Kara Fischer]#super[#link(<src1>)[\[1\]]])],
 )
-
-Credit: ETA, #link("https://thetransitgirl.tumblr.com/")[Kara Fischer]#super[#link(<src1>)[\[1\]]]
 
 The subway, however, also has many #emph[reverse branches], where services that have already branched out from one central trunk line join with a branch of another.
 A prominent example are the 7 Av (2/3) and Lexington Av (4/5) Expresses: these lines branch in the outer boroughs, but the 2 and 5 trains, which run separately in Manhattan, merge onto the same tracks along White Plains Rd in the Bronx and Nostrand Av in Brooklyn.
@@ -98,20 +77,17 @@ Interlining introduces new merge points and switch movements and therefore more 
 Interlining makes it far more difficult for the MTA to schedule its services.
 Two trains cannot occupy the same physical tracks at the same time, so each one must be scheduled to arrive at each station with enough time to alight and board passengers and continue onwards.
 This is simple for two services that share just one track segment.
-During peak-hour service, however, today's interlined network requires either tight, often unrealistically short gaps between merging trains, or worse, forces merging conflicts.
+During peak-hour service, however, today’s interlined network requires either tight, often unrealistically short gaps between merging trains, or worse, forces merging conflicts.
 In other words, interlining not only creates built-in delays, but leaves the schedule of the entire connected subway network liable to collapse from even small delays.
 For example, a delay on the R in Queens could cascade to the N in Midtown, then to the D train in Brooklyn, which could affect the B in Manhattan, and so on.
 The result is that a disruption at one location can cascade across the whole system.
 
 #figure(
-  link("https://effective-transit-alliance.github.io/eta-publish/statements/deinterlining/#/media/File:img-da01ab69.png")[#capped_image("print/img-da01ab69.jpg", alt: "Many of New York’s subway lines are interconnected through delicate acts of interlining, allowing delays to spread.")],
-  caption: [Many of New York’s subway lines are interconnected through delicate acts of interlining, allowing delays to spread.],
+  link("https://effective-transit-alliance.github.io/eta-publish/statements/deinterlining/#/media/File:img-da01ab69.png")[#capped_image("print/img-da01ab69.jpg", alt: "Many of New York’s subway lines are interconnected through delicate acts of interlining, allowing delays to spread. This graph shows all B Division services that share tracks with at least one other service. Services that share tracks after the F/M swap are connected by a line.")],
+  caption: [Many of New York’s subway lines are interconnected through delicate acts of interlining, allowing delays to spread. This graph shows all B Division services that share tracks with at least one other service. Services that share tracks after the F/M swap are connected by a line.],
 )
 
-This graph shows all B Division services that share tracks with at least one other service.
-Services that share tracks after the F/M swap are connected by a line.
-
-Credit: ETA, William Meehan
+Credit: ETA (William Meehan)
 
 To mitigate potential systemwide delays, the MTA limits peak frequency below what is theoretically possible on each line.
 Even in normal operations, many parts of the system that serve densely populated areas are left with frequency that is poor and uneven due to the compromises needed to make the present heavily intertwined service pattern work.
@@ -168,7 +144,7 @@ Instead, the E will now share tracks with 2 other services (the C and F) instead
 The F/M swap will isolate the local and express tracks of the Queens Blvd Line, so delays can no longer propagate between the E/F and M/R trains.
 
 #figure(
-  link("https://effective-transit-alliance.github.io/eta-publish/statements/deinterlining/#/media/File:img-c1aacb22.jpg")[#capped_image("print/img-c1aacb22.jpg", alt: "Credit: MTA, via Roosevelt Islander")],
+  link("https://effective-transit-alliance.github.io/eta-publish/statements/deinterlining/#/media/File:img-c1aacb22.jpg")[#capped_image("print/img-c1aacb22.jpg")],
   caption: [Credit: MTA, via #link("https://rooseveltislander.com/2025/06/03/mta-plans-big-changes-coming-to-roosevelt-island-subway-service/")[Roosevelt Islander]#super[#link(<src11>)[\[11\]]]],
 )
 
@@ -179,13 +155,14 @@ During the work, #link("https://rooseveltislander.com/2025/06/03/mta-plans-big-c
 Based on this data, the MTA expects #link("https://www.mta.info/document/176416#page=6")[that for every rider who sees a longer commute, 2.5 riders will have shorter trips]#super[#link(<src12>)[\[12\]]], #link("https://www.mta.info/document/186641#page=3")[saving riders a cumulative 2 months]#super[#link(<src13>)[\[13\]]] of time during rush hour every day.#footnote[47,000 AM riders \* 2 \* 1 min saved/rider = 65.3 days per rush hour] Only #link("https://www.mta.info/document/186641#page=3")[2% of riders will see their trips slowed by more than 4 minutes]#super[#link(<src13>)[\[13\]]].
 And all riders will see far more reliable service.
 
-Crucially, the MTA has committed to improving peak M train frequency on the 63 St line from every 6-7 minutes to #link("https://www.mta.info/document/186641#page=3")[every 6 minutes]#super[#link(<src13>)[\[13\]]], 1 minute longer than average waits for the current F (every 4 minutes).
+Crucially, the MTA has committed to improving peak M train frequency on the 63 St line from every 6–7 minutes to #link("https://www.mta.info/document/186641#page=3")[every 6 minutes]#super[#link(<src13>)[\[13\]]], 1 minute longer than average waits for the current F (every 4 minutes).
 This is the key to successful deinterlining, ensuring that #link("https://www.mta.info/document/186641#page=3")[98% of riders see faster or the same commutes]#super[#link(<src13>)[\[13\]]].
 With the increased frequency, frequent and reliable transfers diminish the value of one-seat rides.
 It would be better yet if M frequencies could be raised further; however, turnback capacity at Forest Hills and merge delays at Myrtle Av with the J/Z limit how many more M trains can be run.
 
-The #link("https://www.mta.info/schedules/subway/m-train")[schedule]#super[#link(<src14>)[\[14\]]] released by the MTA today, however, only shows a small increase in service over the course of the day.  There will be 9 tph both before and after the swap, with only 6 out of 18 morning rush-hour M trains having the promised 6-minute headways or better.
-We hope that the MTA will continue to improve M service in upcoming schedule updates, at least up to the promised 6-minute headways, to ensure that as many people as possible see a positive impact from this change.
+The #link("https://www.mta.info/schedules/subway/m-train")[schedule]#super[#link(<src14>)[\[14\]]] released by the MTA today, however, only shows a small increase in service over the course of the day.
+There will be 9 tph both before and after the swap, with only 6 out of 18 morning rush-hour M trains having the promised 6 minute headways or better.
+We hope that the MTA will continue to improve M service in upcoming schedule updates, at least up to the promised 6 minute headways, to ensure that as many people as possible see a positive impact from this change.
 
 The F/M swap is a perfect place to start deinterlining, as it will actually provide many one-seat rides and significantly reduce crowding.
 Most demand from Queens Blvd is towards the 53 St line and its connection to both the 6 and the core of Midtown.
@@ -223,15 +200,15 @@ This could be achieved by fully grade-separating Nostrand Junction like many oth
 However, in order to maintain service levels, deinterlining would require strategically adding new switches.
 In 2009, #link("https://www.vanshnookenraggen.com/_index/wp-content/uploads/2018/03/IRT-Nostrand-Junction-Report.pdf")[the MTA studied these options]#super[#link(<src18>)[\[18\]]] and found that full grade-separation would cost #link("https://www.vanshnookenraggen.com/_index/wp-content/uploads/2018/03/IRT-Nostrand-Junction-Report.pdf#page=5")[\$1.6 billion]#super[#link(<src19>)[\[19\]]], 4.6x as much as deinterlining with a new switch immediately east of the junction (#link("https://www.vanshnookenraggen.com/_index/wp-content/uploads/2018/03/IRT-Nostrand-Junction-Report.pdf#page=5")[\$343 million]#super[#link(<src19>)[\[19\]]]).
 By 2023, the cost of deinterlining with upgraded terminal switches had risen to #link("https://future.mta.info/documents/20-YearNeedsAssessment_ComparativeEvaluation.pdf#page=33")[\$410 million]#super[#link(<src20>)[\[20\]]] in the #link("https://future.mta.info/documents/20-YearNeedsAssessment_ComparativeEvaluation.pdf")[20-Year Needs Assessment Comparative Evaluation]#super[#link(<src21>)[\[21\]]], still far cheaper than the alternative.
-Then in 2025, the MTA included #link("https://www.mta.info/document/174186#page=23")[Nostrand deinterlining in the updated 2025-2029 Capital Plan]#super[#link(<src9>)[\[9\]]], with a #link("https://gothamist.com/news/mta-plans-to-untangle-one-of-nycs-worst-subway-bottlenecks#:~:text=She%20said%20fixing%20the%20issue%20would%20require%20the%20construction%20of%20a%20new%20crossover%20track%20east%20of%20the%20interlocking%20that%20would%20enable%204%20and%205%20trains%20to%20use%20both%20the%20local%20and%20express%20tracks%20along%20Eastern%20Parkway.")[new switch immediately east of the junction]#super[#link(<src22>)[\[22\]]].
+Then in 2025, the MTA included #link("https://www.mta.info/document/174186#page=23")[Nostrand deinterlining in the updated 2025–2029 Capital Plan]#super[#link(<src9>)[\[9\]]], with a #link("https://gothamist.com/news/mta-plans-to-untangle-one-of-nycs-worst-subway-bottlenecks#:~:text=She%20said%20fixing%20the%20issue%20would%20require%20the%20construction%20of%20a%20new%20crossover%20track%20east%20of%20the%20interlocking%20that%20would%20enable%204%20and%205%20trains%20to%20use%20both%20the%20local%20and%20express%20tracks%20along%20Eastern%20Parkway.")[new switch immediately east of the junction]#super[#link(<src22>)[\[22\]]].
 This plan (yet to be priced) would enable 4 and 5 trains to access the local track between Franklin Av and Utica Av. Otherwise, a new 8 train would be needed to serve those local stations, as planned in the 20-Year Needs Assessment; this would also maintain a less intensive reverse branch of the 5 and 8.
 
 The benefits of deinterlining to remove this reverse branch of the 2 and 5 are massive.
 The MTA estimates that deinterlining Nostrand Junction will #link("https://future.mta.info/documents/20-YearNeedsAssessment_ComparativeEvaluation.pdf#page=33")[save riders 1.7 minutes every day]#super[#link(<src20>)[\[20\]]], a cumulative 1 year of time daily#footnote[319,900 daily riders \* 1.7 min = 378 rider-days per day] across over 300,000 daily riders.
-Moreover, in combination with planned signaling improvements (Communication-Based Train Control or CBTC) and switch replacements, this will allow both the 2/3 and 4/5 to run at 30 tph—a 36% and 15% capacity increase, respectively—greatly reducing crowding on 7th and Lexington Av. Some riders would have to transfer between the 2/3 and 4/5 at Franklin Av or Nevins St; that said, because the transfer would be a simple matter of crossing the platform, transferring riders will only incur an additional 1-minute penalty in return for far more frequent and reliable service.
+Moreover, in combination with planned signaling improvements (Communication-Based Train Control or CBTC) and switch replacements, this will allow both the 2/3 and 4/5 to run at 30 tph—a 36% and 15% capacity increase, respectively—greatly reducing crowding on 7th and Lexington Av. Some riders would have to transfer between the 2/3 and 4/5 at Franklin Av or Nevins St; that said, because the transfer would be a simple matter of crossing the platform, transferring riders will only incur an additional 1 minute penalty in return for far more frequent and reliable service.
 
 Nostrand Junction deinterlining cannot happen immediately, as it requires the construction of the aforementioned new switches.
-Still, the MTA has now #link("https://nyc.streetsblog.org/2025/06/03/mta-to-finally-untangle-notorious-brooklyn-subway-pinch-point")[committed to deinterlining Nostrand]#super[#link(<src23>)[\[23\]]] by including these crossovers in the #link("https://www.mta.info/document/174186#page=23")[updated 2025-2029 Capital Plan]#super[#link(<src9>)[\[9\]]].
+Still, the MTA has now #link("https://nyc.streetsblog.org/2025/06/03/mta-to-finally-untangle-notorious-brooklyn-subway-pinch-point")[committed to deinterlining Nostrand]#super[#link(<src23>)[\[23\]]] by including these crossovers in the #link("https://www.mta.info/document/174186#page=23")[updated 2025–2029 Capital Plan]#super[#link(<src9>)[\[9\]]].
 And while they haven’t yet committed to running increased service afterward, this project is part of an earlier service-led planning study of CBTC and capacity across the IRT (#link("https://ia601408.us.archive.org/15/items/irt-capacity-study-final-reportt-redacted/IRT%20Capacity%20Study%20Final%20Reportt_Redacted_.pdf")[IRT Capacity Study]#super[#link(<src24>)[\[24\]]]), which presumed a future baseline of 30 tph on both trunks.
 The same terminal switches that are planned for deinterlining are also needed to improve the Brooklyn IRT terminals so that Flatbush Av, Utica Av, and New Lots Av can all turn 30 tph with CBTC.
 And given the extreme crowding on the Lexington Av Express and the study’s future baseline plan, it is very likely service will be increased once the 35 tph Nostrand bottleneck is removed, as recommended by the #link("https://ia601408.us.archive.org/15/items/irt-capacity-study-final-reportt-redacted/IRT%20Capacity%20Study%20Final%20Reportt_Redacted_.pdf")[IRT Capacity Study]#super[#link(<src24>)[\[24\]]].
@@ -277,7 +254,7 @@ For one, few stations even benefit from one-seat rides.
 Coney Island is not counted as it will always retain one-seat rides to both Manhattan trunks no matter what deinterlining plan is used.] see a choice between trunks in southern Brooklyn, but 29 local or branch stations do not.
 The increased convenience for riders at a minority of stations is paid for by increased delays and lower frequencies at all of them.
 Worse, the value of the added convenience of the one-seat rides created by deinterlining is very low.
-Every Broadway Express stop is less than a half-mile (10-minute) walk from a 6 Av Express stop; most stops are closer still.
+Every Broadway Express stop is less than a half-mile (10 minute) walk from a 6 Av Express stop; most stops are closer still.
 For most riders, then, a lack of choice between trunks has very little impact on their walking times in Manhattan.
 And both originating and transferring riders won’t have to gamble on which station to walk to in order to reach their destination sooner.
 Even for those losing one-seat rides, more reliable and frequent service will almost always overwhelm the downsides.
@@ -292,7 +269,7 @@ We hope the MTA seizes the opportunity.
 === Simplicity is Reliability and Speed
 
 The New York City Subway is the most complex in the world, with a huge number of lines merging with one another, often multiple times over the course of their run.
-This historical artifact of the system's creation is almost unique in the world, and causes issues that often don't arise elsewhere.
+This historical artifact of the system’s creation is almost unique in the world, and causes issues that often don’t arise elsewhere.
 At worst, the subway can be a house of cards, where a single issue on one train can cascade and cause delays across the entire city.
 
 When it comes to train routing, simplicity is better.
@@ -305,7 +282,7 @@ It is one of the easiest, most cost-effective ways to build a subway system that
 
 === Corrections
 
-- An earlier version of this piece incorrectly stated that the MTA's new schedule for the M train did not increase service.  The schedule does include a modest service increase, just not one that reaches the levels promised.
+- An earlier version of this piece incorrectly stated that the MTA’s new schedule for the M train did not increase service. The schedule does include a modest service increase, just not one that reaches the levels promised.
 
 = Sources
 

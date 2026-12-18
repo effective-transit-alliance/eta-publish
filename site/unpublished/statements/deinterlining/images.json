@@ -26,5 +26,12 @@
         "height": 846,
         "pixels_sha256": "0834949699c99f3573e8591ff07f330d38f00d5a0971ab02bbbdb366ba2d78d4",
         "width": 1450
+    },
+    "kix.srr15j6ibcu7": {
+        "file": "img-925409c8.jpg",
+        "flatness": 0.2,
+        "height": 628,
+        "pixels_sha256": "ba9b788060da8aadd1d39e4ef4eddebff7e5e74b9230bf138e4a972ef1be2eb6",
+        "width": 1200
     }
 }
