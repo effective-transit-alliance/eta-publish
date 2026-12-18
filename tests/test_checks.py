@@ -5,6 +5,7 @@ that has a whole kind of problem in it (or none),
 and asserts every warning the writer is told, in the order they are told.
 """
 
+from dataclasses import replace
 from pathlib import Path
 
 from docs_json import (
@@ -218,6 +219,14 @@ def test_a_draft_nobody_has_reviewed(tmp_path: Path) -> None:
             "io.11": picture("Solaris_trolly_bus_20260722_Web_012"),
         },
         archives={pdf: {"snapshot": "s", "timestamp": "t", "pages": 6}},
+    )
+    # Their name is theirs to type, so the comment is assigned to the address it credits.
+    (by_address,) = [w for w in site.built[0].doc.warnings if "credits `someone" in str(w)]
+    assert by_address.assignee == "someone@example.org"
+    # And it speaks to them: anyone can make a chip of their own name.
+    assert str(replace(by_address, parts=by_address.to_them)) == (
+        "the `Public Contributors:` line credits you by your address, as a person chip Docs "
+        "couldn't name; replace it with a chip of your own name: type `@` and pick yourself"
     )
     assert warned(site) == [
         f"the `So` of `Source:` is linked to `{article}`, probably from the line above; "

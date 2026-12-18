@@ -267,6 +267,8 @@ where the writers will see them, signed by the service account `eta-publish-ci`.
 A warning whose fix the code knows becomes a suggested edit at the place it is about.
 One only a person can fix becomes a comment there,
 saying what the warning says, with a last line naming it, as in `eta-publish: no-title`.
+A comment that is one person's to act on, such as a contributor credited by address,
+mentions them and is assigned to them.
 A warning about no place in the document stays in the build's report.
 
 It is a command of its own, never part of a build, and only says what it would do

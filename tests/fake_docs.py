@@ -402,6 +402,8 @@ class FakeDocs:
                 "author": {"me": me},
             },
         }
+        if body.get("assigneeEmailAddress"):
+            thread["headPost"]["assigneeEmail"] = body["assigneeEmailAddress"]
         self.comments.append(thread)
         return thread
 

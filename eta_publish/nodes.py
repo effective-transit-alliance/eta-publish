@@ -1060,6 +1060,14 @@ class Notice:
     None for a warning about no place in it: a download that failed,
     a tool missing from this machine, the editing still open on the tab."""
 
+    assignee: str = ""
+    """The address of whoever its comments are for, if it is someone's to fix:
+    mentioned in each comment and assigned it, so Docs tells them."""
+
+    to_them: tuple[Part, ...] = ()
+    """The warning as its comments say it to the assignee, where it reads otherwise to them:
+    the log is about them, and the comment is to them."""
+
     @override
     def __str__(self) -> str:
         return "".join(_written(part) for part in self.parts)
@@ -1095,7 +1103,10 @@ class Notice:
         Its own words, written as the log writes them. Where the mark has a line
         of its own, that line stands in for the warning's list: a comment on one
         of seventeen links typed out is about that link, not the other sixteen.
+        Said to the assignee, where it says something else to them.
         """
+        if self.to_them:
+            return "".join(_written(part) for part in self.to_them)
         if not mark.text:
             return str(self)
         return "".join(
@@ -1741,6 +1752,8 @@ class Document:
         *values: Part,
         marks: Iterable[Mark | Location | None] = (),
         about: str = "",
+        assignee: str = "",
+        to_them: tuple[str, tuple[Part, ...]] | None = None,
     ) -> None:
         """Warn of `check`, with `{}` in `template` wherever a value goes.
 
@@ -1754,6 +1767,9 @@ class Document:
 
         `about` is the subject of each mark that does not give its own:
         what the warning is about, where it is about one thing.
+
+        `assignee` is the address of whoever its comments are for, as `Notice` says,
+        and `to_them` the template and values of what those comments say to them.
         """
         placed = tuple(
             Mark(mark, subject=about)
@@ -1764,7 +1780,8 @@ class Document:
             for mark in marks
             if mark is not None
         )
-        self.warnings.append(Notice(check, filled(template, values), placed))
+        said = () if to_them is None else filled(*to_them)
+        self.warnings.append(Notice(check, filled(template, values), placed, assignee, said))
 
 
 # What a Docs date chip can render, most likely first.

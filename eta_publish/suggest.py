@@ -316,12 +316,15 @@ def comment_text(notice: Notice, mark: Mark, key: str, fix: str = "") -> str:
 
     With `fix`, a fix written out in place of the suggestion it could not be made as,
     on a line of its own before the key.
+    With an assignee, a mention of them first, which Docs turns into a notification.
     Cut short to fit, which only ever loses words of the warning: the key is what finds it again.
     """
     last = "\n" + key_line(key)
     if fix:
         last = f"\nNot suggested, since it would overlap someone else's suggestion: {fix}." + last
     said = notice.said_at(mark)
+    if notice.assignee:
+        said = f"+{notice.assignee} {said}"
     room = COMMENT_LIMIT - len(last.encode())
     if len(said.encode()) > room:
         said = said.encode()[: room - len("…".encode())].decode(errors="ignore") + "…"
@@ -818,7 +821,10 @@ def _comment_request(step: Step, lives: dict[str | None, Live], tab: str) -> Jso
     spot = _comment_place(step.mark, lives)
     assert spot is not None
     segment, start, end = spot
-    return {"insertComment": {"content": step.content, "range": _range(tab, segment, start, end)}}
+    insert: JsonObject = {"content": step.content, "range": _range(tab, segment, start, end)}
+    if step.notice is not None and step.notice.assignee:
+        insert["assigneeEmailAddress"] = step.notice.assignee
+    return {"insertComment": insert}
 
 
 def _suggestion_requests(

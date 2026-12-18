@@ -120,6 +120,24 @@ def test_a_comment_says_the_warning_and_its_key_where_it_is_about() -> None:
     again_changes_nothing(docs, notice)
 
 
+def test_a_comment_for_someone_mentions_them_and_is_assigned_to_them() -> None:
+    """Docs reads `+address` as a mention, as in its editor, and both notify them."""
+    docs = FakeDocs(BODY)
+    notice = Notice(
+        Check.CONTRIBUTOR_CREDITED_BY_ADDRESS,
+        ("credited by address",),
+        (Mark(docs.at("the ETA"), subject="ada@example.org"),),
+        assignee="ada@example.org",
+    )
+    run(docs, notice)
+    (comment,) = docs.comments
+    key = key_line("contributor-credited-by-address: ada@example.org")
+    assert comment["headPost"]["content"] == f"+ada@example.org credited by address\n{key}"
+    assert comment["headPost"]["assigneeEmail"] == "ada@example.org"
+    # Read back as it was sent, so a second run neither rewrites it nor notifies them again.
+    again_changes_nothing(docs, notice)
+
+
 def test_a_comment_in_a_footnote_is_anchored_in_it() -> None:
     docs = FakeDocs(BODY, {"kix.note": " A footnote with the ETA in it.\n"})
     notice = warned(Mark(docs.at("the ETA", "kix.note"), subject="x"), check=Check.ETA_WITH_ARTICLE)
