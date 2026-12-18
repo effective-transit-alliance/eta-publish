@@ -38,6 +38,10 @@ August 19, 2026
 - `SEO Description:` is 398 characters, over the 300 a search result shows:
   > A 125 St subway should be a slam dunk. But at $7.7B and with stations more than 100 ft underground, it would be the most expensive subway in the world, and cost riders more than 5 minutes every trip before ever stepping on a train. By using international best practices & building more shallowly, how~~ever, NY would not only be able to build more for less, but would also save riders time every day.~~
 - style: `Hunterspoint Avenue` should be `Hunterspoint Av`: `...ed with using Penn Station or Hunterspoint Avenue and the 7 train. At a normal ...`
+- style: a footnote should come after the punctuation beside it: `...utes to reach the 4/5/6 trains[4]. Given that it only takes arou...`
+- style: a footnote should come after the punctuation beside it: `... 105% and 120% of train length[7]. For the 600 ft trains used on...`
+- style: a footnote should come after the punctuation beside it: `... required for slack protection[12]. Some recent underground exten...`
+- style: a footnote should come after the punctuation beside it: `...ase 1 soft costs were only 17%[14]. Simply reducing SAS West’s so...`
 - the alt text of image `img-6fb0f9c4` says `image`, which a screen reader already says; give the image alt text without it in the doc (right-click, Alt text)
 - the image `img-44bf278f` is credited to ETA and looks like a chart, but has no `SVG:` line; link the chart's SVG on one under it, so the SVG publishes instead of the raster
 

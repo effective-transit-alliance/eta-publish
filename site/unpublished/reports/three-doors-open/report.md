@@ -4,6 +4,10 @@ How an Extra Bus Door can Save Time and Money
 
 December 17, 2026
 
+**Warnings**
+
+- style: a footnote should come after the punctuation beside it: `... on local buses to 45% in 2025[6], that the published figures ar...`
+
 ![A third door, like the one on this bus in Singapore, can speed service and improve passenger flow.](images/52579353189_4baca20653_b.jpg)\
 A third door, like the one on this bus in Singapore, can speed service and improve passenger flow.\
 [Credit: Ryan Ch’ng](<https://www.flickr.com/photos/theisbman/52579353189/>)<sup>\[1\]</sup>

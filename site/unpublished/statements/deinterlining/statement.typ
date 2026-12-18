@@ -35,6 +35,7 @@
     [style: an apostrophe should be #raw("’"), not #raw("'"): #raw("...k-hour service, however, today's interlined network requires ...")],
     [style: an apostrophe should be #raw("’"), not #raw("'"): #raw("...er, even with a transfer. What's more, this service simplific...")],
     [style: an apostrophe should be #raw("’"), not #raw("'"): #raw("...ion will make it so delays can't spread, making massive meltd...")],
+    [style: a footnote should come after the punctuation beside it: #raw("...ime during rush hour every day[1]. Only 2% of riders will see th...")],
     [style: a range should use an en dash, #raw("–"), not a hyphen: #raw("...on the 63 St line from every 6-7 minutes to every 6 minutes, ...")],
     [style: a sentence should end with 1 space, not 2: #raw("...ce over the course of the day.··There will be 9 tph both befor...")],
     [style: #raw("6-minute") should be #raw("6 minute"), with no hyphen: #raw("... M trains having the promised 6-minute headways or better. We hope t...")],

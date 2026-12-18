@@ -141,3 +141,4 @@ class Check(StrEnum):
     UNIT_NOT_ABBREVIATED = "unit-not-abbreviated"
     HYPHENATED_UNIT = "hyphenated-unit"
     SYMBOL_SPELLED_OUT = "symbol-spelled-out"
+    FOOTNOTE_BEFORE_PUNCTUATION = "footnote-before-punctuation"
