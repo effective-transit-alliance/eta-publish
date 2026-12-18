@@ -1181,19 +1181,11 @@ so a change to the code is committed with the pages it now writes.
 It fetches nothing and needs no images, credentials, or network,
 so it runs the same in CI as on a machine that has built the site.
 
-One more hook runs on push rather than on commit:
-`scripts/check-committed-site.sh` rebuilds `site/` by fetching the documents
-and fails if that differs from what is committed,
-so a branch is pushed with its documents as they are.
-It runs on every branch, not only `main`.
-The Pages workflow runs the same script with `--committed` before it deploys:
+The Pages workflow runs `scripts/check-committed-site.sh` before it deploys:
 it builds the committed text with the documents' images,
 and fails if an image changed since the commit or if `site/` then differs.
-
-The hook needs credentials and the network, unlike everything else here,
-and `git push --no-verify` skips it when those are what is missing.
-When it fails, the rebuilt files are left in the working tree,
-which is what to read and commit.
+Run locally, it needs credentials and the network,
+and when it fails, the rebuilt files are left in the working tree, which is what to read.
 
 `site/unpublished/` is every publication, drafts included, committed:
 a publication at its published path with its `doc.json` and everything emitted from it,

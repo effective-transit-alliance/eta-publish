@@ -1,10 +1,5 @@
-# `pre-commit install` installs both,
-# so a clone that follows the README gets the push check
-# as well as the commit checks.
-default_install_hook_types: [pre-commit, pre-push]
-# A hook that names no stage runs at both of those,
-# and the ones with nothing to skip on (`pytest`, `ty`) ran twice a commit.
-# The commit checks are commit checks; the other stage names its own hooks.
+# A hook that names no stage runs at every stage installed,
+# and the ones with nothing to skip on (`pytest`, `ty`) would run more than once a commit.
 default_stages: [pre-commit]
 
 repos:
@@ -83,16 +78,3 @@ repos:
         language: script
         pass_filenames: false
         always_run: true
-
-      # On push rather than on commit:
-      # it fetches every document, which is slow and needs credentials.
-      # On every branch, though only `main` deploys:
-      # a branch whose site is already stale is a merge that will fail,
-      # and the point is not to find that out at the merge.
-      - id: committed-site
-        name: the committed site is what a fresh build writes
-        entry: scripts/check-committed-site.sh
-        language: script
-        pass_filenames: false
-        always_run: true
-        stages: [pre-push]

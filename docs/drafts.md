@@ -124,7 +124,7 @@ Every commit to `eta-publish` gets a matching commit in `eta-drafts` that:
 
 - pins that `eta-publish` commit, and
 - rebuilds every draft with it, from the saved Docs data, without fetching anything,
-  the same way `scripts/check-committed-site.sh` rebuilds this repository's site.
+  the same way `tests/test_committed_site.py` rebuilds this repository's site.
 
 So `eta-drafts`'s history shows exactly what each code commit did to each draft,
 the way this repository's history does for its own publications.
