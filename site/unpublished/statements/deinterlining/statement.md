@@ -20,7 +20,6 @@
   - `img-c1aacb22`: Credit: MTA, via Roosevelt Islander
   - `img-96810135`
   - `img-5a4ea5b9`
-- 3 comment threads still open on this tab
 - 11 links show their URL as their text; give each words in the doc:
   - [`https://images-prod.gothamist.com/images/Nostr.2e16d0ba.fill-1336x852.format-webp.webpquality-60.webp`](<https://images-prod.gothamist.com/images/Nostr.2e16d0ba.fill-1336x852.format-webp.webpquality-60.webp>)
   - [`https://www.mta.info/document/174186`](<https://www.mta.info/document/174186>)
@@ -186,8 +185,7 @@ The value of deinterlining was proven by a recent natural experiment.
 Two years ago, the 63 St tunnel was closed for track replacement, eliminating these delay-causing merges.
 The MTA used the closure as an opportunity to collect data on how these changes might affect train service.
 During the work, [riders saw faster and more reliable trips, including at peak commute times](<https://rooseveltislander.com/2025/06/03/mta-plans-big-changes-coming-to-roosevelt-island-subway-service/>)<sup>\[11\]</sup>.
-Based on this data, the MTA expects [that for every rider who sees a longer commute, 2.5 riders will have shorter trips](<https://www.mta.info/document/176416#page=6>)<sup>\[12\]</sup>, [saving riders a cumulative 2 months](<https://www.mta.info/document/186641#page=3>)<sup>\[13\]</sup> of time during rush hour every day[^1].
-Only [2% of riders will see their trips slowed by more than 4 minutes](<https://www.mta.info/document/186641#page=3>)<sup>\[13\]</sup>.
+Based on this data, the MTA expects [that for every rider who sees a longer commute, 2.5 riders will have shorter trips](<https://www.mta.info/document/176416#page=6>)<sup>\[12\]</sup>, [saving riders a cumulative 2 months](<https://www.mta.info/document/186641#page=3>)<sup>\[13\]</sup> of time during rush hour every day.[^1] Only [2% of riders will see their trips slowed by more than 4 minutes](<https://www.mta.info/document/186641#page=3>)<sup>\[13\]</sup>.
 And all riders will see far more reliable service.
 
 Crucially, the MTA has committed to improving peak M train frequency on the 63 St line from every 6-7 minutes to [every 6 minutes](<https://www.mta.info/document/186641#page=3>)<sup>\[13\]</sup>, 1 minute longer than average waits for the current F (every 4 minutes).

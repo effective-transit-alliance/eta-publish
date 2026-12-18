@@ -2400,27 +2400,27 @@
                             }
                         },
                         {
-                            "endIndex": 11192,
+                            "endIndex": 11193,
                             "startIndex": 11157,
                             "textRun": {
-                                "content": " of time during rush hour every day",
+                                "content": " of time during rush hour every day.",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 11193,
+                            "endIndex": 11194,
                             "footnoteReference": {
                                 "footnoteId": "kix.e1kj91cxiuvy",
                                 "footnoteNumber": "1",
                                 "textStyle": {}
                             },
-                            "startIndex": 11192
+                            "startIndex": 11193
                         },
                         {
                             "endIndex": 11200,
-                            "startIndex": 11193,
+                            "startIndex": 11194,
                             "textRun": {
-                                "content": ". Only ",
+                                "content": " Only ",
                                 "textStyle": {}
                             }
                         },
@@ -6606,7 +6606,7 @@
             }
         }
     },
-    "modifiedTime": "2026-12-18T08:13:13.464Z",
+    "modifiedTime": "2026-12-18T09:41:21.200Z",
     "namedRanges": {},
     "namedStyles": {
         "styles": [
@@ -6960,7 +6960,7 @@
             }
         ]
     },
-    "openComments": 3,
+    "openComments": 0,
     "openSuggestions": 0,
     "positionedObjects": {},
     "suggestions": "rejected",
