@@ -7,6 +7,7 @@ December 17, 2026
 **Warnings**
 
 - 2 comment threads still open on this tab
+- style: a footnote should come after the punctuation beside it: `... on local buses to 45% in 2025[6], that the published figures ar...`
 
 ![A third door, like the one on this bus in Singapore, can speed service and improve passenger flow.](images/52579353189_4baca20653_b.jpg)\
 A third door, like the one on this bus in Singapore, can speed service and improve passenger flow.\

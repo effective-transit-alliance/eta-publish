@@ -8,6 +8,10 @@
   dateline: "October 21, 2026",
   contributors: ("John Ericson", [#link("https://www.etany.org/about-us#:~:text=Madison%20Feinberg")[Madison Feinberg]], "Daniel Fleer", [#link("https://www.etany.org/about-us#:~:text=Robert%20Hale")[Robert Hale]], "Darius Jankauskas", [#link("https://www.etany.org/about-us#:~:text=Alon%20Levy")[Alon Levy]], [#link("https://www.etany.org/about-us#:~:text=Blair%20Lorenzo")[Blair Lorenzo]], [#link("https://www.etany.org/about-us#:~:text=Khyber%20Sen")[Khyber Sen]], ),
   contributors_note: "We wish to acknowledge the following ETA members who contributed to this report, and without whose hard work it would not be possible:",
+  warnings: (
+    [style: a footnote should come after the punctuation beside it: #raw("...X route has a radius of 465 ft[28], so generous that any train ca...")],
+    [style: a footnote should come after the punctuation beside it: #raw("...bway has a radius of 100±10 ft[29], with the old South Ferry loop...")],
+  ),
   hero: [
 #figure(
   link("https://effective-transit-alliance.github.io/eta-publish/reports/ibx-automation/#/media/File:IBX_NU_Side_Platform_Crop_2026_0825.original.jpg")[#capped_image("print/IBX_NU_Side_Platform_Crop_2026_0825.original.jpg", alt: "A new artistic rendering of the IBX at New Utrecht Av. It appears to show a high-level platform on the far-side platform, although this is not yet confirmed. The station still lacks any platform screen doors (PSDs).")],

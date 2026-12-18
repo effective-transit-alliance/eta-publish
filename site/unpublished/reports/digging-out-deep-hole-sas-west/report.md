@@ -7,6 +7,11 @@ August 19, 2026
 - 3 comment threads still open on this tab
 - `SEO Description:` is 398 characters, over the 300 a search result shows:
   > A 125 St subway should be a slam dunk. But at $7.7B and with stations more than 100 ft underground, it would be the most expensive subway in the world, and cost riders more than 5 minutes every trip before ever stepping on a train. By using international best practices & building more shallowly, how~~ever, NY would not only be able to build more for less, but would also save riders time every day.~~
+- style: a footnote should come after the punctuation beside it: `...utes to reach the 4/5/6 trains[4]. Given that it only takes arou...`
+- style: a footnote should come after the punctuation beside it: `... 105% and 120% of train length[7]. For the 600 ft trains used on...`
+- style: a footnote should come after the punctuation beside it: `... required for slack protection[12]. Some recent underground exten...`
+- style: a footnote should come after the punctuation beside it: `...ase 1 soft costs were only 17%[14]. Simply reducing SAS West’s so...`
+
 ![The MTA’s SAS West St Nicholas Av station diagram on top combined with a Grand Central Madison escalator on the bottom, which is on fire.](images/st-nicholas-av-station-gcm-escalator-on-fire.jpg)\
 Composite image of the MTA’s [SAS West St Nicholas Av station diagram](<https://www.mta.info/document/196361#page=28>)<sup>\[1\]</sup> and a Grand Central Madison escalator.\
 [Credit: MTA](<https://www.mta.info/document/196361#page=28>)<sup>\[1\]</sup>, ETA (Blair Lorenzo)

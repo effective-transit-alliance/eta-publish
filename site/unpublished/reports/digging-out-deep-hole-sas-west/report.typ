@@ -11,6 +11,10 @@
   warnings: (
     [3 comment threads still open on this tab],
     [#raw("SEO Description:") is 398 characters, over the 300 a search result shows:#quote(block: true)[A 125 St subway should be a slam dunk. But at \$7.7B and with stations more than 100 ft underground, it would be the most expensive subway in the world, and cost riders more than 5 minutes every trip before ever stepping on a train. By using international best practices & building more shallowly, how#strike[ever, NY would not only be able to build more for less, but would also save riders time every day.]]],
+    [style: a footnote should come after the punctuation beside it: #raw("...utes to reach the 4/5/6 trains[4]. Given that it only takes arou...")],
+    [style: a footnote should come after the punctuation beside it: #raw("... 105% and 120% of train length[7]. For the 600 ft trains used on...")],
+    [style: a footnote should come after the punctuation beside it: #raw("... required for slack protection[12]. Some recent underground exten...")],
+    [style: a footnote should come after the punctuation beside it: #raw("...ase 1 soft costs were only 17%[14]. Simply reducing SAS West’s so...")],
   ),
   hero: [
 #figure(

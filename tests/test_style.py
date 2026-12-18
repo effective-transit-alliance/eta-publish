@@ -88,13 +88,13 @@ def test_spacing_punctuation_and_the_initials(tmp_path: Path) -> None:
         ),
         # A footnote is read like the body, whoever it cites.
         rich(
-            "A spacing slip",
+            "A spacing slip,",
             cites("fn.spaces"),
-            ", a dash",
+            " a dash,",
             cites("fn.dash"),
-            ", the initials",
+            " the initials.",
             cites("fn.initials"),
-            ".",
+            "",
         ),
     ]
     site, _ = build(
@@ -321,6 +321,23 @@ def test_units_money_and_measurements(tmp_path: Path) -> None:
 def runs(inlines: list[Inline]) -> list[str]:
     """The text of each run, to say which runs a piece of prose is read from."""
     return [i.text for i in inlines if isinstance(i, Text)]
+
+
+def test_a_footnote_before_its_punctuation_is_warned_about(tmp_path: Path) -> None:
+    body = [
+        rich("It is deep", cites("fn.deep"), ". It is dear,", cites("fn.dear"), " too."),
+        rich("It is deep", cites("fn.dash"), "—and dear."),
+    ]
+    footnotes = {
+        "fn.deep": footnote("Cited."),
+        "fn.dear": footnote("Cited too."),
+        "fn.dash": footnote("Cited again."),
+    }
+    site, _ = build(tmp_path, drafted(body, footnotes=footnotes))
+    assert warned(site) == [
+        "style: a footnote should come after the punctuation beside it: "
+        "`It is deep[1]. It is dear, too.`",
+    ]
 
 
 def test_each_run_of_prose_comes_with_the_inlines_it_is_read_from(tmp_path: Path) -> None:

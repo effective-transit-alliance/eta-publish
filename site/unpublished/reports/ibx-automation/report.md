@@ -2,6 +2,11 @@
 
 October 21, 2026
 
+**Warnings**
+
+- style: a footnote should come after the punctuation beside it: `...X route has a radius of 465 ft[28], so generous that any train ca...`
+- style: a footnote should come after the punctuation beside it: `...bway has a radius of 100±10 ft[29], with the old South Ferry loop...`
+
 ![A new artistic rendering of the IBX at New Utrecht Av. It appears to show a high-level platform on the far-side platform, although this is not yet confirmed. The station still lacks any platform screen doors (PSDs).](images/IBX_NU_Side_Platform_Crop_2026_0825.original.jpg)\
 A new artistic rendering of the IBX at New Utrecht Av. It appears to show a high-level platform on the far-side platform, although this is not yet confirmed. The station still lacks any platform screen doors (PSDs).\
 Credit: MTA, [via Gothamist](<https://gothamist.com/news/new-renderings-of-the-mtas-ibx-project-serving-brooklyn-queens-are-out>)<sup>\[1\]</sup>

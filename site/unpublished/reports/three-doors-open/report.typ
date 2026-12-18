@@ -10,6 +10,7 @@
   contributors_note: "We wish to acknowledge the following ETA members who contributed to this report, and without whose hard work it would not be possible:",
   warnings: (
     [2 comment threads still open on this tab],
+    [style: a footnote should come after the punctuation beside it: #raw("... on local buses to 45% in 2025[6], that the published figures ar...")],
   ),
   hero: [
 #figure(
