@@ -9,20 +9,12 @@
   contributors: ([#link("https://www.etany.org/about-us#:~:text=Madison%20Feinberg")[Madison Feinberg]], [#link("https://www.etany.org/about-us#:~:text=Robert%20Hale")[Robert Hale]], "Darius Jankauskas", "Tim Lazaroff", [#link("https://www.etany.org/about-us#:~:text=Alon%20Levy")[Alon Levy]], [#link("https://www.etany.org/about-us#:~:text=Blair%20Lorenzo")[Blair Lorenzo]], [#link("https://www.etany.org/about-us#:~:text=William%20Meehan")[William Meehan]], [#link("https://www.etany.org/about-us#:~:text=Khyber%20Sen")[Khyber Sen]], "Franklin Tang", ),
   contributors_note: "We wish to acknowledge the following ETA members who contributed to this report, and without whose hard work it would not be possible:",
   warnings: (
-    [unfinished text in the document: #raw("SVG: TODO")],
-    [unfinished text in the document: #raw("Source: TODO")],
-    [8 images are unnamed, so each publishes under a hash; give each a #raw("Source:") line naming its file:#list([#raw("img-6fb0f9c4"): Composite image of the MTA’s SAS West St Nicholas Av station diagram a...], [#raw("img-4b8ff8de"): One of the two massive caverns blasted out of bedrock 140 ft below Gra...], [#raw("img-f5b8dae7"): Cross-section of Zhongsheng station.], [#raw("img-6a139fa2"): Cross-section of the pipe-jacking at Jing’an Temple station.], [#raw("img-44bf278f"): Station length as a percentage of platform length.], [#raw("img-2a097531"): The nearly 10-story ventilation structure at 69 St and 2 Av on SAS Pha...], [#raw("img-3230dd0e"): The engineering schematic of the Port Authority’s 1957 plans to connec...], [#raw("img-d4734d4b"): A photo inside the Freedom Tunnel, showing room for 4 tracks.], )],
-    [2 suggestions still open on this tab; the build publishes the document without them, as it reads today],
-    [38 comment threads still open on this tab],
-    [15 links show their URL as their text; give each words in the doc:#list([#link("https://www.flickr.com/photo_download.gne?id=8475914281&secret=4efa092c06&size=o&source=photoPageEngagement")[#raw("https://www.flickr.com/photo_download.gne?id=8475914281&secret=4efa092c06&size=o&source=photoPageEngagement")]], [#link("https://mmbiz.qpic.cn/mmbiz_jpg/R3QIfMDE0S8gZDEZoDp8r03hqSf32rQ8sC8poo18ZicPdd2e3RCMhCgKibrXHdwWEibmd29jWrRWxpgE8hf25f9FA/")[#raw("https://mmbiz.qpic.cn/mmbiz_jpg/R3QIfMDE0S8gZDEZoDp8r03hqSf32rQ8sC8poo18ZicPdd2e3RCMhCgKibrXHdwWEibmd29jWrRWxpgE8hf25f9FA/")]], [#link("https://mmbiz.qpic.cn/mmbiz_png/ZHDc6XLp5hBdZC053hhqPT42S3vG38tCIgluQfqJmxdOIARqrQMFiaFWFeX6MNEhx8mibVnB36mrTicQicNA5Jzh0Q/")[#raw("https://mmbiz.qpic.cn/mmbiz_png/ZHDc6XLp5hBdZC053hhqPT42S3vG38tCIgluQfqJmxdOIARqrQMFiaFWFeX6MNEhx8mibVnB36mrTicQicNA5Jzh0Q/")]], [#link("https://upload.wikimedia.org/wikipedia/commons/d/d9/W125irtjeh.JPG")[#raw("https://upload.wikimedia.org/wikipedia/commons/d/d9/W125irtjeh.JPG")]], [#link("https://upload.wikimedia.org/wikipedia/commons/2/27/72nd_Street_IRT_Broadway_013.JPG")[#raw("https://upload.wikimedia.org/wikipedia/commons/2/27/72nd_Street_IRT_Broadway_013.JPG")]], [#link("https://ars.els-cdn.com/content/image/1-s2.0-S2214509525014135-gr2_lrg.jpg")[#raw("https://ars.els-cdn.com/content/image/1-s2.0-S2214509525014135-gr2_lrg.jpg")]], [#link("https://storage.ghost.io/c/19/31/1931222a-d1c5-42ac-8932-2ee3ac1f8927/content/images/old-theurbanist-org/wp-content/uploads/2026/01/nyc-mta-116th-station-design.png")[#raw("https://storage.ghost.io/c/19/31/1931222a-d1c5-42ac-8932-2ee3ac1f8927/content/images/old-theurbanist-org/wp-content/uploads/2026/01/nyc-mta-116th-station-design.png")]], [#link("https://www.theurbanist.org/content/images/2026/03/image-9.png")[#raw("https://www.theurbanist.org/content/images/2026/03/image-9.png")]], [#link("https://www.metro4milano.it/wordpress/wp-content/uploads/2016/09/galleria-tratta-centrale.jpg")[#raw("https://www.metro4milano.it/wordpress/wp-content/uploads/2016/09/galleria-tratta-centrale.jpg")]], [#link("https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:66ectx3gi4ffi3gtbnxrxvlh/bafkreidom44ppughz5qbrtguu6tlomavymtbrlsu7c6kj7hd74ddod6lou")[#raw("https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:66ectx3gi4ffi3gtbnxrxvlh/bafkreidom44ppughz5qbrtguu6tlomavymtbrlsu7c6kj7hd74ddod6lou")]], [#link("https://images.cf.nycsubway.org/images/articles/steinway04.jpg")[#raw("https://images.cf.nycsubway.org/images/articles/steinway04.jpg")]], [#link("https://www.flickr.com/photo_download.gne?id=4490800374&secret=db20eed4be&size=o&source=photoPageEngagement")[#raw("https://www.flickr.com/photo_download.gne?id=4490800374&secret=db20eed4be&size=o&source=photoPageEngagement")]], [#link("https://pedestrianobservations.com/wp-content/uploads/2025/06/1000024411.jpg")[#raw("https://pedestrianobservations.com/wp-content/uploads/2025/06/1000024411.jpg")]], [#link("https://londonreconnections.com/content/images/2026/01/diagram-station-edouard-montpetit-REM.png")[#raw("https://londonreconnections.com/content/images/2026/01/diagram-station-edouard-montpetit-REM.png")]], [#link("https://link.nfpa.org/free-access/publications/130/2026")[#raw("https://link.nfpa.org/free-access/publications/130/2026")]], )],
-    [the #raw("Social Title Card:") line is missing the link to the card's file; put the file's name after the colon, linked to the file, and the picture itself on the line under it],
+    [1 comment thread still open on this tab],
     [#raw("SEO Description:") is 398 characters, over the 300 a search result shows:#quote(block: true)[A 125 St subway should be a slam dunk. But at \$7.7B and with stations more than 100 ft underground, it would be the most expensive subway in the world, and cost riders more than 5 minutes every trip before ever stepping on a train. By using international best practices & building more shallowly, how#strike[ever, NY would not only be able to build more for less, but would also save riders time every day.]]],
-    [the alt text of image #raw("img-6fb0f9c4") says #raw("image"), which a screen reader already says; give the image alt text without it in the doc (right-click, Alt text)],
-    [the image #raw("img-44bf278f") is credited to ETA and looks like a chart, but has no #raw("SVG:") line; link the chart's SVG on one under it, so the SVG publishes instead of the raster],
   ),
   hero: [
 #figure(
-  link("https://effective-transit-alliance.github.io/eta-publish/reports/digging-out-deep-hole-sas-west/#/media/File:img-6fb0f9c4.jpg")[#capped_image("print/img-6fb0f9c4.jpg", alt: "Composite image of the MTA’s SAS West St Nicholas Av station diagram and a Grand Central Madison escalator.")],
+  link("https://effective-transit-alliance.github.io/eta-publish/reports/digging-out-deep-hole-sas-west/#/media/File:st-nicholas-av-station-gcm-escalator-on-fire.jpg")[#capped_image("print/st-nicholas-av-station-gcm-escalator-on-fire.jpg", alt: "The MTA’s SAS West St Nicholas Av station diagram on top combined with a Grand Central Madison escalator on the bottom, which is on fire.")],
   caption: [Composite image of the MTA’s #link("https://www.mta.info/document/196361#page=28")[SAS West St Nicholas Av station diagram]#super[#link(<src1>)[\[1\]]] and a Grand Central Madison escalator. \
   #link("https://www.mta.info/document/196361#page=28")[Credit: MTA]#super[#link(<src1>)[\[1\]]], ETA (Blair Lorenzo)],
 )
@@ -134,7 +126,7 @@ GCM’s original sin came early on in this process.
 While the MTA #link("https://bsky.app/profile/ndhapple.bsky.social/post/3mquejjk7z22f")[initially envisioned the LIRR using Grand Central Terminal (GCT)’s existing lower level]#super[#link(<src23>)[\[23\]]], disagreements between the MTA’s two commuter railroads, combined with a very overconservative analysis of the grade required for tracks to reach the lower level, led the MTA to select a final plan centered on building two massive new caverns 140 ft under GCT.
 
 #figure(
-  link("https://effective-transit-alliance.github.io/eta-publish/reports/digging-out-deep-hole-sas-west/#/media/File:img-4b8ff8de.jpg")[#capped_image("print/img-4b8ff8de.jpg", alt: "One of the two massive caverns blasted out of bedrock 140 ft below Grand Central Terminal.")],
+  link("https://effective-transit-alliance.github.io/eta-publish/reports/digging-out-deep-hole-sas-west/#/media/File:grand-central-madison-cavern.jpg")[#capped_image("print/grand-central-madison-cavern.jpg", alt: "One of the two massive caverns blasted out of bedrock 140 ft below Grand Central Terminal.")],
   caption: [One of the two massive caverns blasted out of bedrock 140 ft below Grand Central Terminal. \
   #link("https://www.flickr.com/photos/mtaphotos/8475914281/in/album-72157632775809340")[Credit: MTA]#super[#link(<src24>)[\[24\]]]],
 )
@@ -244,13 +236,13 @@ For comparison, the #link("https://transitcosts.com/wp-content/uploads/Italian_C
 Similarly, the city-center Yuyuan Garden station on Shanghai Line 14 was built only #link("https://mp.weixin.qq.com/s/fE7l03P3F4j28NoO6eoegA#:~:text=10%E5%8F%B7%E7%BA%BF%EF%BC%8C-,%E5%9E%82%E7%9B%B4%E8%B7%9D%E7%A6%BB1.2%E7%B1%B3,-%E3%80%82")[4 ft beneath]#super[#link(<src49>)[\[49\]]] Line 10, and Jing’an Temple station on Shanghai Metro Line 14 used #link("https://mp.weixin.qq.com/s/R7QkLaX_Mt3iPXfBini8rw")[rectangular pipe-jacking]#super[#link(<src50>)[\[50\]]] and #link("https://mp.weixin.qq.com/s/R7QkLaX_Mt3iPXfBini8rw#:~:text=%E6%96%B0%E5%9E%8B%E5%87%8F%E6%91%A9-,%E8%A7%A6%E5%8F%98%E6%B3%A5,-%E6%B5%86%E5%92%8C%E7%9B%B8%E5%BA%94")[thixotropic mud]#super[#link(<src51>)[\[51\]]] to #link("https://mp.weixin.qq.com/s/R7QkLaX_Mt3iPXfBini8rw#:~:text=%E6%8E%A7%E5%88%B6%E5%9C%A8%2D-,15%EF%BD%9E5%20mm,-%E3%80%82")[limit settlement to only 0.2–0.6 in]#super[#link(<src52>)[\[52\]]], with both being in watery soft soil and clays.
 
 #figure(
-  link("https://effective-transit-alliance.github.io/eta-publish/reports/digging-out-deep-hole-sas-west/#/media/File:img-f5b8dae7.jpg")[#capped_image("print/img-f5b8dae7.jpg", alt: "Cross-section of Zhongsheng station.")],
+  link("https://effective-transit-alliance.github.io/eta-publish/reports/digging-out-deep-hole-sas-west/#/media/File:zhongsheng-station-cross-section-f5b8dae7.jpg")[#capped_image("print/zhongsheng-station-cross-section-f5b8dae7.jpg", alt: "Cross-section of Zhongsheng station.")],
   caption: [Cross-section of Zhongsheng station. \
   #link("https://mmbiz.qpic.cn/mmbiz_jpg/R3QIfMDE0S8gZDEZoDp8r03hqSf32rQ8sC8poo18ZicPdd2e3RCMhCgKibrXHdwWEibmd29jWrRWxpgE8hf25f9FA/")[Credit: China Railway Sixth Survey and Design Institute Group Co., Ltd.]#super[#link(<src53>)[\[53\]]]],
 )
 
 #figure(
-  link("https://effective-transit-alliance.github.io/eta-publish/reports/digging-out-deep-hole-sas-west/#/media/File:img-6a139fa2.png")[#capped_image("print/img-6a139fa2.jpg", alt: "Cross-section of the pipe-jacking at Jing’an Temple station.")],
+  link("https://effective-transit-alliance.github.io/eta-publish/reports/digging-out-deep-hole-sas-west/#/media/File:jingan-temple-pipe-jacking-cross-section-6a139fa2.png")[#capped_image("print/jingan-temple-pipe-jacking-cross-section-6a139fa2.jpg", alt: "Cross-section of the pipe-jacking at Jing’an Temple station.")],
   caption: [Cross-section of the pipe-jacking at Jing’an Temple station. \
   #link("https://mmbiz.qpic.cn/mmbiz_png/ZHDc6XLp5hBdZC053hhqPT42S3vG38tCIgluQfqJmxdOIARqrQMFiaFWFeX6MNEhx8mibVnB36mrTicQicNA5Jzh0Q/")[Credit: Wu Liecheng et al., Shanghai Tunnel Engineering Co., Ltd.]#super[#link(<src54>)[\[54\]]]],
 )
@@ -292,7 +284,7 @@ For example, the Heping South Street Station on Line 3 of the Shenyang, China Me
 There, engineers mixed traditional cut-and-cover with a #link("https://doi.org/10.1016/j.cscm.2025.e05615")[pipe roof method called SP-TS]#super[#link(<src62>)[\[62\]]], very similar to TRCM, possibly to avoid construction-related disruption at a busy intersection, while largely preserving the cost benefits of cut-and-cover station construction.
 
 #figure(
-  link("https://effective-transit-alliance.github.io/eta-publish/reports/digging-out-deep-hole-sas-west/#/media/File:1-s2.0-S2214509525014135-gr2_lrg.png")[#capped_image("print/1-s2.0-S2214509525014135-gr2_lrg.jpg", alt: "Heping South Street station utilized cut-and-cover except for the intersection with Nanba Road, where a pipe roof similar to TRCM was used instead. The station was constructed in a high water table environment with similarly challenging soil conditions as on 125 St. While the source does not explain this design choice, many possible constraints, like cross-traffic on Nanba Road, could motivate avoiding cut-and-cover in the intersection specifically.")],
+  link("https://effective-transit-alliance.github.io/eta-publish/reports/digging-out-deep-hole-sas-west/#/media/File:heping-south-street-station-pipe-roof.png")[#capped_image("print/heping-south-street-station-pipe-roof.jpg", alt: "Heping South Street station utilized cut-and-cover except for the intersection with Nanba Road, where a pipe roof similar to TRCM was used instead. The station was constructed in a high water table environment with similarly challenging soil conditions as on 125 St. While the source does not explain this design choice, many possible constraints, like cross-traffic on Nanba Road, could motivate avoiding cut-and-cover in the intersection specifically.")],
   caption: [Heping South Street station utilized cut-and-cover except for the intersection with Nanba Road, where a pipe roof similar to TRCM was used instead. The station was constructed in a high water table environment with similarly challenging soil conditions as on 125 St. While the source does not explain this design choice, many possible constraints, like cross-traffic on Nanba Road, could motivate avoiding cut-and-cover in the intersection specifically. \
   #link("https://doi.org/10.1016/j.cscm.2025.e05615")[Credit: Figure 2, Bai et al.. Case Studies in Construction Materials, Volume 23, 2025]#super[#link(<src62>)[\[62\]]]],
 )
@@ -360,9 +352,39 @@ None of this extra space is accessible to passengers.
 Instead, as a general rule, most of it is deeply underutilized back-of-house space for MTA employees.
 
 #figure(
-  link("https://effective-transit-alliance.github.io/eta-publish/reports/digging-out-deep-hole-sas-west/#/media/File:img-44bf278f.png")[#capped_image("print/img-44bf278f.jpg", alt: "Station length as a percentage of platform length.")],
-  caption: [Station length as a percentage of platform length. \
-  Credit: ETA],
+  link("https://effective-transit-alliance.github.io/eta-publish/reports/digging-out-deep-hole-sas-west/#/media/File:Station_Length_as_a_Percentage_of_Platform_Length.svg")[#capped_image("print/Station_Length_as_a_Percentage_of_Platform_Length.svg", alt: "Station Length as a Percentage of Platform Length: Column chart of Station Length as Percentage of Platform Length for each Station by Project with a reference range, Best practice, from 105% to 120%.")],
+  caption: [Credit: ETA],
+)
+
+#figure(
+  table(
+    columns: 3,
+    align: start,
+    [Project],
+    [Station],
+    [Station Length as Percentage of Platform Length],
+    table.cell(rowspan: 3)[SAS Phase 1],
+    [72 St],
+    [218%],
+    [86 St],
+    [162%],
+    [96 St],
+    [265%],
+    [SAS Phase 2],
+    [Average],
+    [167%],
+    table.cell(rowspan: 3)[SAS West],
+    [Lenox Av],
+    [125%],
+    [St Nicholas Av],
+    [150%],
+    [Broadway],
+    [133%],
+  ),
+  caption: figure.caption(position: top)[Station Length as a Percentage of Platform Length],
+  kind: "chart-data",
+  supplement: none,
+  numbering: none,
 )
 
 Here, the MTA and its consultants have learned at least a little from the cost explosion of SAS Phase 1—but nowhere near enough.
@@ -392,7 +414,7 @@ Other metro systems around the world, such as Milan Line 4, build ventilation sy
 )
 
 #figure(
-  link("https://effective-transit-alliance.github.io/eta-publish/reports/digging-out-deep-hole-sas-west/#/media/File:img-2a097531.jpg")[#capped_image("print/img-2a097531.jpg", alt: "The nearly 10-story ventilation structure at 69 St and 2 Av on SAS Phase 1.")],
+  link("https://effective-transit-alliance.github.io/eta-publish/reports/digging-out-deep-hole-sas-west/#/media/File:69-st-ventilation-structure.jpg")[#capped_image("print/69-st-ventilation-structure.jpg", alt: "The nearly 10-story ventilation structure at 69 St and 2 Av on SAS Phase 1.")],
   caption: [The nearly 10-story ventilation structure at 69 St and 2 Av on SAS Phase 1. \
   Credit: ETA, Blair Lorenzo],
 )
@@ -403,7 +425,7 @@ At Alaska Junction station, two station headhouses, a vent structure, and a trac
 At SODO station, they’ve reduced the size of an overbuilt mezzanine and removed redundant stairs and escalators, saving \$125–160 million. 
 
 #figure(
-  link("https://effective-transit-alliance.github.io/eta-publish/reports/digging-out-deep-hole-sas-west/#/media/File:image-9.png")[#capped_image("print/image-9.jpg", alt: "Sound Transit recently reduced the scope of its proposed Alaska Junction station to a single box just as long as its trains, with no tail tracks, which is projected to save $190–235 million.")],
+  link("https://effective-transit-alliance.github.io/eta-publish/reports/digging-out-deep-hole-sas-west/#/media/File:alaska-junction-station-single-box.png")[#capped_image("print/alaska-junction-station-single-box.jpg", alt: "Sound Transit recently reduced the scope of its proposed Alaska Junction station to a single box just as long as its trains, with no tail tracks, which is projected to save $190–235 million.")],
   caption: [Sound Transit recently reduced the scope of its proposed Alaska Junction station to a single box just as long as its trains, with no tail tracks, which is projected to save \$190–235 million. \
   Credit: Sound Transit, #link("https://www.theurbanist.org/sound-transit-reveals-new-cost-saving-measures-for-west-seattle-link/")[via The Urbanist]#super[#link(<src79>)[\[79\]]]],
 )
@@ -458,7 +480,7 @@ All NYCT trains, except for some soon-to-be-retired work trains, can already man
 Even in 1957, when electric traction technology was more primitive than it is today, the Port Authority was comfortable #link("https://bsky.app/profile/ndhapple.bsky.social/post/3mjaivx2t3k22")[proposing a track connection]#super[#link(<src84>)[\[84\]]] containing a 4.5% grade between the predecessor of the current PATH WTC station and the 6 train near Brooklyn Bridge-City Hall. 
 
 #figure(
-  link("https://effective-transit-alliance.github.io/eta-publish/reports/digging-out-deep-hole-sas-west/#/media/File:img-3230dd0e.png")[#capped_image("print/img-3230dd0e.jpg", alt: "The engineering schematic of the Port Authority’s 1957 plans to connect the now-PATH to the 6.")],
+  link("https://effective-transit-alliance.github.io/eta-publish/reports/digging-out-deep-hole-sas-west/#/media/File:port-authority-1957-path-6-connection-schematic.png")[#capped_image("print/port-authority-1957-path-6-connection-schematic.jpg", alt: "The engineering schematic of the Port Authority’s 1957 plans to connect the now-PATH to the 6.")],
   caption: [The engineering schematic of the Port Authority’s 1957 plans to connect the now-PATH to the 6. \
   Credit: Port Authority, #link("https://bsky.app/profile/ndhapple.bsky.social/post/3mjaivx2t3k22")[via Nolan Hicks]#super[#link(<src84>)[\[84\]]]],
 )
@@ -553,9 +575,30 @@ Third-party design costs are usually 7–8%, which is common in Spain, France, a
 If the soft cost share were reduced from 43% to 19%, without changing the hard cost, it would reduce the total cost of SAS West by 29%.#footnote[1 - (1 - 43%)/(1 - 19%) = 29%.]
 
 #figure(
-  link("https://effective-transit-alliance.github.io/eta-publish/reports/digging-out-deep-hole-sas-west/#/media/File:project_cost_comparison.svg")[#capped_image("print/project_cost_comparison.svg", alt: "A bar graph comparing SAS West anticipated hard and soft costs versus global hard and soft costs.")],
-  caption: [A bar graph comparing SAS West anticipated hard and soft costs versus global hard and soft costs. \
-  Credit: ETA],
+  link("https://effective-transit-alliance.github.io/eta-publish/reports/digging-out-deep-hole-sas-west/#/media/File:Hard_and_Soft_Cost_as_a_Share_of_SAS_Wests_Total_Cost.svg")[#capped_image("print/Hard_and_Soft_Cost_as_a_Share_of_SAS_Wests_Total_Cost.svg", alt: "Hard and Soft Cost as a Share of SAS West’s Total Cost: Bar chart of Total Cost (Hard cost and Soft cost) for each category.")],
+  caption: [Credit: ETA],
+)
+
+#figure(
+  table(
+    columns: 3,
+    align: start,
+    [],
+    table.cell(colspan: 2)[Total Cost],
+    [],
+    [Hard cost],
+    [Soft cost],
+    [Anticipated Soft Cost Proportion],
+    [57.0%],
+    [43.0%],
+    [Globally Typical Soft Cost Proportion],
+    [57.0%],
+    [13.5%],
+  ),
+  caption: figure.caption(position: top)[Hard and Soft Cost as a Share of SAS West’s Total Cost],
+  kind: "chart-data",
+  supplement: none,
+  numbering: none,
 )
 
 A significant chunk of this comes from guidelines by the Federal Transit Administration (FTA), which recommend a whopping #link("https://www.transit.dot.gov/sites/fta.dot.gov/files/2022-05/OP40-Risk-Contingency-Review-Mar-2022.pdf#page=62")[40% contingency]#super[#link(<src94>)[\[94\]]] at this stage in the project (15% design#footnote[Even strictly following the FTA guidelines, advancing to 60% design would lower the contingency to 26%, saving \$770 million.]).
@@ -601,7 +644,7 @@ Otherwise, it will simply become impossible for the region to build the transit 
 #label("appendix-a-freedom-tunnel")
 
 #figure(
-  link("https://effective-transit-alliance.github.io/eta-publish/reports/digging-out-deep-hole-sas-west/#/media/File:img-d4734d4b.jpg")[#capped_image("print/img-d4734d4b.jpg", alt: "Inside the Freedom Tunnel, showing room for 4 tracks.")],
+  link("https://effective-transit-alliance.github.io/eta-publish/reports/digging-out-deep-hole-sas-west/#/media/File:freedom-tunnel-four-tracks.jpg")[#capped_image("print/freedom-tunnel-four-tracks.jpg", alt: "Inside the Freedom Tunnel, showing room for 4 tracks.")],
   caption: [A photo inside the Freedom Tunnel, showing room for 4 tracks. \
   #link("https://www.flickr.com/photos/loganhicks/4490800374/in/photostream/")[Credit: Logan Hicks]#super[#link(<src97>)[\[97\]]]],
 )
@@ -634,12 +677,12 @@ Elevators, in contrast with the proposed escalators, only take #link("https://ww
 At the 236 ft-deep Édouard-Montpetit REM station in Montreal, high-speed elevators traverse 198 ft to the Blue Line in #link("https://londonreconnections.com/rem-part-deux-montreals-new-automated-metro-expands/#:~:text=depth%20in%20only-,19%20seconds,-from%20door%20closing")[19 seconds]#super[#link(<src101>)[\[101\]]], door closing to door opening.
 Furthermore, while this station is not truly elevator-only, the stairs are only for emergency use, similar to 116 St. The elevators are a means of egress in a fire, and the station is NFPA 130-compliant.#footnote[Baseline NFPA 130 standards allow for elevators to comprise only up to 50% of required emergency egress capacity from the platform to a point of safety.
 Modern stations like REM’s Édouard-Montpetit, often use elevators for all or nearly all the egress capacity from a point of safety to the street.
-See section 5.3 of NFPA 130: #link("https://link.nfpa.org/free-access/publications/130/2026")[https://link.nfpa.org/free-access/publications/130/2026]#super[#link(<src112>)[\[112\]]]]
+See #link("https://link.nfpa.org/free-access/publications/130/2026")[section 5.3 of NFPA 130]#super[#link(<src112>)[\[112\]]].]
 
 #figure(
-  link("https://effective-transit-alliance.github.io/eta-publish/reports/digging-out-deep-hole-sas-west/#/media/File:1000024411-0fb4cdcf.jpg")[#capped_image("print/1000024411-0fb4cdcf.jpg", alt: "A rendering of the short below-mezzanine and elevator-only entrance to the 116 St station on SAS Phase 2.")],
+  link("https://effective-transit-alliance.github.io/eta-publish/reports/digging-out-deep-hole-sas-west/#/media/File:SAS_Phase_2_NEPA_Re-evaluation_3_-_116_St_Entrance_1_Cutaway_-_p30-2cf0e732.png")[#capped_image("print/SAS_Phase_2_NEPA_Re-evaluation_3_-_116_St_Entrance_1_Cutaway_-_p30-2cf0e732.jpg", alt: "A rendering of the short below-mezzanine and elevator-only entrance to the 116 St station on SAS Phase 2.")],
   caption: [A rendering of the short below-mezzanine and elevator-only entrance to the 116 St station on SAS Phase 2. \
-  #link("https://pedestrianobservations.com/wp-content/uploads/2025/06/1000024411.jpg")[Credit: MTA]#super[#link(<src102>)[\[102\]]]],
+  #link("https://www.mta.info/document/179396#page=30")[Credit: MTA]#super[#link(<src102>)[\[102\]]]],
 )
 
 #figure(
@@ -754,7 +797,7 @@ See section 5.3 of NFPA 130: #link("https://link.nfpa.org/free-access/publicatio
 + (archived #link("https://web.archive.org/web/20261010195152id_/https://bqrail.substack.com/api/v1/file/e01c0e72-8526-4748-879c-5ac271ca3c06.pdf#page=46")[Oct 10, 2026]) #link("https://bqrail.substack.com/api/v1/file/e01c0e72-8526-4748-879c-5ac271ca3c06.pdf#page=46")[#box[bqrail.substack.com/api/v1/file/e01c0e72-8526-4748-879c-5ac271ca3c06.pdf\#page=]#box[46]] <src99>
 + (archived #link("https://web.archive.org/web/20260518003244id_/https://www.mta.info/document/179396#page=20")[May 18, 2026]) #link("https://www.mta.info/document/179396#page=20")[#box[mta.info/document/179396\#page=]#box[20]] <src100>
 + (archived #link("https://web.archive.org/web/20260413015629/https://londonreconnections.com/rem-part-deux-montreals-new-automated-metro-expands/#:~:text=depth%20in%20only-,19%20seconds,-from%20door%20closing")[Apr 13, 2026]) #link("https://londonreconnections.com/rem-part-deux-montreals-new-automated-metro-expands/#:~:text=depth%20in%20only-,19%20seconds,-from%20door%20closing")[londonreconnections.com/rem-part-deux-montreals-new-automated-metro-expands/] <src101>
-+ (archived #link("https://web.archive.org/web/20260207122304/https://pedestrianobservations.com/wp-content/uploads/2025/06/1000024411.jpg")[Feb 7, 2026]) #link("https://pedestrianobservations.com/wp-content/uploads/2025/06/1000024411.jpg")[pedestrianobservations.com/wp-content/uploads/2025/06/1000024411.jpg] <src102>
++ (archived #link("https://web.archive.org/web/20260518003244id_/https://www.mta.info/document/179396#page=30")[May 18, 2026]) #link("https://www.mta.info/document/179396#page=30")[#box[mta.info/document/179396\#page=]#box[30]] <src102>
 + (archived #link("https://web.archive.org/web/20260820113035/https://londonreconnections.com/content/images/2026/01/diagram-station-edouard-montpetit-REM.png")[Aug 20, 2026]) #link("https://londonreconnections.com/content/images/2026/01/diagram-station-edouard-montpetit-REM.png")[londonreconnections.com/content/images/2026/01/diagram-station-edouard-montpetit-REM.png] <src103>
 + (archived #link("https://web.archive.org/web/20260531195109id_/https://future.mta.info/documents/20-YearNeedsAssessment_ReportandAppendix.pdf#page=188")[May 31, 2026]) #link("https://future.mta.info/documents/20-YearNeedsAssessment_ReportandAppendix.pdf#page=188")[#box[future.mta.info/documents/20-YearNeedsAssessment\_ReportandAppendix.pdf\#page=]#box[188]] <src104>
 + (archived #link("https://web.archive.org/web/20260819134125/https://docs.google.com/spreadsheets/d/16GoHcbW-eVzHUUP_XCWVXS1s_i3ZBnmZh4kvdSX7muU/edit?gid=1828904092#gid=1828904092")[Aug 19, 2026]) #link("https://docs.google.com/spreadsheets/d/16GoHcbW-eVzHUUP_XCWVXS1s_i3ZBnmZh4kvdSX7muU/edit?gid=1828904092#gid=1828904092")[#box[docs.google.com/spreadsheets/d/16GoHcbW-eVzHUUP\_XCWVXS1s\_i3ZBnmZh4kvdSX7muU/edit?]#box[gid=]#box[1828904092\#gid=]#box[1828904092]] <src105>

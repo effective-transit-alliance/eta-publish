@@ -1,13 +1,23 @@
 {
+    "chart-248ba53c": {
+        "alt": "Station Length as a Percentage of Platform Length: Column chart of Station Length as Percentage of Platform Length for each Station by Project with a reference range, Best practice, from 105% to 120%.",
+        "file": "Station_Length_as_a_Percentage_of_Platform_Length.svg",
+        "sha256": "2665a10b3b01a8379fae1f183899841cd764a0f36715575d87fda54ebc327443"
+    },
+    "chart-a279be0e": {
+        "alt": "Hard and Soft Cost as a Share of SAS West\u2019s Total Cost: Bar chart of Total Cost (Hard cost and Soft cost) for each category.",
+        "file": "Hard_and_Soft_Cost_as_a_Share_of_SAS_Wests_Total_Cost.svg",
+        "sha256": "27e1c184752d4aa1b2c89a8f8f66e7d52536a00414ad6050a814f958b6c0272d"
+    },
     "kix.1l0tdeahqwci": {
-        "file": "img-f5b8dae7.jpg",
+        "file": "zhongsheng-station-cross-section-f5b8dae7.jpg",
         "flatness": 0.51,
         "height": 720,
         "pixels_sha256": "02b9a64dadadcf3346d72f9ad0f05e5fcba9750fbb3c907da31dbcc88194a35b",
         "width": 1247
     },
     "kix.25lzhjo02u5r": {
-        "file": "image-9.png",
+        "file": "alaska-junction-station-single-box.png",
         "flatness": 0.31,
         "height": 647,
         "pixels_sha256": "d5c53b2438f4f631289b5ebbe5f86f338b0d73ef4b94e72c0bceb69e9c3fb217",
@@ -21,7 +31,7 @@
         "width": 1972
     },
     "kix.5f8qb1e53uqj": {
-        "file": "img-2a097531.jpg",
+        "file": "69-st-ventilation-structure.jpg",
         "flatness": 0.05,
         "height": 1200,
         "pixels_sha256": "efcdd5a760f3fc932cd3a57918111ba401069d22b147277bebb2755f47c2e2d5",
@@ -41,13 +51,6 @@
         "pixels_sha256": "c83ab7e683a9377c57a962d883ae636065242ae731a5bfbe6b964ab52ce702c4",
         "width": 1931
     },
-    "kix.6hazwnhbbagf": {
-        "file": "img-44bf278f.png",
-        "flatness": 0.97,
-        "height": 1101,
-        "pixels_sha256": "a4b797059d339b5ebe9d30be3dc164bb70ef24bfab3bb6fc5d8633ece0c4c6b6",
-        "width": 1498
-    },
     "kix.b4ia7kdtx0ue": {
         "file": "italian-case-study-139.jpg",
         "flatness": 0.01,
@@ -63,7 +66,7 @@
         "width": 1982
     },
     "kix.g6ye3awr80uz": {
-        "file": "img-6a139fa2.png",
+        "file": "jingan-temple-pipe-jacking-cross-section-6a139fa2.png",
         "flatness": 0.2,
         "height": 330,
         "pixels_sha256": "c41c67a43e2d6483decb46caa77332e164751ec3d6efd6c305cb627b2ade012b",
@@ -90,10 +93,6 @@
         "pixels_sha256": "500b213b882b9d8681eefddcd45403d5f77b4f2a0d0fd57d8249dd69b7766287",
         "width": 2048
     },
-    "kix.i9ey745ld271": {
-        "file": "project_cost_comparison.svg",
-        "sha256": "481c7219d0d415ef02da021126c1a19c06f4495dde30fa04b6723aba10468d8f"
-    },
     "kix.jifqmjs2kbp2": {
         "file": "galleria-tratta-centrale.png",
         "flatness": 0.68,
@@ -102,21 +101,21 @@
         "width": 600
     },
     "kix.kgo8ajh1s27l": {
-        "file": "1-s2.0-S2214509525014135-gr2_lrg.png",
+        "file": "heping-south-street-station-pipe-roof.png",
         "flatness": 0.36,
         "height": 695,
         "pixels_sha256": "905e150996ab7b2c8d7996c5f194178668da51f95e47be312448538201ca687b",
         "width": 565
     },
     "kix.llssjjfgvjxv": {
-        "file": "1000024411-0fb4cdcf.jpg",
-        "flatness": 0.5,
-        "height": 784,
-        "pixels_sha256": "314239845d9e003c42e20978bedbac6b4465e2257cda5b7ee12d428b8ba564cf",
-        "width": 1050
+        "file": "SAS_Phase_2_NEPA_Re-evaluation_3_-_116_St_Entrance_1_Cutaway_-_p30-2cf0e732.png",
+        "flatness": 0.62,
+        "height": 794,
+        "pixels_sha256": "a7f42dbaecc2bb866e248cdf752da47fcd0b1679271ef33a92d8488b1d2ead32",
+        "width": 1070
     },
     "kix.pkavr88s3yhk": {
-        "file": "img-4b8ff8de.jpg",
+        "file": "grand-central-madison-cavern.jpg",
         "flatness": 0.02,
         "height": 1278,
         "pixels_sha256": "4addea2e440ea20b4565633c17d797f8bbe5db214d22b63d53f55b3fc0908d2c",
@@ -130,7 +129,7 @@
         "width": 1792
     },
     "kix.s464mz2b27us": {
-        "file": "img-3bf5df52.jpg",
+        "file": "social_card-digging_out_deep_hole_sas_west.jpg",
         "flatness": 0.14,
         "height": 628,
         "pixels_sha256": "8b9a47f283a363a2e64b621536eb9de25e683b34878bcb423f192b8df9287fba",
@@ -144,7 +143,7 @@
         "width": 2048
     },
     "kix.uju7t02yz82o": {
-        "file": "img-d4734d4b.jpg",
+        "file": "freedom-tunnel-four-tracks.jpg",
         "flatness": 0.02,
         "height": 681,
         "pixels_sha256": "8d9ff5512c128eb3aaef8b6b2eff16a535fe74a0ca995a81b9a22081e7acec0c",
@@ -172,7 +171,7 @@
         "width": 800
     },
     "kix.vyl1e3g290t8": {
-        "file": "img-6fb0f9c4.jpg",
+        "file": "st-nicholas-av-station-gcm-escalator-on-fire.jpg",
         "flatness": 0.18,
         "height": 2000,
         "pixels_sha256": "95a77858486f211576439861bc8890c1405a9bad19b8e451b801aa615e63b990",
@@ -193,7 +192,7 @@
         "width": 966
     },
     "kix.y2t2fqcnx3ld": {
-        "file": "img-3230dd0e.png",
+        "file": "port-authority-1957-path-6-connection-schematic.png",
         "flatness": 0.25,
         "height": 798,
         "pixels_sha256": "9affcabb1a9c772cfb60a197ff36c82795cdf9972a1e21fdd37b7dc3172a6671",

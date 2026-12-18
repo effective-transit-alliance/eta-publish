@@ -115,8 +115,8 @@ def test_the_shape_of_the_publication(doc: Document) -> None:
     assert doc.title.startswith("Digging Out of a Very Deep Hole: Saving Billions on 125")
     assert doc.slug == "/reports/digging-out-deep-hole-sas-west"
     assert len(doc.footnotes) == 20
-    assert len(doc.images) == 29, "28 figures and the share card"
-    assert len([b for b in doc.blocks if isinstance(b, Figure)]) == 28
+    assert len(doc.images) == 29, "26 figures, 2 charts drawn from tables, and the share card"
+    assert len([b for b in doc.blocks if isinstance(b, Figure)]) == 26
     assert len([b for b in doc.blocks if isinstance(b, Heading)]) == 21
 
 
