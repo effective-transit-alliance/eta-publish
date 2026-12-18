@@ -18,7 +18,6 @@
     [the #raw("Header") section leaves #raw("Audience:") empty],
     [the #raw("Social Title Card:") line is missing the link to the card's file; put the file's name after the colon, linked to the file, and the picture itself on the line under it],
     [#raw("SEO Description:") is 398 characters, over the 300 a search result shows:#quote(block: true)[A 125 St subway should be a slam dunk. But at \$7.7B and with stations more than 100 ft underground, it would be the most expensive subway in the world, and cost riders more than 5 minutes every trip before ever stepping on a train. By using international best practices & building more shallowly, how#strike[ever, NY would not only be able to build more for less, but would also save riders time every day.]]],
-    [style: #raw("Hunterspoint Avenue") should be #raw("Hunterspoint Av"): #raw("...ed with using Penn Station or Hunterspoint Avenue and the 7 train. At a normal ...")],
     [the alt text of image #raw("img-6fb0f9c4") says #raw("image"), which a screen reader already says; give the image alt text without it in the doc (right-click, Alt text)],
     [the image #raw("img-44bf278f") is credited to ETA and looks like a chart, but has no #raw("SVG:") line; link the chart's SVG on one under it, so the SVG publishes instead of the raster],
   ),

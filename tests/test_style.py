@@ -208,6 +208,7 @@ def test_streets_and_the_second_avenue_subway(tmp_path: Path) -> None:
         "The Green Line Extension reaches Ball Square.",
         "The light rail stops at Jersey Avenue.",
         "Metro-North and the Long Island Rail Road both.",
+        "Or the LIRR to Hunterspoint Avenue and the 7.",
         "Ruling Grade: The Wrong Place to Scale Back",
         "Uncropped Source: 96st_station, sas-west-72nd-street.jpg",
         # The court is the name and the square the kind.

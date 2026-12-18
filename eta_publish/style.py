@@ -1020,6 +1020,14 @@ Nothing in the text says which city a street is in,
 so a publication naming another one adds it here.
 """
 
+RAILROAD_STATIONS = frozenset({"Hunterspoint Avenue"})
+"""Railroad stations whose names spell out the kind of street.
+
+The MTA's `Av` and `St` are the subway's spellings. The Long Island Rail Road
+spells its own stations out: its station is `Hunterspoint Avenue`, while the 7's
+is `Hunters Point Av`, so restyling the railroad's would name neither.
+"""
+
 
 def _street_name(word: str) -> str | None:
     """`word` as the name of a street, or `None` where it names nothing.
@@ -1079,6 +1087,7 @@ def _check_street_names(doc: Document, prose: Prose) -> None:
         phrase = " ".join(_bare(word) for word, _ in words[first : i + 1])
         if (
             phrase in ELSEWHERE
+            or phrase in RAILROAD_STATIONS
             or phrase.startswith(f"{COMMON_NOUN} ")
             or phrase.endswith(NOT_A_STREET)
         ):
