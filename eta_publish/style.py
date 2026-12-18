@@ -1109,17 +1109,11 @@ def _check_street_names(doc: Document, prose: Prose) -> None:
             correct = _mta(name, kind)
         if correct == written:
             continue
-        # Only where what the rule knows is the whole of it:
-        # a street numbered, which the MTA writes `125 St` on every sign,
-        # and the line, which this module names. A street named in words may be
-        # part of another agency's station, which is that agency's name to spell,
-        # as `Newark Broad Street` is in the saved `level-boarding` draft,
-        # so there the place is commented on and a person settles the name.
-        # And only where the document's text is exactly what was read,
-        # which it is not if the words are spaced or punctuated differently:
-        # a suggestion would replace something other than what was found.
-        sure = counted or named is not None
-        fix = correct if sure and text[start:stop] == written else None
+        # Every warning suggests its fix, a street named in words too,
+        # though it may be part of another agency's station, as `Newark Broad Street` is
+        # in the saved `level-boarding` draft: a person rejects the suggestion there.
+        # The fix replaces the whole of what is marked,
+        # so it is right however the words there are spaced or punctuated.
         _warn(
             doc,
             Check.STATION_OR_STREET_NAME,
@@ -1127,7 +1121,7 @@ def _check_street_names(doc: Document, prose: Prose) -> None:
             Shown(written),
             Shown(correct),
             Highlighted(_before(text, start), written, _after(text, start + len(written))),
-            marks=[prose.mark(start, stop, written, fix)],
+            marks=[prose.mark(start, stop, written, correct)],
         )
 
 

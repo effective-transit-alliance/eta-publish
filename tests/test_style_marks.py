@@ -193,21 +193,21 @@ def test_the_line_is_marked_and_written_as_it_is_named() -> None:
     assert notice.keys == ("station-or-street-name: Second Ave subway",)
 
 
-def test_a_street_named_in_words_is_only_commented_on() -> None:
-    """It may be another agency's station, whose own name is spelled out:
-    the rule knows how the MTA writes a street, and not whose this is."""
+def test_a_street_named_in_words_is_suggested_too() -> None:
+    """It may be another agency's station, whose own name is spelled out,
+    which a person settles by rejecting the suggestion."""
     notice, where, fix = only("Stops at Newark Broad Street.")
-    assert where == at(10, 29)
-    assert fix == ()
+    assert where == at(23, 29)
+    assert fix == (Replace(at(23, 29), "St"),)
     assert notice.keys == ("station-or-street-name: Newark Broad Street",)
-    assert notice.categories == {Category.COMMENT}
+    assert notice.categories == {Category.SUGGESTION}
 
 
-def test_a_street_spaced_oddly_is_only_commented_on() -> None:
-    """The name is read from words, so the text under it may not be what it read."""
+def test_a_street_spaced_oddly_is_suggested_with_one_space() -> None:
+    """The name is read from words, so the fix replaces the text under it as it is."""
     _, where, fix = only("At 125th  Street today.", check="station-or-street-name")
-    assert where == at(4, 17)
-    assert fix == ()
+    assert where == at(7, 17)
+    assert fix == (Replace(at(7, 9), ""), Replace(at(10, 17), "St"))
 
 
 def test_a_unit_spelled_out_is_marked_and_made_the_symbol() -> None:
