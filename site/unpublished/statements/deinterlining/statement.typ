@@ -10,8 +10,8 @@
   contributors_note: "We wish to acknowledge the following ETA members who contributed to this statement, and without whose hard work it would not be possible:",
   warnings: (
     [dropped a line before the #raw("Header") section: #raw("Deinterlining")],
-    [the #raw("Header") section has an unrecognized #raw("Before:") line; check it for a typo],
-    [the #raw("Header") section has an unrecognized #raw("Thesis:") line; check it for a typo],
+    [the #raw("Header") section has an unrecognized #raw("Before:") line; check it for a typo, or take the underline off its label if it is a note for writers],
+    [the #raw("Header") section has an unrecognized #raw("Thesis:") line; check it for a typo, or take the underline off its label if it is a note for writers],
     [the image #raw("img-a199edea") has a #raw("Credit:") line under it that is not read as its credit, because #raw("Credit") is not underlined; underline it in the doc],
     [the image #raw("img-da01ab69") has no #raw("Credit:") line],
     [the image #raw("img-5f0a3a08") has a #raw("Credit:") line under it that is not read as its credit, because #raw("Credit") is not underlined; underline it in the doc],

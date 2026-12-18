@@ -9,7 +9,7 @@
   contributors: ("John Ericson", [#link("https://www.etany.org/about-us#:~:text=Madison%20Feinberg")[Madison Feinberg]], "Elijah Fischer", [#link("https://www.etany.org/about-us#:~:text=Robert%20Hale")[Robert Hale]], "Darius Jankauskas", "Tim Lazaroff", [#link("https://www.etany.org/about-us#:~:text=Alon%20Levy")[Alon Levy]], [#link("https://www.etany.org/about-us#:~:text=Blair%20Lorenzo")[Blair Lorenzo]], "Samuel Santaella", [#link("https://www.etany.org/about-us#:~:text=Khyber%20Sen")[Khyber Sen]], ),
   contributors_note: "We wish to acknowledge the following ETA members who contributed to this report, and without whose hard work it would not be possible:",
   warnings: (
-    [the #raw("Header") section has an unrecognized #raw("Description:") line; check it for a typo],
+    [the #raw("Header") section has an unrecognized #raw("Description:") line; check it for a typo, or take the underline off its label if it is a note for writers],
     [no #raw("Title")-styled paragraph, so the document name #raw("Monthly Passes") is being used as the headline; style the headline as #raw("Title") in the doc],
     [the image #raw("img-ae6ddd33") has no caption],
     [the image #raw("img-ae6ddd33") has no #raw("Credit:") line],

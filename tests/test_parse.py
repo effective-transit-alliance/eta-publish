@@ -91,7 +91,8 @@ def test_the_fixture_parses_to_the_publication() -> None:
     # kept in `meta` and not a field anything reads.
     assert [str(w) for w in doc.warnings] == [
         "the `Header` section has an unrecognized "
-        "`MTA SAS West Feasibility Study:` line; check it for a typo",
+        "`MTA SAS West Feasibility Study:` line; check it for a typo, "
+        "or take the underline off its label if it is a note for writers",
     ]
 
 
@@ -205,7 +206,8 @@ def test_a_messy_document_warns_about_each_problem() -> None:
     )
     assert [str(w) for w in doc.warnings] == [
         "the `Excerpt:` line is no longer used; rename it `Short:`",
-        "the `Header` section has an unrecognized `Mistyped Key:` line; check it for a typo",
+        "the `Header` section has an unrecognized `Mistyped Key:` line; check it for a typo, "
+        "or take the underline off its label if it is a note for writers",
         "write `Image Source` as a `Source:` line in its place; "
         "it takes a URL as well: `https://www.flickr.com/photo_download.gne`",
         "inline object `io.4` is not a picture (a drawing or chart, perhaps), "

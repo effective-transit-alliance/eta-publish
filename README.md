@@ -604,9 +604,11 @@ So is a link Docs carried onto part of the name from the line above,
 which looks like the underline;
 the name still reads as the label it is.
 
-**The block ends at the first line that is not `Key: value`.**
-Any heading, the headline, a paragraph containing an image, or ordinary prose.
-Keep the header lines together, with nothing between them.
+**The block runs to its last `Key: value` line, and ends at the headline or the first heading.**
+A line between fields whose label is not underlined is a note for writers:
+it is skipped, and nothing is said about it.
+A paragraph containing an image does not end it either.
+Prose after the last field is the body's, not the header's.
 
 Lines *before* the `Header` heading are production scaffolding and are dropped,
 each one reported so nothing leaves silently.

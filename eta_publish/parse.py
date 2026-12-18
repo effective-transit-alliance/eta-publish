@@ -1010,6 +1010,14 @@ def has_image(para: JsonObject) -> bool:
     return any("inlineObjectElement" in el for el in para.get("elements", []))
 
 
+def underlines(para: JsonObject) -> bool:
+    """Whether any run of `para` is underlined, which a field's name has to be."""
+    return any(
+        el.get("textRun", {}).get("textStyle", {}).get("underline")
+        for el in para.get("elements", [])
+    )
+
+
 @dataclass(frozen=True)
 class _ChartWarning:
     """A warning about a chart linked from Sheets: why it is published as Docs' picture of it,
@@ -2125,9 +2133,11 @@ class Parser:
     def front_matter(self, content: list[JsonObject]) -> list[JsonObject]:
         """Consume the leading `Header` section into `doc.meta`.
 
-        Front matter is the run of `Key: value` paragraphs following the `Header` heading.
-        It ends at the first paragraph that is not one:
-        a heading of any level, the `Title`-styled headline, or ordinary prose.
+        Front matter is the `Key: value` paragraphs following the `Header` heading.
+        It ends at the last of them before a heading of any level or the `Title`-styled headline.
+        A paragraph between fields that is not one, such as a writer's note
+        whose label is not underlined, is the header's and is skipped;
+        one after the last field is ordinary prose and stays in the body.
         A picture does not end it. It is kept for the body where it was, and the
         fields after it are still the header's.
 
@@ -2180,6 +2190,8 @@ class Parser:
         # The field the last header line set, so the picture under a
         # `Social Title Card:` line is known to be the card rather than the publication's.
         last_key = ""
+        # Whether a paragraph that is not a field has been passed since the last one.
+        unread = False
         for i in range(start + 1, len(content)):
             para = content[i].get("paragraph")
             if para is None:
@@ -2205,7 +2217,9 @@ class Parser:
                 continue
 
             if not text:
-                end = i + 1
+                # A blank line is the header's only while nothing unread sits before it.
+                if not unread:
+                    end = i + 1
                 continue
 
             # A paragraph can hold more than one field:
@@ -2213,10 +2227,16 @@ class Parser:
             # with a Shift+Enter between them rather than a paragraph break.
             # The two read alike in the document and are not alike here,
             # so every line of the paragraph is considered, not just the first.
-            lines = split_lines(self.inlines(para))
-            first = labelled(lines[0])
-            if key_line(first) is None:
-                break  # prose: the header section is over
+            lines = split_lines(self.inlines(para)) if underlines(para) else []
+            notes = [labelled(line) for line in lines]
+            first = next((note for note in notes if key_line(note) is not None), None)
+            if first is None:
+                # Not a field, and not yet known to be past the last one:
+                # a note for writers between fields is the header's,
+                # and prose after the last field is the body's.
+                # Only a field below it says which, so `end` waits for one.
+                unread = True
+                continue
             if pictures and (
                 is_source_note(first) or is_asset_note(first) or is_credit_note(first)
             ):
@@ -2226,9 +2246,10 @@ class Parser:
                 break
 
             key = ""
-            for line in lines:
-                note = labelled(line)
+            for line, note in zip(lines, notes, strict=True):
                 field = key_line(note)
+                if field is None and not key:
+                    continue  # a note ahead of the paragraph's first field
                 if field is None:
                     # A line that names no field continues the value above it.
                     # Ending the scan here would drop the rest of the paragraph,
@@ -2247,6 +2268,7 @@ class Parser:
                 # The picture a Shift+Enter under the field rather than a paragraph.
                 self._social_card(para)
             last_key = key
+            unread = False
             end = i + 1
 
         if not self.doc.meta:
@@ -2261,6 +2283,18 @@ class Parser:
                 marks=[self.location(content[start])],
             )
         return [content[i] for i in pictures if i < end] + content[end:]
+
+    def _is_pseudo_field(self, para: JsonObject | None) -> bool:
+        """Whether `para` opens with a `Label:` that is not underlined.
+
+        Writers keep such a line above the headline on purpose, as a note to
+        themselves that looks like a field without being one, so it is left
+        alone rather than warned about as dropped.
+        """
+        if para is None:
+            return False
+        note = labelled(split_lines(self.inlines(para))[0])
+        return note.mark == ":" and bool(note.label) and not note.underlined
 
     def _names_social_card(self, para: JsonObject) -> bool:
         """Whether `para` opens with the `Social Title Card:` field."""
@@ -2425,7 +2459,8 @@ class Parser:
             # and a misspelled `URL:` publishes nowhere at all.
             self.doc.warn(
                 Check.HEADER_FIELD_UNKNOWN,
-                "the {} section has an unrecognized {} line; check it for a typo",
+                "the {} section has an unrecognized {} line; check it for a typo, "
+                "or take the underline off its label if it is a note for writers",
                 Shown("Header"),
                 Shown(f"{key}:"),
                 marks=[named],
@@ -2616,6 +2651,20 @@ class Parser:
             )
         if self.doc.card is None:
             self.doc.card = self.card(above)
+        for item in above:
+            para = item.get("paragraph")
+            text = plain(para).strip() if para is not None else ""
+            if text and not self._is_pseudo_field(para):
+                # Nothing publishes what sits between the header and the headline,
+                # so a line there is lost unless it is said.
+                self.doc.warn(
+                    Check.LINE_BEFORE_TITLE,
+                    "dropped a line between the {} section and the headline: {}",
+                    Shown("Header"),
+                    Shown(text[:80]),
+                    marks=[self.location(item)],
+                    about=clipped(text),
+                )
         below = self.subtitle(below)
         if self.doc.subtitle and self.doc.title.rstrip().endswith(":"):
             # The headline set over two lines, the second as its subtitle:

@@ -4,8 +4,10 @@ September 9, 2026
 
 **Warnings**
 
-- the `Header` section has an unrecognized `Related Document:` line; check it for a typo
-- the `Header` section has an unrecognized `Video:` line; check it for a typo
+- the `Header` section has an unrecognized `Related Document:` line; check it for a typo, or take the underline off its label if it is a note for writers
+- the `Header` section has an unrecognized `Video:` line; check it for a typo, or take the underline off its label if it is a note for writers
+- dropped a line between the `Header` section and the headline: `In its new brief report, ETA outlines the best practices for transit audio desig`
+- dropped a line between the `Header` section and the headline: `It's time to stop the cacophony. It's time to let riders travel in peace.`
 - 2 images share one paragraph; only the first becomes a figure
 - the image `img-831248b1` has no caption
 - the image `img-831248b1` has no `Credit:` line

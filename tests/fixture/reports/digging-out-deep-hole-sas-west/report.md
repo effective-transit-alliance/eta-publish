@@ -2,7 +2,7 @@
 
 **Warnings**
 
-- the `Header` section has an unrecognized `MTA SAS West Feasibility Study:` line; check it for a typo
+- the `Header` section has an unrecognized `MTA SAS West Feasibility Study:` line; check it for a typo, or take the underline off its label if it is a note for writers
 
 ## The Elephants in the Room
 
