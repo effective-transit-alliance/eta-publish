@@ -236,7 +236,7 @@ def test_a_draft_nobody_has_reviewed(tmp_path: Path) -> None:
         "separate are one paragraph; give each line its own:\n"
         "- `Some prose.`\n"
         "- `Source: sas-west-036.jpg`",
-        "`Source:` line not followed by an image, dropped: `Source: sas-west-036.jpg`",
+        "`Source:` line not under an image, dropped: `Source: sas-west-036.jpg`",
         "the image `no-caption` has no caption",
         "the image `no-credit` has no `Credit:` line",
         "the image `bare` has no caption",

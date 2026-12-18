@@ -1640,7 +1640,7 @@ class Parser:
                 text = plain_text(pending_source)
                 self.doc.warn(
                     Check.SOURCE_LINE_WITHOUT_IMAGE,
-                    "{} line not followed by an image, dropped: {}",
+                    "{} line not under an image, dropped: {}",
                     Shown("Source:"),
                     Shown(text[:80]),
                     marks=[pending_where],
@@ -1945,10 +1945,10 @@ class Parser:
         and from the link only where the `Source:` names nothing.
         """
         if labelled(source).label.casefold().split() == ["image", SOURCE_LABEL]:
-            # One label in one place: `Source:` above the image takes a URL too.
+            # One label for every image: `Source:` takes a URL too.
             self.doc.warn(
                 Check.IMAGE_SOURCE_LABEL,
-                "write {} as a {} line above the image instead; it takes a URL as well: {}",
+                "write {} as a {} line in its place; it takes a URL as well: {}",
                 Shown("Image Source"),
                 Shown("Source:"),
                 Shown(source_href(source) or plain_text(source).strip()[:80]),
@@ -2701,7 +2701,7 @@ class Parser:
         because an image's name depends on what the other images are called,
         and the publication goes on naming them for several pages after the first is built.
 
-        Only figures and the share card: a source line is written above a figure,
+        Only figures and the share card: a source line is written under a figure,
         and `Social Title Card:` names the card,
         so an image inside a paragraph keeps the name it was given.
 

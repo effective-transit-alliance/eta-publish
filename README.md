@@ -577,11 +577,11 @@ so adding a field to a future publication is safe.
 - **Real footnotes.** Numbering and backlinks are generated from them.
 - **Images inserted inline.**
   The lines around an image are folded into its figure:
-  a `Source: <file>` or `Source: <url>` paragraph before it,
-  or an `[Image Source](<url>)` paragraph after the caption,
-  plus the caption and a `Credit:` line.
-  `Image Source` still works but warns, asking for a `Source:` line instead:
-  one label, in one place.
+  the caption, a `Credit:` line,
+  and a `Source: <file>` or `Source: <url>` paragraph under it, before or after the caption,
+  or an `[Image Source](<url>)` paragraph after the caption.
+  `Image Source` still works but warns, asking for a `Source:` line in its place:
+  one label for every image.
   So does `Uncropped Source:`, with a suggestion to delete `Uncropped`:
   the crop is the document's, so every source links the uncropped file.
   Each of these names is underlined too, for the same reason a field's is;
@@ -711,7 +711,7 @@ so adding a field to a future publication is safe.
   where it fails in a way that may pass, a timeout, a dropped connection, a rate limit, or a server error,
   the last build's record of that chart is kept, with a note on the console.
   A chart Sheets answers for is named for its title there, drawn or not,
-  so it needs no `Source:` line; one above it still names it instead.
+  so it needs no `Source:` line; one still names it instead.
   One untitled in Sheets, or not read from it, is named for a hash as any picture with no `Source:` line is.
   CI reads the sheet as the service account,
   which sees only what is shared with it,

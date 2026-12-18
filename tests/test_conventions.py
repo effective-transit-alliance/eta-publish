@@ -102,7 +102,7 @@ def test_an_image_source_link_names_the_image_after_its_file(url: str, filename:
 
 
 def test_an_image_source_is_warned_to_be_a_source_line(appendix: Document) -> None:
-    """One label in one place: `Source:` above the image takes a URL as well."""
+    """One label for every image: `Source:` takes a URL as well."""
     (warning,) = [str(w) for w in appendix.warnings if "Image Source" in str(w)]
     assert "Source:" in warning
     assert "flickr.com/photo_download.gne" in warning
@@ -114,7 +114,7 @@ def test_an_image_source_is_warned_to_be_a_source_line(appendix: Document) -> No
 def test_image_source_never_reaches_a_published_output(
     emitter: HtmlEmitter | TypstEmitter, appendix: Document
 ) -> None:
-    """The doc writes `Source: <file>` before an image in the body
+    """The doc writes `Source: <file>` under an image in the body
     and `[Image Source](<url>)` after the caption in the appendices.
     Both are editorial: `Image Source` appears zero times on the live page,
     and the caption and credit around it do, with the paragraph after them."""

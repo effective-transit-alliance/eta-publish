@@ -206,11 +206,11 @@ def test_a_messy_document_warns_about_each_problem() -> None:
     assert [str(w) for w in doc.warnings] == [
         "the `Excerpt:` line is no longer used; rename it `Short:`",
         "the `Header` section has an unrecognized `Mistyped Key:` line; check it for a typo",
-        "write `Image Source` as a `Source:` line above the image instead; "
+        "write `Image Source` as a `Source:` line in its place; "
         "it takes a URL as well: `https://www.flickr.com/photo_download.gne`",
         "inline object `io.4` is not a picture (a drawing or chart, perhaps), "
         "so it is missing from every output; replace it with an image",
-        "`Source:` line not followed by an image, dropped: `Source: orphan.jpg`",
+        "`Source:` line not under an image, dropped: `Source: orphan.jpg`",
         "footnote `fn.orphan` is defined but never referenced; omitted",
     ]
     # Header: `Short:` is a field; `Excerpt:` is said to be renamed, not called a typo.
