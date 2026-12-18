@@ -414,6 +414,39 @@ def test_an_uncropped_source_loses_its_qualifier() -> None:
     assert _edits(doc, "write `Uncropped Source:` as just `Source:`") == [("replace", 12, 23, "")]
 
 
+def test_an_image_source_becomes_a_source_line_in_its_place() -> None:
+    url = "https://a.example/b.jpg"
+    title = _para(1, "Headline\n", style="TITLE")
+    picture = {
+        "startIndex": 10,
+        "endIndex": 12,
+        "paragraph": {
+            "paragraphStyle": {"namedStyleType": "NORMAL_TEXT"},
+            "elements": [
+                {"startIndex": 10, "endIndex": 11, "inlineObjectElement": {"inlineObjectId": "i"}},
+                _run("\n", 11),
+            ],
+        },
+    }
+    caption = _para(12, "A 🚇.\n")
+    source = _para(18, ("Image Source", {"underline": True, "link": {"url": url}}), ":\n")
+    document = _doc(title, picture, caption, source)
+    properties: JsonObject = {}
+    document["inlineObjects"] = {
+        "i": {"inlineObjectProperties": {"embeddedObject": {"imageProperties": properties}}}
+    }
+    doc = parse(document)
+    assert _edits(doc, "write `Image Source` as a `Source:` line") == [
+        ("replace", 18, 24, ""),
+        ("link", 24, 30, ""),
+        ("replace", 31, 31, f" {url}"),
+    ]
+    (notice,) = [w for w in doc.warnings if "Image Source" in str(w)]
+    (mark,) = notice.marks
+    assert isinstance(mark.fix[2], Replace)
+    assert mark.fix[2].links == ((1, 1 + len(url), url),)
+
+
 def test_a_picture_styled_as_a_heading_is_set_to_normal_text() -> None:
     title = _para(1, "Headline\n", style="TITLE")
     picture = {

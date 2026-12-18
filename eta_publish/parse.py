@@ -76,6 +76,7 @@ from .nodes import (
     sliced,
     span,
     unwrap_snapshot,
+    utf16_length,
 )
 
 NEAR_BLACK = 0.1
@@ -1929,7 +1930,7 @@ class Parser:
                 Shown("Image Source"),
                 Shown("Source:"),
                 Shown(source_href(source) or plain_text(source).strip()[:80]),
-                marks=[span(source)],
+                marks=[_as_source(source) or span(source)],
                 about=source_href(source) or clipped(plain_text(source).strip()),
             )
         elif labelled(source).label.casefold().split() == ["uncropped", SOURCE_LABEL]:
@@ -2715,6 +2716,36 @@ class Parser:
             self.doc.card = replace(
                 card, filename=names[card.object_id], named=not names_nothing(claimed)
             )
+
+
+def _as_source(line: list[Inline]) -> Mark | None:
+    """A linked `Image Source` line made the `Source:` line it stands for, in its place:
+    `Image` deleted, `Source` unlinked and underlined, and its URL after the colon.
+
+    Only for a line that is that and nothing else, which is how the documents write it.
+    The URL goes in after the plain colon, so it takes none of the label's link and underline.
+    """
+    note = labelled(line)
+    url = source_href(line)
+    if not (note.linked and url and note.mark == ":" and not note.value.strip()):
+        return None
+    if not all(isinstance(node, Text) for node in line):
+        return None
+    word = note.label_at + len(note.label) - len(SOURCE_LABEL)
+    after = note.mark_at + 1
+    said = " "
+    qualifier = locate(line, note.label_at, word)
+    label = locate(line, word, note.mark_at)
+    point = locate(line, after, after)
+    if qualifier is None or label is None or point is None:
+        return None
+    start = utf16_length(said)
+    fix = (
+        Replace(qualifier, ""),
+        Link(label, ""),
+        Replace(point, said + url, links=((start, start + utf16_length(url), url),)),
+    )
+    return Mark(qualifier, fix=fix)
 
 
 def _without_qualifier(line: list[Inline]) -> Mark | None:

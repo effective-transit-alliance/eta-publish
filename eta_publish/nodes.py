@@ -1137,6 +1137,9 @@ class Replace:
 
     location: Location
     text: str
+    links: tuple[tuple[int, int, str], ...] = ()
+    """Spans of `text`, in UTF-16 units, each linked to its URL once it is in.
+    The rest of it Docs styles as the text before it."""
 
 
 @dataclass(frozen=True)

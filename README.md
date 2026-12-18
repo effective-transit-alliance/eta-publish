@@ -582,6 +582,7 @@ so adding a field to a future publication is safe.
   or an `[Image Source](<url>)` paragraph after the caption.
   `Image Source` still works but warns, asking for a `Source:` line in its place:
   one label for every image.
+  Its fix makes it one, with the URL it links after the colon.
   So does `Uncropped Source:`, with a suggestion to delete `Uncropped`:
   the crop is the document's, so every source links the uncropped file.
   Each of these names is underlined too, for the same reason a field's is;
