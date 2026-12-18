@@ -38,6 +38,10 @@ August 19, 2026
 - `SEO Description:` is 398 characters, over the 300 a search result shows:
   > A 125 St subway should be a slam dunk. But at $7.7B and with stations more than 100 ft underground, it would be the most expensive subway in the world, and cost riders more than 5 minutes every trip before ever stepping on a train. By using international best practices & building more shallowly, how~~ever, NY would not only be able to build more for less, but would also save riders time every day.~~
 - style: `Hunterspoint Avenue` should be `Hunterspoint Av`: `...ed with using Penn Station or Hunterspoint Avenue and the 7 train. At a normal ...`
+- style: a footnote should come after the punctuation beside it: `...utes to reach the 4/5/6 trains[4]. Given that it only takes arou...`
+- style: a footnote should come after the punctuation beside it: `... 105% and 120% of train length[7]. For the 600 ft trains used on...`
+- style: a footnote should come after the punctuation beside it: `... required for slack protection[12]. Some recent underground exten...`
+- style: a footnote should come after the punctuation beside it: `...ase 1 soft costs were only 17%[14]. Simply reducing SAS West’s so...`
 - the alt text of image `img-6fb0f9c4` says `image`, which a screen reader already says; give the image alt text without it in the doc (right-click, Alt text)
 - the image `img-44bf278f` is credited to ETA and looks like a chart, but has no `SVG:` line; link the chart's SVG on one under it, so the SVG publishes instead of the raster
 
@@ -325,7 +329,8 @@ The feasibility study assumes station boxes, the basic excavated area a station 
 This is excessive, even by the standards of the Second Avenue Subway.
 
 For example, the station box at [72 St is 64 ft wide](<https://www.ohla-usa.com/projects/second-avenue-subway-72nd-street-station-fit-out-finishes>)<sup>\[67\]</sup>, while the station itself has a 28 ft-wide platform.
-Measurements are similar at 86 St and 96 St (which has a 30 ft-wide platform).[^6] Even the plans for the very busy transfer station at 125 St/Lexington Av, with connections to the 4/5/6 and Metro-North, will be built inside a 63 ft-wide station box with a [30 ft-wide platform](<https://www.mta.info/document/131306#page=12>)<sup>\[68\]</sup>.
+Measurements are similar at 86 St and 96 St (which has a 30 ft-wide platform).[^6]
+Even the plans for the very busy transfer station at 125 St/Lexington Av, with connections to the 4/5/6 and Metro-North, will be built inside a 63 ft-wide station box with a [30 ft-wide platform](<https://www.mta.info/document/131306#page=12>)<sup>\[68\]</sup>.
 And at 116 St, which will be built within an existing subway tunnel built during the 1970s, the station box will be 59 ft wide with a 25.25 ft-wide platform.
 All on its own, narrowing the station on SAS West from 75 ft to the already large 63 ft of Phases 1 and 2 would reduce the amount of required excavation by 16%.
 
@@ -363,12 +368,14 @@ Credit: ETA
 <!-- SVG: TODO -->
 
 Here, the MTA and its consultants have learned at least a little from the cost explosion of SAS Phase 1—but nowhere near enough.
-The stations for SAS Phase 2 are projected to be around [1,000 ft long](<https://www.mta.info/document/179396#page=26>)<sup>\[74\]</sup> each.[^8] On SAS West, the station at [Lenox Av](<https://www.mta.info/document/196361#page=25>)<sup>\[75\]</sup> is planned to be around 750 ft, at [St Nicholas Av](<https://www.mta.info/document/196361#page=27>)<sup>\[76\]</sup> around 900 ft, and at [Broadway](<https://www.mta.info/document/196361#page=29>)<sup>\[77\]</sup> around 800 ft (125–150% of train length).
+The stations for SAS Phase 2 are projected to be around [1,000 ft long](<https://www.mta.info/document/179396#page=26>)<sup>\[74\]</sup> each.[^8]
+On SAS West, the station at [Lenox Av](<https://www.mta.info/document/196361#page=25>)<sup>\[75\]</sup> is planned to be around 750 ft, at [St Nicholas Av](<https://www.mta.info/document/196361#page=27>)<sup>\[76\]</sup> around 900 ft, and at [Broadway](<https://www.mta.info/document/196361#page=29>)<sup>\[77\]</sup> around 800 ft (125–150% of train length).
 While an improvement, this is still far longer than the 620–660 ft that international best practices would recommend, driving up costs.
 
 Like their Phase 1 counterparts, much of this extra space is planned to be filled by unnecessary back-of-house space.
 Because underground construction is so expensive, subterranean back-of-house functions should be minimized.
-This can mean locating them in other, less expensive locations, colocating different departments in shared spaces, ensuring that they are as compact as possible, and using the existing space above the platform wherever possible.[^9] Indeed, as late as the 1980s, this was standard practice for American subway stations.
+This can mean locating them in other, less expensive locations, colocating different departments in shared spaces, ensuring that they are as compact as possible, and using the existing space above the platform wherever possible.[^9]
+Indeed, as late as the 1980s, this was standard practice for American subway stations.
 For instance, the first underground segments on the LA Metro have back-of-house spaces that are shared between departments and sit within station boxes only slightly longer than the platform.
 Only in recent years, especially with SAS Phase 1, have station boxes exploded in size, bringing commensurate increases in station cost.
 
@@ -527,7 +534,8 @@ Simply reducing SAS West’s soft cost percentage to that of Phase 1 would save 
 
 Internationally, this is an absurd figure.
 The most detailed breakdowns between hard and soft costs are available in Italy.
-There, soft costs are about 18–20% of total costs.[^16] The rest are hard costs: tunneling, systems, station digs, and fittings.
+There, soft costs are about 18–20% of total costs.[^16]
+The rest are hard costs: tunneling, systems, station digs, and fittings.
 Third-party design costs are usually 7–8%, which is common in Spain, France, and Sweden.
 [In Turkey, soft costs are quoted as 25–30%](<https://transitcosts.com/wp-content/uploads/Istanbul_Case_Study.pdf>)<sup>\[93\]</sup>, but those include additional finance charges, and third-party design costs are actually lower than the Continental norm, usually 3–5%.
 If the soft cost share were reduced from 43% to 19%, without changing the hard cost, it would reduce the total cost of SAS West by 29%.[^17]

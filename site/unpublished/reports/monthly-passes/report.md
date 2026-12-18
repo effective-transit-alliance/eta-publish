@@ -27,6 +27,7 @@
 - the `Header` section has no `Short:` line
 - the `Header` section has no `SEO Description:` line
 - the `Header` section has no `Social Title Card:` line
+- style: a footnote should come after the punctuation beside it: `...ngle ride only increased by 3%[1].`
 - style: an apostrophe should be `’`, not `'`: `...o make is the one that you don't have to think about.`
 - style: a range should use an en dash, `–`, not a hyphen: `...rch Record (2000, 1745(1), 101-112). https://doi.org/10.3141/...`
 - the image `img-ae6ddd33` has no alt text and no caption; add a description to it in the doc
@@ -75,7 +76,8 @@ The MTA and other transit agencies around the region should learn from the rest 
 ### Why Monthly Passes Work
 
 More than anything else, **transit passes boost ridership**.
-As one study puts it, “Transit pass ownership status is the single most important variable associated with the daily number of transit trips made by urban residents.”[^2] This makes sense: once a rider has bought a pass, they no longer need to think about the marginal cost of any given trip, or how far away they are from hitting a fare cap.
+As one study puts it, “Transit pass ownership status is the single most important variable associated with the daily number of transit trips made by urban residents.”[^2]
+This makes sense: once a rider has bought a pass, they no longer need to think about the marginal cost of any given trip, or how far away they are from hitting a fare cap.
 Instead, they are simply free to hop on the next train or bus.
 
 Transit passes are not just a boon to riders, however.
@@ -160,8 +162,10 @@ In Tokyo, for example, the breakeven point for monthly passes is a high 38; in P
 Domestically, both Chicago and San Francisco’s monthly passes are priced at 30 rides to break even. **New York’s current pass ratio for monthly riders is fully two-thirds higher than the global average**.
 
 In Europe, low monthly pass ratios are part of an overall strategy to not only boost ridership in general, but to incentivize off-peak trips in particular.
-This is because **off-peak rides are far cheaper to provide than peak-hour rides**.[^4] Transit systems must be designed to provide enough capacity during peak hours, creating a large reserve of buses, trains, and staff that are only needed for a few hours a day and are underutilized the rest of the time.
-What’s more, maintenance costs scale with peak service and not off-peak service, and crew scheduling is easier when the peak-to-base ratio of frequency is lower.[^5] The same effect can be seen in other modes of travel, which often adopt peak pricing to mitigate these extra costs, such as high airline and intercity rail fares at busy times, congestion pricing and tolls that vary by time of day, surge pricing on app-hailed vehicle rides, and parking rates that rise during peak hours.
+This is because **off-peak rides are far cheaper to provide than peak-hour rides**.[^4]
+Transit systems must be designed to provide enough capacity during peak hours, creating a large reserve of buses, trains, and staff that are only needed for a few hours a day and are underutilized the rest of the time.
+What’s more, maintenance costs scale with peak service and not off-peak service, and crew scheduling is easier when the peak-to-base ratio of frequency is lower.[^5]
+The same effect can be seen in other modes of travel, which often adopt peak pricing to mitigate these extra costs, such as high airline and intercity rail fares at busy times, congestion pricing and tolls that vary by time of day, surge pricing on app-hailed vehicle rides, and parking rates that rise during peak hours.
 Rather than ration service through peak fares, unlimited passes allow a system to better use peak resources by running more of them during the day and stimulating off-peak travel by making it effectively free for regular riders.
 ETA has [previously argued that the MTA can and should run better off-peak service](<https://www.etany.org/statements/six-minute-service>)<sup>\[1\]</sup> for this reason: filling empty cars is essentially free, and running more service off-peak is far cheaper than adding service during rush hour.
 

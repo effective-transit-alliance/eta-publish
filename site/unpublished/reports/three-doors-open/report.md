@@ -4,6 +4,10 @@ How an Extra Bus Door can Save Time and Money
 
 December 17, 2026
 
+**Warnings**
+
+- style: a footnote should come after the punctuation beside it: `... on local buses to 45% in 2025[6], that the published figures ar...`
+
 ![A third door, like the one on this bus in Singapore, can speed service and improve passenger flow.](images/52579353189_4baca20653_b.jpg)\
 A third door, like the one on this bus in Singapore, can speed service and improve passenger flow.\
 [Credit: Ryan Ch’ng](<https://www.flickr.com/photos/theisbman/52579353189/>)<sup>\[1\]</sup>
@@ -129,7 +133,8 @@ Boarding and Alighting Times per Passenger
 | 6             | 0.88 s          | 0.7 s      | 1.13 s                          | 1.1 s      | 2.09 s         | 1.38 s     |
 | 8             | 0.66 s          | 0.53 s     | 0.84 s                          | 0.83 s     | 1.98 s         | 1.38 s     |
 
-When there are separate stops for boarding and alighting, each passenger contributes to the bus’s total dwell time first when boarding, and then when alighting.[^3] But when the same stops are used for a mix, while a passenger boards, others simultaneously alight, and therefore only the busier of the two processes (boarding and alighting) matters, and so, for the most part, the per-passenger dwell times are lower.
+When there are separate stops for boarding and alighting, each passenger contributes to the bus’s total dwell time first when boarding, and then when alighting.[^3]
+But when the same stops are used for a mix, while a passenger boards, others simultaneously alight, and therefore only the busier of the two processes (boarding and alighting) matters, and so, for the most part, the per-passenger dwell times are lower.
 
 When the same stops are used for boarding and alighting, however, the [Passengers per Busiest Door Channel](<#passengers_per_busiest_door_channel>) table must be modified.
 For example, if there are 4 door channels, 2 used for boarding and 2 for alighting, then 50% of each channel is used for boarding or alighting, and not 35% per the table.
@@ -145,7 +150,8 @@ Figures from 2019 are used because, during the pandemic and the recovery, [fare 
 Moving from two-door, two-channel buses to three-door, six-channel buses saves 1.4–1.5 seconds per passenger if there is already prepayment or 1.7–1.8 if there isn’t. Moving from three-door, three-channel articulated buses to four-door, eight-channel buses saves 0.9 seconds per passenger if there is already prepayment or 1.2–1.4 seconds if there isn’t. A large majority of NYCT’s fleet is standard-length.
 Systemwide, one can expect to save 70–90 seconds per service hour, or 1.9–2.5% of the total travel time.[^7]
 
-MTA-wide, saving 1.9–2.5% of bus travel time translates to saving 5.0–6.6 million passenger-hours annually.[^8] Estimates for the value of time vary widely, but are usually [benchmarked to wages](<https://rpa.org/news/lab/what-it-means-to-save-time>)<sup>\[16\]</sup> or [GDP per capita](<https://www.macrotrends.net/global-metrics/countries/usa/united-states/gdp-per-capita>)<sup>\[17\]</sup>, and [using older MTA data](<https://www.mta.info/document/23156#page=17>)<sup>\[18\]</sup>,[^9] we can provide one estimate of $39/hour, for about $195–255 million a year’s worth of benefits to passengers from faster buses.
+MTA-wide, saving 1.9–2.5% of bus travel time translates to saving 5.0–6.6 million passenger-hours annually.[^8]
+Estimates for the value of time vary widely, but are usually [benchmarked to wages](<https://rpa.org/news/lab/what-it-means-to-save-time>)<sup>\[16\]</sup> or [GDP per capita](<https://www.macrotrends.net/global-metrics/countries/usa/united-states/gdp-per-capita>)<sup>\[17\]</sup>, and [using older MTA data](<https://www.mta.info/document/23156#page=17>)<sup>\[18\]</sup>,[^9] we can provide one estimate of $39/hour, for about $195–255 million a year’s worth of benefits to passengers from faster buses.
 
 ## Cost Matters and North American Buses
 

@@ -23,6 +23,7 @@ from .check_names import Check
 from .nodes import (
     SPACE,
     Document,
+    FootnoteRef,
     Highlighted,
     Inline,
     Location,
@@ -203,6 +204,27 @@ class Prose:
                 return Mark(fix[0].location.through(fix[-1].location), fix, subject=subject)
         return Mark(whole, subject=subject)
 
+    def moved_back(self, start: int, end: int, moved: str, subject: str) -> Mark | None:
+        """A mark on `text[start:end]`, struck out, with `moved` put back in front of
+        whatever sits at `start` without being text, such as a footnote reference.
+
+        The point before it is the end of the character before `start`,
+        so the insertion lands on that side of what is between them.
+        A comment on the whole finding where either half is not typed text,
+        as `mark` makes one. Nothing is inserted where `moved` is empty.
+        """
+        whole = locate(self.inlines, self.at + start, self.at + end)
+        if whole is None:
+            return None
+        subject = clipped(" ".join(subject.split()))
+        before = self._where(start, start, start - 1)
+        struck = self._where(start, end, start)
+        if before is None or struck is None:
+            return Mark(whole, subject=subject)
+        moves = (Replace(before, moved),) if moved else ()
+        fix = (*moves, Replace(struck, ""))
+        return Mark(before.through(struck), fix, subject=subject)
+
     def _fix(self, start: int, end: int, replacement: str) -> tuple[Replace, ...]:
         """The edits that make `text[start:end]` the `replacement`, or none
         where there is a stretch of them that is not typed text, or none to make."""
@@ -320,6 +342,7 @@ def style(doc: Document) -> None:
         _check_units(doc, prose, measurements)
         _check_hyphenated_units(doc, prose, measurements)
         _check_spelled_out_symbols(doc, prose)
+        _check_footnotes_before_punctuation(doc, prose)
 
 
 GAP = re.compile(r"(?<=\S)(?P<gap>  +)(?=\S)")
@@ -1441,3 +1464,57 @@ def _check_spelled_out_symbols(doc: Document, prose: Prose) -> None:
 def _is_year(amount: str) -> bool:
     """Whether a number reads as a year rather than as a quantity."""
     return amount.isdigit() and int(amount) in YEARS
+
+
+FOOTNOTE_FOLLOWS = '.,;:?!”’"'
+"""What a footnote reference goes after, not before.
+
+The punctuation that ends a clause or a sentence, and the quote closing around it:
+the reference is to the whole clause, so it comes after the mark that ends it.
+Not a dash, which a reference goes before, nor a closing parenthesis,
+which a reference to what is inside it goes before.
+Not the straight `'`, which is as often an apostrophe as a quote.
+"""
+
+
+def _check_footnotes_before_punctuation(doc: Document, prose: Prose) -> None:
+    """A footnote reference set before the punctuation it should follow.
+
+    `plain_text` leaves a reference out, so in `text` the punctuation follows
+    the word it ends, and where the reference was is found from the inlines.
+    The fix moves the punctuation in front of the reference rather than the reference
+    after it, since a suggestion can only insert and delete text.
+    """
+    text = prose.text
+    offset = 0
+    refs: list[FootnoteRef] = []
+    for node in prose.inlines:
+        if isinstance(node, FootnoteRef):
+            refs.append(node)
+            continue
+        if not isinstance(node, Text) or not node.text:
+            continue
+        start = offset - prose.at
+        offset += len(node.text)
+        if not refs:
+            continue
+        numbers = "".join(f"[{ref.number}]" for ref in refs)
+        refs = []
+        if not 0 < start < len(text):
+            continue
+        end = start
+        while end < len(text) and text[end] in FOOTNOTE_FOLLOWS:
+            end += 1
+        # A quote mark with a word straight after it is an apostrophe, or opens a quote.
+        if end == start or (end < len(text) and text[end].isalnum()):
+            continue
+        after = text[start:end]
+        # `etc.[1].`: the sentence already ends with the abbreviation's period.
+        moved = after[1:] if after.startswith(".") and text[start - 1] == "." else after
+        _warn(
+            doc,
+            Check.FOOTNOTE_BEFORE_PUNCTUATION,
+            "a footnote should come after the punctuation beside it: {}",
+            Highlighted(_before(text, start), numbers + after, _after(text, end)),
+            marks=[prose.moved_back(start, end, moved, _around(text, start, end))],
+        )

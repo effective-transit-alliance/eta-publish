@@ -364,3 +364,15 @@ def test_a_compile_replaces_the_pdf_and_leaves_a_linked_copy_alone(tmp_path: Pat
 
     assert last.read_bytes() == before
     assert pdf.stat().st_ino != last.stat().st_ino
+
+
+def test_a_sentence_ending_in_a_footnote_ends_its_line_after_the_footnote() -> None:
+    """As the house style sets a footnote, after the period, and as one in the note's own text."""
+    doc = parse(
+        drafted(
+            [rich("It is deep.", cites("a"), " It is dear.", cites("b"), "")],
+            footnotes={"a": footnote("Cited. Twice."), "b": footnote("Cited again.")},
+        )
+    )
+    source = TypstEmitter(site_url=HOST).emit(doc)
+    assert "It is deep.#footnote[Cited. Twice.]\nIt is dear.#footnote[Cited again.]" in source

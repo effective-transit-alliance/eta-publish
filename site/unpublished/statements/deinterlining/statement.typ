@@ -35,6 +35,7 @@
     [style: an apostrophe should be #raw("’"), not #raw("'"): #raw("...k-hour service, however, today's interlined network requires ...")],
     [style: an apostrophe should be #raw("’"), not #raw("'"): #raw("...er, even with a transfer. What's more, this service simplific...")],
     [style: an apostrophe should be #raw("’"), not #raw("'"): #raw("...ion will make it so delays can't spread, making massive meltd...")],
+    [style: a footnote should come after the punctuation beside it: #raw("...ime during rush hour every day[1]. Only 2% of riders will see th...")],
     [style: a range should use an en dash, #raw("–"), not a hyphen: #raw("...on the 63 St line from every 6-7 minutes to every 6 minutes, ...")],
     [style: a sentence should end with 1 space, not 2: #raw("...ce over the course of the day.··There will be 9 tph both befor...")],
     [style: #raw("6-minute") should be #raw("6 minute"), with no hyphen: #raw("... M trains having the promised 6-minute headways or better. We hope t...")],
@@ -284,8 +285,7 @@ At face value, then, deinterlining DeKalb poses the potential for seriously inco
 
 This theoretical rationale for not deinterlining DeKalb, however, falls apart in practice.
 For one, few stations even benefit from one-seat rides.
-11 express stations#footnote[4 on 4 Av and its branches (36 St, 59 St, New Utrecht Av-62 St, Coney Island-Stillwell Av) and 7 on Brighton (7 Av, Prospect Park, Church Av, Newkirk Av, Kings Hwy, Sheepshead Bay, Brighton Beach).
-Coney Island is not counted as it will always retain one-seat rides to both Manhattan trunks no matter what deinterlining plan is used.] see a choice between trunks in southern Brooklyn, but 29 local or branch stations do not.
+11 express stations#footnote[4 on 4 Av and its branches (36 St, 59 St, New Utrecht Av-62 St, Coney Island-Stillwell Av) and 7 on Brighton (7 Av, Prospect Park, Church Av, Newkirk Av, Kings Hwy, Sheepshead Bay, Brighton Beach). Coney Island is not counted as it will always retain one-seat rides to both Manhattan trunks no matter what deinterlining plan is used.] see a choice between trunks in southern Brooklyn, but 29 local or branch stations do not.
 The increased convenience for riders at a minority of stations is paid for by increased delays and lower frequencies at all of them.
 Worse, the value of the added convenience of the one-seat rides created by deinterlining is very low.
 Every Broadway Express stop is less than a half-mile (10-minute) walk from a 6 Av Express stop; most stops are closer still.

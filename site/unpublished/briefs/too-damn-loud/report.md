@@ -162,7 +162,8 @@ Audio announcements should remain solely the domain of important, actionable inf
 **Accessibility**
 
 Audio announcements are a vital tool for creating transit systems that are accessible and usable for all.
-Indeed, public address systems are required on transit vehicles by the Americans With Disabilities Act.[^1] The ADA is neutral about whether the announcements are automated, but in practice, automated announcements are enunciated more clearly for riders and with more neutral accent and diction.
+Indeed, public address systems are required on transit vehicles by the Americans With Disabilities Act.[^1]
+The ADA is neutral about whether the announcements are automated, but in practice, automated announcements are enunciated more clearly for riders and with more neutral accent and diction.
 
 Proper design is critical for announcements to serve as an effective accessibility aid.
 The key is to keep the needs of various different groups in mind when designing announcements.
@@ -188,7 +189,8 @@ New York is a world city of the highest order, welcoming untold numbers of visit
 As such, the needs of non-native and non-fluent English speakers needs to be taken into account in any system of announcements.
 
 Unfortunately, the subway’s current user interface is not at all legible to passengers who speak poor English, especially if they only speak languages that don’t use the Latin alphabet, like Mandarin.
-They can’t parse the verbal announcements and often can’t even read the station names; an ethnography found that one Chinese rider navigated by the first letters of the station names on the Flushing Line.[^2] In countries used to either illiteracy or tourism by people who can’t read the alphabet, such as Japan or China, stations are numbered sequentially within each line.
+They can’t parse the verbal announcements and often can’t even read the station names; an ethnography found that one Chinese rider navigated by the first letters of the station names on the Flushing Line.[^2]
+In countries used to either illiteracy or tourism by people who can’t read the alphabet, such as Japan or China, stations are numbered sequentially within each line.
 
 **Things that should be Avoided or Minimized**
 
