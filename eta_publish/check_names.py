@@ -40,6 +40,7 @@ class Check(StrEnum):
     WARNING_LINE_WITHOUT_KIND = "warning-line-without-kind"
     CAPTION_STARTS_WITH_LABEL = "caption-starts-with-label"
     IMAGE_SOURCE_LABEL = "image-source-label"
+    UNCROPPED_SOURCE_LABEL = "uncropped-source-label"
     IMAGES_SHARE_PARAGRAPH = "images-share-paragraph"
     TEXT_BESIDE_IMAGE = "text-beside-image"
     NO_HEADER = "no-header"

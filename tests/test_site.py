@@ -1500,7 +1500,7 @@ def test_a_response_is_reused_when_its_images_are_there_or_not_wanted(
 def test_an_image_the_code_now_names_differently_is_not_on_disk(tmp_path: Path) -> None:
     """The old file still passes `has_its_images`, so the saved response is reused,
     and it has no `contentUri` to download the new name from."""
-    doc = build([para("Headline", "TITLE"), field("Source: W125irtjeh.JPG"), image()])
+    doc = build([para("Headline", "TITLE"), image(), field("Source: W125irtjeh.JPG")])
     images = tmp_path / "images"
     images.mkdir()
     (images / "img-a.jpg").write_bytes(b"")

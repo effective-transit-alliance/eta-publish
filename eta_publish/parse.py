@@ -76,6 +76,7 @@ from .nodes import (
     sliced,
     span,
     unwrap_snapshot,
+    utf16_length,
 )
 
 NEAR_BLACK = 0.1
@@ -1625,35 +1626,16 @@ class Parser:
 
     def blocks(self, content: list[JsonObject]) -> list[Block]:
         out: list[Block] = []
-        pending_source: list[Inline] | None = None
-        pending_links = range(0)
-        # Where the paragraph `pending_source` was read from is.
-        pending_where: Location | None = None
         # 1 while the paragraph directly after a figure is still unclaimed.
         caption_slot = 0
         # The embed whose `Captions:` the indented lines that follow belong to.
         captioning: Embed | None = None
-
-        def drop_pending() -> None:
-            nonlocal pending_source
-            if pending_source is not None:
-                text = plain_text(pending_source)
-                self.doc.warn(
-                    Check.SOURCE_LINE_WITHOUT_IMAGE,
-                    "{} line not followed by an image, dropped: {}",
-                    Shown("Source:"),
-                    Shown(text[:80]),
-                    marks=[pending_where],
-                    about=clipped(text.strip()),
-                )
-                pending_source = None
 
         i = 0
         while i < len(content):
             item = content[i]
 
             if "table" in item:
-                drop_pending()
                 caption_slot = 0
                 out.append(self.table(item["table"], self.location(item)))
                 i += 1
@@ -1665,7 +1647,6 @@ class Parser:
                 continue
 
             if "bullet" in para:
-                drop_pending()
                 caption_slot = 0
                 captioning = None
                 node, i = self._consume_list(content, i)
@@ -1709,7 +1690,6 @@ class Parser:
                 style = "NORMAL_TEXT"
 
             if style in HEADING_LEVELS:
-                drop_pending()
                 caption_slot = 0
                 out.append(
                     Heading(
@@ -1760,10 +1740,15 @@ class Parser:
                     if is_asset_note(note) and starts_with_label(inlines, "svg"):
                         self._attach_vector(last, para)
                     continue
-                drop_pending()
-                pending_links = links
-                pending_source = unmarked(inlines)
-                pending_where = self.location(item)
+                # Only ever under its image: one anywhere else names no image.
+                self.doc.warn(
+                    Check.SOURCE_LINE_WITHOUT_IMAGE,
+                    "{} line not under an image, dropped: {}",
+                    Shown(f"{note.label}:"),
+                    Shown(text[:80]),
+                    marks=[self.location(item)],
+                    about=clipped(text.strip()),
+                )
                 caption_slot = 0
                 continue
 
@@ -1790,7 +1775,6 @@ class Parser:
                 embed.name = video_title(
                     [i for i in after_label(inlines) if isinstance(i, Text) and bool(i.href)]
                 )
-                drop_pending()
                 caption_slot = 0
                 out.append(embed)
                 continue
@@ -1800,14 +1784,9 @@ class Parser:
             if any(isinstance(i, Image) for i in inlines):
                 figure = Figure(
                     image=self._only_image(inlines, self.location(item)),
-                    source=pending_source or [],
                     location=self.location(item),
                 )
-                if pending_source is not None:
-                    self._label_images.update(dict.fromkeys(pending_links, figure))
-                self._claim_name(figure, pending_source or [])
                 out.append(figure)
-                pending_source = None
                 caption_slot = 1
                 continue
 
@@ -1924,7 +1903,6 @@ class Parser:
             caption_slot = 0
             out.append(Paragraph(content=inlines, location=self.location(item)))
 
-        drop_pending()
         for block in out:
             if isinstance(block, Figure) and not block.image.alt and block.caption:
                 # The published page uses the caption as alt text as well as showing it,
@@ -1945,14 +1923,24 @@ class Parser:
         and from the link only where the `Source:` names nothing.
         """
         if labelled(source).label.casefold().split() == ["image", SOURCE_LABEL]:
-            # One label in one place: `Source:` above the image takes a URL too.
+            # One label for every image: `Source:` takes a URL too.
             self.doc.warn(
                 Check.IMAGE_SOURCE_LABEL,
-                "write {} as a {} line above the image instead; it takes a URL as well: {}",
+                "write {} as a {} line in its place; it takes a URL as well: {}",
                 Shown("Image Source"),
                 Shown("Source:"),
                 Shown(source_href(source) or plain_text(source).strip()[:80]),
-                marks=[span(source)],
+                marks=[_as_source(source) or span(source)],
+                about=source_href(source) or clipped(plain_text(source).strip()),
+            )
+        elif labelled(source).label.casefold().split() == ["uncropped", SOURCE_LABEL]:
+            # The crop is the document's, so every source links the uncropped file.
+            self.doc.warn(
+                Check.UNCROPPED_SOURCE_LABEL,
+                "write {} as just {}: one label for every image",
+                Shown("Uncropped Source:"),
+                Shown("Source:"),
+                marks=[_without_qualifier(source)],
                 about=source_href(source) or clipped(plain_text(source).strip()),
             )
         name = source_name(source)
@@ -2691,7 +2679,7 @@ class Parser:
         because an image's name depends on what the other images are called,
         and the publication goes on naming them for several pages after the first is built.
 
-        Only figures and the share card: a source line is written above a figure,
+        Only figures and the share card: a source line is written under a figure,
         and `Social Title Card:` names the card,
         so an image inside a paragraph keeps the name it was given.
 
@@ -2728,6 +2716,52 @@ class Parser:
             self.doc.card = replace(
                 card, filename=names[card.object_id], named=not names_nothing(claimed)
             )
+
+
+def _as_source(line: list[Inline]) -> Mark | None:
+    """A linked `Image Source` line made the `Source:` line it stands for, in its place:
+    `Image` deleted, `Source` unlinked and underlined, and its URL after the colon.
+
+    Only for a line that is that and nothing else, which is how the documents write it.
+    The URL goes in after the plain colon, so it takes none of the label's link and underline.
+    """
+    note = labelled(line)
+    url = source_href(line)
+    if not (note.linked and url and note.mark == ":" and not note.value.strip()):
+        return None
+    if not all(isinstance(node, Text) for node in line):
+        return None
+    word = note.label_at + len(note.label) - len(SOURCE_LABEL)
+    after = note.mark_at + 1
+    said = " "
+    qualifier = locate(line, note.label_at, word)
+    label = locate(line, word, note.mark_at)
+    point = locate(line, after, after)
+    if qualifier is None or label is None or point is None:
+        return None
+    start = utf16_length(said)
+    fix = (
+        Replace(qualifier, ""),
+        Link(label, ""),
+        Replace(point, said + url, links=((start, start + utf16_length(url), url),)),
+    )
+    return Mark(qualifier, fix=fix)
+
+
+def _without_qualifier(line: list[Inline]) -> Mark | None:
+    """A source line's qualifying word deleted, with the space after it:
+    `Uncropped Source:` made `Source:`."""
+    text = plain_text(line)
+    start = len(text) - len(text.lstrip())
+    if text.startswith("[", start):
+        start = len(text) - len(text[start + 1 :].lstrip())
+    end = start
+    while end < len(text) and not text[end].isspace():
+        end += 1
+    while end < len(text) and text[end].isspace():
+        end += 1
+    where = locate(line, start, end)
+    return None if where is None else Mark(where, fix=(Replace(where, ""),))
 
 
 def _without_label(line: list[Inline]) -> Mark | None:

@@ -203,17 +203,8 @@
           },
           "elements": [
             {
-              "textRun": {
-                "content": "Source",
-                "textStyle": {
-                  "underline": true
-                }
-              }
-            },
-            {
-              "textRun": {
-                "content": ": sas-west-036.jpg\n",
-                "textStyle": {}
+              "inlineObjectElement": {
+                "inlineObjectId": "io.1"
               }
             }
           ]
@@ -226,8 +217,17 @@
           },
           "elements": [
             {
-              "inlineObjectElement": {
-                "inlineObjectId": "io.1"
+              "textRun": {
+                "content": "Source",
+                "textStyle": {
+                  "underline": true
+                }
+              }
+            },
+            {
+              "textRun": {
+                "content": ": sas-west-036.jpg\n",
+                "textStyle": {}
               }
             }
           ]

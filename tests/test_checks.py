@@ -45,12 +45,11 @@ ALTS = {f"io.{n}": f"Alt text {n}" for n in range(1, 12)} | {
 def figure(
     heading: str, source: str | None, object_id: str, *under: JsonObject
 ) -> list[JsonObject]:
-    """A picture and what is under it, after a heading (a `Source:` line right after another
-    figure's credit would be read as that figure's)."""
+    """A picture, its `Source:` line, and what else is under it, after a heading."""
     return [
         para(heading, "HEADING_2"),
-        *([field(f"Source: {source}.png")] if bool(source) else []),
         image(object_id),
+        *([field(f"Source: {source}.png")] if bool(source) else []),
         *under,
     ]
 
@@ -232,11 +231,11 @@ def test_a_draft_nobody_has_reviewed(tmp_path: Path) -> None:
         f"the `So` of `Source:` is linked to `{article}`, probably from the line above; "
         "take the link off it: `Source: Solaris_trolly_bus_20260722_Web_012.jpg`"
         " (image `Solaris_trolly_bus_20260722_Web_012`)",
+        "`Source:` line not under an image, dropped: `Source: sas-west-036.jpg`",
         "a paragraph is broken with `Shift+Enter` rather than `Enter`, so lines that look "
         "separate are one paragraph; give each line its own:\n"
         "- `Some prose.`\n"
         "- `Source: sas-west-036.jpg`",
-        "`Source:` line not followed by an image, dropped: `Source: sas-west-036.jpg`",
         "the image `no-caption` has no caption",
         "the image `no-credit` has no `Credit:` line",
         "the image `bare` has no caption",

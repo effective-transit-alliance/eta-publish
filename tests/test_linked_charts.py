@@ -517,15 +517,15 @@ def linked_document(sources: bool = True, *, captions: bool = True) -> JsonObjec
         name = object_id.removeprefix("io.")
         content += [
             para(f"About {name}", "HEADING_2"),
-            *([field(f"Source: {name}.png")] if sources else []),
             image(object_id),
+            *([field(f"Source: {name}.png")] if sources else []),
             *([para(f"What {name} shows.")] if captions else []),
             field(f"Credit: {CREDITS.get(object_id, 'ETA')}"),
         ]
     content += [
         para("About two", "HEADING_2"),
-        field("Source: two.png"),
         second_image(),
+        field("Source: two.png"),
         para("What two shows."),
         field("Credit: ETA"),
     ]

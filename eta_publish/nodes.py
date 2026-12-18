@@ -641,8 +641,8 @@ class List:
 class Figure:
     """An image together with the lines the doc attaches to it.
 
-    ETA publications write an optional `Source:` line before the image,
-    and a caption and `Credit:` line after it.
+    ETA publications write a caption, a `Credit:` line,
+    and an optional `Source:` line after the image.
     Keeping the three distinct lets HTML class them separately
     and lets Typst place the credit differently from the caption.
     """
@@ -1137,6 +1137,9 @@ class Replace:
 
     location: Location
     text: str
+    links: tuple[tuple[int, int, str], ...] = ()
+    """Spans of `text`, in UTF-16 units, each linked to its URL once it is in.
+    The rest of it Docs styles as the text before it."""
 
 
 @dataclass(frozen=True)

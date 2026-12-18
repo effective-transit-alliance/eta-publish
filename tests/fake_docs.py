@@ -339,7 +339,10 @@ class FakeDocs:
             return made, None
         if name == "updateTextStyle":
             start, end = self._span(segment, place)
-            sid = self._new_suggestion()
+            # Docs styles a suggested insertion under the insertion's own suggestion.
+            inserted = {unit.inserted for unit in units[start:end]}
+            own = next(iter(inserted)) if len(inserted) == 1 else None
+            sid = self._new_suggestion() if own is None else own
             style = body["textStyle"]
             fields = tuple(
                 (name, style.get("link", {}).get("url", "") if name == "link" else style.get(name))
@@ -347,7 +350,7 @@ class FakeDocs:
             )
             for unit in units[start:end]:
                 unit.restyle[sid] = fields
-            return sid, None
+            return (sid if own is None else ""), None
         if name == "updateParagraphStyle":
             start, end = self._span(segment, place)
             sid = self._new_suggestion()

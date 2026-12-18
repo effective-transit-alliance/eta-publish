@@ -272,6 +272,41 @@ def test_a_fix_of_several_edits_is_suggested_whole_and_kept_whole() -> None:
     again_changes_nothing(docs, notice)
 
 
+def test_an_image_source_becomes_a_source_line_with_its_url_linked() -> None:
+    """`Image Source:` linked to its URL becomes `Source: <url>` with the URL linked,
+    the link part of the insertion's own suggestion, as Docs makes it."""
+    url = "https://a.example/b.jpg"
+    docs = FakeDocs("A caption.\nImage Source:\nAfter it.\n")
+    notice = warned(
+        fixed(
+            docs,
+            Replace(docs.at("Image "), ""),
+            Link(docs.at("Source"), ""),
+            Replace(docs.point("Source:"), f" {url}", links=((1, 1 + len(url), url),)),
+            subject=url,
+        ),
+        check=Check.IMAGE_SOURCE_LABEL,
+    )
+    outcome = run(docs, notice)
+    assert verbs(outcome) == [(Verb.CREATE, Thing.SUGGESTION, f"image-source-label: {url}")]
+    styles = [
+        (
+            style["range"]["startIndex"],
+            style["range"]["endIndex"],
+            style["fields"],
+            style["textStyle"],
+        )
+        for requests, _ in docs.batches
+        for request in requests
+        if (style := request.get("updateTextStyle"))
+    ]
+    inserted = docs.point("Source:").end
+    assert (inserted + 1, inserted + 1 + len(url), "link", {"link": {"url": url}}) in styles
+    # Inserted, deleted, and unlinked: three suggestions, the link being the insertion's.
+    assert len(docs.open_suggestions()) == 3
+    again_changes_nothing(docs, notice)
+
+
 def test_a_style_fix_is_suggested_and_kept() -> None:
     docs = FakeDocs(BODY)
     notices = (

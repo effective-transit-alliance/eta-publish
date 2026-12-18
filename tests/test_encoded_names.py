@@ -19,13 +19,13 @@ def test_a_character_a_source_name_percent_encoded_is_kept(tmp_path: Path) -> No
     document = drafted(
         [
             para("Streetcars", "HEADING_2"),
-            field("Source: Interior_of_a_Peter_Witt_streetcar_of_the_TTC%2C_showing_the_exit.jpg"),
             image("io.witt"),
+            field("Source: Interior_of_a_Peter_Witt_streetcar_of_the_TTC%2C_showing_the_exit.jpg"),
             para("A Peter Witt streetcar."),
             field("Credit: TTC"),
             para("Its riders waited here."),
-            field("Source: Platform, %231%20%28east%2Fwest%29.jpg"),
             image("io.platform"),
+            field("Source: Platform, %231%20%28east%2Fwest%29.jpg"),
             para("A platform."),
             field("Credit: TTC"),
         ],

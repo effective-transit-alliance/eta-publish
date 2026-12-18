@@ -857,6 +857,7 @@ def _suggestion_requests(
                     requests.append(
                         {"insertText": {"location": _point(tab, segment, start), "text": text}}
                     )
+                requests += _inserted_links(tab, segment, start, edit.links)
             case Underline(underline=underline):
                 requests.append(
                     {
@@ -890,6 +891,25 @@ def _suggestion_requests(
                 )
         made.append((segment, start, requests))
     return made
+
+
+def _inserted_links(
+    tab: str, segment: str | None, start: int, links: tuple[tuple[int, int, str], ...]
+) -> list[JsonObject]:
+    """The links in text just inserted at `start`.
+
+    Docs makes a style on a suggested insertion part of that suggestion, not one of its own,
+    so long as it is on nothing but the inserted text."""
+    return [
+        {
+            "updateTextStyle": {
+                "range": _range(tab, segment, start + first, start + last),
+                "textStyle": {"link": {"url": url}},
+                "fields": "link",
+            }
+        }
+        for first, last, url in links
+    ]
 
 
 def read(api: Api, doc_id: str) -> tuple[JsonObject, JsonObject]:
