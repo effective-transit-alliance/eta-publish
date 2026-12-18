@@ -219,6 +219,9 @@ def test_a_draft_nobody_has_reviewed(tmp_path: Path) -> None:
         },
         archives={pdf: {"snapshot": "s", "timestamp": "t", "pages": 6}},
     )
+    # Their name is theirs to type, so the comment is assigned to the address it credits.
+    (by_address,) = [w for w in site.built[0].doc.warnings if "credits `someone" in str(w)]
+    assert by_address.assignee == "someone@example.org"
     assert warned(site) == [
         f"the `So` of `Source:` is linked to `{article}`, probably from the line above; "
         "take the link off it: `Source: Solaris_trolly_bus_20260722_Web_012.jpg`"

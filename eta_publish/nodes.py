@@ -1060,6 +1060,10 @@ class Notice:
     None for a warning about no place in it: a download that failed,
     a tool missing from this machine, the editing still open on the tab."""
 
+    assignee: str = ""
+    """The address of whoever its comments are for, if it is someone's to fix:
+    mentioned in each comment and assigned it, so Docs tells them."""
+
     @override
     def __str__(self) -> str:
         return "".join(_written(part) for part in self.parts)
@@ -1741,6 +1745,7 @@ class Document:
         *values: Part,
         marks: Iterable[Mark | Location | None] = (),
         about: str = "",
+        assignee: str = "",
     ) -> None:
         """Warn of `check`, with `{}` in `template` wherever a value goes.
 
@@ -1754,6 +1759,8 @@ class Document:
 
         `about` is the subject of each mark that does not give its own:
         what the warning is about, where it is about one thing.
+
+        `assignee` is the address of whoever its comments are for, as `Notice` says.
         """
         placed = tuple(
             Mark(mark, subject=about)
@@ -1764,7 +1771,7 @@ class Document:
             for mark in marks
             if mark is not None
         )
-        self.warnings.append(Notice(check, filled(template, values), placed))
+        self.warnings.append(Notice(check, filled(template, values), placed, assignee))
 
 
 # What a Docs date chip can render, most likely first.

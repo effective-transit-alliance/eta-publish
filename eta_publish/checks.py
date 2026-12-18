@@ -185,6 +185,8 @@ def _check_contributors(doc: Document) -> None:
                 # The chip, which is all of the address there is.
                 marks=[None if written is None else written.find(name)],
                 about=name,
+                # Their name is theirs to give, and the address is how to ask them.
+                assignee=name,
             )
 
 
