@@ -40,6 +40,8 @@ from eta_publish.nodes import (
     ChartKind,
     Document,
     Paragraph,
+    Plot,
+    Reference,
     Series,
     Table,
     Unit,
@@ -995,3 +997,194 @@ def test_a_chart_drawn_from_a_table_with_no_title_is_warned_about() -> None:
         "`Passenger Action | Seconds per Passenger per Channel` has no title, "
         "so it is drawn without one; add a `Title:` line directly under the table"
     ]
+
+
+STATIONS = table(
+    ["Station", "Station length as a percentage of platform length"],
+    ["Bergen St", "96%"],
+    ["Smith St", "101%"],
+    ["Carroll St", "88%"],
+)
+
+
+def drawn_texts(plot: Plot) -> list[str]:
+    """What the chart's SVG writes, in its text."""
+    root = ElementTree.fromstring(chart_svg(plot))
+    return [t.text or "" for t in root.iter(f"{{{SVG_NAMESPACE}}}text")]
+
+
+def reference_path(plot: Plot, number: int | str) -> list[tuple[float, float]]:
+    """The points of the path the chart draws a reference as, in the SVG's own units."""
+    root = ElementTree.fromstring(chart_svg(plot))
+    [group] = [
+        g for g in root.iter(f"{{{SVG_NAMESPACE}}}g") if g.get("id") == f"reference-{number}"
+    ]
+    [path] = group.iter(f"{{{SVG_NAMESPACE}}}path")
+    # `matplotlib` writes a path as `M x y L x y` or `M x y L x y L x y L x y z`.
+    steps = (path.get("d") or "").replace("M", " ").replace("L", " ").replace("z", " ").split()
+    return [(float(x), float(y)) for x, y in zip(steps[::2], steps[1::2], strict=True)]
+
+
+@pytest.mark.usefixtures("empty_build_cache")
+@pytest.mark.parametrize("order", ["reference-first", "title-after"])
+def test_a_reference_range_is_drawn_as_two_lines_across_a_column_chart_and_listed_in_its_legend(
+    order: str,
+) -> None:
+    """Best practice for a station's length is 105% to 120% of its platform's,
+    a range the chart shows as a line at each end, over the columns, as wide as the plot."""
+    lines = ["Chart: column", "Reference: Best practice, 105%–120%", "Title: Station lengths"]
+    if order == "title-after":
+        lines = ["Chart: column", "Title: Station lengths", "Reference: Best practice, 105%–120%"]
+    doc = charted(STATIONS, *(field(line) for line in lines))
+    assert [str(w) for w in doc.warnings] == []
+    plot = only_chart(doc).plot
+    assert plot.title == "Station lengths"
+    assert plot.references == (Reference("Best practice", 105.0, 120.0),)
+    assert only_chart(doc).figure.image.alt == (
+        "Station lengths: Column chart of Station length as a percentage of platform length "
+        "for each Station with a reference range, Best practice, from 105% to 120%."
+    )
+    texts = drawn_texts(plot)
+    assert "Best practice" in texts
+    # The value axis reaches the top of the range, which the tallest column does not.
+    assert max(float(t.removesuffix("%")) for t in texts if t.endswith("%")) >= 120
+    low, high = reference_path(plot, 1), reference_path(plot, "1-high")
+    for line in (low, high):
+        assert len({y for _, y in line}) == 1
+        assert len({x for x, _ in line}) == 2
+    # The pixel rows grow downward, so the line at 120% is above the one at 105%.
+    assert high[0][1] < low[0][1]
+    assert stroke(plot, 1) == stroke(plot, "1-high")
+
+
+@pytest.mark.usefixtures("empty_build_cache")
+def test_a_reference_line_runs_along_a_bar_charts_values_and_a_column_charts_alike() -> None:
+    """Values run along the bottom of a bar chart, so its line stands up;
+    a column chart's run up the side, so its line lies across."""
+    bar = only_chart(charted(ACTIONS, field("Chart: bar"), field("Reference: Goal, 3"))).plot
+    column = only_chart(charted(ACTIONS, field("Chart: column"), field("Reference: Goal, 3"))).plot
+    upright, lying = reference_path(bar, 1), reference_path(column, 1)
+    assert len({x for x, _ in upright}) == 1
+    assert len({y for _, y in upright}) == 2
+    assert len({y for _, y in lying}) == 1
+    assert len({x for x, _ in lying}) == 2
+    # The tallest value is 2.75, and the axis is drawn up to the line.
+    for plot in (bar, column):
+        assert "Goal" in drawn_texts(plot)
+        assert max(float(t) for t in drawn_texts(plot) if t.replace(".", "").isdigit()) >= 3
+    assert only_chart(
+        charted(ACTIONS, field("Chart: bar"), field("Reference: Goal, 3"))
+    ).figure.image.alt.endswith("for each Passenger Action with a reference line, Goal, at 3.")
+
+
+def test_a_reference_that_cannot_be_read_is_warned_about_and_left_off_the_chart() -> None:
+    doc = charted(
+        STATIONS,
+        field("Chart: column"),
+        field("Title: Station lengths"),
+        field("Reference: Best practice 105%"),
+        field("Reference: Best practice, lots"),
+        field("Reference: Best practice, 105"),
+        field("Reference: Best practice, 105%-120%"),
+        field("Reference: Best practice, 120%–105%"),
+        field("Reference: Best practice, 100%–110%–120%"),
+        field("Reference: Fine, $1,500"),
+        field("Reference: Kept, 110%"),
+        para("Text."),
+        field("Reference: Late, 110%"),
+    )
+    assert only_chart(doc).plot.references == (Reference("Kept", 110.0),)
+    assert [str(w) for w in doc.warnings] == [
+        "the `Reference:` line under the chart headed `Station | Station length as a percentage "
+        "of platform length` cannot be read, so the chart is drawn without it: "
+        "write it as a name and a value, like `Reference: Goal, 30` or `Reference: Goal, 20–30`, "
+        "and this says `Best practice 105%`",
+        "the `Reference:` line under the chart headed `Station | Station length as a percentage "
+        "of platform length` cannot be read, so the chart is drawn without it: "
+        "`lots` is not a number; write one value, like `30`, or a range, like `20–30`",
+        "the `Reference:` line under the chart headed `Station | Station length as a percentage "
+        "of platform length` cannot be read, so the chart is drawn without it: "
+        "`105` is not in the chart's unit, `%`; write each value in it, both ends of a range too",
+        "the `Reference:` line under the chart headed `Station | Station length as a percentage "
+        "of platform length` cannot be read, so the chart is drawn without it: "
+        "`105%-120%` is not a number; write a range with an en dash, `–`, like `20–30`",
+        "the `Reference:` line under the chart headed `Station | Station length as a percentage "
+        "of platform length` cannot be read, so the chart is drawn without it: "
+        "a range runs from its lower end to its higher, and `120%–105%` does not",
+        "the `Reference:` line under the chart headed `Station | Station length as a percentage "
+        "of platform length` cannot be read, so the chart is drawn without it: "
+        "a range has two ends, and `100%–110%–120%` has `3`",
+        "the `Reference:` line under the chart headed `Station | Station length as a percentage "
+        "of platform length` cannot be read, so the chart is drawn without it: "
+        "`$1,500` is not in the chart's unit, `%`; "
+        "write each value in it, both ends of a range too",
+        "`Reference:` line not directly under a chart, dropped: `Reference: Late, 110%`",
+    ]
+
+
+@pytest.mark.usefixtures("empty_build_cache")
+def test_a_grid_of_lines_keeps_its_legend_and_lists_its_reference_beside_it() -> None:
+    """Two fares' separate and same stops are a grid with a row for each fare,
+    and a goal line across them is one more column of it, not a reason to list every pair."""
+    doc = charted(
+        BY_STOP, field("Chart: line"), field("Title: Fares"), field("Reference: Goal, 3 s")
+    )
+    assert [str(w) for w in doc.warnings] == []
+    texts = drawn_texts(only_chart(doc).plot)
+    for kept in ("Off-board fares", "Front boarding", "Separate stops", "Same stops", "Goal"):
+        assert kept in texts
+    # A listed legend would name each line, such as `Off-board fares: Separate stops`.
+    assert not any(": Same stops" in text for text in texts)
+
+
+def stroke(plot: Plot, number: int | str) -> str:
+    """The color the line of reference `number` is drawn in, as the SVG writes it."""
+    root = ElementTree.fromstring(chart_svg(plot))
+    [group] = [
+        g for g in root.iter(f"{{{SVG_NAMESPACE}}}g") if g.get("id") == f"reference-{number}"
+    ]
+    [path] = group.iter(f"{{{SVG_NAMESPACE}}}path")
+    return next(
+        (
+            part.split(":")[1].strip()
+            for part in (path.get("style") or "").split(";")
+            if part.strip().startswith("stroke:")
+        ),
+        "",
+    )
+
+
+@pytest.mark.usefixtures("empty_build_cache")
+def test_several_references_are_all_drawn_each_in_its_own_color_and_listed_in_order() -> None:
+    """Two lines and a range, written with the range between them:
+    each is in a color of its own, none a series', and the legend lists the series
+    and then all three, as they are written."""
+    doc = charted(
+        STATIONS,
+        field("Chart: column"),
+        field("Title: Station lengths"),
+        field("Reference: Minimum, 90%"),
+        field("Reference: Best practice, 105%–120%"),
+        field("Reference: Maximum, 130%"),
+    )
+    assert [str(w) for w in doc.warnings] == []
+    plot = only_chart(doc).plot
+    assert [r.name for r in plot.references] == ["Minimum", "Best practice", "Maximum"]
+    assert only_chart(doc).figure.image.alt.endswith(
+        "with a reference line, Minimum, at 90%, a reference range, Best practice, "
+        "from 105% to 120%, and a reference line, Maximum, at 130%."
+    )
+    texts = drawn_texts(plot)
+    legend = [texts.index(name) for name in ("Minimum", "Best practice", "Maximum")]
+    assert texts.index("Station length as a percentage of platform length") < legend[0]
+    assert legend == sorted(legend)
+    colors = [stroke(plot, 1), stroke(plot, 2), stroke(plot, 3)]
+    assert "" not in colors
+    assert len(set(colors)) == 3
+    assert stroke(plot, "2-high") == colors[1]
+    assert not set(colors) & set(SERIES_COLORS[:1])
+    assert len({y for _, y in reference_path(plot, 2)}) == 1
+    assert len({y for _, y in reference_path(plot, "2-high")}) == 1
+    assert reference_path(plot, 2) != reference_path(plot, "2-high")
+    assert len({y for _, y in reference_path(plot, 1)}) == 1
+    assert len({y for _, y in reference_path(plot, 3)}) == 1

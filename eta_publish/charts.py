@@ -12,11 +12,18 @@ which is taken off to plot it and put back on the axis, its commas included.
 
 A `Title:` line under the table titles the chart, drawn above it.
 
+`Reference: <name>, <value>` lines among them draw a line across the plot at that value,
+or, written `<name>, <low>–<high>` with an en dash, a line at each end of a range,
+each named in the legend, in a color of its own.
+They run along the value axis, which reaches every one,
+and are written in the unit of the table's cells.
+One that cannot be read is warned about and left off the chart.
+
 A table that cannot be drawn is published as the table it is, with a warning saying why.
 
 Drawn with `matplotlib`, as an SVG whose text is text, set in Yaldevi as the pages are.
 Its greys are plain greys, so `dark.with_dark_mode` gives it a dark mode,
-and its series are colors that read on both.
+and its series and references are colors that read on both.
 The same plot always draws the same bytes: nothing in the file says when it was drawn,
 and the ids `matplotlib` makes up are salted with a constant.
 """
@@ -64,6 +71,7 @@ from .nodes import (
     Paragraph,
     Part,
     Plot,
+    Reference,
     Series,
     Shown,
     Table,
@@ -78,6 +86,11 @@ lazy from .fonts import YALDEVI, fonts
 lazy from .images import svg_size
 
 CHART_LABEL = "chart"
+
+REFERENCE_LABEL = "reference"
+
+RANGE_DASH = "–"
+"""What a `Reference:` line writes a range with: an en dash, which a minus never is."""
 
 CHART_PREFIX = "chart-"
 """What a chart's file is named with, before the hash of what it is drawn from."""
@@ -163,7 +176,19 @@ def chart_id(plot: Plot) -> str:
     so changing the numbers names a new file, as recropping an image does;
     a titled chart is named for its title.
     """
-    return f"{CHART_PREFIX}{sha256(repr(plot).encode()).hexdigest()[:8]}"
+    return f"{CHART_PREFIX}{sha256(plot_key(plot).encode()).hexdigest()[:8]}"
+
+
+def plot_key(plot: Plot) -> str:
+    """A plot as text, to name and cache it by.
+
+    A plot with no references is written without that field, which is the last,
+    as it was written before references existed,
+    so no chart that has none changes its name or has to be drawn again."""
+    written = repr(plot)
+    if plot.references:
+        return written
+    return written.removesuffix(", references=())") + ")"
 
 
 def _cell_text(cell: list[Block]) -> str:
@@ -353,6 +378,62 @@ def plotted(table: Table, kind: ChartKind) -> Plot:
     )
 
 
+def reference(text: str, unit: Unit) -> Reference:
+    """What a `Reference:` line says after its label, as a reference in `unit`,
+    or `Unplottable` saying what is wrong with it.
+
+    `name, value` or `name, low–high`: split at the first comma,
+    so a name has none and a value like `$1,500` keeps its own.
+    Each value is written as a table's cells are, in the unit the chart's are.
+    """
+    name, comma, written = text.partition(",")
+    name, written = name.strip(), written.strip()
+    if not comma or not name or not written:
+        raise Unplottable(
+            "write it as a name and a value, like {} or {}, and this says {}",
+            Shown("Reference: Goal, 30"),
+            Shown("Reference: Goal, 20–30"),
+            Shown(text.strip()),
+        )
+    ends = [end.strip() for end in written.split(RANGE_DASH)]
+    if len(ends) > 2:
+        raise Unplottable(
+            "a range has two ends, and {} has {}", Shown(written), Shown(str(len(ends)))
+        )
+    values: list[float] = []
+    for end in ends:
+        read = number(end)
+        if read is None and "-" in end[1:]:
+            raise Unplottable(
+                "{} is not a number; write a range with an en dash, {}, like {}",
+                Shown(end),
+                Shown(RANGE_DASH),
+                Shown("20–30"),
+            )
+        if read is None:
+            raise Unplottable(
+                "{} is not a number; write one value, like {}, or a range, like {}",
+                Shown(end),
+                Shown("30"),
+                Shown("20–30"),
+            )
+        # `60%` and `60 %` are one unit, and `900` and `1,500` too.
+        if (read[1].symbol, read[1].before) != (unit.symbol, unit.before):
+            raise Unplottable(
+                "{} is not in the chart's unit, {}; "
+                "write each value in it, both ends of a range too",
+                Shown(end),
+                Shown(unit.symbol or "none"),
+            )
+        values.append(read[0])
+    if len(values) == 2 and values[0] >= values[1]:
+        raise Unplottable(
+            "a range runs from its lower end to its higher, and {} does not",
+            Shown(written),
+        )
+    return Reference(name, *values)
+
+
 # ---- drawing ------------------------------------------------------
 
 
@@ -369,7 +450,16 @@ def chart_svg(plot: Plot, *, logo: bool = False, offline: bool = False) -> bytes
     versions = [distribution_version(name) for name in ("matplotlib", "fonttools")]
     corner = CORNER_HEIGHT_SHARE if logo else 0
     key = dumps(
-        [repr(plot), corner, versions, YALDEVI.sha256, colors, sizes, LABEL_WRAP, _chart_code()]
+        [
+            plot_key(plot),
+            corner,
+            versions,
+            YALDEVI.sha256,
+            colors,
+            sizes,
+            LABEL_WRAP,
+            _chart_code(),
+        ]
     )
     kept = cached_path(CHARTS_KIND, key, ".svg")
     data = read_cached(kept)
@@ -396,6 +486,8 @@ def _chart_code() -> str:
         _look,
         _grid_legend,
         _set_apart,
+        _references,
+        _from_zero,
         _fit_categories,
         _below,
         _turned_apart,
@@ -601,7 +693,8 @@ def _bars(drawing: Drawing, plot: Plot) -> None:
     axes.set_axisbelow(True)
     axes.spines["left"].set_visible(False)
     axes.margins(x=0.12)
-    axes.set_xlim(left=0)
+    _references(axes, plot, across=True)
+    axes.set_xlim(left=min([0.0, *(r.low for r in plot.references)]))
     if plot.value_title:
         axes.set_xlabel(fill(plot.value_title, LINE_WRAP))
     if plot.category_title:
@@ -645,9 +738,10 @@ def _columns(drawing: Drawing, plot: Plot) -> None:
     axes.yaxis.set_major_formatter(_ticks(plot.unit))
     axes.grid(axis="y")
     axes.set_axisbelow(True)
+    _references(axes, plot)
     _leave_room_for_labels(axes, plot)
     _fit_values(drawing, axes)
-    if all(v is None or v >= 0 for series in plot.series for v in series.values):
+    if _from_zero(plot):
         axes.set_ylim(bottom=0)
     if plot.value_title:
         axes.set_ylabel(_wrapped(plot.value_title))
@@ -681,9 +775,10 @@ def _lines(drawing: Drawing, plot: Plot) -> None:
     axes.yaxis.set_major_formatter(_ticks(plot.unit))
     axes.grid(axis="y")
     axes.set_axisbelow(True)
+    _references(axes, plot)
     _leave_room_for_labels(axes, plot)
     _fit_values(drawing, axes)
-    if all(v is None or v >= 0 for series in plot.series for v in series.values):
+    if _from_zero(plot):
         axes.set_ylim(bottom=0)
     if plot.value_title:
         axes.set_ylabel(_wrapped(plot.value_title))
@@ -692,6 +787,57 @@ def _lines(drawing: Drawing, plot: Plot) -> None:
     _legend(drawing, axes, plot)
     if plot.xs is None:
         _fit_categories(drawing, axes)
+
+
+REFERENCE_WIDTH = 2.0
+"""How thick a reference's line is, in points: thicker than the grid's, to stand out from it."""
+
+
+def _from_zero(plot: Plot) -> bool:
+    """Whether the value axis starts at zero: where nothing it shows is below it,
+    the references included."""
+    return all(v is None or v >= 0 for series in plot.series for v in series.values) and all(
+        r.low >= 0 for r in plot.references
+    )
+
+
+def _reference_colors(plot: Plot) -> list[str]:
+    """The color of each reference of `plot`, in order: the next of `SERIES_COLORS`
+    after those its series are drawn in, so none is a series' color,
+    and like them, it reads on a white page and a dark one, and apart from them.
+    Past the last of them, `MUTED`, a grey, which a dark page swaps with the others."""
+    grid = _grid(plot)
+    used = len(grid[0]) if grid is not None else len(plot.series)
+    left = SERIES_COLORS[used:]
+    return [left[at] if at < len(left) else MUTED for at in range(len(plot.references))]
+
+
+def _reference_ends(one: Reference) -> list[float]:
+    """Where the lines of `one` are drawn: at its value, or at each end of its range."""
+    return [one.low] if one.high is None else [one.low, one.high]
+
+
+def _references(axes: Axes, plot: Plot, *, across: bool = False) -> None:
+    """Each reference of `plot` as a line, or two for a range, across it, along its value axis:
+    across the plot where the values run along the bottom, as a bar chart's do, else up it.
+
+    A range is a line at each end, in the one color.
+    Each is a solid line in a color of its own, from `_reference_colors`, over the columns,
+    and each is labeled for the legend once, which `_legend` lists after the series,
+    and has an id of its own in the SVG, `reference-1` for the first,
+    and `reference-1-high` for the top of a range.
+    """
+    draw = axes.axvline if across else axes.axhline
+    for at, (one, color) in enumerate(zip(plot.references, _reference_colors(plot), strict=True)):
+        for end, value in enumerate(_reference_ends(one)):
+            drawn = draw(
+                value,
+                color=color,
+                linewidth=REFERENCE_WIDTH,
+                zorder=3,
+                label=one.name if not end else "_nolegend_",
+            )
+            drawn.set_gid(f"reference-{at + 1}" + ("-high" if end else ""))
 
 
 @dataclass(frozen=True)
@@ -1075,12 +1221,30 @@ LEGEND_LINE = 48.0
 enough for dashes on both sides of its marker, centered on it."""
 
 
+LEGEND_REFERENCE = 24.0
+"""How long a reference's sample is in a legend that is a grid, in points."""
+
+
+def _reference_column(plot: Plot, row: float) -> Artist:
+    """The references of `plot` as a small legend of their own, a row for each,
+    as tall as a line of text, `row`: a sample of its line, and its name."""
+    rows: list[Artist] = [TextArea("")]
+    for one, color in zip(plot.references, _reference_colors(plot), strict=True):
+        sample = DrawingArea(LEGEND_REFERENCE, row)
+        sample.add_artist(
+            Line2D([0, LEGEND_REFERENCE], [row / 2] * 2, color=color, linewidth=REFERENCE_WIDTH)
+        )
+        rows.append(HPacker(children=[sample, TextArea(one.name)], align="center", sep=4))
+    return VPacker(children=rows, align="left", sep=4)
+
+
 def _grid_legend(
     drawing: Drawing, axes: Axes, plot: Plot, groups: list[str], names: list[str]
 ) -> bool:
     """A legend above the chart with a row for each group and a column for each name in them,
     each name centered over its lines, or nothing if it is wider than the chart.
 
+    The references are a column of their own after the names, a row for each.
     With the chart that much taller, as `_legend` makes it."""
     # As tall as a line of text with a letter as tall as any and one as deep.
     measured = drawing.text(0, 0, "lp")
@@ -1115,6 +1279,8 @@ def _grid_legend(
             )
             cells.append(cell)
         columns.append(VPacker(children=cells, align="center", sep=4))
+    if plot.references:
+        columns.append(_reference_column(plot, row))
     legend = AnchoredOffsetbox(
         "lower left",
         child=HPacker(children=columns, align="top", sep=16),
@@ -1144,12 +1310,12 @@ def _legend(drawing: Drawing, axes: Axes, plot: Plot) -> None:
     In one row if it fits the chart's width, or else in as many as it takes,
     with the chart that much taller, so the plot is not squeezed, from its side or from above.
     """
-    if len(plot.series) < 2:
+    names = [series.name for series in plot.series] + [r.name for r in plot.references]
+    if len(names) < 2:
         return
     grid = _grid(plot)
     if grid is not None and _grid_legend(drawing, axes, plot, *grid):
         return
-    names = [series.name for series in plot.series]
     handles, labels = axes.get_legend_handles_labels()
     ordered = sorted(zip(handles, labels, strict=True), key=lambda pair: names.index(pair[1]))
     heights: list[float] = []
