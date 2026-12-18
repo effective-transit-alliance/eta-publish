@@ -189,7 +189,7 @@ def _check_contributors(doc: Document) -> None:
                 # A person can make a chip of their own name, so the comment asks for that.
                 assignee=name,
                 to_them=(
-                    "the {} line credits you by your address, as a person chip Docs couldn't name; "
+                    "the {} line credits you by your email, as a person chip Docs couldn't name; "
                     "replace it with a chip of your own name: type {} and pick yourself",
                     (Shown("Public Contributors:"), Shown("@")),
                 ),
