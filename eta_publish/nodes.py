@@ -1068,6 +1068,10 @@ class Notice:
     """The warning as its comments say it to the assignee, where it reads otherwise to them:
     the log is about them, and the comment is to them."""
 
+    each: tuple[Part, ...] = ()
+    """The warning as a comment on one of its marks says it, where the log counts them:
+    a comment on one of fifteen links is about this link, not about fifteen."""
+
     @override
     def __str__(self) -> str:
         return "".join(_written(part) for part in self.parts)
@@ -1100,18 +1104,28 @@ class Notice:
     def said_at(self, mark: Mark) -> str:
         """What the warning says about one of its marks, as a comment there says it.
 
-        Its own words, written as the log writes them. Where the mark has a line
-        of its own, that line stands in for the warning's list: a comment on one
-        of seventeen links typed out is about that link, not the other sixteen.
+        Its own words, written as the log writes them, or as `each` says them about one mark.
+        Where the mark has a line of its own, that line stands in for the warning's list:
+        a comment on one of seventeen links typed out is about that link, not the other sixteen.
+        No line at all where it would only be what the mark is about,
+        which the comment's key line already says, as a link's URL is.
         Said to the assignee, where it says something else to them.
         """
         if self.to_them:
             return "".join(_written(part) for part in self.to_them)
+        parts = self.each or self.parts
         if not mark.text:
-            return str(self)
-        return "".join(
-            _written(Listed(mark.text) if isinstance(part, Listed) else part) for part in self.parts
-        )
+            return "".join(_written(part) for part in parts)
+        said = ""
+        for part in parts:
+            if not isinstance(part, Listed):
+                said += _written(part)
+            elif mark.text == (Shown(mark.subject),):
+                # The colon that led into the list, with no list after it.
+                said = said.removesuffix(":")
+            else:
+                said += _written(Listed(mark.text))
+        return said
 
 
 KEY_LABEL = f"{PACKAGE_NAME}: "
@@ -1757,6 +1771,7 @@ class Document:
         about: str = "",
         assignee: str = "",
         to_them: tuple[str, tuple[Part, ...]] | None = None,
+        each: tuple[str, tuple[Part, ...]] | None = None,
     ) -> None:
         """Warn of `check`, with `{}` in `template` wherever a value goes.
 
@@ -1773,6 +1788,8 @@ class Document:
 
         `assignee` is the address of whoever its comments are for, as `Notice` says,
         and `to_them` the template and values of what those comments say to them.
+        `each` is the template and values of what a comment on one mark says,
+        for a warning that counts its marks: its list stands for that mark's line.
         """
         placed = tuple(
             Mark(mark, subject=about)
@@ -1784,7 +1801,8 @@ class Document:
             if mark is not None
         )
         said = () if to_them is None else filled(*to_them)
-        self.warnings.append(Notice(check, filled(template, values), placed, assignee, said))
+        one = () if each is None else filled(*each)
+        self.warnings.append(Notice(check, filled(template, values), placed, assignee, said, one))
 
 
 # What a Docs date chip can render, most likely first.

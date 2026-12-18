@@ -120,6 +120,43 @@ def test_a_comment_says_the_warning_and_its_key_where_it_is_about() -> None:
     again_changes_nothing(docs, notice)
 
 
+def test_a_comment_on_one_of_several_links_speaks_of_that_link_alone(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """With no count, and no line naming the link, which its key line already does.
+
+    SAS West's comments each said `15 links show their URL as their text`,
+    then the URL, then the key line with the URL again.
+    """
+    docs = FakeDocs("A headline\nSee https://a.example/x and https://b.example/y for more.\n")
+    for url in ("https://a.example/x", "https://b.example/y"):
+        docs.link(url, url)
+
+    def downloaded(doc: Document) -> None:
+        return None
+
+    monkeypatch.setattr("eta_publish.suggest.check_pictures", downloaded)
+    outcome = suggest(docs, Publication(url=URL), None, apply=True)
+    assert not outcome.error, outcome.error
+
+    said = {
+        docs.commented(comment["commentId"]): comment["headPost"]["content"]
+        for comment in docs.comments
+        if "link-text-is-url" in comment["headPost"]["content"]
+    }
+    assert said == {
+        url: "this link shows its URL as its text; give it words in the doc\n"
+        f"{key_line(f'link-text-is-url: {url}')}"
+        for url in ("https://a.example/x", "https://b.example/y")
+    }
+    # The build's own report still counts and lists them.
+    (notice,) = [n for n in outcome.warnings if n.check is Check.LINK_TEXT_IS_URL]
+    assert str(notice) == (
+        "2 links show their URL as their text; give each words in the doc:\n"
+        "- `https://a.example/x`\n- `https://b.example/y`"
+    )
+
+
 def test_a_comment_for_someone_mentions_them_and_is_assigned_to_them() -> None:
     """Docs reads `+address` as a mention, as in its editor, and both notify them."""
     docs = FakeDocs(BODY)
