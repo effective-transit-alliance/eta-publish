@@ -15,7 +15,8 @@ August 19, 2026
   - `img-2a097531`: The nearly 10-story ventilation structure at 69 St and 2 Av on SAS Pha...
   - `img-3230dd0e`: The engineering schematic of the Port Authority’s 1957 plans to connec...
   - `img-d4734d4b`: A photo inside the Freedom Tunnel, showing room for 4 tracks.
-- 40 comment threads still open on this tab
+- 2 suggestions still open on this tab; the build publishes the document without them, as it reads today
+- 38 comment threads still open on this tab
 - 15 links show their URL as their text; give each words in the doc:
   - [`https://www.flickr.com/photo_download.gne?id=8475914281&secret=4efa092c06&size=o&source=photoPageEngagement`](<https://www.flickr.com/photo_download.gne?id=8475914281&secret=4efa092c06&size=o&source=photoPageEngagement>)
   - [`https://mmbiz.qpic.cn/mmbiz_jpg/R3QIfMDE0S8gZDEZoDp8r03hqSf32rQ8sC8poo18ZicPdd2e3RCMhCgKibrXHdwWEibmd29jWrRWxpgE8hf25f9FA/`](<https://mmbiz.qpic.cn/mmbiz_jpg/R3QIfMDE0S8gZDEZoDp8r03hqSf32rQ8sC8poo18ZicPdd2e3RCMhCgKibrXHdwWEibmd29jWrRWxpgE8hf25f9FA/>)
@@ -32,8 +33,6 @@ August 19, 2026
   - [`https://pedestrianobservations.com/wp-content/uploads/2025/06/1000024411.jpg`](<https://pedestrianobservations.com/wp-content/uploads/2025/06/1000024411.jpg>)
   - [`https://londonreconnections.com/content/images/2026/01/diagram-station-edouard-montpetit-REM.png`](<https://londonreconnections.com/content/images/2026/01/diagram-station-edouard-montpetit-REM.png>)
   - [`https://link.nfpa.org/free-access/publications/130/2026`](<https://link.nfpa.org/free-access/publications/130/2026>)
-- the `Header` section leaves `Goals:` empty
-- the `Header` section leaves `Audience:` empty
 - the `Social Title Card:` line is missing the link to the card's file; put the file's name after the colon, linked to the file, and the picture itself on the line under it
 - `SEO Description:` is 398 characters, over the 300 a search result shows:
   > A 125 St subway should be a slam dunk. But at $7.7B and with stations more than 100 ft underground, it would be the most expensive subway in the world, and cost riders more than 5 minutes every trip before ever stepping on a train. By using international best practices & building more shallowly, how~~ever, NY would not only be able to build more for less, but would also save riders time every day.~~
