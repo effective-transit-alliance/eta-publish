@@ -12,6 +12,7 @@ August 19, 2026
 - write `Image Source` as a `Source:` line above the image instead; it takes a URL as well: [`https://ars.els-cdn.com/content/image/1-s2.0-S2214509525014135-gr2_lrg.jpg`](<https://ars.els-cdn.com/content/image/1-s2.0-S2214509525014135-gr2_lrg.jpg>)
 - write `Image Source` as a `Source:` line above the image instead; it takes a URL as well: [`https://storage.ghost.io/c/19/31/1931222a-d1c5-42ac-8932-2ee3ac1f8927/content/images/old-theurbanist-org/wp-content/uploads/2026/01/nyc-mta-116th-station-design.png`](<https://storage.ghost.io/c/19/31/1931222a-d1c5-42ac-8932-2ee3ac1f8927/content/images/old-theurbanist-org/wp-content/uploads/2026/01/nyc-mta-116th-station-design.png>)
 - unfinished text in the document: `SVG: TODO`
+- unfinished text in the document: `Source: TODO`
 - write `Image Source` as a `Source:` line above the image instead; it takes a URL as well: [`https://www.theurbanist.org/content/images/2026/03/image-9.png`](<https://www.theurbanist.org/content/images/2026/03/image-9.png>)
 - write `Image Source` as a `Source:` line above the image instead; it takes a URL as well: [`https://www.metro4milano.it/wordpress/wp-content/uploads/2016/09/galleria-tratta-centrale.jpg`](<https://www.metro4milano.it/wordpress/wp-content/uploads/2016/09/galleria-tratta-centrale.jpg>)
 - write `Image Source` as a `Source:` line above the image instead; it takes a URL as well: [`https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:66ectx3gi4ffi3gtbnxrxvlh/bafkreidom44ppughz5qbrtguu6tlomavymtbrlsu7c6kj7hd74ddod6lou`](<https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:66ectx3gi4ffi3gtbnxrxvlh/bafkreidom44ppughz5qbrtguu6tlomavymtbrlsu7c6kj7hd74ddod6lou>)
@@ -28,7 +29,6 @@ August 19, 2026
   - `img-2a097531`: The nearly 10-story ventilation structure at 69 St and 2 Av on SAS Pha...
   - `img-3230dd0e`: The engineering schematic of the Port Authority’s 1957 plans to connec...
   - `img-d4734d4b`: A photo inside the Freedom Tunnel, showing room for 4 tracks.
-- 1 suggestion still open on this tab; the build publishes the document without them, as it reads today
 - 39 comment threads still open on this tab
 - 1 link shows its URL as its text; give it words in the doc:
   - [`https://link.nfpa.org/free-access/publications/130/2026`](<https://link.nfpa.org/free-access/publications/130/2026>)
@@ -208,7 +208,7 @@ Unfortunately, this design only further increases passenger walking distance and
 
 Modern cut-and-cover construction, commonly referred to as the [Milan method](<https://www.konstructia.com/post/how-to-build-an-metro-station-en#:~:text=In%20the%20Milan%20method%2C%20walls,the%20construction%20of%20such%20facilities.>)<sup>\[31\]</sup> and pioneered in Milan’s metro, is effective even with a high water table.
 It utilizes retaining walls or piles that serve as structural components, keeping the dig site stable while limiting its width to around that of the station box, enabling significantly less surface disruption than the traditional trenched cut-and-cover used to build older portions of the NYC subway.
-In high-water table conditions, diaphragm walls are typically used for more [cost-effective prevention of water ingress](<https://archive.org/details/slurrywallsasstr0000xant/page/34/mode/2up>)<sup>\[32\]</sup>.
+In high-water-table conditions, diaphragm walls are typically used for more [cost-effective prevention of water ingress](<https://archive.org/details/slurrywallsasstr0000xant/page/34/mode/2up>)<sup>\[32\]</sup>.
 Trenches for the walls are dug while submerged in a bentonite slurry, which keeps groundwater from penetrating while excavating.
 Steel cages are then lowered into the trenches, and concrete is poured in, displacing the bentonite slurry and setting into watertight walls.
 Retaining wall construction is typically staged so that at most only one to two lanes of street traffic at a time need to be closed in order to construct an individual retaining wall panel.
@@ -386,6 +386,7 @@ A ventilation and daylight structure from Milan’s M1 line.\
 ![The nearly 10-story ventilation structure at 69 St and 2 Av on SAS Phase 1.](images/img-2a097531.jpg)\
 The nearly 10-story ventilation structure at 69 St and 2 Av on SAS Phase 1.\
 Credit: ETA, Blair Lorenzo
+<!-- Source: TODO -->
 
 Indeed, a key element for Seattle’s recent value engineering has been reducing headhouse and ventilation structures.
 Early signs from cost-savings measures on the proposed [West Seattle Link Extension](<https://www.theurbanist.org/sound-transit-reveals-new-cost-saving-measures-for-west-seattle-link/>)<sup>\[79\]</sup> suggest that a series of measures stand to cut $3 billion from a previously estimated cost of $8 billion.

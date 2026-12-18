@@ -4043,10 +4043,26 @@
                             }
                         },
                         {
-                            "endIndex": 19459,
+                            "endIndex": 19386,
                             "startIndex": 19006,
                             "textRun": {
-                                "content": " and pioneered in Milan\u2019s metro, is effective even with a high water table. It utilizes retaining walls or piles that serve as structural components, keeping the dig site stable while limiting its width to around that of the station box, enabling significantly less surface disruption than the traditional trenched cut-and-cover used to build older portions of the NYC subway. In high-water table conditions, diaphragm walls are typically used for more ",
+                                "content": " and pioneered in Milan\u2019s metro, is effective even with a high water table. It utilizes retaining walls or piles that serve as structural components, keeping the dig site stable while limiting its width to around that of the station box, enabling significantly less surface disruption than the traditional trenched cut-and-cover used to build older portions of the NYC subway. In ",
+                                "textStyle": {}
+                            }
+                        },
+                        {
+                            "endIndex": 19402,
+                            "startIndex": 19386,
+                            "textRun": {
+                                "content": "high-water-table",
+                                "textStyle": {}
+                            }
+                        },
+                        {
+                            "endIndex": 19459,
+                            "startIndex": 19402,
+                            "textRun": {
+                                "content": " conditions, diaphragm walls are typically used for more ",
                                 "textStyle": {}
                             }
                         },
@@ -8005,12 +8021,50 @@
                 "startIndex": 35389
             },
             {
-                "endIndex": 35467,
+                "endIndex": 35404,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 35467,
+                            "endIndex": 35397,
                             "startIndex": 35391,
+                            "textRun": {
+                                "content": "Source",
+                                "textStyle": {
+                                    "underline": true
+                                }
+                            }
+                        },
+                        {
+                            "endIndex": 35404,
+                            "startIndex": 35397,
+                            "textRun": {
+                                "content": ": TODO\n",
+                                "textStyle": {}
+                            }
+                        }
+                    ],
+                    "paragraphStyle": {
+                        "direction": "LEFT_TO_RIGHT",
+                        "namedStyleType": "NORMAL_TEXT",
+                        "spaceAbove": {
+                            "magnitude": 12,
+                            "unit": "PT"
+                        },
+                        "spaceBelow": {
+                            "magnitude": 12,
+                            "unit": "PT"
+                        }
+                    }
+                },
+                "startIndex": 35391
+            },
+            {
+                "endIndex": 35480,
+                "paragraph": {
+                    "elements": [
+                        {
+                            "endIndex": 35480,
+                            "startIndex": 35404,
                             "textRun": {
                                 "content": "The nearly 10-story ventilation structure at 69 St and 2 Av on SAS Phase 1.\n",
                                 "textStyle": {}
@@ -8026,15 +8080,15 @@
                         }
                     }
                 },
-                "startIndex": 35391
+                "startIndex": 35404
             },
             {
-                "endIndex": 35494,
+                "endIndex": 35507,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 35473,
-                            "startIndex": 35467,
+                            "endIndex": 35486,
+                            "startIndex": 35480,
                             "textRun": {
                                 "content": "Credit",
                                 "textStyle": {
@@ -8043,16 +8097,16 @@
                             }
                         },
                         {
-                            "endIndex": 35493,
-                            "startIndex": 35473,
+                            "endIndex": 35506,
+                            "startIndex": 35486,
                             "textRun": {
                                 "content": ": ETA, Blair Lorenzo",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 35494,
-                            "startIndex": 35493,
+                            "endIndex": 35507,
+                            "startIndex": 35506,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {
@@ -8074,15 +8128,15 @@
                         }
                     }
                 },
-                "startIndex": 35467
+                "startIndex": 35480
             },
             {
-                "endIndex": 35495,
+                "endIndex": 35508,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 35495,
-                            "startIndex": 35494,
+                            "endIndex": 35508,
+                            "startIndex": 35507,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -8094,23 +8148,23 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 35494
+                "startIndex": 35507
             },
             {
-                "endIndex": 36206,
+                "endIndex": 36219,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 35667,
-                            "startIndex": 35495,
+                            "endIndex": 35680,
+                            "startIndex": 35508,
                             "textRun": {
                                 "content": "Indeed, a key element for Seattle\u2019s recent value engineering has been reducing headhouse and ventilation structures. Early signs from cost-savings measures on the proposed ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 35694,
-                            "startIndex": 35667,
+                            "endIndex": 35707,
+                            "startIndex": 35680,
                             "textRun": {
                                 "content": "West Seattle Link Extension",
                                 "textStyle": {
@@ -8131,8 +8185,8 @@
                             }
                         },
                         {
-                            "endIndex": 36206,
-                            "startIndex": 35694,
+                            "endIndex": 36219,
+                            "startIndex": 35707,
                             "textRun": {
                                 "content": " suggest that a series of measures stand to cut $3 billion from a previously estimated cost of $8 billion. At Alaska Junction station, two station headhouses, a vent structure, and a traction and power subsystem structure (TPSS) were consolidated from four buildings to one, reducing the station box to a footprint not much longer than the trains, saving $190\u2013235 million. At SODO station, they\u2019ve reduced the size of an overbuilt mezzanine and removed redundant stairs and escalators, saving $125\u2013160 million. \n",
                                 "textStyle": {}
@@ -8144,23 +8198,23 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 35495
+                "startIndex": 35508
             },
             {
-                "endIndex": 36208,
+                "endIndex": 36221,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 36207,
+                            "endIndex": 36220,
                             "inlineObjectElement": {
                                 "inlineObjectId": "kix.25lzhjo02u5r",
                                 "textStyle": {}
                             },
-                            "startIndex": 36206
+                            "startIndex": 36219
                         },
                         {
-                            "endIndex": 36208,
-                            "startIndex": 36207,
+                            "endIndex": 36221,
+                            "startIndex": 36220,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -8172,15 +8226,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 36206
+                "startIndex": 36219
             },
             {
-                "endIndex": 36399,
+                "endIndex": 36412,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 36399,
-                            "startIndex": 36208,
+                            "endIndex": 36412,
+                            "startIndex": 36221,
                             "textRun": {
                                 "content": "Sound Transit recently reduced the scope of its proposed Alaska Junction station to a single box just as long as its trains, with no tail tracks, which is projected to save $190\u2013235 million.\n",
                                 "textStyle": {}
@@ -8192,15 +8246,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 36208
+                "startIndex": 36221
             },
             {
-                "endIndex": 36413,
+                "endIndex": 36426,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 36411,
-                            "startIndex": 36399,
+                            "endIndex": 36424,
+                            "startIndex": 36412,
                             "textRun": {
                                 "content": "Image Source",
                                 "textStyle": {
@@ -8221,8 +8275,8 @@
                             }
                         },
                         {
-                            "endIndex": 36413,
-                            "startIndex": 36411,
+                            "endIndex": 36426,
+                            "startIndex": 36424,
                             "textRun": {
                                 "content": ":\n",
                                 "textStyle": {}
@@ -8234,15 +8288,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 36399
+                "startIndex": 36412
             },
             {
-                "endIndex": 36453,
+                "endIndex": 36466,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 36419,
-                            "startIndex": 36413,
+                            "endIndex": 36432,
+                            "startIndex": 36426,
                             "textRun": {
                                 "content": "Credit",
                                 "textStyle": {
@@ -8251,24 +8305,24 @@
                             }
                         },
                         {
-                            "endIndex": 36434,
-                            "startIndex": 36419,
+                            "endIndex": 36447,
+                            "startIndex": 36432,
                             "textRun": {
                                 "content": ": Sound Transit",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 36436,
-                            "startIndex": 36434,
+                            "endIndex": 36449,
+                            "startIndex": 36447,
                             "textRun": {
                                 "content": ", ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 36452,
-                            "startIndex": 36436,
+                            "endIndex": 36465,
+                            "startIndex": 36449,
                             "textRun": {
                                 "content": "via The Urbanist",
                                 "textStyle": {
@@ -8289,8 +8343,8 @@
                             }
                         },
                         {
-                            "endIndex": 36453,
-                            "startIndex": 36452,
+                            "endIndex": 36466,
+                            "startIndex": 36465,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -8302,15 +8356,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 36413
+                "startIndex": 36426
             },
             {
-                "endIndex": 36692,
+                "endIndex": 36705,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 36692,
-                            "startIndex": 36453,
+                            "endIndex": 36705,
+                            "startIndex": 36466,
                             "textRun": {
                                 "content": "This is the model that the MTA should follow on SAS West and future projects. Cutting unnecessary structures and making the remaining ones smaller can save hundreds of millions of dollars at a time\u2014very quickly adding up to major savings.\n",
                                 "textStyle": {}
@@ -8322,15 +8376,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 36453
+                "startIndex": 36466
             },
             {
-                "endIndex": 36735,
+                "endIndex": 36748,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 36735,
-                            "startIndex": 36692,
+                            "endIndex": 36748,
+                            "startIndex": 36705,
                             "textRun": {
                                 "content": "Overscoping and Overly Conservative Design\n",
                                 "textStyle": {}
@@ -8343,15 +8397,15 @@
                         "namedStyleType": "HEADING_1"
                     }
                 },
-                "startIndex": 36692
+                "startIndex": 36705
             },
             {
-                "endIndex": 36745,
+                "endIndex": 36758,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 36745,
-                            "startIndex": 36735,
+                            "endIndex": 36758,
+                            "startIndex": 36748,
                             "textRun": {
                                 "content": "Fire Code\n",
                                 "textStyle": {}
@@ -8364,23 +8418,23 @@
                         "namedStyleType": "HEADING_2"
                     }
                 },
-                "startIndex": 36735
+                "startIndex": 36748
             },
             {
-                "endIndex": 37658,
+                "endIndex": 37671,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 36936,
-                            "startIndex": 36745,
+                            "endIndex": 36949,
+                            "startIndex": 36758,
                             "textRun": {
                                 "content": "Beyond the sheer size of the stations, the MTA and its contractors are also overdesigning many elements, provisioning for conditions that are extremely unlikely to happen. For example, it is ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 36973,
-                            "startIndex": 36936,
+                            "endIndex": 36986,
+                            "startIndex": 36949,
                             "textRun": {
                                 "content": "designing all elements of SAS Phase 2",
                                 "textStyle": {
@@ -8401,16 +8455,16 @@
                             }
                         },
                         {
-                            "endIndex": 37151,
-                            "startIndex": 36973,
+                            "endIndex": 37164,
+                            "startIndex": 36986,
                             "textRun": {
                                 "content": " so that pedestrian flows and queues never exceed LOS (level of service) C\u2014a minor slowdown in free walking speed. However, the Transportation Research Board generally considers ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 37170,
-                            "startIndex": 37151,
+                            "endIndex": 37183,
+                            "startIndex": 37164,
                             "textRun": {
                                 "content": "excursions to LOS D",
                                 "textStyle": {
@@ -8431,8 +8485,8 @@
                             }
                         },
                         {
-                            "endIndex": 37658,
-                            "startIndex": 37170,
+                            "endIndex": 37671,
+                            "startIndex": 37183,
                             "textRun": {
                                 "content": "\u2014a more restricted flow where moving against the current is briefly difficult\u2014to be acceptable during peak times. The MTA is targeting for all passengers to be able to clear a platform or mezzanine within 30 seconds, which, while certainly nice to have, is overbuilt even for the peak, when some longer waits are acceptable and very common at other stations. Overdesigns like this can stack over a large project, greatly driving up its final price tag for very little real-world benefit.\n",
                                 "textStyle": {}
@@ -8444,48 +8498,48 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 36745
+                "startIndex": 36758
             },
             {
-                "endIndex": 38382,
+                "endIndex": 38395,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 37965,
-                            "startIndex": 37658,
+                            "endIndex": 37978,
+                            "startIndex": 37671,
                             "textRun": {
                                 "content": "It is critical to address the issue of the MTA\u2019s overly conservative interpretation of NFPA 130, the fire code that governs subway stations. Many other countries interpret it to allow far simpler stations at shallower depths than the MTA has recently built or is currently proposing. Recently built subways ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 37975,
-                            "startIndex": 37965,
+                            "endIndex": 37988,
+                            "startIndex": 37978,
                             "textRun": {
                                 "content": "in several",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 38380,
-                            "startIndex": 37975,
+                            "endIndex": 38393,
+                            "startIndex": 37988,
                             "textRun": {
                                 "content": " other countries where underground rail station designs adhere to NFPA 130 lack full-length mezzanines. China has heavily used Western and Japanese standards in its rapid development, and its fire code for subway stations follows NFPA 130; Turkey, which has very low construction costs, uses NFPA 130 as well; Spain, long famous for its low construction costs, uses a lightly modified version of NFPA 130.",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 38381,
+                            "endIndex": 38394,
                             "footnoteReference": {
                                 "footnoteId": "kix.hk8noexr9fnj",
                                 "footnoteNumber": "10",
                                 "textStyle": {}
                             },
-                            "startIndex": 38380
+                            "startIndex": 38393
                         },
                         {
-                            "endIndex": 38382,
-                            "startIndex": 38381,
+                            "endIndex": 38395,
+                            "startIndex": 38394,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -8497,23 +8551,23 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 37658
+                "startIndex": 37671
             },
             {
-                "endIndex": 38631,
+                "endIndex": 38644,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 38630,
-                            "startIndex": 38382,
+                            "endIndex": 38643,
+                            "startIndex": 38395,
                             "textRun": {
                                 "content": "The most notable example of this interpretation is the MTA\u2019s assertion that expensive, full-length mezzanines are required to meet code. Recently built subways elsewhere across the world, however, adhere to NFPA 130 without such massive structures.",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 38631,
-                            "startIndex": 38630,
+                            "endIndex": 38644,
+                            "startIndex": 38643,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -8525,31 +8579,31 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 38382
+                "startIndex": 38395
             },
             {
-                "endIndex": 39196,
+                "endIndex": 39209,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 38892,
-                            "startIndex": 38631,
+                            "endIndex": 38905,
+                            "startIndex": 38644,
                             "textRun": {
                                 "content": "Another example is above-ground ventilation structures. As previously discussed, the MTA plans for some stations to have multiple ancillary structures used primarily for ventilation in high-value locations. However, NFPA 130 permits ventilation openings only 6 ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 38894,
-                            "startIndex": 38892,
+                            "endIndex": 38907,
+                            "startIndex": 38905,
                             "textRun": {
                                 "content": "in",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 39196,
-                            "startIndex": 38894,
+                            "endIndex": 39209,
+                            "startIndex": 38907,
                             "textRun": {
                                 "content": " above roadway height, obviating the need for an above-ground structure and its attendant real estate acquisition costs. Instead, ventilation fans can be included as part of the station structure or within ventilation shafts, with ventilation grates built in roadway medians or on sidewalk structures.\n",
                                 "textStyle": {}
@@ -8561,15 +8615,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 38631
+                "startIndex": 38644
             },
             {
-                "endIndex": 39197,
+                "endIndex": 39210,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 39197,
-                            "startIndex": 39196,
+                            "endIndex": 39210,
+                            "startIndex": 39209,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -8581,23 +8635,23 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 39196
+                "startIndex": 39209
             },
             {
-                "endIndex": 39199,
+                "endIndex": 39212,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 39198,
+                            "endIndex": 39211,
                             "inlineObjectElement": {
                                 "inlineObjectId": "kix.jifqmjs2kbp2",
                                 "textStyle": {}
                             },
-                            "startIndex": 39197
+                            "startIndex": 39210
                         },
                         {
-                            "endIndex": 39199,
-                            "startIndex": 39198,
+                            "endIndex": 39212,
+                            "startIndex": 39211,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -8609,15 +8663,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 39197
+                "startIndex": 39210
             },
             {
-                "endIndex": 39301,
+                "endIndex": 39314,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 39301,
-                            "startIndex": 39199,
+                            "endIndex": 39314,
+                            "startIndex": 39212,
                             "textRun": {
                                 "content": "Milan Metro Line 4 includes ventilation fans within station structures constructed via cut-and-cover.\n",
                                 "textStyle": {}
@@ -8629,15 +8683,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 39199
+                "startIndex": 39212
             },
             {
-                "endIndex": 39315,
+                "endIndex": 39328,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 39313,
-                            "startIndex": 39301,
+                            "endIndex": 39326,
+                            "startIndex": 39314,
                             "textRun": {
                                 "content": "Image Source",
                                 "textStyle": {
@@ -8658,8 +8712,8 @@
                             }
                         },
                         {
-                            "endIndex": 39315,
-                            "startIndex": 39313,
+                            "endIndex": 39328,
+                            "startIndex": 39326,
                             "textRun": {
                                 "content": ":\n",
                                 "textStyle": {}
@@ -8671,15 +8725,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 39301
+                "startIndex": 39314
             },
             {
-                "endIndex": 39333,
+                "endIndex": 39346,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 39332,
-                            "startIndex": 39315,
+                            "endIndex": 39345,
+                            "startIndex": 39328,
                             "textRun": {
                                 "content": "Credit: M4 S.p.A.",
                                 "textStyle": {
@@ -8700,8 +8754,8 @@
                             }
                         },
                         {
-                            "endIndex": 39333,
-                            "startIndex": 39332,
+                            "endIndex": 39346,
+                            "startIndex": 39345,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -8713,32 +8767,32 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 39315
+                "startIndex": 39328
             },
             {
-                "endIndex": 39623,
+                "endIndex": 39636,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 39621,
-                            "startIndex": 39333,
+                            "endIndex": 39634,
+                            "startIndex": 39346,
                             "textRun": {
                                 "content": "Ventilation structures may also be greatly reduced in scope. Indeed, one such structure built for SAS Phase 1 broke and the MTA found that the system worked fine without it, and tried unsuccessfully to ask the FTA to allow a modification to Phase 2 to eliminate the unnecessary structure.",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 39622,
+                            "endIndex": 39635,
                             "footnoteReference": {
                                 "footnoteId": "kix.ocgpe3e46e03",
                                 "footnoteNumber": "11",
                                 "textStyle": {}
                             },
-                            "startIndex": 39621
+                            "startIndex": 39634
                         },
                         {
-                            "endIndex": 39623,
-                            "startIndex": 39622,
+                            "endIndex": 39636,
+                            "startIndex": 39635,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -8750,55 +8804,55 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 39333
+                "startIndex": 39346
             },
             {
-                "endIndex": 39930,
+                "endIndex": 39943,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 39764,
-                            "startIndex": 39623,
+                            "endIndex": 39777,
+                            "startIndex": 39636,
                             "textRun": {
                                 "content": "Other cities around the world show that subways can achieve NFPA 130 compliance without many of the massive, oversize features of the Second ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 39770,
-                            "startIndex": 39764,
+                            "endIndex": 39783,
+                            "startIndex": 39777,
                             "textRun": {
                                 "content": "Avenue",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 39771,
-                            "startIndex": 39770,
+                            "endIndex": 39784,
+                            "startIndex": 39783,
                             "textRun": {
                                 "content": " ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 39777,
-                            "startIndex": 39771,
+                            "endIndex": 39790,
+                            "startIndex": 39784,
                             "textRun": {
                                 "content": "Subway",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 39929,
-                            "startIndex": 39777,
+                            "endIndex": 39942,
+                            "startIndex": 39790,
                             "textRun": {
                                 "content": ". The MTA and its contractors should import these global lessons: they allow transit to achieve the same level of safety at a greatly reduced price tag.",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 39930,
-                            "startIndex": 39929,
+                            "endIndex": 39943,
+                            "startIndex": 39942,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -8810,15 +8864,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 39623
+                "startIndex": 39636
             },
             {
-                "endIndex": 39974,
+                "endIndex": 39987,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 39974,
-                            "startIndex": 39930,
+                            "endIndex": 39987,
+                            "startIndex": 39943,
                             "textRun": {
                                 "content": "Ruling Grade: The Wrong Place to Scale Back\n",
                                 "textStyle": {}
@@ -8831,23 +8885,23 @@
                         "namedStyleType": "HEADING_2"
                     }
                 },
-                "startIndex": 39930
+                "startIndex": 39943
             },
             {
-                "endIndex": 40360,
+                "endIndex": 40373,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 40299,
-                            "startIndex": 39974,
+                            "endIndex": 40312,
+                            "startIndex": 39987,
                             "textRun": {
                                 "content": "The SAS West feasibility study indicates that it may be possible to build the station at Broadway more cheaply using cut-and-cover, but still deeper than might otherwise be ideal, because the grade is limited to 3% when climbing from the incredibly deep station at St Nicholas Av. Indeed, the feasibility study claims that a ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 40307,
-                            "startIndex": 40299,
+                            "endIndex": 40320,
+                            "startIndex": 40312,
                             "textRun": {
                                 "content": "3% grade",
                                 "textStyle": {
@@ -8868,16 +8922,16 @@
                             }
                         },
                         {
-                            "endIndex": 40359,
-                            "startIndex": 40307,
+                            "endIndex": 40372,
+                            "startIndex": 40320,
                             "textRun": {
                                 "content": " is the maximum allowed on the New York City subway.",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 40360,
-                            "startIndex": 40359,
+                            "endIndex": 40373,
+                            "startIndex": 40372,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {
@@ -8898,23 +8952,23 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 39974
+                "startIndex": 39987
             },
             {
-                "endIndex": 41055,
+                "endIndex": 41068,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 40483,
-                            "startIndex": 40360,
+                            "endIndex": 40496,
+                            "startIndex": 40373,
                             "textRun": {
                                 "content": "In an age of highly capable electric multiple-unit trains, however, this shallow slope is incredibly conservative. Indeed, ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 40502,
-                            "startIndex": 40483,
+                            "endIndex": 40515,
+                            "startIndex": 40496,
                             "textRun": {
                                 "content": "NYCT\u2019s ruling grade",
                                 "textStyle": {
@@ -8935,40 +8989,40 @@
                             }
                         },
                         {
-                            "endIndex": 40603,
-                            "startIndex": 40502,
+                            "endIndex": 40616,
+                            "startIndex": 40515,
                             "textRun": {
                                 "content": " (the steepest part of the network) today is 5.5%, which includes the Q train on the Manhattan Bridge",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 40604,
-                            "startIndex": 40603,
+                            "endIndex": 40617,
+                            "startIndex": 40616,
                             "textRun": {
                                 "content": "\u2019",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 40676,
-                            "startIndex": 40604,
+                            "endIndex": 40689,
+                            "startIndex": 40617,
                             "textRun": {
                                 "content": "s outdoor approaches, subject to rain, deicing fluid, and the elements. ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 40897,
-                            "startIndex": 40676,
+                            "endIndex": 40910,
+                            "startIndex": 40689,
                             "textRun": {
                                 "content": "All NYCT trains, except for some soon-to-be-retired work trains, can already manage this 5.5% grade. Even in 1957, when electric traction technology was more primitive than it is today, the Port Authority was comfortable ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 40925,
-                            "startIndex": 40897,
+                            "endIndex": 40938,
+                            "startIndex": 40910,
                             "textRun": {
                                 "content": "proposing a track connection",
                                 "textStyle": {
@@ -8989,16 +9043,16 @@
                             }
                         },
                         {
-                            "endIndex": 40926,
-                            "startIndex": 40925,
+                            "endIndex": 40939,
+                            "startIndex": 40938,
                             "textRun": {
                                 "content": " ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 41055,
-                            "startIndex": 40926,
+                            "endIndex": 41068,
+                            "startIndex": 40939,
                             "textRun": {
                                 "content": "containing a 4.5% grade between the predecessor of the current PATH WTC station and the 6 train near Brooklyn Bridge-City Hall. \n",
                                 "textStyle": {}
@@ -9010,23 +9064,23 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 40360
+                "startIndex": 40373
             },
             {
-                "endIndex": 41057,
+                "endIndex": 41070,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 41056,
+                            "endIndex": 41069,
                             "inlineObjectElement": {
                                 "inlineObjectId": "kix.y2t2fqcnx3ld",
                                 "textStyle": {}
                             },
-                            "startIndex": 41055
+                            "startIndex": 41068
                         },
                         {
-                            "endIndex": 41057,
-                            "startIndex": 41056,
+                            "endIndex": 41070,
+                            "startIndex": 41069,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -9038,15 +9092,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 41055
+                "startIndex": 41068
             },
             {
-                "endIndex": 41152,
+                "endIndex": 41165,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 41152,
-                            "startIndex": 41057,
+                            "endIndex": 41165,
+                            "startIndex": 41070,
                             "textRun": {
                                 "content": "The engineering schematic of the Port Authority\u2019s 1957 plans to connect the now-PATH to the 6.\n",
                                 "textStyle": {}
@@ -9058,15 +9112,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 41057
+                "startIndex": 41070
             },
             {
-                "endIndex": 41166,
+                "endIndex": 41179,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 41164,
-                            "startIndex": 41152,
+                            "endIndex": 41177,
+                            "startIndex": 41165,
                             "textRun": {
                                 "content": "Image Source",
                                 "textStyle": {
@@ -9087,8 +9141,8 @@
                             }
                         },
                         {
-                            "endIndex": 41166,
-                            "startIndex": 41164,
+                            "endIndex": 41179,
+                            "startIndex": 41177,
                             "textRun": {
                                 "content": ":\n",
                                 "textStyle": {}
@@ -9100,15 +9154,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 41152
+                "startIndex": 41165
             },
             {
-                "endIndex": 41206,
+                "endIndex": 41219,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 41172,
-                            "startIndex": 41166,
+                            "endIndex": 41185,
+                            "startIndex": 41179,
                             "textRun": {
                                 "content": "Credit",
                                 "textStyle": {
@@ -9117,16 +9171,16 @@
                             }
                         },
                         {
-                            "endIndex": 41190,
-                            "startIndex": 41172,
+                            "endIndex": 41203,
+                            "startIndex": 41185,
                             "textRun": {
                                 "content": ": Port Authority, ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 41205,
-                            "startIndex": 41190,
+                            "endIndex": 41218,
+                            "startIndex": 41203,
                             "textRun": {
                                 "content": "via Nolan Hicks",
                                 "textStyle": {
@@ -9147,8 +9201,8 @@
                             }
                         },
                         {
-                            "endIndex": 41206,
-                            "startIndex": 41205,
+                            "endIndex": 41219,
+                            "startIndex": 41218,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -9160,23 +9214,23 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 41166
+                "startIndex": 41179
             },
             {
-                "endIndex": 41208,
+                "endIndex": 41221,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 41207,
+                            "endIndex": 41220,
                             "inlineObjectElement": {
                                 "inlineObjectId": "kix.wf2wyd22fy6t",
                                 "textStyle": {}
                             },
-                            "startIndex": 41206
+                            "startIndex": 41219
                         },
                         {
-                            "endIndex": 41208,
-                            "startIndex": 41207,
+                            "endIndex": 41221,
+                            "startIndex": 41220,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -9188,15 +9242,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 41206
+                "startIndex": 41219
             },
             {
-                "endIndex": 41329,
+                "endIndex": 41342,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 41329,
-                            "startIndex": 41208,
+                            "endIndex": 41342,
+                            "startIndex": 41221,
                             "textRun": {
                                 "content": "A cross-section of the Steinway tubes, which carry the 7 under the East River. It shows a 4.6% grade on the Queens side.\n",
                                 "textStyle": {}
@@ -9208,15 +9262,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 41208
+                "startIndex": 41221
             },
             {
-                "endIndex": 41343,
+                "endIndex": 41356,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 41341,
-                            "startIndex": 41329,
+                            "endIndex": 41354,
+                            "startIndex": 41342,
                             "textRun": {
                                 "content": "Image Source",
                                 "textStyle": {
@@ -9237,8 +9291,8 @@
                             }
                         },
                         {
-                            "endIndex": 41343,
-                            "startIndex": 41341,
+                            "endIndex": 41356,
+                            "startIndex": 41354,
                             "textRun": {
                                 "content": ":\n",
                                 "textStyle": {}
@@ -9250,15 +9304,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 41329
+                "startIndex": 41342
             },
             {
-                "endIndex": 41410,
+                "endIndex": 41423,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 41349,
-                            "startIndex": 41343,
+                            "endIndex": 41362,
+                            "startIndex": 41356,
                             "textRun": {
                                 "content": "Credit",
                                 "textStyle": {
@@ -9267,16 +9321,16 @@
                             }
                         },
                         {
-                            "endIndex": 41377,
-                            "startIndex": 41349,
+                            "endIndex": 41390,
+                            "startIndex": 41362,
                             "textRun": {
                                 "content": ": historic design document, ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 41409,
-                            "startIndex": 41377,
+                            "endIndex": 41422,
+                            "startIndex": 41390,
                             "textRun": {
                                 "content": "via David Rogoff (NYCSubway.org)",
                                 "textStyle": {
@@ -9297,8 +9351,8 @@
                             }
                         },
                         {
-                            "endIndex": 41410,
-                            "startIndex": 41409,
+                            "endIndex": 41423,
+                            "startIndex": 41422,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -9310,15 +9364,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 41343
+                "startIndex": 41356
             },
             {
-                "endIndex": 41411,
+                "endIndex": 41424,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 41411,
-                            "startIndex": 41410,
+                            "endIndex": 41424,
+                            "startIndex": 41423,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -9330,15 +9384,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 41410
+                "startIndex": 41423
             },
             {
-                "endIndex": 41593,
+                "endIndex": 41606,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 41593,
-                            "startIndex": 41411,
+                            "endIndex": 41606,
+                            "startIndex": 41424,
                             "textRun": {
                                 "content": "Using NYCT\u2019s actual ruling grade, or at least something far closer, could be a trivial adjustment to make the Broadway station far shallower and thus cheaper than currently planned.\n",
                                 "textStyle": {}
@@ -9350,23 +9404,23 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 41411
+                "startIndex": 41424
             },
             {
-                "endIndex": 42060,
+                "endIndex": 42073,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 41758,
-                            "startIndex": 41593,
+                            "endIndex": 41771,
+                            "startIndex": 41606,
                             "textRun": {
                                 "content": "As an example of how such grade requirements can make a huge cost difference, California High-Speed Rail (CAHSR) recently made a similar adjustment. By updating its ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 41792,
-                            "startIndex": 41758,
+                            "endIndex": 41805,
+                            "startIndex": 41771,
                             "textRun": {
                                 "content": "design criteria to allow 4% grades",
                                 "textStyle": {
@@ -9387,16 +9441,16 @@
                             }
                         },
                         {
-                            "endIndex": 41878,
-                            "startIndex": 41792,
+                            "endIndex": 41891,
+                            "startIndex": 41805,
                             "textRun": {
                                 "content": " (with a 3.5% baseline), up from the original 2.5% (with a 1.25% baseline), CAHSR has ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 41902,
-                            "startIndex": 41878,
+                            "endIndex": 41915,
+                            "startIndex": 41891,
                             "textRun": {
                                 "content": "reduced tunneling length",
                                 "textStyle": {
@@ -9417,16 +9471,16 @@
                             }
                         },
                         {
-                            "endIndex": 41921,
-                            "startIndex": 41902,
+                            "endIndex": 41934,
+                            "startIndex": 41915,
                             "textRun": {
                                 "content": " by a massive 50%, ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 41928,
-                            "startIndex": 41921,
+                            "endIndex": 41941,
+                            "startIndex": 41934,
                             "textRun": {
                                 "content": "saving ",
                                 "textStyle": {
@@ -9447,8 +9501,8 @@
                             }
                         },
                         {
-                            "endIndex": 41945,
-                            "startIndex": 41928,
+                            "endIndex": 41958,
+                            "startIndex": 41941,
                             "textRun": {
                                 "content": "tens of billions ",
                                 "textStyle": {
@@ -9470,8 +9524,8 @@
                             }
                         },
                         {
-                            "endIndex": 41947,
-                            "startIndex": 41945,
+                            "endIndex": 41960,
+                            "startIndex": 41958,
                             "textRun": {
                                 "content": "of",
                                 "textStyle": {
@@ -9492,8 +9546,8 @@
                             }
                         },
                         {
-                            "endIndex": 41955,
-                            "startIndex": 41947,
+                            "endIndex": 41968,
+                            "startIndex": 41960,
                             "textRun": {
                                 "content": " dollars",
                                 "textStyle": {
@@ -9514,8 +9568,8 @@
                             }
                         },
                         {
-                            "endIndex": 42060,
-                            "startIndex": 41955,
+                            "endIndex": 42073,
+                            "startIndex": 41968,
                             "textRun": {
                                 "content": ". In NYCT\u2019s case, they only need to follow their current maximum sustained grade to reap these benefits.\n",
                                 "textStyle": {}
@@ -9527,15 +9581,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 41593
+                "startIndex": 41606
             },
             {
-                "endIndex": 42072,
+                "endIndex": 42085,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 42072,
-                            "startIndex": 42060,
+                            "endIndex": 42085,
+                            "startIndex": 42073,
                             "textRun": {
                                 "content": "Tail Tracks\n",
                                 "textStyle": {}
@@ -9548,15 +9602,15 @@
                         "namedStyleType": "HEADING_2"
                     }
                 },
-                "startIndex": 42060
+                "startIndex": 42073
             },
             {
-                "endIndex": 42093,
+                "endIndex": 42106,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 42093,
-                            "startIndex": 42072,
+                            "endIndex": 42106,
+                            "startIndex": 42085,
                             "textRun": {
                                 "content": "SAS West Tail Tracks\n",
                                 "textStyle": {}
@@ -9569,23 +9623,23 @@
                         "namedStyleType": "HEADING_3"
                     }
                 },
-                "startIndex": 42072
+                "startIndex": 42085
             },
             {
-                "endIndex": 42095,
+                "endIndex": 42108,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 42094,
+                            "endIndex": 42107,
                             "inlineObjectElement": {
                                 "inlineObjectId": "kix.vd9n68l8xwyn",
                                 "textStyle": {}
                             },
-                            "startIndex": 42093
+                            "startIndex": 42106
                         },
                         {
-                            "endIndex": 42095,
-                            "startIndex": 42094,
+                            "endIndex": 42108,
+                            "startIndex": 42107,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -9597,15 +9651,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 42093
+                "startIndex": 42106
             },
             {
-                "endIndex": 42115,
+                "endIndex": 42128,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 42111,
-                            "startIndex": 42095,
+                            "endIndex": 42124,
+                            "startIndex": 42108,
                             "textRun": {
                                 "content": "Uncropped Source",
                                 "textStyle": {
@@ -9614,15 +9668,15 @@
                             }
                         },
                         {
-                            "endIndex": 42113,
-                            "startIndex": 42111,
+                            "endIndex": 42126,
+                            "startIndex": 42124,
                             "textRun": {
                                 "content": ": ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 42114,
+                            "endIndex": 42127,
                             "richLink": {
                                 "richLinkId": "kix.unbuchj4ch88",
                                 "richLinkProperties": {
@@ -9632,11 +9686,11 @@
                                 },
                                 "textStyle": {}
                             },
-                            "startIndex": 42113
+                            "startIndex": 42126
                         },
                         {
-                            "endIndex": 42115,
-                            "startIndex": 42114,
+                            "endIndex": 42128,
+                            "startIndex": 42127,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -9648,15 +9702,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 42095
+                "startIndex": 42108
             },
             {
-                "endIndex": 42223,
+                "endIndex": 42236,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 42223,
-                            "startIndex": 42115,
+                            "endIndex": 42236,
+                            "startIndex": 42128,
                             "textRun": {
                                 "content": "The MTA proposed extending tail tracks all the way up 12 Av to 137 St in a board meeting on April 27, 2026.\n",
                                 "textStyle": {}
@@ -9668,15 +9722,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 42115
+                "startIndex": 42128
             },
             {
-                "endIndex": 42235,
+                "endIndex": 42248,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 42234,
-                            "startIndex": 42223,
+                            "endIndex": 42247,
+                            "startIndex": 42236,
                             "textRun": {
                                 "content": "Credit: MTA",
                                 "textStyle": {
@@ -9697,8 +9751,8 @@
                             }
                         },
                         {
-                            "endIndex": 42235,
-                            "startIndex": 42234,
+                            "endIndex": 42248,
+                            "startIndex": 42247,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -9710,39 +9764,39 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 42223
+                "startIndex": 42236
             },
             {
-                "endIndex": 42656,
+                "endIndex": 42669,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 42268,
-                            "startIndex": 42235,
+                            "endIndex": 42281,
+                            "startIndex": 42248,
                             "textRun": {
                                 "content": "In the feasibility study, the MTA",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 42269,
-                            "startIndex": 42268,
+                            "endIndex": 42282,
+                            "startIndex": 42281,
                             "textRun": {
                                 "content": "\u2019",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 42292,
-                            "startIndex": 42269,
+                            "endIndex": 42305,
+                            "startIndex": 42282,
                             "textRun": {
                                 "content": "s consultants proposed ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 42303,
-                            "startIndex": 42292,
+                            "endIndex": 42316,
+                            "startIndex": 42305,
                             "textRun": {
                                 "content": "tail tracks",
                                 "textStyle": {
@@ -9763,16 +9817,16 @@
                             }
                         },
                         {
-                            "endIndex": 42336,
-                            "startIndex": 42303,
+                            "endIndex": 42349,
+                            "startIndex": 42316,
                             "textRun": {
                                 "content": " west of Broadway long enough to ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 42353,
-                            "startIndex": 42336,
+                            "endIndex": 42366,
+                            "startIndex": 42349,
                             "textRun": {
                                 "content": "store 6 trainsets",
                                 "textStyle": {
@@ -9793,32 +9847,32 @@
                             }
                         },
                         {
-                            "endIndex": 42616,
-                            "startIndex": 42353,
+                            "endIndex": 42629,
+                            "startIndex": 42366,
                             "textRun": {
                                 "content": ". In a subsequent board meeting, however, it was proposed to extend these tail tracks all the way up to 12 Av to 137 St. At around 3000 ft, these would travel essentially the same distance as it would take to reach another station, and have enough room to store 8",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 42617,
-                            "startIndex": 42616,
+                            "endIndex": 42630,
+                            "startIndex": 42629,
                             "textRun": {
                                 "content": "\u2013",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 42655,
-                            "startIndex": 42617,
+                            "endIndex": 42668,
+                            "startIndex": 42630,
                             "textRun": {
                                 "content": "10 trainsets. This is quite excessive.",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 42656,
-                            "startIndex": 42655,
+                            "endIndex": 42669,
+                            "startIndex": 42668,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -9830,15 +9884,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 42235
+                "startIndex": 42248
             },
             {
-                "endIndex": 42703,
+                "endIndex": 42716,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 42703,
-                            "startIndex": 42656,
+                            "endIndex": 42716,
+                            "startIndex": 42669,
                             "textRun": {
                                 "content": "Tail tracks are used for three main purposes: \n",
                                 "textStyle": {}
@@ -9850,10 +9904,10 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 42656
+                "startIndex": 42669
             },
             {
-                "endIndex": 42835,
+                "endIndex": 42848,
                 "paragraph": {
                     "bullet": {
                         "listId": "kix.my5tn65j5peh",
@@ -9861,8 +9915,8 @@
                     },
                     "elements": [
                         {
-                            "endIndex": 42835,
-                            "startIndex": 42703,
+                            "endIndex": 42848,
+                            "startIndex": 42716,
                             "textRun": {
                                 "content": "Overrun protection for incoming trains so that they can enter the station at speed. This only requires about 100 ft of extra track.\n",
                                 "textStyle": {}
@@ -9883,10 +9937,10 @@
                         "spacingMode": "COLLAPSE_LISTS"
                     }
                 },
-                "startIndex": 42703
+                "startIndex": 42716
             },
             {
-                "endIndex": 42953,
+                "endIndex": 42966,
                 "paragraph": {
                     "bullet": {
                         "listId": "kix.my5tn65j5peh",
@@ -9894,8 +9948,8 @@
                     },
                     "elements": [
                         {
-                            "endIndex": 42953,
-                            "startIndex": 42835,
+                            "endIndex": 42966,
+                            "startIndex": 42848,
                             "textRun": {
                                 "content": "Layup tracks to immediately reverse trains outside the station. This only requires one train length plus a crossover.\n",
                                 "textStyle": {}
@@ -9916,10 +9970,10 @@
                         "spacingMode": "COLLAPSE_LISTS"
                     }
                 },
-                "startIndex": 42835
+                "startIndex": 42848
             },
             {
-                "endIndex": 43036,
+                "endIndex": 43049,
                 "paragraph": {
                     "bullet": {
                         "listId": "kix.my5tn65j5peh",
@@ -9927,8 +9981,8 @@
                     },
                     "elements": [
                         {
-                            "endIndex": 43036,
-                            "startIndex": 42953,
+                            "endIndex": 43049,
+                            "startIndex": 42966,
                             "textRun": {
                                 "content": "Train storage to start up rush hour service or to store disabled or backup trains.\n",
                                 "textStyle": {}
@@ -9949,31 +10003,31 @@
                         "spacingMode": "COLLAPSE_LISTS"
                     }
                 },
-                "startIndex": 42953
+                "startIndex": 42966
             },
             {
-                "endIndex": 43390,
+                "endIndex": 43403,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 43136,
-                            "startIndex": 43036,
+                            "endIndex": 43149,
+                            "startIndex": 43049,
                             "textRun": {
                                 "content": "(1) and (2) are critical, and stations lacking these have reduced capacity. But storage tail tracks ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 43140,
-                            "startIndex": 43136,
+                            "endIndex": 43153,
+                            "startIndex": 43149,
                             "textRun": {
                                 "content": "(3) ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 43390,
-                            "startIndex": 43140,
+                            "endIndex": 43403,
+                            "startIndex": 43153,
                             "textRun": {
                                 "content": "are more about trading upfront capital costs for future operating costs. More storage tail tracks means fewer deadheading trains all the way from Coney Island Yard to start rush hour, and this is why storage tail tracks are commonly used worldwide. \n",
                                 "textStyle": {}
@@ -9985,48 +10039,48 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 43036
+                "startIndex": 43049
             },
             {
-                "endIndex": 44327,
+                "endIndex": 44340,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 43693,
-                            "startIndex": 43390,
+                            "endIndex": 43706,
+                            "startIndex": 43403,
                             "textRun": {
                                 "content": "But tunneling underground storage tracks in Manhattan is very expensive, and so these tail tracks must be subject to a rigorous cost-benefit analysis. While storage for two trains is reasonable, the MTA should not insist that storage for six trains is required a priori without a cost-benefit analysis. ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 43917,
-                            "startIndex": 43693,
+                            "endIndex": 43930,
+                            "startIndex": 43706,
                             "textRun": {
                                 "content": "If tail tracks are built shallow and cheaply, they can be valuable as storage space, but plenty of subway and metro lines run 30 trains per hour (tph) without tail tracks longer than the minimum required for slack protection",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 43918,
+                            "endIndex": 43931,
                             "footnoteReference": {
                                 "footnoteId": "kix.io0t3wy0s3u1",
                                 "footnoteNumber": "12",
                                 "textStyle": {}
                             },
-                            "startIndex": 43917
+                            "startIndex": 43930
                         },
                         {
-                            "endIndex": 44225,
-                            "startIndex": 43918,
+                            "endIndex": 44238,
+                            "startIndex": 43931,
                             "textRun": {
                                 "content": ". Some recent underground extensions within city centers have had shorter tail tracks, used just for overrun purposes; for example, the U5 extension in Berlin has only about one train length\u2019s worth of tail tracks on the western (typically outbound) track. The elevated Chuo Line (Rapid) in Tokyo has had a ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 44250,
-                            "startIndex": 44225,
+                            "endIndex": 44263,
+                            "startIndex": 44238,
                             "textRun": {
                                 "content": "peak throughput of 30 tph",
                                 "textStyle": {
@@ -10047,16 +10101,16 @@
                             }
                         },
                         {
-                            "endIndex": 44326,
-                            "startIndex": 44250,
+                            "endIndex": 44339,
+                            "startIndex": 44263,
                             "textRun": {
                                 "content": ", with tail tracks around 90 ft long, a fraction of the length of one train.",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 44327,
-                            "startIndex": 44326,
+                            "endIndex": 44340,
+                            "startIndex": 44339,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -10068,23 +10122,23 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 43390
+                "startIndex": 43403
             },
             {
-                "endIndex": 45203,
+                "endIndex": 45216,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 45202,
-                            "startIndex": 44327,
+                            "endIndex": 45215,
+                            "startIndex": 44340,
                             "textRun": {
                                 "content": "Geography complicates matters. If the MTA desires to store six trainsets past Broadway, this would normally require 1,800 ft of additional TBM-tunneled tracks. 1,800 ft past Broadway, however, is in the Hudson River. This is impracticable: it would require an even deeper tunnel to travel under the water, with steep grades that would complicate train storage, not to mention the cost of an underwater tunnel that would face water intrusion and the need for under-river ventilation. This is most likely why the MTA and its contractors are exploring tail tracks that curve north or south. This still presents more issues: if the MTA does not want to store trains on a curve, the tail tracks would have to reach further (hence being technically long enough for eight trainsets). All of this, however, means even more costly boring and excavation for very little if any utility.",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 45203,
-                            "startIndex": 45202,
+                            "endIndex": 45216,
+                            "startIndex": 45215,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -10096,15 +10150,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 44327
+                "startIndex": 44340
             },
             {
-                "endIndex": 45671,
+                "endIndex": 45684,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 45671,
-                            "startIndex": 45203,
+                            "endIndex": 45684,
+                            "startIndex": 45216,
                             "textRun": {
                                 "content": "As they have done with the stations, it seems like the MTA is once again choosing the politically easy but expensive way out. If the Broadway station is raised, they could cut-and-cover the station and its tail tracks together, with cut-and-cover allowing for a more length-efficient three- or four-track storage area. This is even noted as an alternative in the feasibility study, but the MTA board meeting shows they are favoring the more expensive, lengthy option.\n",
                                 "textStyle": {}
@@ -10116,23 +10170,23 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 45203
+                "startIndex": 45216
             },
             {
-                "endIndex": 45991,
+                "endIndex": 46004,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 45979,
-                            "startIndex": 45671,
+                            "endIndex": 45992,
+                            "startIndex": 45684,
                             "textRun": {
                                 "content": "If the MTA is insistent on more storage tracks, there is another much cheaper, much more expansive option that could be reviewed if necessary: the Freedom Tunnel, which is owned by Amtrak but has space for more tracks than it needs. For more details on possible Freedom Tunnel tail track configurations, see ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 45989,
-                            "startIndex": 45979,
+                            "endIndex": 46002,
+                            "startIndex": 45992,
                             "textRun": {
                                 "content": "Appendix A",
                                 "textStyle": {
@@ -10141,8 +10195,8 @@
                             }
                         },
                         {
-                            "endIndex": 45991,
-                            "startIndex": 45989,
+                            "endIndex": 46004,
+                            "startIndex": 46002,
                             "textRun": {
                                 "content": ".\n",
                                 "textStyle": {}
@@ -10154,15 +10208,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 45671
+                "startIndex": 45684
             },
             {
-                "endIndex": 46015,
+                "endIndex": 46028,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 46015,
-                            "startIndex": 45991,
+                            "endIndex": 46028,
+                            "startIndex": 46004,
                             "textRun": {
                                 "content": "SAS Phase 2 Tail Tracks\n",
                                 "textStyle": {}
@@ -10175,15 +10229,15 @@
                         "namedStyleType": "HEADING_3"
                     }
                 },
-                "startIndex": 45991
+                "startIndex": 46004
             },
             {
-                "endIndex": 46608,
+                "endIndex": 46621,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 46608,
-                            "startIndex": 46015,
+                            "endIndex": 46621,
+                            "startIndex": 46028,
                             "textRun": {
                                 "content": "The MTA would also be well served to not build any storage tail tracks for Phase 2, or build them on a sufficient grade. Currently, they intend to have the Phase 2 tail tracks run all the way from Lexington Av to Lenox Av to store six trainsets. Normally, this means the tracks must be kept flat in order to safely store parked trains, which forces the Lenox Av station to be extremely deep as well. It is likely too late to raise the depth of the Lexington Av station, which is 120 ft deep (it may be possible to reverse the extra lowered 20 ft, but unlikely anything further at this stage).\n",
                                 "textStyle": {}
@@ -10195,40 +10249,40 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 46015
+                "startIndex": 46028
             },
             {
-                "endIndex": 47267,
+                "endIndex": 47280,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 46964,
-                            "startIndex": 46608,
+                            "endIndex": 46977,
+                            "startIndex": 46621,
                             "textRun": {
                                 "content": "Since the MTA now intends to keep tunneling the TBMs to Broadway in one go, it would be best to build a steep grade between Lexington Av and Lenox Av to substantially raise the Lenox Av station, making it cheaper and faster to access. The MTA would still be able to reverse trains on these steep tracks. And it could store them on the steep tracks as well,",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 46965,
+                            "endIndex": 46978,
                             "footnoteReference": {
                                 "footnoteId": "kix.ivi24ooza878",
                                 "footnoteNumber": "13",
                                 "textStyle": {}
                             },
-                            "startIndex": 46964
+                            "startIndex": 46977
                         },
                         {
-                            "endIndex": 47266,
-                            "startIndex": 46965,
+                            "endIndex": 47279,
+                            "startIndex": 46978,
                             "textRun": {
                                 "content": " even if it\u2019s not ideal. By combining Phase 2 and SAS West, however, tail tracks will soon be ready once SAS West is complete, hopefully just a few years later. Moreover, construction of the Lenox Av station will likely require temporarily closing some of those tail tracks during construction anyway.",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 47267,
-                            "startIndex": 47266,
+                            "endIndex": 47280,
+                            "startIndex": 47279,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -10240,15 +10294,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 46608
+                "startIndex": 46621
             },
             {
-                "endIndex": 47279,
+                "endIndex": 47292,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 47279,
-                            "startIndex": 47267,
+                            "endIndex": 47292,
+                            "startIndex": 47280,
                             "textRun": {
                                 "content": "Procurement\n",
                                 "textStyle": {}
@@ -10261,23 +10315,23 @@
                         "namedStyleType": "HEADING_1"
                     }
                 },
-                "startIndex": 47267
+                "startIndex": 47280
             },
             {
-                "endIndex": 47788,
+                "endIndex": 47801,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 47554,
-                            "startIndex": 47279,
+                            "endIndex": 47567,
+                            "startIndex": 47292,
                             "textRun": {
                                 "content": "A huge amount of the SAS West costs comes from soft costs. Soft costs are generally defined as those attributable to design, planning, project management, land acquisition, and contingency, as opposed to hard costs, which are the physical infrastructure costs. For SAS West, ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 47564,
-                            "startIndex": 47554,
+                            "endIndex": 47577,
+                            "startIndex": 47567,
                             "textRun": {
                                 "content": "soft costs",
                                 "textStyle": {
@@ -10298,16 +10352,16 @@
                             }
                         },
                         {
-                            "endIndex": 47580,
-                            "startIndex": 47564,
+                            "endIndex": 47593,
+                            "startIndex": 47577,
                             "textRun": {
                                 "content": " are a whopping ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 47583,
-                            "startIndex": 47580,
+                            "endIndex": 47596,
+                            "startIndex": 47593,
                             "textRun": {
                                 "content": "43%",
                                 "textStyle": {
@@ -10328,32 +10382,32 @@
                             }
                         },
                         {
-                            "endIndex": 47599,
-                            "startIndex": 47583,
+                            "endIndex": 47612,
+                            "startIndex": 47596,
                             "textRun": {
                                 "content": " of total costs.",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 47600,
-                            "startIndex": 47599,
+                            "endIndex": 47613,
+                            "startIndex": 47612,
                             "textRun": {
                                 "content": " ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 47652,
-                            "startIndex": 47600,
+                            "endIndex": 47665,
+                            "startIndex": 47613,
                             "textRun": {
                                 "content": "By contrast, Phase 2 soft costs are projected to be ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 47655,
-                            "startIndex": 47652,
+                            "endIndex": 47668,
+                            "startIndex": 47665,
                             "textRun": {
                                 "content": "38%",
                                 "textStyle": {
@@ -10374,16 +10428,16 @@
                             }
                         },
                         {
-                            "endIndex": 47689,
-                            "startIndex": 47655,
+                            "endIndex": 47702,
+                            "startIndex": 47668,
                             "textRun": {
                                 "content": " and Phase 1 soft costs were only ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 47692,
-                            "startIndex": 47689,
+                            "endIndex": 47705,
+                            "startIndex": 47702,
                             "textRun": {
                                 "content": "17%",
                                 "textStyle": {
@@ -10404,34 +10458,34 @@
                             }
                         },
                         {
-                            "endIndex": 47693,
+                            "endIndex": 47706,
                             "footnoteReference": {
                                 "footnoteId": "kix.au23zndppkwl",
                                 "footnoteNumber": "14",
                                 "textStyle": {}
                             },
-                            "startIndex": 47692
+                            "startIndex": 47705
                         },
                         {
-                            "endIndex": 47786,
-                            "startIndex": 47693,
+                            "endIndex": 47799,
+                            "startIndex": 47706,
                             "textRun": {
                                 "content": ". Simply reducing SAS West\u2019s soft cost percentage to that of Phase 1 would save $1.4 billion.",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 47787,
+                            "endIndex": 47800,
                             "footnoteReference": {
                                 "footnoteId": "kix.iy0og8mpttmq",
                                 "footnoteNumber": "15",
                                 "textStyle": {}
                             },
-                            "startIndex": 47786
+                            "startIndex": 47799
                         },
                         {
-                            "endIndex": 47788,
-                            "startIndex": 47787,
+                            "endIndex": 47801,
+                            "startIndex": 47800,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -10443,80 +10497,80 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 47279
+                "startIndex": 47292
             },
             {
-                "endIndex": 48442,
+                "endIndex": 48455,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 47793,
-                            "startIndex": 47788,
+                            "endIndex": 47806,
+                            "startIndex": 47801,
                             "textRun": {
                                 "content": "Inter",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 47942,
-                            "startIndex": 47793,
+                            "endIndex": 47955,
+                            "startIndex": 47806,
                             "textRun": {
                                 "content": "nationally, this is an absurd figure. The most detailed breakdowns between hard and soft costs are available in Italy. There, soft costs are about 18",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 47943,
-                            "startIndex": 47942,
+                            "endIndex": 47956,
+                            "startIndex": 47955,
                             "textRun": {
                                 "content": "\u2013",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 47962,
-                            "startIndex": 47943,
+                            "endIndex": 47975,
+                            "startIndex": 47956,
                             "textRun": {
                                 "content": "20% of total costs.",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 47963,
+                            "endIndex": 47976,
                             "footnoteReference": {
                                 "footnoteId": "kix.n8pkjseuh1ly",
                                 "footnoteNumber": "16",
                                 "textStyle": {}
                             },
-                            "startIndex": 47962
+                            "startIndex": 47975
                         },
                         {
-                            "endIndex": 48075,
-                            "startIndex": 47963,
+                            "endIndex": 48088,
+                            "startIndex": 47976,
                             "textRun": {
                                 "content": " The rest are hard costs: tunneling, systems, station digs, and fittings. Third-party design costs are usually 7",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 48076,
-                            "startIndex": 48075,
+                            "endIndex": 48089,
+                            "startIndex": 48088,
                             "textRun": {
                                 "content": "\u2013",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 48126,
-                            "startIndex": 48076,
+                            "endIndex": 48139,
+                            "startIndex": 48089,
                             "textRun": {
                                 "content": "8%, which is common in Spain, France, and Sweden. ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 48164,
-                            "startIndex": 48126,
+                            "endIndex": 48177,
+                            "startIndex": 48139,
                             "textRun": {
                                 "content": "In Turkey, soft costs are quoted as 25",
                                 "textStyle": {
@@ -10537,8 +10591,8 @@
                             }
                         },
                         {
-                            "endIndex": 48165,
-                            "startIndex": 48164,
+                            "endIndex": 48178,
+                            "startIndex": 48177,
                             "textRun": {
                                 "content": "\u2013",
                                 "textStyle": {
@@ -10559,8 +10613,8 @@
                             }
                         },
                         {
-                            "endIndex": 48168,
-                            "startIndex": 48165,
+                            "endIndex": 48181,
+                            "startIndex": 48178,
                             "textRun": {
                                 "content": "30%",
                                 "textStyle": {
@@ -10581,41 +10635,41 @@
                             }
                         },
                         {
-                            "endIndex": 48300,
-                            "startIndex": 48168,
+                            "endIndex": 48313,
+                            "startIndex": 48181,
                             "textRun": {
                                 "content": ", but those include additional finance charges, and third-party design costs are actually lower than the Continental norm, usually 3",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 48301,
-                            "startIndex": 48300,
+                            "endIndex": 48314,
+                            "startIndex": 48313,
                             "textRun": {
                                 "content": "\u2013",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 48440,
-                            "startIndex": 48301,
+                            "endIndex": 48453,
+                            "startIndex": 48314,
                             "textRun": {
                                 "content": "5%. If the soft cost share were reduced from 43% to 19%, without changing the hard cost, it would reduce the total cost of SAS West by 29%.",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 48441,
+                            "endIndex": 48454,
                             "footnoteReference": {
                                 "footnoteId": "kix.pkohady72maq",
                                 "footnoteNumber": "17",
                                 "textStyle": {}
                             },
-                            "startIndex": 48440
+                            "startIndex": 48453
                         },
                         {
-                            "endIndex": 48442,
-                            "startIndex": 48441,
+                            "endIndex": 48455,
+                            "startIndex": 48454,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -10627,15 +10681,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 47788
+                "startIndex": 47801
             },
             {
-                "endIndex": 48443,
+                "endIndex": 48456,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 48443,
-                            "startIndex": 48442,
+                            "endIndex": 48456,
+                            "startIndex": 48455,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -10647,23 +10701,23 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 48442
+                "startIndex": 48455
             },
             {
-                "endIndex": 48445,
+                "endIndex": 48458,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 48444,
+                            "endIndex": 48457,
                             "inlineObjectElement": {
                                 "inlineObjectId": "kix.i9ey745ld271",
                                 "textStyle": {}
                             },
-                            "startIndex": 48443
+                            "startIndex": 48456
                         },
                         {
-                            "endIndex": 48445,
-                            "startIndex": 48444,
+                            "endIndex": 48458,
+                            "startIndex": 48457,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -10675,15 +10729,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 48443
+                "startIndex": 48456
             },
             {
-                "endIndex": 48453,
+                "endIndex": 48466,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 48448,
-                            "startIndex": 48445,
+                            "endIndex": 48461,
+                            "startIndex": 48458,
                             "textRun": {
                                 "content": "SVG",
                                 "textStyle": {
@@ -10692,15 +10746,15 @@
                             }
                         },
                         {
-                            "endIndex": 48450,
-                            "startIndex": 48448,
+                            "endIndex": 48463,
+                            "startIndex": 48461,
                             "textRun": {
                                 "content": ": ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 48451,
+                            "endIndex": 48464,
                             "richLink": {
                                 "richLinkId": "kix.xsu5fgg7bh4c",
                                 "richLinkProperties": {
@@ -10710,11 +10764,11 @@
                                 },
                                 "textStyle": {}
                             },
-                            "startIndex": 48450
+                            "startIndex": 48463
                         },
                         {
-                            "endIndex": 48453,
-                            "startIndex": 48451,
+                            "endIndex": 48466,
+                            "startIndex": 48464,
                             "textRun": {
                                 "content": " \n",
                                 "textStyle": {}
@@ -10726,15 +10780,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 48445
+                "startIndex": 48458
             },
             {
-                "endIndex": 48551,
+                "endIndex": 48564,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 48551,
-                            "startIndex": 48453,
+                            "endIndex": 48564,
+                            "startIndex": 48466,
                             "textRun": {
                                 "content": "A bar graph comparing SAS West anticipated hard and soft costs versus global hard and soft costs.\n",
                                 "textStyle": {}
@@ -10754,15 +10808,15 @@
                         }
                     }
                 },
-                "startIndex": 48453
+                "startIndex": 48466
             },
             {
-                "endIndex": 48563,
+                "endIndex": 48576,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 48557,
-                            "startIndex": 48551,
+                            "endIndex": 48570,
+                            "startIndex": 48564,
                             "textRun": {
                                 "content": "Credit",
                                 "textStyle": {
@@ -10771,16 +10825,16 @@
                             }
                         },
                         {
-                            "endIndex": 48562,
-                            "startIndex": 48557,
+                            "endIndex": 48575,
+                            "startIndex": 48570,
                             "textRun": {
                                 "content": ": ETA",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 48563,
-                            "startIndex": 48562,
+                            "endIndex": 48576,
+                            "startIndex": 48575,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -10800,23 +10854,23 @@
                         }
                     }
                 },
-                "startIndex": 48551
+                "startIndex": 48564
             },
             {
-                "endIndex": 49048,
+                "endIndex": 49061,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 48685,
-                            "startIndex": 48563,
+                            "endIndex": 48698,
+                            "startIndex": 48576,
                             "textRun": {
                                 "content": "A significant chunk of this comes from guidelines by the Federal Transit Administration (FTA), which recommend a whopping ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 48700,
-                            "startIndex": 48685,
+                            "endIndex": 48713,
+                            "startIndex": 48698,
                             "textRun": {
                                 "content": "40% contingency",
                                 "textStyle": {
@@ -10837,25 +10891,25 @@
                             }
                         },
                         {
-                            "endIndex": 48741,
-                            "startIndex": 48700,
+                            "endIndex": 48754,
+                            "startIndex": 48713,
                             "textRun": {
                                 "content": " at this stage in the project (15% design",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 48742,
+                            "endIndex": 48755,
                             "footnoteReference": {
                                 "footnoteId": "kix.quw88e5565l3",
                                 "footnoteNumber": "18",
                                 "textStyle": {}
                             },
-                            "startIndex": 48741
+                            "startIndex": 48754
                         },
                         {
-                            "endIndex": 49048,
-                            "startIndex": 48742,
+                            "endIndex": 49061,
+                            "startIndex": 48755,
                             "textRun": {
                                 "content": "). Projects essentially always spend their contingency funds, as the money has already been allocated. For SAS, this problem has only compounded over time, as the SAS West contingency is calculated from previous phases, which already included contingency themselves, instead of their projected hard costs.\n",
                                 "textStyle": {}
@@ -10867,31 +10921,31 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 48563
+                "startIndex": 48576
             },
             {
-                "endIndex": 49720,
+                "endIndex": 49733,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 49127,
-                            "startIndex": 49048,
+                            "endIndex": 49140,
+                            "startIndex": 49061,
                             "textRun": {
                                 "content": "It is particularly important to avoid comparison to the soft cost percentage of",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 49240,
-                            "startIndex": 49127,
+                            "endIndex": 49253,
+                            "startIndex": 49140,
                             "textRun": {
                                 "content": " projects that underwent extensive value engineering late in the process, such as SAS Phase 2, which announced a ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 49274,
-                            "startIndex": 49240,
+                            "endIndex": 49287,
+                            "startIndex": 49253,
                             "textRun": {
                                 "content": "shrinking of its station footprint",
                                 "textStyle": {
@@ -10912,16 +10966,16 @@
                             }
                         },
                         {
-                            "endIndex": 49306,
-                            "startIndex": 49274,
+                            "endIndex": 49319,
+                            "startIndex": 49287,
                             "textRun": {
                                 "content": " in late 2023 with an attendant ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 49331,
-                            "startIndex": 49306,
+                            "endIndex": 49344,
+                            "startIndex": 49319,
                             "textRun": {
                                 "content": "cost saving of $1 billion",
                                 "textStyle": {
@@ -10942,8 +10996,8 @@
                             }
                         },
                         {
-                            "endIndex": 49720,
-                            "startIndex": 49331,
+                            "endIndex": 49733,
+                            "startIndex": 49344,
                             "textRun": {
                                 "content": ". A late redesign saves hard costs since the larger station does not need to be built, but does not save soft costs since it was already designed and engineered, and may even incur a slight increase in soft costs because they repeat some design and engineering work. It is always better to design a project to minimize cost from the start, rather than reengineering it later to cut costs.\n",
                                 "textStyle": {}
@@ -10955,39 +11009,39 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 49048
+                "startIndex": 49061
             },
             {
-                "endIndex": 50491,
+                "endIndex": 50504,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 49741,
-                            "startIndex": 49720,
+                            "endIndex": 49754,
+                            "startIndex": 49733,
                             "textRun": {
                                 "content": "For the same reason, ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 49989,
-                            "startIndex": 49741,
+                            "endIndex": 50002,
+                            "startIndex": 49754,
                             "textRun": {
                                 "content": "while the aforementioned West Seattle Link is an example of a US project saving costs through value engineering, it, too, is a late redesign. This means that while the project will save money on hard costs, soft costs will still be unhealthily high",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 50490,
-                            "startIndex": 49989,
+                            "endIndex": 50503,
+                            "startIndex": 50002,
                             "textRun": {
                                 "content": ". Far larger savings are possible if the redesigns are done early, without any further work done on how to construct stations that are too big and too deep. SAS West has only completed a feasibility study so far, meaning it is still very early in the design. Changes now can still avoid most of the soft cost waste. But it is imperative to act quickly: environmental review and preliminary design are already set to commence this year, meaning there is not much time before soft costs start piling up.",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 50491,
-                            "startIndex": 50490,
+                            "endIndex": 50504,
+                            "startIndex": 50503,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {
@@ -11004,15 +11058,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 49720
+                "startIndex": 49733
             },
             {
-                "endIndex": 50502,
+                "endIndex": 50515,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 50502,
-                            "startIndex": 50491,
+                            "endIndex": 50515,
+                            "startIndex": 50504,
                             "textRun": {
                                 "content": "Conclusion\n",
                                 "textStyle": {}
@@ -11025,15 +11079,15 @@
                         "namedStyleType": "HEADING_1"
                     }
                 },
-                "startIndex": 50491
+                "startIndex": 50504
             },
             {
-                "endIndex": 51346,
+                "endIndex": 51359,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 51346,
-                            "startIndex": 50502,
+                            "endIndex": 51359,
+                            "startIndex": 50515,
                             "textRun": {
                                 "content": "Continuing the Second Avenue Subway west across 125 St should be a major victory worth celebrating, and indeed, by any measure it will be a well-used project. Its combination of extreme cost and extreme depth, however, simply cannot be justified. Its extreme cost not only makes the project difficult to fund, but sets a baseline that makes any sort of further transit expansion in New York much more difficult. Its extreme depth not only contributes to those gargantuan costs, but as was seen with Grand Central Madison, threatens the usability of the entire project, forever condemning riders to long trips to and from the surface. Perhaps this might be acceptable if there were no other options, but as outlined above, there are plenty of internationally proven examples of ways to build SAS West in a more cost-effective and usable manner.\n",
                                 "textStyle": {}
@@ -11045,15 +11099,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 50502
+                "startIndex": 50515
             },
             {
-                "endIndex": 51751,
+                "endIndex": 51764,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 51751,
-                            "startIndex": 51346,
+                            "endIndex": 51764,
+                            "startIndex": 51359,
                             "textRun": {
                                 "content": "That said, it is not too late for SAS West. It is still early in the engineering process, and there is still time to design the project to be shallow and affordable. To do so, the MTA would do well to learn the lesson of SAS Phase 1 and GCM. Depth is not a panacea for avoiding complaints of disruption. Long travel times can depress ridership, and high costs greatly impact the amount that can be built.\n",
                                 "textStyle": {}
@@ -11065,30 +11119,30 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 51346
+                "startIndex": 51359
             },
             {
-                "endIndex": 52575,
+                "endIndex": 52588,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 52573,
-                            "startIndex": 51751,
+                            "endIndex": 52586,
+                            "startIndex": 51764,
                             "textRun": {
                                 "content": "The current status quo in New York is unsustainable. Transit construction costs continue to rise, turning even modest extensions into unaffordable megaprojects. As current political events show, there may not always be a source of federal dollars to fund projects that cost many times the international norm. But even in flush times, it is imperative that transit leaders strive to gain the maximum value they can for the New York region. Making projects affordable does not mean less money for the region; it means being able to build far more with what the region obtains. New York needs to learn from its international peers and reform the way it builds transit. Otherwise, it will simply become impossible for the region to build the transit infrastructure that it needs, and provide the transit its residents deserve.",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 52574,
+                            "endIndex": 52587,
                             "pageBreak": {
                                 "textStyle": {}
                             },
-                            "startIndex": 52573
+                            "startIndex": 52586
                         },
                         {
-                            "endIndex": 52575,
-                            "startIndex": 52574,
+                            "endIndex": 52588,
+                            "startIndex": 52587,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -11100,15 +11154,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 51751
+                "startIndex": 51764
             },
             {
-                "endIndex": 52584,
+                "endIndex": 52597,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 52584,
-                            "startIndex": 52575,
+                            "endIndex": 52597,
+                            "startIndex": 52588,
                             "textRun": {
                                 "content": "Appendix\n",
                                 "textStyle": {}
@@ -11121,15 +11175,15 @@
                         "namedStyleType": "HEADING_1"
                     }
                 },
-                "startIndex": 52575
+                "startIndex": 52588
             },
             {
-                "endIndex": 52611,
+                "endIndex": 52624,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 52611,
-                            "startIndex": 52584,
+                            "endIndex": 52624,
+                            "startIndex": 52597,
                             "textRun": {
                                 "content": "Appendix A: Freedom Tunnel\n",
                                 "textStyle": {}
@@ -11142,23 +11196,23 @@
                         "namedStyleType": "HEADING_2"
                     }
                 },
-                "startIndex": 52584
+                "startIndex": 52597
             },
             {
-                "endIndex": 52613,
+                "endIndex": 52626,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 52612,
+                            "endIndex": 52625,
                             "inlineObjectElement": {
                                 "inlineObjectId": "kix.uju7t02yz82o",
                                 "textStyle": {}
                             },
-                            "startIndex": 52611
+                            "startIndex": 52624
                         },
                         {
-                            "endIndex": 52613,
-                            "startIndex": 52612,
+                            "endIndex": 52626,
+                            "startIndex": 52625,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -11170,15 +11224,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 52611
+                "startIndex": 52624
             },
             {
-                "endIndex": 52675,
+                "endIndex": 52688,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 52675,
-                            "startIndex": 52613,
+                            "endIndex": 52688,
+                            "startIndex": 52626,
                             "textRun": {
                                 "content": "A photo inside the Freedom Tunnel, showing room for 4 tracks.\n",
                                 "textStyle": {}
@@ -11190,15 +11244,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 52613
+                "startIndex": 52626
             },
             {
-                "endIndex": 52689,
+                "endIndex": 52702,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 52687,
-                            "startIndex": 52675,
+                            "endIndex": 52700,
+                            "startIndex": 52688,
                             "textRun": {
                                 "content": "Image Source",
                                 "textStyle": {
@@ -11219,8 +11273,8 @@
                             }
                         },
                         {
-                            "endIndex": 52689,
-                            "startIndex": 52687,
+                            "endIndex": 52702,
+                            "startIndex": 52700,
                             "textRun": {
                                 "content": ":\n",
                                 "textStyle": {}
@@ -11232,15 +11286,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 52675
+                "startIndex": 52688
             },
             {
-                "endIndex": 52709,
+                "endIndex": 52722,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 52708,
-                            "startIndex": 52689,
+                            "endIndex": 52721,
+                            "startIndex": 52702,
                             "textRun": {
                                 "content": "Credit: Logan Hicks",
                                 "textStyle": {
@@ -11261,8 +11315,8 @@
                             }
                         },
                         {
-                            "endIndex": 52709,
-                            "startIndex": 52708,
+                            "endIndex": 52722,
+                            "startIndex": 52721,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -11274,23 +11328,23 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 52689
+                "startIndex": 52702
             },
             {
-                "endIndex": 53367,
+                "endIndex": 53380,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 52914,
-                            "startIndex": 52709,
+                            "endIndex": 52927,
+                            "startIndex": 52722,
                             "textRun": {
                                 "content": "The Freedom Tunnel was formerly the 4-track, at-grade West Side Line used by freight, which was then capped by Riverside Park. It now contains only 2 tracks, which are used by Amtrak\u2019s Empire Service, and ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 52978,
-                            "startIndex": 52914,
+                            "endIndex": 52991,
+                            "startIndex": 52927,
                             "textRun": {
                                 "content": "potentially Metro-North\u2019s Penn Station Access West in the future",
                                 "textStyle": {
@@ -11311,16 +11365,16 @@
                             }
                         },
                         {
-                            "endIndex": 53207,
-                            "startIndex": 52978,
+                            "endIndex": 53220,
+                            "startIndex": 52991,
                             "textRun": {
                                 "content": ". This leaves room for 2 additional tracks that could be used as a linear yard for the Q, essentially just extremely long tail tracks. At 2.6 miles long, this is long enough for around 40 trainsets, more than enough to store all ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 53254,
-                            "startIndex": 53207,
+                            "endIndex": 53267,
+                            "startIndex": 53220,
                             "textRun": {
                                 "content": "33 trainsets projected to be required for the Q",
                                 "textStyle": {
@@ -11341,25 +11395,25 @@
                             }
                         },
                         {
-                            "endIndex": 53329,
-                            "startIndex": 53254,
+                            "endIndex": 53342,
+                            "startIndex": 53267,
                             "textRun": {
                                 "content": " after Phase 2. For an MTA that is in desperate need of more storage space,",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 53330,
+                            "endIndex": 53343,
                             "footnoteReference": {
                                 "footnoteId": "kix.jtcwg2wdhl9h",
                                 "footnoteNumber": "19",
                                 "textStyle": {}
                             },
-                            "startIndex": 53329
+                            "startIndex": 53342
                         },
                         {
-                            "endIndex": 53367,
-                            "startIndex": 53330,
+                            "endIndex": 53380,
+                            "startIndex": 53343,
                             "textRun": {
                                 "content": " this could be a golden opportunity.\n",
                                 "textStyle": {}
@@ -11371,15 +11425,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 52709
+                "startIndex": 52722
             },
             {
-                "endIndex": 53724,
+                "endIndex": 53737,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 53724,
-                            "startIndex": 53367,
+                            "endIndex": 53737,
+                            "startIndex": 53380,
                             "textRun": {
                                 "content": "The MTA may be hesitant to work with Amtrak, who owns the Freedom Tunnel, after their numerous fights over Penn Station Access (PSA) and the New Haven Line. However, the IBX will run alongside an active freight line, part of which is even owned by CSX. If they can manage corridor sharing for the IBX, they should be able to for the Freedom Tunnel as well.\n",
                                 "textStyle": {}
@@ -11391,15 +11445,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 53367
+                "startIndex": 53380
             },
             {
-                "endIndex": 54006,
+                "endIndex": 54019,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 54006,
-                            "startIndex": 53724,
+                            "endIndex": 54019,
+                            "startIndex": 53737,
                             "textRun": {
                                 "content": "The ~1400 ft between the north end of the Freedom Tunnel and 129 St is at-grade, making this an easy site for a portal and TBM extraction pit. It also contains an off-ramp from the Henry Hudson Pkwy, but luckily the off-ramp is about to be closed, presenting a perfect opportunity.\n",
                                 "textStyle": {}
@@ -11411,62 +11465,62 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 53724
+                "startIndex": 53737
             },
             {
-                "endIndex": 54473,
+                "endIndex": 54486,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 54181,
-                            "startIndex": 54006,
+                            "endIndex": 54194,
+                            "startIndex": 54019,
                             "textRun": {
                                 "content": "Between Broadway and the 129 St highway off-ramp is only ~1000 ft long, three times shorter than the MTA\u2019s proposed tail tracks all the way to 137 St. So even if the MTA doesn",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 54182,
-                            "startIndex": 54181,
+                            "endIndex": 54195,
+                            "startIndex": 54194,
                             "textRun": {
                                 "content": "\u2019",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 54276,
-                            "startIndex": 54182,
+                            "endIndex": 54289,
+                            "startIndex": 54195,
                             "textRun": {
                                 "content": "t wish to reuse the Freedom Tunnel, a southern route is probably still simpler and cheaper: it",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 54277,
-                            "startIndex": 54276,
+                            "endIndex": 54290,
+                            "startIndex": 54289,
                             "textRun": {
                                 "content": "\u2019",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 54471,
-                            "startIndex": 54277,
+                            "endIndex": 54484,
+                            "startIndex": 54290,
                             "textRun": {
                                 "content": "s on publicly owned land, at a higher elevation with a lower flood risk, not under the landmarked Riverside Viaduct, and could be built cut-and-cover or at-grade for those ~1400 intermediary ft.",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 54472,
+                            "endIndex": 54485,
                             "pageBreak": {
                                 "textStyle": {}
                             },
-                            "startIndex": 54471
+                            "startIndex": 54484
                         },
                         {
-                            "endIndex": 54473,
-                            "startIndex": 54472,
+                            "endIndex": 54486,
+                            "startIndex": 54485,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -11478,15 +11532,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 54006
+                "startIndex": 54019
             },
             {
-                "endIndex": 54538,
+                "endIndex": 54551,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 54538,
-                            "startIndex": 54473,
+                            "endIndex": 54551,
+                            "startIndex": 54486,
                             "textRun": {
                                 "content": "Appendix B: Endless Escalators, or High-Speed Elevator Stations?\n",
                                 "textStyle": {}
@@ -11499,23 +11553,23 @@
                         "namedStyleType": "HEADING_2"
                     }
                 },
-                "startIndex": 54473
+                "startIndex": 54486
             },
             {
-                "endIndex": 55084,
+                "endIndex": 55097,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 54777,
-                            "startIndex": 54538,
+                            "endIndex": 54790,
+                            "startIndex": 54551,
                             "textRun": {
                                 "content": "If the MTA does not sufficiently reduce station depth, they could embrace elevator stations where capacity permits, as they\u2019re already doing at 116 St in SAS Phase 2. The current design for 116 St is elevator-only between the street and a ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 54787,
-                            "startIndex": 54777,
+                            "endIndex": 54800,
+                            "startIndex": 54790,
                             "textRun": {
                                 "content": "56 ft-deep",
                                 "textStyle": {
@@ -11536,16 +11590,16 @@
                             }
                         },
                         {
-                            "endIndex": 54916,
-                            "startIndex": 54787,
+                            "endIndex": 54929,
+                            "startIndex": 54800,
                             "textRun": {
                                 "content": " below-platform mezzanine; stairs will be for emergencies only. While this is a mistake at 116 St because the platforms are only ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 54926,
-                            "startIndex": 54916,
+                            "endIndex": 54939,
+                            "startIndex": 54929,
                             "textRun": {
                                 "content": "39 ft deep",
                                 "textStyle": {
@@ -11566,8 +11620,8 @@
                             }
                         },
                         {
-                            "endIndex": 55084,
-                            "startIndex": 54926,
+                            "endIndex": 55097,
+                            "startIndex": 54939,
                             "textRun": {
                                 "content": ", adding travel time and complexity unnecessarily, elevators make sense for deeper stations where they speed rather than slow the time to reach the platform.\n",
                                 "textStyle": {}
@@ -11579,23 +11633,23 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 54538
+                "startIndex": 54551
             },
             {
-                "endIndex": 55955,
+                "endIndex": 55968,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 55245,
-                            "startIndex": 55084,
+                            "endIndex": 55258,
+                            "startIndex": 55097,
                             "textRun": {
                                 "content": "The proposed SAS West stations are over twice as deep as 116 St, and yet the MTA is proposing huge and expensive shafts of escalator switchbacks that would take ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 55259,
-                            "startIndex": 55245,
+                            "endIndex": 55272,
+                            "startIndex": 55258,
                             "textRun": {
                                 "content": "over 5 minutes",
                                 "textStyle": {
@@ -11616,16 +11670,16 @@
                             }
                         },
                         {
-                            "endIndex": 55491,
-                            "startIndex": 55259,
+                            "endIndex": 55504,
+                            "startIndex": 55272,
                             "textRun": {
                                 "content": " to reach the platform. Transfer volumes will be greater than at 116 St, but that just means more and larger elevators would be needed, like at the busy 168 St station. Elevators, in contrast with the proposed escalators, only take ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 55494,
-                            "startIndex": 55491,
+                            "endIndex": 55507,
+                            "startIndex": 55504,
                             "textRun": {
                                 "content": "1.6",
                                 "textStyle": {
@@ -11646,16 +11700,16 @@
                             }
                         },
                         {
-                            "endIndex": 55498,
-                            "startIndex": 55494,
+                            "endIndex": 55511,
+                            "startIndex": 55507,
                             "textRun": {
                                 "content": " to ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 55509,
-                            "startIndex": 55498,
+                            "endIndex": 55522,
+                            "startIndex": 55511,
                             "textRun": {
                                 "content": "2.1 minutes",
                                 "textStyle": {
@@ -11676,16 +11730,16 @@
                             }
                         },
                         {
-                            "endIndex": 55708,
-                            "startIndex": 55509,
+                            "endIndex": 55721,
+                            "startIndex": 55522,
                             "textRun": {
                                 "content": " for transfers in the feasibility study, and even faster elevators can be used. At the 236 ft-deep \u00c9douard-Montpetit REM station in Montreal, high-speed elevators traverse 198 ft to the Blue Line in ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 55718,
-                            "startIndex": 55708,
+                            "endIndex": 55731,
+                            "startIndex": 55721,
                             "textRun": {
                                 "content": "19 seconds",
                                 "textStyle": {
@@ -11706,25 +11760,25 @@
                             }
                         },
                         {
-                            "endIndex": 55953,
-                            "startIndex": 55718,
+                            "endIndex": 55966,
+                            "startIndex": 55731,
                             "textRun": {
                                 "content": ", door closing to door opening. Furthermore, while this station is not truly elevator-only, the stairs are only for emergency use, similar to 116 St. The elevators are a means of egress in a fire, and the station is NFPA 130-compliant.",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 55954,
+                            "endIndex": 55967,
                             "footnoteReference": {
                                 "footnoteId": "kix.snpwtkeff8o1",
                                 "footnoteNumber": "20",
                                 "textStyle": {}
                             },
-                            "startIndex": 55953
+                            "startIndex": 55966
                         },
                         {
-                            "endIndex": 55955,
-                            "startIndex": 55954,
+                            "endIndex": 55968,
+                            "startIndex": 55967,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -11736,15 +11790,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 55084
+                "startIndex": 55097
             },
             {
-                "endIndex": 55956,
+                "endIndex": 55969,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 55956,
-                            "startIndex": 55955,
+                            "endIndex": 55969,
+                            "startIndex": 55968,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -11756,23 +11810,23 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 55955
+                "startIndex": 55968
             },
             {
-                "endIndex": 55958,
+                "endIndex": 55971,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 55957,
+                            "endIndex": 55970,
                             "inlineObjectElement": {
                                 "inlineObjectId": "kix.llssjjfgvjxv",
                                 "textStyle": {}
                             },
-                            "startIndex": 55956
+                            "startIndex": 55969
                         },
                         {
-                            "endIndex": 55958,
-                            "startIndex": 55957,
+                            "endIndex": 55971,
+                            "startIndex": 55970,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -11784,15 +11838,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 55956
+                "startIndex": 55969
             },
             {
-                "endIndex": 56064,
+                "endIndex": 56077,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 56064,
-                            "startIndex": 55958,
+                            "endIndex": 56077,
+                            "startIndex": 55971,
                             "textRun": {
                                 "content": "A rendering of the short below-mezzanine and elevator-only entrance to the 116 St station on SAS Phase 2.\n",
                                 "textStyle": {}
@@ -11804,15 +11858,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 55958
+                "startIndex": 55971
             },
             {
-                "endIndex": 56078,
+                "endIndex": 56091,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 56076,
-                            "startIndex": 56064,
+                            "endIndex": 56089,
+                            "startIndex": 56077,
                             "textRun": {
                                 "content": "Image Source",
                                 "textStyle": {
@@ -11833,8 +11887,8 @@
                             }
                         },
                         {
-                            "endIndex": 56078,
-                            "startIndex": 56076,
+                            "endIndex": 56091,
+                            "startIndex": 56089,
                             "textRun": {
                                 "content": ":\n",
                                 "textStyle": {}
@@ -11846,15 +11900,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 56064
+                "startIndex": 56077
             },
             {
-                "endIndex": 56090,
+                "endIndex": 56103,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 56089,
-                            "startIndex": 56078,
+                            "endIndex": 56102,
+                            "startIndex": 56091,
                             "textRun": {
                                 "content": "Credit: MTA",
                                 "textStyle": {
@@ -11875,56 +11929,8 @@
                             }
                         },
                         {
-                            "endIndex": 56090,
-                            "startIndex": 56089,
-                            "textRun": {
-                                "content": "\n",
-                                "textStyle": {}
-                            }
-                        }
-                    ],
-                    "paragraphStyle": {
-                        "direction": "LEFT_TO_RIGHT",
-                        "namedStyleType": "NORMAL_TEXT"
-                    }
-                },
-                "startIndex": 56078
-            },
-            {
-                "endIndex": 56091,
-                "paragraph": {
-                    "elements": [
-                        {
-                            "endIndex": 56091,
-                            "startIndex": 56090,
-                            "textRun": {
-                                "content": "\n",
-                                "textStyle": {}
-                            }
-                        }
-                    ],
-                    "paragraphStyle": {
-                        "direction": "LEFT_TO_RIGHT",
-                        "namedStyleType": "NORMAL_TEXT"
-                    }
-                },
-                "startIndex": 56090
-            },
-            {
-                "endIndex": 56093,
-                "paragraph": {
-                    "elements": [
-                        {
-                            "endIndex": 56092,
-                            "inlineObjectElement": {
-                                "inlineObjectId": "kix.uyms48a3zm7g",
-                                "textStyle": {}
-                            },
-                            "startIndex": 56091
-                        },
-                        {
-                            "endIndex": 56093,
-                            "startIndex": 56092,
+                            "endIndex": 56103,
+                            "startIndex": 56102,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -11939,12 +11945,60 @@
                 "startIndex": 56091
             },
             {
-                "endIndex": 56221,
+                "endIndex": 56104,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 56221,
-                            "startIndex": 56093,
+                            "endIndex": 56104,
+                            "startIndex": 56103,
+                            "textRun": {
+                                "content": "\n",
+                                "textStyle": {}
+                            }
+                        }
+                    ],
+                    "paragraphStyle": {
+                        "direction": "LEFT_TO_RIGHT",
+                        "namedStyleType": "NORMAL_TEXT"
+                    }
+                },
+                "startIndex": 56103
+            },
+            {
+                "endIndex": 56106,
+                "paragraph": {
+                    "elements": [
+                        {
+                            "endIndex": 56105,
+                            "inlineObjectElement": {
+                                "inlineObjectId": "kix.uyms48a3zm7g",
+                                "textStyle": {}
+                            },
+                            "startIndex": 56104
+                        },
+                        {
+                            "endIndex": 56106,
+                            "startIndex": 56105,
+                            "textRun": {
+                                "content": "\n",
+                                "textStyle": {}
+                            }
+                        }
+                    ],
+                    "paragraphStyle": {
+                        "direction": "LEFT_TO_RIGHT",
+                        "namedStyleType": "NORMAL_TEXT"
+                    }
+                },
+                "startIndex": 56104
+            },
+            {
+                "endIndex": 56234,
+                "paragraph": {
+                    "elements": [
+                        {
+                            "endIndex": 56234,
+                            "startIndex": 56106,
                             "textRun": {
                                 "content": "A station diagram of Montreal\u2019s \u00c9douard-Montpetit station, showing the elevator-only interchange between the Blue Line and REM.\n",
                                 "textStyle": {}
@@ -11956,15 +12010,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 56093
+                "startIndex": 56106
             },
             {
-                "endIndex": 56235,
+                "endIndex": 56248,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 56233,
-                            "startIndex": 56221,
+                            "endIndex": 56246,
+                            "startIndex": 56234,
                             "textRun": {
                                 "content": "Image Source",
                                 "textStyle": {
@@ -11985,8 +12039,8 @@
                             }
                         },
                         {
-                            "endIndex": 56235,
-                            "startIndex": 56233,
+                            "endIndex": 56248,
+                            "startIndex": 56246,
                             "textRun": {
                                 "content": ":\n",
                                 "textStyle": {}
@@ -11998,15 +12052,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 56221
+                "startIndex": 56234
             },
             {
-                "endIndex": 56254,
+                "endIndex": 56267,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 56253,
-                            "startIndex": 56235,
+                            "endIndex": 56266,
+                            "startIndex": 56248,
                             "textRun": {
                                 "content": "Credit: CDPQ Infra",
                                 "textStyle": {
@@ -12027,8 +12081,8 @@
                             }
                         },
                         {
-                            "endIndex": 56254,
-                            "startIndex": 56253,
+                            "endIndex": 56267,
+                            "startIndex": 56266,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {
@@ -12045,15 +12099,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 56235
+                "startIndex": 56248
             },
             {
-                "endIndex": 56255,
+                "endIndex": 56268,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 56255,
-                            "startIndex": 56254,
+                            "endIndex": 56268,
+                            "startIndex": 56267,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -12065,7 +12119,7 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 56254
+                "startIndex": 56267
             }
         ]
     },
@@ -15795,7 +15849,7 @@
             }
         }
     },
-    "modifiedTime": "2026-12-17T09:25:50.283Z",
+    "modifiedTime": "2026-12-18T06:57:59.666Z",
     "namedRanges": {},
     "namedStyles": {
         "styles": [
@@ -16150,7 +16204,7 @@
         ]
     },
     "openComments": 39,
-    "openSuggestions": 1,
+    "openSuggestions": 0,
     "positionedObjects": {},
     "suggestions": "rejected",
     "tabId": "t.ul3yzv5xed4w",
