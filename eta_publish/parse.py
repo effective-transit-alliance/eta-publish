@@ -1955,6 +1955,16 @@ class Parser:
                 marks=[span(source)],
                 about=source_href(source) or clipped(plain_text(source).strip()),
             )
+        elif labelled(source).label.casefold().split() == ["uncropped", SOURCE_LABEL]:
+            # The crop is the document's, so every source links the uncropped file.
+            self.doc.warn(
+                Check.UNCROPPED_SOURCE_LABEL,
+                "write {} as just {}: one label for every image",
+                Shown("Uncropped Source:"),
+                Shown("Source:"),
+                marks=[_without_qualifier(source)],
+                about=source_href(source) or clipped(plain_text(source).strip()),
+            )
         name = source_name(source)
         if name:
             self._source_names.setdefault(figure.image.object_id, name)
@@ -2728,6 +2738,22 @@ class Parser:
             self.doc.card = replace(
                 card, filename=names[card.object_id], named=not names_nothing(claimed)
             )
+
+
+def _without_qualifier(line: list[Inline]) -> Mark | None:
+    """A source line's qualifying word deleted, with the space after it:
+    `Uncropped Source:` made `Source:`."""
+    text = plain_text(line)
+    start = len(text) - len(text.lstrip())
+    if text.startswith("[", start):
+        start = len(text) - len(text[start + 1 :].lstrip())
+    end = start
+    while end < len(text) and not text[end].isspace():
+        end += 1
+    while end < len(text) and text[end].isspace():
+        end += 1
+    where = locate(line, start, end)
+    return None if where is None else Mark(where, fix=(Replace(where, ""),))
 
 
 def _without_label(line: list[Inline]) -> Mark | None:

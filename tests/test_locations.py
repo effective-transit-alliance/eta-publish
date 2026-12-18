@@ -391,6 +391,29 @@ def test_a_caption_label_is_deleted_with_its_space() -> None:
     assert _edits(doc, "starts with `Caption:`") == [("replace", 13, 23, "")]
 
 
+def test_an_uncropped_source_loses_its_qualifier() -> None:
+    title = _para(1, "Headline\n", style="TITLE")
+    source = _para(10, ("Uncropped  Source", {"underline": True}), ": 🚇.jpg\n")
+    picture = {
+        "startIndex": 36,
+        "endIndex": 38,
+        "paragraph": {
+            "paragraphStyle": {"namedStyleType": "NORMAL_TEXT"},
+            "elements": [
+                {"startIndex": 36, "endIndex": 37, "inlineObjectElement": {"inlineObjectId": "i"}},
+                _run("\n", 37),
+            ],
+        },
+    }
+    document = _doc(title, source, picture)
+    properties: JsonObject = {}
+    document["inlineObjects"] = {
+        "i": {"inlineObjectProperties": {"embeddedObject": {"imageProperties": properties}}}
+    }
+    doc = parse(document)
+    assert _edits(doc, "write `Uncropped Source:` as just `Source:`") == [("replace", 10, 21, "")]
+
+
 def test_a_picture_styled_as_a_heading_is_set_to_normal_text() -> None:
     title = _para(1, "Headline\n", style="TITLE")
     picture = {

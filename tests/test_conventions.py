@@ -199,6 +199,8 @@ def test_a_qualified_source_line_is_still_editorial() -> None:
         figure = next(b for b in doc.blocks if isinstance(b, Figure))
         assert label in text_of(figure.source), label
         assert not [b for b in doc.blocks if isinstance(b, Paragraph)], label
+        # `Uncropped Source:` is warned about by name, and the warnings are no source line.
+        doc.warnings.clear()
         assert label not in HtmlEmitter(site_url=HOST).emit(doc), label
 
 

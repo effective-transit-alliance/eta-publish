@@ -582,6 +582,8 @@ so adding a field to a future publication is safe.
   plus the caption and a `Credit:` line.
   `Image Source` still works but warns, asking for a `Source:` line instead:
   one label, in one place.
+  So does `Uncropped Source:`, with a suggestion to delete `Uncropped`:
+  the crop is the document's, so every source links the uncropped file.
   Each of these names is underlined too, for the same reason a field's is;
   a linked one needs no underline, since Docs draws one under every link.
   The underline marks the line and is not published:
