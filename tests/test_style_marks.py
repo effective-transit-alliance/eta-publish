@@ -246,6 +246,42 @@ def test_a_sum_is_marked_and_made_the_amount_with_its_scale() -> None:
     assert notice.keys == ("symbol-spelled-out: 7.7 billion dollars",)
 
 
+def ref(number: int) -> FootnoteRef:
+    return FootnoteRef(footnote_id=f"f{number}", number=number)
+
+
+def test_a_period_after_a_footnote_is_moved_in_front_of_it() -> None:
+    notice, where, fix = only("It is deep", ref(1), ". It is dear.")
+    # `It is deep` is 1 to 11, the reference 11 to 12, and the period 12 to 13:
+    # the period goes in at the end of `deep`, before the reference, and comes out after it.
+    assert where == at(11, 13)
+    assert fix == (Replace(at(11, 11), "."), Replace(at(12, 13), ""))
+    assert notice.keys == ("footnote-before-punctuation: deep.",)
+    assert "[1]." in str(notice)
+
+
+def test_punctuation_after_two_footnotes_goes_in_front_of_both() -> None:
+    notice, where, fix = only("It is “deep", ref(1), ref(2), ",” and dear.")
+    # `It is “deep` is 1 to 12, the references 12 to 14, and `,”` 14 to 16.
+    assert where == at(12, 16)
+    assert fix == (Replace(at(12, 12), ",”"), Replace(at(14, 16), ""))
+    assert "[1][2],”" in str(notice)
+
+
+def test_a_period_after_an_abbreviation_and_its_footnote_is_struck_alone() -> None:
+    _, where, fix = only("Trains, buses, etc.", ref(1), ".")
+    # `etc.` already ends the sentence, so nothing goes in front of the reference.
+    assert where == at(20, 22)
+    assert fix == (Replace(at(21, 22), ""),)
+
+
+def test_a_footnote_before_a_dash_a_parenthesis_or_an_apostrophe_is_left() -> None:
+    assert found("It is deep", ref(1), "—and dear.") == []
+    assert found("(It is deep", ref(1), ") and dear.") == []
+    assert found("The MTA", ref(1), "’s plan.") == []
+    assert found("It is deep.", ref(1), " It is dear.") == []
+
+
 # ---- only what changes -----------------------------------------------
 
 
