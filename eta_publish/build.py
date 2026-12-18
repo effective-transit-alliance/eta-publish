@@ -56,6 +56,7 @@ from .emit.html import (
 )
 from .emit.markdown import MarkdownEmitter
 from .emit.typst import TypstEmitter
+from .json_values import json_str
 from .logo import LOGO, warning_poster
 from .naming import (
     ASSET_DIR,
@@ -74,7 +75,7 @@ from .nodes import Document, Shown, Span
 from .parse import parse, read_review
 from .style import style
 lazy from .assets import read
-lazy from .fetch import fetch
+lazy from .fetch import fetch, live_document
 lazy from .fonts import fonts, woff2s
 lazy from .images import (
     download,
@@ -118,6 +119,21 @@ class BuildOptions:
 
     No credentials, no network, and no way to notice a document that changed.
     A rebuild of what is committed, for a change to this code rather than to a doc.
+    """
+
+    committed: bool = False
+    """Whether to build from the responses a previous build saved, fetching only the images.
+
+    What the deploy builds, so that a merge publishes what was committed and reviewed,
+    not whatever the documents say by the time it runs.
+    The images are not committed, and the URIs to download them from expire,
+    so each document is fetched for those alone, matched to the saved response by object id;
+    a picture whose pixels are not the ones `images.json` records fails its publication.
+    Nothing is asked that would change what is committed:
+    the record of the archive, the staff page's names, and `embeds.json`
+    stand as the last build left them,
+    so an embed with no record is not looked up and shows as a link, as it does offline.
+    The videos of the embeds `embeds.json` records are downloaded, since they are not committed.
     """
 
     unpublished_url: str = field(kw_only=True)
@@ -679,6 +695,99 @@ def _without_uri(embedded_object: JsonObject, properties_key: str) -> JsonObject
     }
 
 
+def with_content_uris(saved: JsonObject, live: JsonObject) -> JsonObject:
+    """`saved` with each image's `contentUri` taken from `live`, the same document fetched now.
+
+    Matched by object id, which names a slot in the document rather than what is in it,
+    so the picture there may have changed: `check_pixels` is what says whether it has.
+    Nothing else is taken, so the response saved afterwards is `saved` again, byte for byte.
+
+    An image `saved` has and `live` does not, or has as something other than an image,
+    was taken out or replaced after `saved` was:
+    with nothing to download it from, it is refused here.
+    """
+    filled = dict(saved)
+    for collection, properties_key in OBJECT_PROPERTIES.items():
+        objects = saved.get(collection)
+        if not objects:
+            continue
+        now = live.get(collection, {})
+        filled[collection] = {}
+        for object_id, embedded_object in objects.items():
+            properties = embedded_object.get(properties_key, {})
+            embedded = properties.get("embeddedObject", {})
+            if "imageProperties" not in embedded:
+                filled[collection][object_id] = embedded_object
+                continue
+            live_image = (
+                now.get(object_id, {})
+                .get(properties_key, {})
+                .get("embeddedObject", {})
+                .get("imageProperties", {})
+            )
+            if "contentUri" not in live_image:
+                raise ValueError(
+                    f"image {object_id} is in the committed {DOC_JSON} "
+                    "and not an image in the document: "
+                    "the document has changed since site/ was committed; "
+                    "rebuild site/ and commit it first"
+                )
+            uri = live_image["contentUri"]
+            filled[collection][object_id] = {
+                **embedded_object,
+                properties_key: {
+                    **properties,
+                    "embeddedObject": {
+                        **embedded,
+                        "imageProperties": {**embedded["imageProperties"], "contentUri": uri},
+                    },
+                },
+            }
+    return filled
+
+
+def recorded_pixels(directory: Path) -> dict[str, str]:
+    """What `images.json` in `directory` says each picture's pixels hash to, by object id.
+
+    Only the rasters: a drawn chart or an SVG has no pixels to hash,
+    and an unpublished picture has no file.
+    """
+    index = directory / IMAGES_JSON
+    if not index.exists():
+        return {}
+    recorded: dict[str, JsonObject] = json.loads(index.read_text())
+    return {
+        object_id: json_str(entry["pixels_sha256"])
+        for object_id, entry in recorded.items()
+        if "pixels_sha256" in entry
+    }
+
+
+def check_pixels(recorded: dict[str, str], written: dict[str, Path]) -> None:
+    """Refuse each picture `written` whose pixels are not the ones `recorded` for it.
+
+    By pixels, never bytes: Docs re-encodes a picture from one download to the next,
+    which changes every byte and not one pixel (see `_digest`).
+    Only what was both recorded and downloaded is compared;
+    anything else that differs is a difference in `images.json`,
+    which the comparison with what is committed turns up.
+    """
+    code = _found_code()
+    changed = []
+    for object_id, path in sorted(written.items()):
+        if object_id not in recorded:
+            continue
+        found = _find(path) if path.suffix == ".svg" else _found_fields(path, code)
+        if found.get("pixels_sha256") != recorded[object_id]:
+            changed.append(f"{path.name} ({object_id})")
+    if changed:
+        raise ValueError(
+            f"{IMAGES_JSON} records other pixels for {', '.join(changed)} "
+            "than the document has now: "
+            "the document has changed since site/ was committed; rebuild site/ and commit it first"
+        )
+
+
 # The stylesheets and the script every publication page shares, and the formatter
 # each is read by. Written once per build rather than into each page.
 SHARED_ASSETS = (
@@ -1155,6 +1264,7 @@ def build_one(
     read_from: Path | None = None,
     publishes: bool = False,
     banner: Callable[[Document], Banner] | None = None,
+    images_from: str | None = None,
 ) -> tuple[Document, str]:
     """Build one publication, returning it and the site-relative path it went to.
 
@@ -1181,8 +1291,15 @@ def build_one(
     Without one, it is the publication's own path under `read_from`, the last site.
 
     `banner` says which kind of publication the preview page is, given the parsed document.
+
+    `images_from` is the document itself, for a `ref` that is the response the last build saved,
+    to download the images from: see `BuildOptions.committed`.
     """
-    console.step("reading the saved response" if options.offline else "fetching the document")
+    console.step(
+        "reading the saved response"
+        if options.offline or images_from is not None
+        else "fetching the document"
+    )
     document = load(ref, options.suggestions, options.comments, cached)
     console.step("parsing")
     doc = parse(document)
@@ -1199,6 +1316,14 @@ def build_one(
         previous = read_from / path
     if previous is not None and previous.is_dir():
         carry_over(previous, dest, doc)
+    # What the pictures were when the saved response was, read before this build records its own.
+    recorded = recorded_pixels(previous) if images_from is not None and previous is not None else {}
+    if images_from is not None and options.images and doc.images:
+        console.step("fetching the document for its images")
+        document = with_content_uris(document, live_document(images_from, options.suggestions))
+        doc = parse(document)
+        if verify is not None:
+            verify(doc)
     # Only a reused response: a fetched one has the URIs to download from.
     reused = cached is not None and '"contentUri"' not in json.dumps(document)
     # A figure downloaded from its own source is still checked against the document's copy,
@@ -1236,6 +1361,7 @@ def build_one(
         if options.images:
             console.step("reusing the images" if options.offline else "downloading the images")
             written_images = download(doc, dest / IMAGE_DIR, offline=options.offline)
+            check_pixels(recorded, written_images)
             write_image_index(dest, written_images, doc.unpublished)
             # Not recorded in `images.json`: that file is committed, and a
             # JPEG encoder is not byte-stable between versions, so a Pillow
@@ -1258,10 +1384,14 @@ def build_one(
     # Every build, embeds or none, so a publication that loses its last one loses
     # its record too. Only what is missing is asked about, so the cost after
     # the first build is nothing; offline, the record is all there is.
+    # A build from what is committed looks up none, since a lookup that found
+    # something new would change `embeds.json` and so what was reviewed; it
+    # still downloads the videos the record names, which are not committed.
     read_embed_index(dest, doc)
     if not options.offline:
-        console.step("looking up embeds")
-        look_up(doc)
+        if not options.committed:
+            console.step("looking up embeds")
+            look_up(doc)
         if options.images:
             download_embeds(doc, dest, hosted=f"{options.unpublished_url}/{path}")
     write_frames(doc, dest)
@@ -1272,7 +1402,9 @@ def build_one(
     # After the document is parsed, because what it cites is what it cites,
     # and before the emitters, which write the Sources section off it.
     read_archive_index(dest, doc)
-    if options.archive and not options.offline:
+    # Not asked in a build from what is committed: a capture finished since the commit
+    # would change the Sources section, which would then not be what was reviewed.
+    if options.archive and not options.offline and not options.committed:
         # Before the lookups as well as after, because counting is what finds a
         # recorded capture that is not the PDF, and dropping it is what has
         # this build's lookups find one that is.

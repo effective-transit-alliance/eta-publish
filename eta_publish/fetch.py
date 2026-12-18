@@ -716,6 +716,16 @@ def fetch(
     return document
 
 
+def live_document(ref: str, suggestions: str) -> JsonObject:
+    """The document as it is now, for the URIs of its images and nothing else.
+
+    None of what `fetch` asks besides: the build it is for takes its text,
+    its charts, and its counts from a saved response.
+    """
+    doc_id, tab = parse_ref(ref)
+    return select_tab(fetch_document(doc_id, suggestions), tab)
+
+
 def saved_charts(cached: Path) -> JsonObject:
     """The records of linked charts the last build saved in `cached`, by the inline object's id.
 

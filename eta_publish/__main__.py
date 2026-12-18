@@ -59,6 +59,7 @@ from .promote import promote
 from .publish import (
     Archive,
     Comments,
+    Committed,
     EmbedAssets,
     HostedMedia,
     Images,
@@ -119,6 +120,7 @@ def build_all(
     archive: Archive = True,
     comments: Comments = True,
     offline: Offline = False,
+    from_committed: Committed = False,
     into: Annotated[
         Path | None,
         Option(
@@ -167,7 +169,14 @@ def build_all(
     `--failed` is for a workflow to tell a publication failing apart from any other failure:
     the file is removed first, and written only once the commits are made,
     so a non-zero exit with names in it is publications failing, and nothing else.
+
+    `--committed` is what the deploy builds: what was committed, with the images it describes.
     """
+    if from_committed and offline:
+        raise BadParameter(
+            "it fetches the documents for their images, which `--offline` would not",
+            param_hint="--committed",
+        )
     if commit and not only_drafts:
         raise BadParameter("only the drafts' pull is committed", param_hint="--commit")
     if commit and into is not None:
@@ -240,6 +249,7 @@ def build_all(
                 embed_assets=embed_assets,
                 source_brackets=source_brackets,
                 hosts=hosts,
+                committed=from_committed,
             )
         )
     if before is not None:

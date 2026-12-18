@@ -636,8 +636,11 @@ def reusable(previous: Path | None, options: BuildOptions) -> Path | None:
     A `--no-images` build reuses it regardless:
     it is not going to download them either way,
     and the pictures on disk are not what it is asking about.
+
+    A build from what is committed builds from the response rather than reusing it,
+    and asks Drive nothing about it: see `source`.
     """
-    if previous is None:
+    if previous is None or options.committed:
         return None
     if options.images and not has_its_images(previous):
         return None
@@ -873,13 +876,15 @@ def source(publication: Publication, previous: Path | None, options: BuildOption
     and neither can one saved with its suggestions resolved the other way.
     Saying so is better than fetching one document
     in a run that was asked not to fetch anything.
+    A build from what is committed is the same, but for its images.
     """
-    if not options.offline:
+    if not options.offline and not options.committed:
         return publication.url
     if previous is None:
         raise ValueError(
             f"nothing saved under the output directory for {publication.url}; "
-            "build it once with a fetch before building it offline"
+            f"build it once with a fetch before building it "
+            f"{'from what is committed' if options.committed else 'offline'}"
         )
     # A fetch would notice this and go and get the other one.
     # Offline cannot, so it says so rather than publishing the document
@@ -975,6 +980,7 @@ def build_site(
                     banner=partial(kind_banner, publication, built=options.built)
                     if options.banners
                     else None,
+                    images_from=publication.url if options.committed else None,
                 )
             finally:
                 rows.drop(named)
