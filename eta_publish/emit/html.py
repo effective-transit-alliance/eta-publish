@@ -473,15 +473,22 @@ class HtmlEmitter(Emitter):
         """
         return self.take(content_anchor(prefix, text))
 
-    def take(self, base: str) -> str:
-        """`base`, or the first counted variant of it not already used."""
-        candidate = base
+    def take(self, base: str, extension: str = "") -> str:
+        """`base` and `extension`, or the first counted variant not already used,
+        counted before the extension: `name-2.png`, as a second file of that name would be."""
+        candidate = base + extension
         n = 1
         while candidate in self._taken:
             n += 1
-            candidate = f"{base}-{n}"
+            candidate = f"{base}-{n}{extension}"
         self._taken.add(candidate)
         return candidate
+
+    def take_media(self, file: str) -> str:
+        """A `media_address` for `file` not already used:
+        a picture placed twice has two lightboxes."""
+        extension = Path(file).suffix
+        return self.take(media_address(file).removesuffix(extension), extension)
 
     @override
     def document(self, doc: Document) -> str:
@@ -1155,7 +1162,7 @@ class HtmlEmitter(Emitter):
         if not unpublished:
             # Opening its lightbox, which links the file as the document holds it.
             file = self.doc.image_href(node.image)
-            address = self.take(media_address(file))
+            address = self.take_media(file)
             picture = self.picture(node.image, title)
             parts.append(tag.a(class_="full-size", href=media_fragment(address))[picture])
             self._lightboxes.append(
@@ -1358,7 +1365,7 @@ class HtmlEmitter(Emitter):
         and its name is a caption, as an image's are.
         """
         anchor = self.take(Path(file).stem)
-        address = self.take(media_address(file))
+        address = self.take_media(file)
 
         def parts() -> tuple[Piece, Piece, Piece, Piece]:
             # A copy is ETA's to show, so nothing points back at the post it came from.

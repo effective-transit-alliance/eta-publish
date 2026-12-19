@@ -70,6 +70,13 @@ def test_the_uri_is_dropped(saved: JsonObject) -> None:
     assert embedded["description"] == "A map."
 
 
+def test_a_hash_of_the_uri_is_kept_and_saving_again_changes_nothing(saved: JsonObject) -> None:
+    """What says which placements are one picture, from a saved response too."""
+    embedded = saved["inlineObjects"]["io.1"]["inlineObjectProperties"]["embeddedObject"]
+    assert len(embedded["imageProperties"]["contentHash"]) == 12
+    assert without_content_uris(saved) == saved
+
+
 def test_the_response_it_was_taken_from_is_untouched() -> None:
     """The download still needs the URIs; only the file on disk goes without."""
     without_content_uris(DOCUMENT)

@@ -113,14 +113,20 @@ def test_a_cropped_image_is_not_named_the_same_as_its_original():
 def test_two_images_naming_one_file_are_both_told_apart_by_hash():
     """Not the first one wins:
     which came first is position, and reordering the publication would move a published URL."""
-    names = image_filenames([("io.7", "", "plan.jpg"), ("io.8", "", "plan.jpg")])
+    names = image_filenames([("io.7", "", "plan.jpg", "aaa"), ("io.8", "", "plan.jpg", "bbb")])
     assert names["io.7"] != names["io.8"]
     assert all(n.startswith("plan-") for n in names.values())
     # And the one that was alone in claiming its name keeps it whole.
-    alone = image_filenames([("io.7", "", "plan.jpg"), ("io.8", "", "section.jpg")])
+    alone = image_filenames([("io.7", "", "plan.jpg", "aaa"), ("io.8", "", "section.jpg", "bbb")])
     assert alone["io.7"] == "plan"
     # Nor does reordering the publication move an image's name.
-    claims = [("io.7", "", "plan.jpg"), ("io.8", "", "plan.jpg"), ("io.9", "", "")]
+    claims = [
+        ("io.7", "", "plan.jpg", "aaa"),
+        ("io.8", "", "plan.jpg", "bbb"),
+        ("io.9", "", "plan.jpg", "bbb"),
+        ("io.10", "", "", "bbb"),
+        ("io.11", "", "plan.jpg", ""),
+    ]
     assert image_filenames(claims) == image_filenames(list(reversed(claims)))
 
 

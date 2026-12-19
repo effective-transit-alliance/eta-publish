@@ -495,35 +495,66 @@ def image_filename(object_id: str, extension: str = "", crop_key: str = "", name
     return f"{base}{extension}"
 
 
-def image_filenames(claims: Iterable[tuple[str, str, str]]) -> dict[str, str]:
+def content_hash(uri: str) -> str:
+    """A short hash of where Docs keeps a picture, to tell whether two placements are one picture.
+
+    A `contentUri` is content-addressed in its path and signed in its query,
+    and the signature changes on every fetch, so only the path is hashed:
+    the same pasted picture then hashes the same in every fetch, saved or live.
+    """
+    parts = urlsplit(uri)
+    return _short_hash(f"{parts.netloc}{parts.path}", length=12)
+
+
+def image_filenames(claims: Iterable[tuple[str, str, str, str]]) -> dict[str, str]:
     """A filename for each image, given every claim in the document.
 
-    A claim is an object id, a crop key, and the name the document gave the image,
-    empty for the images it named nothing.
+    A claim is an object id, a crop key, the name the document gave the image,
+    empty for the images it named nothing,
+    and `content_hash` of its `contentUri`, empty where it has none.
     Allocated knowing all of them for the reason `AnchorAllocator` is:
     two images whose source lines name the same file
     would otherwise be told apart by which came first,
     and reordering the publication would move a published URL.
 
-    So both keep the name and carry the hash too,
+    Claims for one name, one crop, and one content hash are one picture placed more than once,
+    which is one file under one name.
+    A claim with no name or no content hash is never taken for another's.
+    When different pictures claim one name,
+    each carries the hash of its lowest object id too,
     the same way a crop is told from its original.
     """
     claims = list(claims)
+    pictures: dict[tuple[str, str, str] | str, list[str]] = defaultdict(list)
+    crops: dict[str, str] = {}
+    names_of: dict[str, str] = {}
+    for object_id, crop_key, name, content in claims:
+        crops[object_id] = crop_key
+        names_of[object_id] = name
+        same = (name, crop_key, content) if content and not names_nothing(name) else object_id
+        pictures[same].append(object_id)
+
+    plains: dict[str, str] = {}
     claimants: dict[str, set[str]] = defaultdict(set)
-    for object_id, crop_key, name in claims:
-        claimants[image_filename(object_id, crop_key=crop_key, name=name)].add(object_id)
-    ambiguous = {base for base, ids in claimants.items() if len(ids) > 1}
+    for ids in pictures.values():
+        first = min(ids)
+        plain = image_filename(first, crop_key=crops[first], name=names_of[first])
+        plains[first] = plain
+        claimants[plain].add(first)
 
     names: dict[str, str] = {}
-    for object_id, crop_key, name in claims:
-        plain = image_filename(object_id, crop_key=crop_key, name=name)
-        # The two images claim to be the same file,
+    for ids in pictures.values():
+        first = min(ids)
+        plain = plains[first]
+        # Different pictures claim to be the same file,
         # so only the hash can tell them apart.
-        names[object_id] = (
-            image_filename(object_id, crop_key=crop_key or object_id, name=name)
-            if plain in ambiguous
+        name = (
+            image_filename(first, crop_key=crops[first] or first, name=names_of[first])
+            if len(claimants[plain]) > 1
             else plain
         )
+        for object_id in ids:
+            names[object_id] = name
     return names
 
 
