@@ -26,6 +26,7 @@ from .archive import (
     anonymous_allowed,
     capture,
     check_pending,
+    check_unreadable,
     count_pages,
     have_keys,
     missing,
@@ -1417,6 +1418,7 @@ def build_one(
     # After the record is read, because the page counts it checks against are in it.
     check_pages(doc)
     check_pending(doc)
+    check_unreadable(doc)
 
     doc.staff = options.staff
 

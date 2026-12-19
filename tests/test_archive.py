@@ -5,7 +5,7 @@ import threading
 import time
 from collections.abc import Sequence
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
 from io import BytesIO
 from pathlib import Path
@@ -13,6 +13,7 @@ from typing import cast, override
 
 import pytest
 import requests
+from docs_json import build, drafted, link, rich, warned
 from paths import HOST
 from pypdf import PdfWriter
 
@@ -1280,6 +1281,341 @@ def test_a_recorded_capture_that_is_not_the_pdf_is_dropped(served: bytes | None)
         assert doc.archives["https://a.example/a.pdf"].pages == 0
     else:
         assert "https://a.example/a.pdf" not in doc.archives
+
+
+URL = "https://a.example/a.pdf"
+
+
+def raw(stamp: str) -> str:
+    return f"https://web.archive.org/web/{stamp}id_/{URL}"
+
+
+@dataclass(frozen=True)
+class Capture:
+    """One row of the index, and the file the archive serves for it."""
+
+    timestamp: str
+    digest: str
+    body: bytes
+    statuscode: str = "200"
+    mimetype: str = "application/pdf"
+
+
+class Indexed(Serving):
+    """A `Serving` session whose index lists `captures`, oldest first, as the CDX server does.
+
+    The answer has the fields `fl` asks for of the rows `filter` keeps, under a header row,
+    and nothing at all where no row is kept. `answer` replaces it, or `status` fails it.
+
+    `refusing` answers the download of a capture with each of its statuses in turn, then serves it.
+    """
+
+    def __init__(
+        self,
+        captures: list[Capture],
+        *,
+        status: int = 200,
+        answer: object | None = None,
+        refusing: dict[str, list[int]] | None = None,
+    ) -> None:
+        super().__init__({raw(c.timestamp): c.body for c in captures})
+        self.captures = captures
+        self.status = status
+        self.answer = answer
+        self.refusing = refusing or {}
+
+    @override
+    def request(
+        self, method: object, url: object, *args: object, **kwargs: object
+    ) -> requests.Response:
+        statuses = self.refusing.get(str(url), [])
+        if statuses:
+            self.asked.append(str(url))
+            response = requests.Response()
+            response.url = str(url)
+            response.status_code = statuses.pop(0)
+            response._content = b"<!DOCTYPE html>"
+            return response
+        if str(url) != archive.INDEX:
+            return super().request(method, url, *args, **kwargs)
+        self.asked.append(archive.INDEX)
+        response = requests.Response()
+        response.url = archive.INDEX
+        response.status_code = self.status
+        response._content = json.dumps(
+            self.rows(cast(dict[str, object], kwargs["params"]))
+        ).encode()
+        return response
+
+    def rows(self, params: dict[str, object]) -> object:
+        if self.answer is not None:
+            return self.answer
+        fields = str(params["fl"]).split(",")
+        kept = [
+            [getattr(c, field) for field in fields]
+            for c in self.captures
+            if all(
+                getattr(c, name) == value
+                for name, value in (f.split(":", 1) for f in cast(list[str], params["filter"]))
+            )
+        ]
+        nothing: list[list[str]] = []
+        return [fields, *kept] if kept else nothing
+
+
+def days_ago(days: int) -> str:
+    return (datetime.now(UTC) - timedelta(days=days)).strftime("%Y%m%d")
+
+
+def test_an_unreadable_capture_is_replaced_by_the_newest_capture_that_reads(
+    no_waiting: None,
+) -> None:
+    """The briefing was captured in 2025 cut off at 5 MiB. Its whole copies were captured
+    again and again, and the index lists the first of each run of them as the one that is
+    not cut off, which would link a capture years older than the newest."""
+    doc = cites(f"{URL}#page=2")
+    whole = _pdf(6)
+    doc.archives[URL] = Archived(
+        snapshot=f"https://web.archive.org/web/20250301000000/{URL}", timestamp="20250301000000"
+    )
+    session = Indexed(
+        [
+            Capture("20221209072738", "whole", whole),
+            Capture("20230101000000", "whole", whole),
+            Capture("20240503123456", "cut", whole[:300]),
+            Capture("20250220161954", "whole", whole),
+            Capture("20250225000000", "other", whole[:200]),
+            Capture("20250301000000", "cut", whole[:300]),
+            # Not a capture of the file: the index is asked for `200` and PDF only.
+            Capture("20250302000000", "gone", b"", statuscode="404"),
+            Capture("20250303000000", "page", b"<!DOCTYPE html>", mimetype="text/html"),
+        ]
+    )
+    assert archive.count_pages(doc, session=session) == 1
+    assert doc.archives[URL] == Archived(
+        snapshot=f"https://web.archive.org/web/20250220161954/{URL}",
+        timestamp="20250220161954",
+        pages=6,
+    )
+    # The capture on record, then the index, then the newest of each other digest
+    # until one reads: nothing of the digest already found cut off, nothing older
+    # of the one that reads.
+    assert session.asked == [
+        raw("20250301000000"),
+        archive.INDEX,
+        raw("20250225000000"),
+        raw("20250220161954"),
+    ]
+    archive.check_unreadable(doc)
+    assert [str(w) for w in doc.warnings] == []
+
+
+def test_a_pdf_with_no_readable_capture_publishes_as_not_archived_with_the_reason(
+    no_waiting: None, tmp_path: Path
+) -> None:
+    """Cut off, encrypted, or malformed, each starting like a PDF: seven distinct captures,
+    of which the newest five are downloaded, after the capture on record."""
+    doc = cites(f"{URL}#page=2")
+    whole = _pdf(6)
+    doc.archives[URL] = CAPTURED
+    unreadable = [
+        Capture(f"2024010{n}000000", f"digest-{n}", whole[: 100 + n]) for n in range(1, 7)
+    ]
+    session = Indexed(
+        [
+            Capture("20230101000000", "malformed", b"%PDF-1.7 not a document"),
+            *unreadable,
+            Capture("20240503123456", "recorded", whole[:300]),
+        ]
+    )
+    assert archive.count_pages(doc, session=session) == 0
+    assert doc.archives[URL] == Archived(
+        timestamp=archive.today(), error="error:no-readable-capture"
+    )
+    assert session.asked == [
+        raw("20240503123456"),
+        archive.INDEX,
+        *(raw(f"2024010{n}000000") for n in range(6, 1, -1)),
+    ]
+    archive.check_unreadable(doc)
+    assert [str(w) for w in doc.warnings] == [
+        f"no capture of the PDF `{URL}` could be read (no-readable-capture); "
+        "it publishes as not archived"
+    ]
+    write_archive_index(tmp_path, doc)
+    written = json.loads((tmp_path / ARCHIVES_JSON).read_text())
+    assert written[URL] == {"timestamp": archive.today(), "error": "error:no-readable-capture"}
+    # Recorded: a later build neither submits it nor downloads its captures again.
+    assert missing(doc) == []
+    assert archive.uncounted(doc) == []
+
+
+def test_a_pdf_with_no_readable_capture_is_searched_again_once_the_lookup_has_expired(
+    no_waiting: None,
+) -> None:
+    doc = cites(f"{URL}#page=2")
+    session = Indexed([Capture("20220101000000", "whole", _pdf(6))])
+    young = Archived(timestamp=days_ago(1), error="error:no-readable-capture")
+    doc.archives[URL] = young
+    assert archive.count_pages(doc, session=session) == 0
+    assert session.asked == []
+    assert doc.archives[URL] == young
+
+    # Past the lifetime of a lookup that found nothing, it is asked again, and a
+    # readable capture made since replaces the record.
+    old = Archived(
+        timestamp=days_ago(archive.INDEX_LIFETIME.days + 1), error="error:no-readable-capture"
+    )
+    doc.archives[URL] = old
+    assert archive.uncounted(doc) == [URL]
+    assert archive.count_pages(doc, session=session) == 1
+    assert session.asked == [archive.INDEX, raw("20220101000000")]
+    assert doc.archives[URL] == Archived(
+        snapshot=f"https://web.archive.org/web/20220101000000/{URL}",
+        timestamp="20220101000000",
+        pages=6,
+    )
+
+    # Still none: recorded again from today, which starts the wait over.
+    doc.archives[URL] = old
+    still = Indexed([Capture("20220101000000", "cut", _pdf(6)[:100])])
+    assert archive.count_pages(doc, session=still) == 0
+    assert doc.archives[URL] == Archived(
+        timestamp=archive.today(), error="error:no-readable-capture"
+    )
+    assert archive.uncounted(doc) == []
+
+
+def test_a_capture_the_archive_fails_to_serve_once_is_downloaded_again(
+    no_waiting: None,
+) -> None:
+    """The CACWG briefing's whole capture answered `500` on a deploy, and seconds later
+    downloaded whole: a failed download says nothing about the capture."""
+    doc = cites(f"{URL}#page=2")
+    whole = _pdf(6)
+    doc.archives[URL] = CAPTURED
+    session = Indexed(
+        [
+            Capture("20221128115036", "cut-short", whole[:100]),
+            Capture("20240101000000", "whole", whole),
+            Capture("20240503123456", "cut", whole[:300]),
+        ],
+        refusing={raw("20240101000000"): [500]},
+    )
+    assert archive.count_pages(doc, session=session) == 1
+    assert doc.archives[URL] == Archived(
+        snapshot=f"https://web.archive.org/web/20240101000000/{URL}",
+        timestamp="20240101000000",
+        pages=6,
+    )
+    assert session.asked == [
+        raw("20240503123456"),
+        archive.INDEX,
+        raw("20240101000000"),
+        raw("20240101000000"),
+    ]
+
+
+def test_a_capture_the_archive_never_serves_leaves_the_pdf_for_the_next_build(
+    no_waiting: None,
+) -> None:
+    """Not an older capture that reads, which would be linked for good,
+    and not `no-readable-capture`, which would stop the search for a week."""
+    doc = cites(f"{URL}#page=2")
+    whole = _pdf(6)
+    doc.archives[URL] = CAPTURED
+    newest = raw("20240101000000")
+    session = Indexed(
+        [
+            Capture("20221128115036", "older", whole),
+            Capture("20240101000000", "whole", whole),
+            Capture("20240503123456", "cut", whole[:300]),
+        ],
+        refusing={newest: [500] * (len(archive.PATIENCE) + 1)},
+    )
+    assert archive.count_pages(doc, session=session) == 0
+    assert doc.archives[URL].pending
+    assert doc.archives[URL].snapshot == ""
+    assert raw("20221128115036") not in session.asked
+    assert missing(doc) == [URL]
+    archive.check_pending(doc)
+    archive.check_unreadable(doc)
+    assert [str(w) for w in doc.warnings] == [
+        f"could not archive `{URL}` (500 from {newest}); it publishes as not archived, "
+        "and the next build that can asks again"
+    ]
+
+
+def test_a_capture_the_archive_answers_not_found_for_is_passed_over(no_waiting: None) -> None:
+    doc = cites(f"{URL}#page=2")
+    whole = _pdf(6)
+    doc.archives[URL] = CAPTURED
+    session = Indexed(
+        [
+            Capture("20221128115036", "older", whole),
+            Capture("20240101000000", "gone", whole),
+            Capture("20240503123456", "cut", whole[:300]),
+        ],
+        refusing={raw("20240101000000"): [404]},
+    )
+    assert archive.count_pages(doc, session=session) == 1
+    assert doc.archives[URL].timestamp == "20221128115036"
+    assert session.asked == [
+        raw("20240503123456"),
+        archive.INDEX,
+        raw("20240101000000"),
+        raw("20221128115036"),
+    ]
+
+
+@pytest.mark.parametrize(
+    ("status", "answer", "said"),
+    [
+        pytest.param(429, None, f"429 from {archive.INDEX}", id="busy"),
+        pytest.param(200, {"rows": []}, "expected a JSON array, not dict", id="not-a-list"),
+        pytest.param(
+            200,
+            [["timestamp", "digest"], ["20220101000000"]],
+            "not enough values to unpack (expected 2, got 1)",
+            id="short-row",
+        ),
+    ],
+)
+def test_an_index_that_cannot_be_read_leaves_the_pdf_for_the_next_build(
+    no_waiting: None, status: int, answer: object, said: str
+) -> None:
+    """The next build looks the source up again, which finds the capture and counts it again,
+    and a build is never failed by what the index said."""
+    doc = cites(f"{URL}#page=2")
+    doc.archives[URL] = CAPTURED
+    session = Indexed(
+        [Capture("20240503123456", "cut", _pdf(6)[:300])], status=status, answer=answer
+    )
+    archive.count_pages(doc, session=session)
+    assert doc.archives[URL].pending
+    assert doc.archives[URL].snapshot == ""
+    assert missing(doc) == [URL]
+    archive.check_pending(doc)
+    assert [str(w) for w in doc.warnings] == [
+        f"could not archive `{URL}` ({said}); it publishes as not archived, "
+        "and the next build that can asks again"
+    ]
+
+
+def test_a_report_citing_a_pdf_with_no_readable_capture_says_so_offline(tmp_path: Path) -> None:
+    """From the record alone: the source reads `not archived` with its reason on the page,
+    and the writer is told once, as on any build."""
+    document = drafted([rich("See ", ("the briefing", link(f"{URL}#page=2")), " for more.")])
+    site, dest = build(
+        tmp_path,
+        document,
+        archives={URL: {"timestamp": "20261201", "error": "error:no-readable-capture"}},
+    )
+    assert warned(site) == [
+        f"no capture of the PDF `{URL}` could be read (no-readable-capture); "
+        "it publishes as not archived"
+    ]
+    assert "(not archived: no-readable-capture)" in (dest / "report.html").read_text()
 
 
 def test_a_capture_that_cannot_be_downloaded_is_counted_live_once(no_waiting: None) -> None:
