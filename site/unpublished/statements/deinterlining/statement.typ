@@ -11,11 +11,8 @@
   warnings: (
     [the image #raw("f-m-swap-weekday-service-logo") has no caption],
     [the image #raw("queens-plaza-merges") has no caption],
-    [16 comment threads still open on this tab],
-    [the #raw("Header") section leaves #raw("Goals:") empty],
+    [13 comment threads still open on this tab],
     [the #raw("Header") section leaves #raw("Audience:") empty],
-    [the #raw("Header") section leaves #raw("Short:") empty],
-    [the #raw("Header") section leaves #raw("SEO Description:") empty],
     [the image #raw("f-m-swap-weekday-service-logo") has no alt text and no caption; add a description to it in the doc],
     [the image #raw("queens-plaza-merges") has no alt text and no caption; add a description to it in the doc],
     [the image #raw("b-division-interlining-graph-f0c0fdef") is credited to ETA and looks like a chart, but has no #raw("SVG:") line; link the chart's SVG on one under it, so the SVG publishes instead of the raster],
