@@ -219,9 +219,6 @@ def download(
     # is never saved.
     written.update(draw_charts(doc, outdir, offline=offline))
     wanted: list[tuple[Image, str]] = []
-    # Placements of one picture share a file, which is written once.
-    fetched_as: dict[str, Image] = {}
-    shared: list[tuple[Image, Image]] = []
     for image in doc.images:
         if image.plot is not None:
             continue
@@ -229,20 +226,14 @@ def download(
             image, outdir, doc, written, http, online=not offline
         ):
             continue
-        first = fetched_as.get(image.filename)
-        if first is not None and first.content_hash == image.content_hash:
-            shared.append((image, first))
-            continue
         if image.live_uri and not offline:
             # From where the file is kept, with the document's copy to fall back on.
             wanted.append((image, image.live_uri))
-            fetched_as[image.filename] = image
             continue
         if bool(image.source_uri):
             # Carried along rather than read again where it is used:
             # only here is it known not to be `None`.
             wanted.append((image, image.source_uri))
-            fetched_as[image.filename] = image
             continue
         existing = next(iter(outdir.glob(f"{escape(image.filename)}.*")), None)
         if existing is None:
@@ -270,10 +261,6 @@ def download(
         replace_bytes(dest, crop_to(image, body, doc))
         written[image.object_id] = dest
         doc.image_files[image.object_id] = dest.name
-
-    for image, first in shared:
-        written[image.object_id] = written[first.object_id]
-        doc.image_files[image.object_id] = doc.image_files[first.object_id]
 
     if missing:
         if no_uris:
