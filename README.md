@@ -935,6 +935,9 @@ A character that name wrote percent-encoded, as one copied out of a URL does, is
 Anything else a URL cannot carry as it is becomes `_`,
 as does an encoded space or a character Windows allows in no file name, such as `%2F` or `%3A`.
 A `Video:` line's file is named for its link's text, or hashed from its URL where the text is the URL.
+Two `Source:` lines naming one file tell two pictures apart by a hash too,
+unless they are one picture placed twice:
+placements that Docs gives the same address share the name and are published as one file.
 Inserting one image into a 54-image publication
 must not rename the other 53 or move their published URLs.
 The same applies to heading anchors.
@@ -1156,6 +1159,8 @@ because the images are not in the repository
 and cannot be recovered from what is:
 the `contentUri` values in a saved `doc.json` are signed and short-lived,
 and are already `403` the next day.
+A saved `doc.json` keeps a `contentHash` of each instead,
+from the address without its signature, which is how placements of one picture are known.
 Each image is matched to the committed `doc.json` by its object id,
 and a publication fails if an image is gone from the document
 or its decoded pixels differ from the `pixels_sha256` in the committed `images.json`,

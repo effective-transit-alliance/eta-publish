@@ -65,6 +65,7 @@ from .naming import (
     LIVE_SITE,
     PRINT_DIR,
     VIDEO_DIR,
+    content_hash,
     link_or_copy,
     partial_name,
     replace_bytes,
@@ -660,7 +661,7 @@ including `positionedObjects`, which nothing reads yet.
 
 
 def without_content_uris(document: JsonObject) -> JsonObject:
-    """The response as it is worth saving: no `contentUri` values.
+    """The response as it is worth saving: no `contentUri` values, a `contentHash` of each instead.
 
     A `contentUri` is a signed URL that expires within the hour,
     so a saved one is dead on arrival and changes on every fetch,
@@ -669,6 +670,9 @@ def without_content_uris(document: JsonObject) -> JsonObject:
     The parser treats an inline object with `imageProperties` as an image
     whether or not a URI came with it,
     so everything but the download works from a saved response.
+    The `contentHash` is what is left of it, so that a saved response still says
+    which placements are one picture: see `content_hash`.
+    An image that already has one keeps it, which keeps a response saved again byte for byte.
     """
     stripped = dict(document)
     for collection, properties in OBJECT_PROPERTIES.items():
@@ -687,6 +691,9 @@ def _without_uri(embedded_object: JsonObject, properties_key: str) -> JsonObject
     if "imageProperties" not in embedded:
         return embedded_object
     image_properties = {k: v for k, v in embedded["imageProperties"].items() if k != "contentUri"}
+    uri = embedded["imageProperties"].get("contentUri")
+    if uri and "contentHash" not in image_properties:
+        image_properties["contentHash"] = content_hash(uri)
     return {
         **embedded_object,
         properties_key: {
