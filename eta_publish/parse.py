@@ -15,7 +15,7 @@ because they are facts about how the docs are written:
 """
 
 import re
-from collections.abc import Iterable, Iterator
+from collections.abc import Iterable, Iterator, Mapping
 from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime
 from urllib.parse import parse_qs, quote, unquote, urlsplit
@@ -1049,8 +1049,10 @@ class _ChartWarning:
 
 
 class Parser:
-    def __init__(self, doc_json: JsonObject) -> None:
+    def __init__(self, doc_json: JsonObject, pixels: Mapping[str, str] | None = None) -> None:
         self.json = doc_json
+        self.pixels: Mapping[str, str] = pixels or {}
+        """The hash of each picture's pixels, by object id, where it is known: see `parse`."""
         self.tab_id = str(doc_json.get("tabId", ""))
         self.segment: str | None = None
         """The footnote being read, or `None` while the body is."""
@@ -2795,8 +2797,18 @@ class Parser:
             source = self._source_names.get(object_id, "")
             return titles.get(object_id, "") if names_nothing(source) else source
 
+        def pixels_of(image: Image) -> str:
+            # Only a `Source:` line says two placements are one file:
+            # a picture named for nothing, or for a chart's title, is never merged,
+            # nor is a drawn or linked chart, whose file is no download's pixels.
+            source = self._source_names.get(image.object_id, "")
+            if names_nothing(source) or image.plot is not None or image.vector is not None:
+                return ""
+            return self.pixels.get(image.object_id, "")
+
         names = image_filenames(
-            (image.object_id, image.crop.key, name_of(image.object_id)) for image in self.doc.images
+            (image.object_id, image.crop.key, name_of(image.object_id), pixels_of(image))
+            for image in self.doc.images
         )
         drawn = [chart.figure for chart in self.doc.charts]
         for figure in self.doc.figures:
@@ -2909,8 +2921,15 @@ def read_review(doc: Document, document: JsonObject) -> None:
     doc.open_comments = int(document.get("openComments", 0))
 
 
-def parse(doc_json: JsonObject) -> Document:
-    return Parser(doc_json).parse()
+def parse(doc_json: JsonObject, pixels: Mapping[str, str] | None = None) -> Document:
+    """The document `doc_json` is.
+
+    `pixels` is the hash of each picture's pixels, by object id, as `images.json` records it:
+    pictures with one `Source:` name, one crop, and one hash are one picture placed twice,
+    published as one file under its plain name (see `image_filenames`).
+    Without it, every placement is its own file.
+    """
+    return Parser(doc_json, pixels).parse()
 
 
 # A screen reader already says it is reading an image,

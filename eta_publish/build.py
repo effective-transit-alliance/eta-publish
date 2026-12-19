@@ -2,6 +2,7 @@
 
 import glob
 import hashlib
+import io
 import json
 import threading
 from collections.abc import Callable, Mapping
@@ -79,8 +80,11 @@ lazy from .assets import read
 lazy from .fetch import fetch, live_document
 lazy from .fonts import fonts, woff2s
 lazy from .images import (
+    Fetched,
+    crop_to,
     download,
     draw_charts,
+    fetch_pictures,
     is_animated,
     original_name,
     svg_description,
@@ -430,29 +434,51 @@ def _find(path: Path) -> Found:
 
 def _found_code() -> str:
     """A hash of the code that finds the fields, so editing any of it finds them again."""
-    return code_hash(_find, _digest, _pixel_size, _flatness, _animated)
+    return code_hash(_find, _digest, _digest_of, _pixel_size, _flatness, _animated)
 
 
-def _found_key(path: Path, code: str) -> str:
-    """What the fields found in `path` depend on: its bytes, Pillow, `FLAT_COLORS`, and `code`."""
-    parts = (hashlib.sha256(path.read_bytes()).hexdigest(), Pillow.__version__, FLAT_COLORS, code)
+def _found_key(data: bytes, code: str) -> str:
+    """What the fields found in a file of `data` depend on:
+    its bytes, Pillow, `FLAT_COLORS`, and `code`."""
+    parts = (hashlib.sha256(data).hexdigest(), Pillow.__version__, FLAT_COLORS, code)
     return json.dumps(parts)
+
+
+def _cached_found(data: bytes, code: str) -> Found | None:
+    """What `_find` found in a file of `data`, if some build already found it."""
+    kept = read_cached(cached_path(FOUND_KIND, _found_key(data, code), ".json"))
+    if kept is None:
+        return None
+    try:
+        recorded: object = json.loads(kept)
+    except ValueError:
+        return None
+    return recorded if _is_found(recorded) else None
 
 
 def _found_fields(path: Path, code: str) -> Found:
     """What `_find` finds in the raster `path`, as some build already found it if one did."""
-    kept = cached_path(FOUND_KIND, _found_key(path, code), ".json")
-    data = read_cached(kept)
-    if data is not None:
-        try:
-            recorded: object = json.loads(data)
-        except ValueError:
-            recorded = None
-        if _is_found(recorded):
-            return recorded
+    data = path.read_bytes()
+    found = _cached_found(data, code)
+    if found is not None:
+        return found
     fields = _find(path)
+    kept = cached_path(FOUND_KIND, _found_key(data, code), ".json")
     cache_bytes(kept, (json.dumps(fields, indent=2, sort_keys=True) + "\n").encode())
     return fields
+
+
+def pixels_sha256(data: bytes) -> str:
+    """The `pixels_sha256` `images.json` records for a raster written as `data`,
+    or nothing for a file that has no pixels.
+
+    For naming a picture by what it shows before it is written:
+    see `parse` for why the name depends on it.
+    Read from what a build already found where one did, which is the usual case,
+    since a picture placed in a document is downloaded by every build of it.
+    """
+    found = _cached_found(data, _found_code()) or _digest_of(data)
+    return found.get("pixels_sha256", "")
 
 
 def _is_found(fields: object) -> TypeIs[Found]:
@@ -483,15 +509,20 @@ def _digest(path: Path) -> Found:
     An SVG is a drawing rather than a grid, and is written by the build itself,
     so its bytes are already what it shows.
     """
+    return _digest_of(path.read_bytes())
+
+
+def _digest_of(data: bytes) -> Found:
+    """`_digest` of a file holding `data`."""
     try:
-        with Pillow.open(path) as opened:
+        with Pillow.open(io.BytesIO(data)) as opened:
             digest = hashlib.sha256()
             for frame in ImageSequence.Iterator(opened):
                 digest.update(f"{frame.mode} {frame.width}x{frame.height}\n".encode())
                 digest.update(frame.tobytes())
             return {"pixels_sha256": digest.hexdigest()}
     except OSError, UnidentifiedImageError:
-        return {"sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
+        return {"sha256": hashlib.sha256(data).hexdigest()}
 
 
 def _pixel_size(path: Path) -> Found:
@@ -1319,10 +1350,16 @@ def build_one(
         carry_over(previous, dest, doc)
     # What the pictures were when the saved response was, read before this build records its own.
     recorded = recorded_pixels(previous) if images_from is not None and previous is not None else {}
+    # What the pictures were when the last build wrote them, which is what names them
+    # in a build that does not download them: see `parse`.
+    known = recorded_pixels(dest)
+    refetched = False
     if images_from is not None and options.images and doc.images:
         console.step("fetching the document for its images")
         document = with_content_uris(document, live_document(images_from, options.suggestions))
-        doc = parse(document)
+        refetched = True
+    if refetched or known:
+        doc = parse(document, known)
         if verify is not None:
             verify(doc)
     # Only a reused response: a fetched one has the URIs to download from.
@@ -1338,9 +1375,27 @@ def build_one(
     ):
         console.step("fetching the document again for its images")
         document = load(ref, options.suggestions, options.comments)
-        doc = parse(document)
+        doc = parse(document, known)
         if verify is not None:
             verify(doc)
+    # A build that downloads the pictures names them for what they show now,
+    # which only their bytes say, so they are fetched before anything uses a name.
+    fetched: dict[str, Fetched] = {}
+    if options.images and not options.offline and doc.images:
+        console.step("downloading the images")
+        fetched = fetch_pictures(doc)
+        # Hashed as `images.json` will record them: cropped, as they are written.
+        # The crop warns into a document of its own, as `download` warns into this one.
+        now = {
+            image.object_id: pixels_sha256(crop_to(image, fetched[image.object_id][1], Document()))
+            for image in doc.images
+            if image.object_id in fetched
+        }
+        pixels = known | {object_id: digest for object_id, digest in now.items() if digest}
+        if pixels != known:
+            doc = parse(document, pixels)
+            if verify is not None:
+                verify(doc)
     dest.mkdir(parents=True, exist_ok=True)
 
     # Before the checks, which warn about what it says,
@@ -1360,8 +1415,10 @@ def build_one(
 
     if doc.images:
         if options.images:
-            console.step("reusing the images" if options.offline else "downloading the images")
-            written_images = download(doc, dest / IMAGE_DIR, offline=options.offline)
+            console.step("reusing the images" if options.offline else "writing the images")
+            written_images = download(
+                doc, dest / IMAGE_DIR, offline=options.offline, fetched=fetched
+            )
             check_pixels(recorded, written_images)
             write_image_index(dest, written_images, doc.unpublished)
             # Not recorded in `images.json`: that file is committed, and a
