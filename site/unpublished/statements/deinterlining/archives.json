@@ -29,10 +29,6 @@
         "snapshot": "https://web.archive.org/web/20260902194302/https://images-prod.gothamist.com/images/DE_KAL.2e16d0ba.fill-700x467.format-webp.webpquality-70.webp",
         "timestamp": "20260902194302"
     },
-    "https://images-prod.gothamist.com/images/Nostr.2e16d0ba.fill-1336x852.format-webp.webpquality-60.webp": {
-        "snapshot": "https://web.archive.org/web/20251210012546/https://images-prod.gothamist.com/images/Nostr.2e16d0ba.fill-1336x852.format-webp.webpquality-60.webp",
-        "timestamp": "20251210012546"
-    },
     "https://nyc.streetsblog.org/2025/06/03/mta-to-finally-untangle-notorious-brooklyn-subway-pinch-point": {
         "snapshot": "https://web.archive.org/web/20260420163729/https://nyc.streetsblog.org/2025/06/03/mta-to-finally-untangle-notorious-brooklyn-subway-pinch-point",
         "timestamp": "20260420163729"
@@ -100,6 +96,10 @@
     "https://www.youtube.com/watch?v=ew4LOZq6Eqo": {
         "snapshot": "https://web.archive.org/web/20250725023654/https://www.youtube.com/watch?v=ew4LOZq6Eqo",
         "timestamp": "20250725023654"
+    },
+    "https://www.youtube.com/watch?v=p4z9bk02MkQ&t=13s": {
+        "snapshot": "https://web.archive.org/web/20260608115206/https://www.youtube.com/watch?v=p4z9bk02MkQ&t=13s",
+        "timestamp": "20260608115206"
     },
     "https://www.youtube.com/watch?v=pLBeZaJboVU": {
         "snapshot": "https://web.archive.org/web/20250920150313/https://www.youtube.com/watch?v=pLBeZaJboVU",
