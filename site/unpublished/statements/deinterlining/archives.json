@@ -1,4 +1,10 @@
 {
+    "https://drive.google.com/file/d/1LUpOLNq_04C_DAjdUtOyqS2O9M4lvqI0/view": {
+        "error": "the archive did not answer",
+        "pending": true,
+        "said": "429 from https://web.archive.org/save",
+        "timestamp": "20261219"
+    },
     "https://future.mta.info/documents/20-YearNeedsAssessment_ComparativeEvaluation.pdf": {
         "pages": 37,
         "snapshot": "https://web.archive.org/web/20260821175057/https://future.mta.info/documents/20-YearNeedsAssessment_ComparativeEvaluation.pdf",
@@ -96,6 +102,12 @@
     "https://www.youtube.com/watch?v=ew4LOZq6Eqo": {
         "snapshot": "https://web.archive.org/web/20250725023654/https://www.youtube.com/watch?v=ew4LOZq6Eqo",
         "timestamp": "20250725023654"
+    },
+    "https://www.youtube.com/watch?v=p4z9bk02MkQ&t=13s": {
+        "error": "the archive did not answer",
+        "pending": true,
+        "said": "429 from https://web.archive.org/web/20260608115206/https://www.youtube.com/watch?v=p4z9bk02MkQ&t=13s",
+        "timestamp": "20261219"
     },
     "https://www.youtube.com/watch?v=pLBeZaJboVU": {
         "snapshot": "https://web.archive.org/web/20250920150313/https://www.youtube.com/watch?v=pLBeZaJboVU",
