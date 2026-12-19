@@ -5,29 +5,21 @@
   headline: [Deinterlining: Simpler Service, Fewer Delays],
   subtitle: none,
   phase: "",
-  dateline: "",
+  dateline: "December 7, 2025",
   contributors: ("John Ericson", [#link("https://www.etany.org/about-us#:~:text=Madison%20Feinberg")[Madison Feinberg]], [#link("https://www.etany.org/about-us#:~:text=Robert%20Hale")[Robert Hale]], "Darius Jankauskas", [#link("https://www.etany.org/about-us#:~:text=Blair%20Lorenzo")[Blair Lorenzo]], [#link("https://www.etany.org/about-us#:~:text=William%20Meehan")[William Meehan]], "Samuel Santaella", [#link("https://www.etany.org/about-us#:~:text=Khyber%20Sen")[Khyber Sen]], ),
   contributors_note: "We wish to acknowledge the following ETA members who contributed to this statement, and without whose hard work it would not be possible:",
   warnings: (
-    [the image #raw("img-da01ab69") has a #raw("Credit:") line under it that is not read as its credit, because #raw("Credit") is not underlined; underline it in the doc],
-    [the image #raw("img-5f0a3a08") has a #raw("Credit:") line under it that is not read as its credit, because #raw("Credit") is not underlined; underline it in the doc],
-    [the image #raw("img-c1aacb22") has no caption],
-    [4 images are unnamed, so each publishes under a hash; give each a #raw("Source:") line naming its file:#list([#raw("img-a199edea"): Reverse branching makes scheduling transit systems incredibly complex...], [#raw("img-da01ab69"): Many of New York’s subway lines are interconnected through delicate ac...], [#raw("img-5f0a3a08"): Credit: MTA], [#raw("img-c1aacb22")], )],
-    [4 suggestions still open on this tab; the build publishes the document without them, as it reads today],
-    [22 comment threads still open on this tab],
-    [1 link shows its URL as its text; give it words in the doc:#list([#link("https://images-prod.gothamist.com/images/Nostr.2e16d0ba.fill-1336x852.format-webp.webpquality-60.webp")[#raw("https://images-prod.gothamist.com/images/Nostr.2e16d0ba.fill-1336x852.format-webp.webpquality-60.webp")]], )],
-    [the #raw("Header") section has no #raw("Publish Due Date:") line],
-    [the #raw("Header") section has no #raw("Goals:") line],
-    [the #raw("Header") section has no #raw("Audience:") line],
-    [the #raw("Header") section has no #raw("Short:") line],
-    [the #raw("Header") section has no #raw("SEO Description:") line],
-    [the #raw("Social Title Card:") line is missing the link to the card's file; put the file's name after the colon, linked to the file, and the picture itself on the line under it],
-    [style: an apostrophe should be #raw("’"), not #raw("'"): #raw("...er, even with a transfer. What's more, this service simplific...")],
-    [style: an apostrophe should be #raw("’"), not #raw("'"): #raw("...ion will make it so delays can't spread, making massive meltd...")],
-    [the image #raw("img-c1aacb22") has no alt text and no caption; add a description to it in the doc],
-    [the image #raw("img-a199edea") is credited to ETA and looks like a chart, but has no #raw("SVG:") line; link the chart's SVG on one under it, so the SVG publishes instead of the raster],
-    [the image #raw("img-da01ab69") has no credit, so is taken to be ETA's, and looks like a chart, but has no #raw("SVG:") line; link the chart's SVG on one under it, so the SVG publishes instead of the raster],
-    [the image #raw("img-5f0a3a08") has no credit, so is taken to be ETA's, and looks like a chart, but has no #raw("SVG:") line; link the chart's SVG on one under it, so the SVG publishes instead of the raster],
+    [the image #raw("f-m-swap-weekday-service-logo") has no caption],
+    [the image #raw("queens-plaza-merges") has no caption],
+    [14 comment threads still open on this tab],
+    [the #raw("Header") section leaves #raw("Goals:") empty],
+    [the #raw("Header") section leaves #raw("Audience:") empty],
+    [the #raw("Header") section leaves #raw("Short:") empty],
+    [the #raw("Header") section leaves #raw("SEO Description:") empty],
+    [the image #raw("f-m-swap-weekday-service-logo") has no alt text and no caption; add a description to it in the doc],
+    [the image #raw("queens-plaza-merges") has no alt text and no caption; add a description to it in the doc],
+    [the image #raw("reverse-branching") is credited to ETA and looks like a chart, but has no #raw("SVG:") line; link the chart's SVG on one under it, so the SVG publishes instead of the raster],
+    [the image #raw("b-division-interlining-graph") is credited to ETA and looks like a chart, but has no #raw("SVG:") line; link the chart's SVG on one under it, so the SVG publishes instead of the raster],
   ),
 )
 
@@ -49,7 +41,7 @@ The same is true of D and N trains, which have separate branches toward Coney Is
 In this way, trains don’t conflict with one another, and they provide more service to denser areas.
 
 #figure(
-  link("https://effective-transit-alliance.github.io/eta-publish/statements/deinterlining/#/media/File:img-a199edea.png")[#capped_image("print/img-a199edea.jpg", alt: "Reverse branching makes scheduling transit systems incredibly complex and allows delays to propagate.")],
+  link("https://effective-transit-alliance.github.io/eta-publish/statements/deinterlining/#/media/File:reverse-branching.png")[#capped_image("print/reverse-branching.jpg", alt: "Reverse branching makes scheduling transit systems incredibly complex and allows delays to propagate.")],
   caption: [Reverse branching makes scheduling transit systems incredibly complex and allows delays to propagate. \
   Credit: ETA (#link("https://thetransitgirl.tumblr.com/")[Kara Fischer]#super[#link(<src1>)[\[1\]]])],
 )
@@ -83,11 +75,10 @@ For example, a delay on the R in Queens could cascade to the N in Midtown, then 
 The result is that a disruption at one location can cascade across the whole system.
 
 #figure(
-  link("https://effective-transit-alliance.github.io/eta-publish/statements/deinterlining/#/media/File:img-da01ab69.png")[#capped_image("print/img-da01ab69.jpg", alt: "Many of New York’s subway lines are interconnected through delicate acts of interlining, allowing delays to spread. This graph shows all B Division services that share tracks with at least one other service. Services that share tracks after the F/M swap are connected by a line.")],
-  caption: [Many of New York’s subway lines are interconnected through delicate acts of interlining, allowing delays to spread. This graph shows all B Division services that share tracks with at least one other service. Services that share tracks after the F/M swap are connected by a line.],
+  link("https://effective-transit-alliance.github.io/eta-publish/statements/deinterlining/#/media/File:b-division-interlining-graph.png")[#capped_image("print/b-division-interlining-graph.jpg", alt: "Many of New York’s subway lines are interconnected through delicate acts of interlining, allowing delays to spread. This graph shows all B Division services that share tracks with at least one other service. Services that share tracks after the F/M swap are connected by a line.")],
+  caption: [Many of New York’s subway lines are interconnected through delicate acts of interlining, allowing delays to spread. This graph shows all B Division services that share tracks with at least one other service. Services that share tracks after the F/M swap are connected by a line. \
+  Credit: ETA (William Meehan)],
 )
-
-Credit: ETA (William Meehan)
 
 To mitigate potential systemwide delays, the MTA limits peak frequency below what is theoretically possible on each line.
 Even in normal operations, many parts of the system that serve densely populated areas are left with frequency that is poor and uneven due to the compromises needed to make the present heavily intertwined service pattern work.
@@ -106,12 +97,12 @@ For instance, today, passengers along Nostrand Av can take a single ride to eith
 While this is an advantage of the current system to some riders, the benefits of deinterlining greatly outweigh the drawbacks.
 Right now, riders must wait longer for the particular train heading to their destination, and overall service frequency is limited by merge points and scheduling.
 While deinterlined service will require some riders to make a transfer, the higher frequency and reduced delays of a deinterlined system mean that the vast majority of trips will actually be shorter, even with a transfer.
-What's more, this service simplification will make it so delays can't spread, making massive meltdowns far less likely.
+What’s more, this service simplification will make it so delays can’t spread, making massive meltdowns far less likely.
 
 That said, due to the way that public feedback biases towards the status quo—and because the benefits of deinterlining are not always readily apparent to the lay audience—the MTA has been wary of pushing these reforms in the past.
 The reality, however, is that most riders already transfer, and deinterlining will make the vast majority of subway rides faster and more reliable.
 
-=== Opportunity and Risk: the Need for More Service
+=== Opportunity and Risk: The Need for More Service
 
 Deinterlining will enable the subway to run better service.
 This will especially be true during rush hours, when the current system of complicated merges limits the number of trains that can run.
@@ -130,7 +121,7 @@ The most effective way to do this is through increased service.
 === The #link("https://www.mta.info/article/f-m-swap")[F/M swap]#super[#link(<src8>)[\[8\]]]
 
 #figure(
-  link("https://effective-transit-alliance.github.io/eta-publish/statements/deinterlining/#/media/File:img-5f0a3a08.jpg")[#capped_image("print/img-5f0a3a08.jpg", alt: "Credit: MTA")],
+  link("https://effective-transit-alliance.github.io/eta-publish/statements/deinterlining/#/media/File:f-m-swap-weekday-service-logo.jpg")[#capped_image("print/f-m-swap-weekday-service-logo.jpg")],
   caption: [Credit: MTA],
 )
 
@@ -144,7 +135,7 @@ Instead, the E will now share tracks with 2 other services (the C and F) instead
 The F/M swap will isolate the local and express tracks of the Queens Blvd Line, so delays can no longer propagate between the E/F and M/R trains.
 
 #figure(
-  link("https://effective-transit-alliance.github.io/eta-publish/statements/deinterlining/#/media/File:img-c1aacb22.jpg")[#capped_image("print/img-c1aacb22.jpg")],
+  link("https://effective-transit-alliance.github.io/eta-publish/statements/deinterlining/#/media/File:queens-plaza-merges.jpg")[#capped_image("print/queens-plaza-merges.jpg")],
   caption: [Credit: MTA, via #link("https://rooseveltislander.com/2025/06/03/mta-plans-big-changes-coming-to-roosevelt-island-subway-service/")[Roosevelt Islander]#super[#link(<src11>)[\[11\]]]],
 )
 
@@ -189,29 +180,29 @@ This imposes a significant capacity limit on the 2/3/5, #link("https://ia601408.
 As a result, the 2/3 are limited to 22 tph and the 5 to 13 tph, even though their Manhattan sections, the 7 Av and Lexington Av Expresses, are some of the most overcrowded lines entering Midtown.
 What’s more, because the 2 and 5 (and the 3 briefly) come together in a reverse branch, the junction is also the source of countless delays.
 
-#link("https://images-prod.gothamist.com/images/Nostr.2e16d0ba.fill-1336x852.format-webp.webpquality-60.webp")[https://images-prod.gothamist.com/images/Nostr.2e16d0ba.fill-1336x852.format-webp.webpquality-60.webp]#super[#link(<src16>)[\[16\]]]
-
-A track diagram of the current layout of Nostrand Junction with current southbound service highlighted.
-
-Credit: MTA, via #link("https://gothamist.com/news/mta-plans-to-untangle-one-of-nycs-worst-subway-bottlenecks")[Gothamist]#super[#link(<src17>)[\[17\]]]
+#figure(
+  link("https://effective-transit-alliance.github.io/eta-publish/statements/deinterlining/#/media/File:nostrand-junction-southbound-service.png")[#capped_image("print/nostrand-junction-southbound-service.jpg", alt: "A track diagram of the current layout of Nostrand Junction with current southbound service highlighted.")],
+  caption: [A track diagram of the current layout of Nostrand Junction with current southbound service highlighted. \
+  Credit: MTA, via #link("https://gothamist.com/news/mta-plans-to-untangle-one-of-nycs-worst-subway-bottlenecks")[Gothamist]#super[#link(<src16>)[\[16\]]]],
+)
 
 Solving this capacity bottleneck and perennial delay factory requires separating that shared section of track.
 This could be achieved by fully grade-separating Nostrand Junction like many other junctions across the system—a costly proposition—or it could be achieved by deinterlining the 2/3 from the 4/5, with the 2/3 both serving Nostrand and the 4/5 staying on Eastern Pkwy.
 However, in order to maintain service levels, deinterlining would require strategically adding new switches.
-In 2009, #link("https://www.vanshnookenraggen.com/_index/wp-content/uploads/2018/03/IRT-Nostrand-Junction-Report.pdf")[the MTA studied these options]#super[#link(<src18>)[\[18\]]] and found that full grade-separation would cost #link("https://www.vanshnookenraggen.com/_index/wp-content/uploads/2018/03/IRT-Nostrand-Junction-Report.pdf#page=5")[\$1.6 billion]#super[#link(<src19>)[\[19\]]], 4.6x as much as deinterlining with a new switch immediately east of the junction (#link("https://www.vanshnookenraggen.com/_index/wp-content/uploads/2018/03/IRT-Nostrand-Junction-Report.pdf#page=5")[\$343 million]#super[#link(<src19>)[\[19\]]]).
-By 2023, the cost of deinterlining with upgraded terminal switches had risen to #link("https://future.mta.info/documents/20-YearNeedsAssessment_ComparativeEvaluation.pdf#page=33")[\$410 million]#super[#link(<src20>)[\[20\]]] in the #link("https://future.mta.info/documents/20-YearNeedsAssessment_ComparativeEvaluation.pdf")[20-Year Needs Assessment Comparative Evaluation]#super[#link(<src21>)[\[21\]]], still far cheaper than the alternative.
-Then in 2025, the MTA included #link("https://www.mta.info/document/174186#page=23")[Nostrand deinterlining in the updated 2025–2029 Capital Plan]#super[#link(<src9>)[\[9\]]], with a #link("https://gothamist.com/news/mta-plans-to-untangle-one-of-nycs-worst-subway-bottlenecks#:~:text=She%20said%20fixing%20the%20issue%20would%20require%20the%20construction%20of%20a%20new%20crossover%20track%20east%20of%20the%20interlocking%20that%20would%20enable%204%20and%205%20trains%20to%20use%20both%20the%20local%20and%20express%20tracks%20along%20Eastern%20Parkway.")[new switch immediately east of the junction]#super[#link(<src22>)[\[22\]]].
+In 2009, #link("https://www.vanshnookenraggen.com/_index/wp-content/uploads/2018/03/IRT-Nostrand-Junction-Report.pdf")[the MTA studied these options]#super[#link(<src17>)[\[17\]]] and found that full grade separation would cost #link("https://www.vanshnookenraggen.com/_index/wp-content/uploads/2018/03/IRT-Nostrand-Junction-Report.pdf#page=5")[\$1.6 billion]#super[#link(<src18>)[\[18\]]], 4.6x as much as deinterlining with a new switch immediately east of the junction (#link("https://www.vanshnookenraggen.com/_index/wp-content/uploads/2018/03/IRT-Nostrand-Junction-Report.pdf#page=5")[\$343 million]#super[#link(<src18>)[\[18\]]]).
+By 2023, the cost of deinterlining with upgraded terminal switches had risen to #link("https://future.mta.info/documents/20-YearNeedsAssessment_ComparativeEvaluation.pdf#page=33")[\$410 million]#super[#link(<src19>)[\[19\]]] in the #link("https://future.mta.info/documents/20-YearNeedsAssessment_ComparativeEvaluation.pdf")[20-Year Needs Assessment Comparative Evaluation]#super[#link(<src20>)[\[20\]]], still far cheaper than the alternative.
+Then in 2025, the MTA included #link("https://www.mta.info/document/174186#page=23")[Nostrand deinterlining in the updated 2025–2029 Capital Plan]#super[#link(<src9>)[\[9\]]], with a #link("https://gothamist.com/news/mta-plans-to-untangle-one-of-nycs-worst-subway-bottlenecks#:~:text=She%20said%20fixing%20the%20issue%20would%20require%20the%20construction%20of%20a%20new%20crossover%20track%20east%20of%20the%20interlocking%20that%20would%20enable%204%20and%205%20trains%20to%20use%20both%20the%20local%20and%20express%20tracks%20along%20Eastern%20Parkway.")[new switch immediately east of the junction]#super[#link(<src21>)[\[21\]]].
 This plan (yet to be priced) would enable 4 and 5 trains to access the local track between Franklin Av and Utica Av. Otherwise, a new 8 train would be needed to serve those local stations, as planned in the 20-Year Needs Assessment; this would also maintain a less intensive reverse branch of the 5 and 8.
 
 The benefits of deinterlining to remove this reverse branch of the 2 and 5 are massive.
-The MTA estimates that deinterlining Nostrand Junction will #link("https://future.mta.info/documents/20-YearNeedsAssessment_ComparativeEvaluation.pdf#page=33")[save riders 1.7 minutes every day]#super[#link(<src20>)[\[20\]]], a cumulative 1 year of time daily#footnote[319,900 daily riders \* 1.7 min = 378 rider-days per day] across over 300,000 daily riders.
+The MTA estimates that deinterlining Nostrand Junction will #link("https://future.mta.info/documents/20-YearNeedsAssessment_ComparativeEvaluation.pdf#page=33")[save riders 1.7 minutes every day]#super[#link(<src19>)[\[19\]]], a cumulative 1 year of time daily#footnote[319,900 daily riders \* 1.7 min = 378 rider-days per day] across over 300,000 daily riders.
 Moreover, in combination with planned signaling improvements (Communication-Based Train Control or CBTC) and switch replacements, this will allow both the 2/3 and 4/5 to run at 30 tph—a 36% and 15% capacity increase, respectively—greatly reducing crowding on 7th and Lexington Av. Some riders would have to transfer between the 2/3 and 4/5 at Franklin Av or Nevins St; that said, because the transfer would be a simple matter of crossing the platform, transferring riders will only incur an additional 1 minute penalty in return for far more frequent and reliable service.
 
 Nostrand Junction deinterlining cannot happen immediately, as it requires the construction of the aforementioned new switches.
-Still, the MTA has now #link("https://nyc.streetsblog.org/2025/06/03/mta-to-finally-untangle-notorious-brooklyn-subway-pinch-point")[committed to deinterlining Nostrand]#super[#link(<src23>)[\[23\]]] by including these crossovers in the #link("https://www.mta.info/document/174186#page=23")[updated 2025–2029 Capital Plan]#super[#link(<src9>)[\[9\]]].
-And while they haven’t yet committed to running increased service afterward, this project is part of an earlier service-led planning study of CBTC and capacity across the IRT (#link("https://ia601408.us.archive.org/15/items/irt-capacity-study-final-reportt-redacted/IRT%20Capacity%20Study%20Final%20Reportt_Redacted_.pdf")[IRT Capacity Study]#super[#link(<src24>)[\[24\]]]), which presumed a future baseline of 30 tph on both trunks.
+Still, the MTA has now #link("https://nyc.streetsblog.org/2025/06/03/mta-to-finally-untangle-notorious-brooklyn-subway-pinch-point")[committed to deinterlining Nostrand]#super[#link(<src22>)[\[22\]]] by including these crossovers in the #link("https://www.mta.info/document/174186#page=23")[updated 2025–2029 Capital Plan]#super[#link(<src9>)[\[9\]]].
+And while they haven’t yet committed to running increased service afterward, this project is part of an earlier service-led planning study of CBTC and capacity across the IRT (#link("https://ia601408.us.archive.org/15/items/irt-capacity-study-final-reportt-redacted/IRT%20Capacity%20Study%20Final%20Reportt_Redacted_.pdf")[IRT Capacity Study]#super[#link(<src23>)[\[23\]]]), which presumed a future baseline of 30 tph on both trunks.
 The same terminal switches that are planned for deinterlining are also needed to improve the Brooklyn IRT terminals so that Flatbush Av, Utica Av, and New Lots Av can all turn 30 tph with CBTC.
-And given the extreme crowding on the Lexington Av Express and the study’s future baseline plan, it is very likely service will be increased once the 35 tph Nostrand bottleneck is removed, as recommended by the #link("https://ia601408.us.archive.org/15/items/irt-capacity-study-final-reportt-redacted/IRT%20Capacity%20Study%20Final%20Reportt_Redacted_.pdf")[IRT Capacity Study]#super[#link(<src24>)[\[24\]]].
+And given the extreme crowding on the Lexington Av Express and the study’s future baseline plan, it is very likely service will be increased once the 35 tph Nostrand bottleneck is removed, as recommended by the #link("https://ia601408.us.archive.org/15/items/irt-capacity-study-final-reportt-redacted/IRT%20Capacity%20Study%20Final%20Reportt_Redacted_.pdf")[IRT Capacity Study]#super[#link(<src23>)[\[23\]]].
 
 === The Holy Grail of Deinterlining: DeKalb Interlocking
 
@@ -220,22 +211,22 @@ Trains often get stuck for minutes in the tunnel north of DeKalb Av station or o
 Each of these services merges with at least two others, allowing delays to easily propagate and compound.
 Interactions between trains forced by interlining are so complex that forced waits are inevitable due to the impossibility of scheduling fully delay-free merges, even with recent MTA dispatching improvements.
 The impacts of this merge are so disruptive that DeKalb Interlocking is a top contender amongst advocates for the most disruptive case of interlining in the system.
-Combined with the #link("https://gothamist.com/news/driving-blind-nyc-subways-steered-by-1930s-tech-paper-maps-and-a-lot-of-hope")[truly ancient signals]#super[#link(<src25>)[\[25\]]], this makes DeKalb the infamous delay capital of the subway.
+Combined with the #link("https://gothamist.com/news/driving-blind-nyc-subways-steered-by-1930s-tech-paper-maps-and-a-lot-of-hope")[truly ancient signals]#super[#link(<src24>)[\[24\]]], this makes DeKalb the infamous delay capital of the subway.
 
-The MTA plans to #link("https://www.mta.info/document/179856")[upgrade DeKalb Interlocking]#super[#link(<src26>)[\[26\]]] as part of the 6 Av CBTC project.
-This junction currently #link("https://gothamist.com/news/driving-blind-nyc-subways-steered-by-1930s-tech-paper-maps-and-a-lot-of-hope")[requires an employee at the station]#super[#link(<src25>)[\[25\]]] to push a physical button on a “#link("https://images-prod.gothamist.com/images/DE_KAL.2e16d0ba.fill-700x467.format-webp.webpquality-70.webp")[model board]#super[#link(<src27>)[\[27\]]]” to select each train’s route.
+The MTA plans to #link("https://www.mta.info/document/179856")[upgrade DeKalb Interlocking]#super[#link(<src25>)[\[25\]]] as part of the 6 Av CBTC project.
+This junction currently #link("https://gothamist.com/news/driving-blind-nyc-subways-steered-by-1930s-tech-paper-maps-and-a-lot-of-hope")[requires an employee at the station]#super[#link(<src24>)[\[24\]]] to push a physical button on a “#link("https://images-prod.gothamist.com/images/DE_KAL.2e16d0ba.fill-700x467.format-webp.webpquality-70.webp")[model board]#super[#link(<src26>)[\[26\]]]” to select each train’s route.
 These controls are from the 1950s, and the buttons frequently break, making modernization a critical upgrade.
 Besides just the merge conflicts, CBTC will significantly speed up trains near DeKalb and on the bridge approaches, so it’s critical that CBTC is installed here as quickly and smoothly as possible.
 However, the current rolling stock complicates things.
 The old trains that will remain on the N/Q are not compatible with CBTC, and they will have to run alongside new CBTC-equipped trains through the interlocking before newer trains arrive to replace them.
-Thus, the MTA has asked for options in the #link("https://www.mta.info/document/179856")[RFI]#super[#link(<src26>)[\[26\]]], outlining a few potential solutions.
+Thus, the MTA has asked for options in the #link("https://www.mta.info/document/179856")[RFI]#super[#link(<src25>)[\[25\]]], outlining a few potential solutions.
 
 One option is to convert the interlocking to CBTC, but retain all of the current wayside signals for the old trains and integrate them into CBTC.
 This has never been done before.
 For previous CBTC projects, the MTA kept a stripped-down version of the wayside signals for backup, but this has added enormous complexity and cost.
-For example, QBL East CBTC has been significantly delayed because #link("https://gothamist.com/news/every-nyc-subway-signal-upgrade-is-far-behind-schedule-mta-consultant-says#:~:text=there%20aren%E2%80%99t%20enough%20people%20who%20know%20how%20to%20work%20on%20the%20older%20equipment.")[there is barely anyone left who understands the ancient wayside signals]#super[#link(<src28>)[\[28\]]].
+For example, QBL East CBTC has been significantly delayed because #link("https://gothamist.com/news/every-nyc-subway-signal-upgrade-is-far-behind-schedule-mta-consultant-says#:~:text=there%20aren%E2%80%99t%20enough%20people%20who%20know%20how%20to%20work%20on%20the%20older%20equipment.")[there is barely anyone left who understands the ancient wayside signals]#super[#link(<src27>)[\[27\]]].
 At DeKalb, it would be even worse, as the wayside signals would require full integration, not serving as a backup.
-The MTA has wisely transitioned to a “#link("https://www.railtech-europe.com/wp-content/uploads/2024/03/03.-Case-study-New-York_-Propelling-into-a-digital-era-David-Chabanon.pdf")[CBTC-Centric]#super[#link(<src29>)[\[29\]]]” approach for the recent Crosstown Line project, with far fewer wayside signals to reduce costs, and has committed to making all future CBTC projects CBTC-Centric.
+The MTA has wisely transitioned to a “#link("https://www.railtech-europe.com/wp-content/uploads/2024/03/03.-Case-study-New-York_-Propelling-into-a-digital-era-David-Chabanon.pdf")[CBTC-Centric]#super[#link(<src28>)[\[28\]]]” approach for the recent Crosstown Line project, with far fewer wayside signals to reduce costs, and has committed to making all future CBTC projects CBTC-Centric.
 It would be a mistake to reverse course for DeKalb.
 
 The second option would be to not install CBTC in the interlocking at all, and instead partially upgrade the signals with Programmable Logic Controllers (PLCs).
@@ -304,18 +295,17 @@ It is one of the easiest, most cost-effective ways to build a subway system that
 + (archived #link("https://web.archive.org/web/20260518014322id_/https://www.mta.info/document/186641#page=3")[May 18, 2026]) #link("https://www.mta.info/document/186641#page=3")[#box[mta.info/document/186641\#page=]#box[3]] <src13>
 + (archived #link("https://web.archive.org/web/20260518030321/https://www.mta.info/schedules/subway/m-train")[May 18, 2026]) #link("https://www.mta.info/schedules/subway/m-train")[mta.info/schedules/subway/m-train] <src14>
 + (archived #link("https://web.archive.org/web/20250310085359id_/https://ia601408.us.archive.org/15/items/irt-capacity-study-final-reportt-redacted/IRT%20Capacity%20Study%20Final%20Reportt_Redacted_.pdf#page=104")[Mar 10, 2025]) #link("https://ia601408.us.archive.org/15/items/irt-capacity-study-final-reportt-redacted/IRT%20Capacity%20Study%20Final%20Reportt_Redacted_.pdf#page=104")[#box[ia601408.us.archive.org/15/items/irt-capacity-study-final-reportt-redacted/IRT]#box[%20Capacity]#box[%20Study]#box[%20Final]#box[%20Reportt\_Redacted\_.pdf\#page=]#box[104]] <src15>
-+ (archived #link("https://web.archive.org/web/20251210012546/https://images-prod.gothamist.com/images/Nostr.2e16d0ba.fill-1336x852.format-webp.webpquality-60.webp")[Dec 10, 2025]) #link("https://images-prod.gothamist.com/images/Nostr.2e16d0ba.fill-1336x852.format-webp.webpquality-60.webp")[images-prod.gothamist.com/images/Nostr.2e16d0ba.fill-1336x852.format-webp.webpquality-60.webp] <src16>
-+ (archived #link("https://web.archive.org/web/20250902054959/https://gothamist.com/news/mta-plans-to-untangle-one-of-nycs-worst-subway-bottlenecks")[Sep 2, 2025]) #link("https://gothamist.com/news/mta-plans-to-untangle-one-of-nycs-worst-subway-bottlenecks")[gothamist.com/news/mta-plans-to-untangle-one-of-nycs-worst-subway-bottlenecks] <src17>
-+ (archived #link("https://web.archive.org/web/20260730214717/https://www.vanshnookenraggen.com/_index/wp-content/uploads/2018/03/IRT-Nostrand-Junction-Report.pdf")[Jul 30, 2026]) #link("https://www.vanshnookenraggen.com/_index/wp-content/uploads/2018/03/IRT-Nostrand-Junction-Report.pdf")[vanshnookenraggen.com/\_index/wp-content/uploads/2018/03/IRT-Nostrand-Junction-Report.pdf] <src18>
-+ (archived #link("https://web.archive.org/web/20260730214717id_/https://www.vanshnookenraggen.com/_index/wp-content/uploads/2018/03/IRT-Nostrand-Junction-Report.pdf#page=5")[Jul 30, 2026]) #link("https://www.vanshnookenraggen.com/_index/wp-content/uploads/2018/03/IRT-Nostrand-Junction-Report.pdf#page=5")[#box[vanshnookenraggen.com/\_index/wp-content/uploads/2018/03/IRT-Nostrand-Junction-Report.pdf\#page=]#box[5]] <src19>
-+ (archived #link("https://web.archive.org/web/20260821175057id_/https://future.mta.info/documents/20-YearNeedsAssessment_ComparativeEvaluation.pdf#page=33")[Aug 21, 2026]) #link("https://future.mta.info/documents/20-YearNeedsAssessment_ComparativeEvaluation.pdf#page=33")[#box[future.mta.info/documents/20-YearNeedsAssessment\_ComparativeEvaluation.pdf\#page=]#box[33]] <src20>
-+ (archived #link("https://web.archive.org/web/20260821175057/https://future.mta.info/documents/20-YearNeedsAssessment_ComparativeEvaluation.pdf")[Aug 21, 2026]) #link("https://future.mta.info/documents/20-YearNeedsAssessment_ComparativeEvaluation.pdf")[future.mta.info/documents/20-YearNeedsAssessment\_ComparativeEvaluation.pdf] <src21>
-+ (archived #link("https://web.archive.org/web/20250902054959/https://gothamist.com/news/mta-plans-to-untangle-one-of-nycs-worst-subway-bottlenecks#:~:text=She%20said%20fixing%20the%20issue%20would%20require%20the%20construction%20of%20a%20new%20crossover%20track%20east%20of%20the%20interlocking%20that%20would%20enable%204%20and%205%20trains%20to%20use%20both%20the%20local%20and%20express%20tracks%20along%20Eastern%20Parkway.")[Sep 2, 2025]) #link("https://gothamist.com/news/mta-plans-to-untangle-one-of-nycs-worst-subway-bottlenecks#:~:text=She%20said%20fixing%20the%20issue%20would%20require%20the%20construction%20of%20a%20new%20crossover%20track%20east%20of%20the%20interlocking%20that%20would%20enable%204%20and%205%20trains%20to%20use%20both%20the%20local%20and%20express%20tracks%20along%20Eastern%20Parkway.")[gothamist.com/news/mta-plans-to-untangle-one-of-nycs-worst-subway-bottlenecks] <src22>
-+ (archived #link("https://web.archive.org/web/20260420163729/https://nyc.streetsblog.org/2025/06/03/mta-to-finally-untangle-notorious-brooklyn-subway-pinch-point")[Apr 20, 2026]) #link("https://nyc.streetsblog.org/2025/06/03/mta-to-finally-untangle-notorious-brooklyn-subway-pinch-point")[nyc.streetsblog.org/2025/06/03/mta-to-finally-untangle-notorious-brooklyn-subway-pinch-point] <src23>
-+ (archived #link("https://web.archive.org/web/20250310085359/https://ia601408.us.archive.org/15/items/irt-capacity-study-final-reportt-redacted/IRT%20Capacity%20Study%20Final%20Reportt_Redacted_.pdf")[Mar 10, 2025]) #link("https://ia601408.us.archive.org/15/items/irt-capacity-study-final-reportt-redacted/IRT%20Capacity%20Study%20Final%20Reportt_Redacted_.pdf")[#box[ia601408.us.archive.org/15/items/irt-capacity-study-final-reportt-redacted/IRT]#box[%20Capacity]#box[%20Study]#box[%20Final]#box[%20Reportt\_Redacted\_.pdf]] <src24>
-+ (archived #link("https://web.archive.org/web/20260824153657/https://gothamist.com/news/driving-blind-nyc-subways-steered-by-1930s-tech-paper-maps-and-a-lot-of-hope")[Aug 24, 2026]) #link("https://gothamist.com/news/driving-blind-nyc-subways-steered-by-1930s-tech-paper-maps-and-a-lot-of-hope")[gothamist.com/news/driving-blind-nyc-subways-steered-by-1930s-tech-paper-maps-and-a-lot-of-hope] <src25>
-+ (archived #link("https://web.archive.org/web/20250812203733/https://www.mta.info/document/179856")[Aug 12, 2025]) #link("https://www.mta.info/document/179856")[mta.info/document/179856] <src26>
-+ (archived #link("https://web.archive.org/web/20260902194302/https://images-prod.gothamist.com/images/DE_KAL.2e16d0ba.fill-700x467.format-webp.webpquality-70.webp")[Sep 2, 2026]) #link("https://images-prod.gothamist.com/images/DE_KAL.2e16d0ba.fill-700x467.format-webp.webpquality-70.webp")[images-prod.gothamist.com/images/DE\_KAL.2e16d0ba.fill-700x467.format-webp.webpquality-70.webp] <src27>
-+ (archived #link("https://web.archive.org/web/20260423010831/https://gothamist.com/news/every-nyc-subway-signal-upgrade-is-far-behind-schedule-mta-consultant-says#:~:text=there%20aren%E2%80%99t%20enough%20people%20who%20know%20how%20to%20work%20on%20the%20older%20equipment.")[Apr 23, 2026]) #link("https://gothamist.com/news/every-nyc-subway-signal-upgrade-is-far-behind-schedule-mta-consultant-says#:~:text=there%20aren%E2%80%99t%20enough%20people%20who%20know%20how%20to%20work%20on%20the%20older%20equipment.")[gothamist.com/news/every-nyc-subway-signal-upgrade-is-far-behind-schedule-mta-consultant-says] <src28>
-+ (archived #link("https://web.archive.org/web/20261009183637/https://www.railtech-europe.com/wp-content/uploads/2024/03/03.-Case-study-New-York_-Propelling-into-a-digital-era-David-Chabanon.pdf")[Oct 9, 2026]) #link("https://www.railtech-europe.com/wp-content/uploads/2024/03/03.-Case-study-New-York_-Propelling-into-a-digital-era-David-Chabanon.pdf")[railtech-europe.com/wp-content/uploads/2024/03/03.-Case-study-New-York\_-Propelling-into-a-digital-era-David-Chabanon.pdf] <src29>
++ (archived #link("https://web.archive.org/web/20250902054959/https://gothamist.com/news/mta-plans-to-untangle-one-of-nycs-worst-subway-bottlenecks")[Sep 2, 2025]) #link("https://gothamist.com/news/mta-plans-to-untangle-one-of-nycs-worst-subway-bottlenecks")[gothamist.com/news/mta-plans-to-untangle-one-of-nycs-worst-subway-bottlenecks] <src16>
++ (archived #link("https://web.archive.org/web/20260730214717/https://www.vanshnookenraggen.com/_index/wp-content/uploads/2018/03/IRT-Nostrand-Junction-Report.pdf")[Jul 30, 2026]) #link("https://www.vanshnookenraggen.com/_index/wp-content/uploads/2018/03/IRT-Nostrand-Junction-Report.pdf")[vanshnookenraggen.com/\_index/wp-content/uploads/2018/03/IRT-Nostrand-Junction-Report.pdf] <src17>
++ (archived #link("https://web.archive.org/web/20260730214717id_/https://www.vanshnookenraggen.com/_index/wp-content/uploads/2018/03/IRT-Nostrand-Junction-Report.pdf#page=5")[Jul 30, 2026]) #link("https://www.vanshnookenraggen.com/_index/wp-content/uploads/2018/03/IRT-Nostrand-Junction-Report.pdf#page=5")[#box[vanshnookenraggen.com/\_index/wp-content/uploads/2018/03/IRT-Nostrand-Junction-Report.pdf\#page=]#box[5]] <src18>
++ (archived #link("https://web.archive.org/web/20260821175057id_/https://future.mta.info/documents/20-YearNeedsAssessment_ComparativeEvaluation.pdf#page=33")[Aug 21, 2026]) #link("https://future.mta.info/documents/20-YearNeedsAssessment_ComparativeEvaluation.pdf#page=33")[#box[future.mta.info/documents/20-YearNeedsAssessment\_ComparativeEvaluation.pdf\#page=]#box[33]] <src19>
++ (archived #link("https://web.archive.org/web/20260821175057/https://future.mta.info/documents/20-YearNeedsAssessment_ComparativeEvaluation.pdf")[Aug 21, 2026]) #link("https://future.mta.info/documents/20-YearNeedsAssessment_ComparativeEvaluation.pdf")[future.mta.info/documents/20-YearNeedsAssessment\_ComparativeEvaluation.pdf] <src20>
++ (archived #link("https://web.archive.org/web/20250902054959/https://gothamist.com/news/mta-plans-to-untangle-one-of-nycs-worst-subway-bottlenecks#:~:text=She%20said%20fixing%20the%20issue%20would%20require%20the%20construction%20of%20a%20new%20crossover%20track%20east%20of%20the%20interlocking%20that%20would%20enable%204%20and%205%20trains%20to%20use%20both%20the%20local%20and%20express%20tracks%20along%20Eastern%20Parkway.")[Sep 2, 2025]) #link("https://gothamist.com/news/mta-plans-to-untangle-one-of-nycs-worst-subway-bottlenecks#:~:text=She%20said%20fixing%20the%20issue%20would%20require%20the%20construction%20of%20a%20new%20crossover%20track%20east%20of%20the%20interlocking%20that%20would%20enable%204%20and%205%20trains%20to%20use%20both%20the%20local%20and%20express%20tracks%20along%20Eastern%20Parkway.")[gothamist.com/news/mta-plans-to-untangle-one-of-nycs-worst-subway-bottlenecks] <src21>
++ (archived #link("https://web.archive.org/web/20260420163729/https://nyc.streetsblog.org/2025/06/03/mta-to-finally-untangle-notorious-brooklyn-subway-pinch-point")[Apr 20, 2026]) #link("https://nyc.streetsblog.org/2025/06/03/mta-to-finally-untangle-notorious-brooklyn-subway-pinch-point")[nyc.streetsblog.org/2025/06/03/mta-to-finally-untangle-notorious-brooklyn-subway-pinch-point] <src22>
++ (archived #link("https://web.archive.org/web/20250310085359/https://ia601408.us.archive.org/15/items/irt-capacity-study-final-reportt-redacted/IRT%20Capacity%20Study%20Final%20Reportt_Redacted_.pdf")[Mar 10, 2025]) #link("https://ia601408.us.archive.org/15/items/irt-capacity-study-final-reportt-redacted/IRT%20Capacity%20Study%20Final%20Reportt_Redacted_.pdf")[#box[ia601408.us.archive.org/15/items/irt-capacity-study-final-reportt-redacted/IRT]#box[%20Capacity]#box[%20Study]#box[%20Final]#box[%20Reportt\_Redacted\_.pdf]] <src23>
++ (archived #link("https://web.archive.org/web/20260824153657/https://gothamist.com/news/driving-blind-nyc-subways-steered-by-1930s-tech-paper-maps-and-a-lot-of-hope")[Aug 24, 2026]) #link("https://gothamist.com/news/driving-blind-nyc-subways-steered-by-1930s-tech-paper-maps-and-a-lot-of-hope")[gothamist.com/news/driving-blind-nyc-subways-steered-by-1930s-tech-paper-maps-and-a-lot-of-hope] <src24>
++ (archived #link("https://web.archive.org/web/20250812203733/https://www.mta.info/document/179856")[Aug 12, 2025]) #link("https://www.mta.info/document/179856")[mta.info/document/179856] <src25>
++ (archived #link("https://web.archive.org/web/20260902194302/https://images-prod.gothamist.com/images/DE_KAL.2e16d0ba.fill-700x467.format-webp.webpquality-70.webp")[Sep 2, 2026]) #link("https://images-prod.gothamist.com/images/DE_KAL.2e16d0ba.fill-700x467.format-webp.webpquality-70.webp")[images-prod.gothamist.com/images/DE\_KAL.2e16d0ba.fill-700x467.format-webp.webpquality-70.webp] <src26>
++ (archived #link("https://web.archive.org/web/20260423010831/https://gothamist.com/news/every-nyc-subway-signal-upgrade-is-far-behind-schedule-mta-consultant-says#:~:text=there%20aren%E2%80%99t%20enough%20people%20who%20know%20how%20to%20work%20on%20the%20older%20equipment.")[Apr 23, 2026]) #link("https://gothamist.com/news/every-nyc-subway-signal-upgrade-is-far-behind-schedule-mta-consultant-says#:~:text=there%20aren%E2%80%99t%20enough%20people%20who%20know%20how%20to%20work%20on%20the%20older%20equipment.")[gothamist.com/news/every-nyc-subway-signal-upgrade-is-far-behind-schedule-mta-consultant-says] <src27>
++ (archived #link("https://web.archive.org/web/20261009183637/https://www.railtech-europe.com/wp-content/uploads/2024/03/03.-Case-study-New-York_-Propelling-into-a-digital-era-David-Chabanon.pdf")[Oct 9, 2026]) #link("https://www.railtech-europe.com/wp-content/uploads/2024/03/03.-Case-study-New-York_-Propelling-into-a-digital-era-David-Chabanon.pdf")[railtech-europe.com/wp-content/uploads/2024/03/03.-Case-study-New-York\_-Propelling-into-a-digital-era-David-Chabanon.pdf] <src28>
 ]
