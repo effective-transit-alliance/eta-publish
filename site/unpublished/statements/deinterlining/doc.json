@@ -914,12 +914,219 @@
                 "startIndex": 513
             },
             {
-                "endIndex": 575,
+                "endIndex": 560,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 575,
-                            "startIndex": 558,
+                            "endIndex": 559,
+                            "inlineObjectElement": {
+                                "inlineObjectId": "kix.oh08r3ibm2a7",
+                                "textStyle": {
+                                    "backgroundColor": {
+                                        "color": {
+                                            "rgbColor": {
+                                                "blue": 1,
+                                                "green": 1,
+                                                "red": 1
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "startIndex": 558
+                        },
+                        {
+                            "endIndex": 560,
+                            "startIndex": 559,
+                            "textRun": {
+                                "content": "\n",
+                                "textStyle": {
+                                    "backgroundColor": {
+                                        "color": {
+                                            "rgbColor": {
+                                                "blue": 1,
+                                                "green": 1,
+                                                "red": 1
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "paragraphStyle": {
+                        "direction": "LEFT_TO_RIGHT",
+                        "namedStyleType": "NORMAL_TEXT"
+                    }
+                },
+                "startIndex": 558
+            },
+            {
+                "endIndex": 570,
+                "paragraph": {
+                    "elements": [
+                        {
+                            "endIndex": 566,
+                            "startIndex": 560,
+                            "textRun": {
+                                "content": "Source",
+                                "textStyle": {
+                                    "backgroundColor": {
+                                        "color": {
+                                            "rgbColor": {
+                                                "blue": 1,
+                                                "green": 1,
+                                                "red": 1
+                                            }
+                                        }
+                                    },
+                                    "underline": true
+                                }
+                            }
+                        },
+                        {
+                            "endIndex": 568,
+                            "startIndex": 566,
+                            "textRun": {
+                                "content": ": ",
+                                "textStyle": {
+                                    "backgroundColor": {
+                                        "color": {
+                                            "rgbColor": {
+                                                "blue": 1,
+                                                "green": 1,
+                                                "red": 1
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "endIndex": 569,
+                            "richLink": {
+                                "richLinkId": "kix.1eojewmquahy",
+                                "richLinkProperties": {
+                                    "mimeType": "image/png",
+                                    "title": "b-division-interlining-graph.png",
+                                    "uri": "https://drive.google.com/file/d/1xCGoWWWtcEMI2iW69poYg2OSb3nX-rtv/view"
+                                },
+                                "textStyle": {}
+                            },
+                            "startIndex": 568
+                        },
+                        {
+                            "endIndex": 570,
+                            "startIndex": 569,
+                            "textRun": {
+                                "content": "\n",
+                                "textStyle": {
+                                    "backgroundColor": {
+                                        "color": {
+                                            "rgbColor": {
+                                                "blue": 1,
+                                                "green": 1,
+                                                "red": 1
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "paragraphStyle": {
+                        "direction": "LEFT_TO_RIGHT",
+                        "namedStyleType": "NORMAL_TEXT"
+                    }
+                },
+                "startIndex": 560
+            },
+            {
+                "endIndex": 645,
+                "paragraph": {
+                    "elements": [
+                        {
+                            "endIndex": 645,
+                            "startIndex": 570,
+                            "textRun": {
+                                "content": "New York\u2019s subway system is connected by a delicate system of interlining.\n",
+                                "textStyle": {
+                                    "backgroundColor": {
+                                        "color": {
+                                            "rgbColor": {
+                                                "blue": 1,
+                                                "green": 1,
+                                                "red": 1
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "paragraphStyle": {
+                        "direction": "LEFT_TO_RIGHT",
+                        "namedStyleType": "NORMAL_TEXT"
+                    }
+                },
+                "startIndex": 570
+            },
+            {
+                "endIndex": 674,
+                "paragraph": {
+                    "elements": [
+                        {
+                            "endIndex": 651,
+                            "startIndex": 645,
+                            "textRun": {
+                                "content": "Credit",
+                                "textStyle": {
+                                    "backgroundColor": {
+                                        "color": {
+                                            "rgbColor": {
+                                                "blue": 1,
+                                                "green": 1,
+                                                "red": 1
+                                            }
+                                        }
+                                    },
+                                    "underline": true
+                                }
+                            }
+                        },
+                        {
+                            "endIndex": 674,
+                            "startIndex": 651,
+                            "textRun": {
+                                "content": ": ETA (William Meehan)\n",
+                                "textStyle": {
+                                    "backgroundColor": {
+                                        "color": {
+                                            "rgbColor": {
+                                                "blue": 1,
+                                                "green": 1,
+                                                "red": 1
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "paragraphStyle": {
+                        "direction": "LEFT_TO_RIGHT",
+                        "namedStyleType": "NORMAL_TEXT"
+                    }
+                },
+                "startIndex": 645
+            },
+            {
+                "endIndex": 691,
+                "paragraph": {
+                    "elements": [
+                        {
+                            "endIndex": 691,
+                            "startIndex": 674,
                             "textRun": {
                                 "content": "A House of Cards\n",
                                 "textStyle": {}
@@ -932,23 +1139,23 @@
                         "namedStyleType": "HEADING_3"
                     }
                 },
-                "startIndex": 558
+                "startIndex": 674
             },
             {
-                "endIndex": 1116,
+                "endIndex": 1232,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 772,
-                            "startIndex": 575,
+                            "endIndex": 888,
+                            "startIndex": 691,
                             "textRun": {
                                 "content": "Every New York subway rider knows the frustration of train stops and delays. One minute, you are speeding along; the next, you slow to a crawl and stop, for no obvious reason. Even worse, at times ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 777,
-                            "startIndex": 772,
+                            "endIndex": 893,
+                            "startIndex": 888,
                             "textRun": {
                                 "content": "every",
                                 "textStyle": {
@@ -957,24 +1164,24 @@
                             }
                         },
                         {
-                            "endIndex": 805,
-                            "startIndex": 777,
+                            "endIndex": 921,
+                            "startIndex": 893,
                             "textRun": {
                                 "content": " train is running at a snail",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 806,
-                            "startIndex": 805,
+                            "endIndex": 922,
+                            "startIndex": 921,
                             "textRun": {
                                 "content": "\u2019",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 1116,
-                            "startIndex": 806,
+                            "endIndex": 1232,
+                            "startIndex": 922,
                             "textRun": {
                                 "content": "s pace, all due to an incident that happened miles away, on a completely different line. Obviously, no transit agency can completely prevent unexpected mishaps. They can, however, structure their services to prevent a single incident from spreading delays across the entire system, cascading for hours on end.\n",
                                 "textStyle": {}
@@ -986,31 +1193,31 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 575
+                "startIndex": 691
             },
             {
-                "endIndex": 1429,
+                "endIndex": 1545,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 1311,
-                            "startIndex": 1116,
+                            "endIndex": 1427,
+                            "startIndex": 1232,
                             "textRun": {
                                 "content": "The New York City Subway is famously complicated. Many lines are three or four tracks; trains can run local or express; and, crucially, different services often branch and merge with each other. ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 1428,
-                            "startIndex": 1311,
+                            "endIndex": 1544,
+                            "startIndex": 1427,
                             "textRun": {
                                 "content": "It is this complexity that not only creates the potential for delays, but allows those delays to spread far and wide.",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 1429,
-                            "startIndex": 1428,
+                            "endIndex": 1545,
+                            "startIndex": 1544,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -1022,31 +1229,31 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 1116
+                "startIndex": 1232
             },
             {
-                "endIndex": 2101,
+                "endIndex": 2217,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 2024,
-                            "startIndex": 1429,
+                            "endIndex": 2140,
+                            "startIndex": 1545,
                             "textRun": {
                                 "content": "Most well-designed transit networks use branches to fill a central trunk, if branched at all. For example, the A train has branches running to both Far Rockaway and Lefferts Blvd, which allows higher frequency at busier stations in Brooklyn and Manhattan. The same is true of D and N trains, which have separate branches toward Coney Island, but share tracks running express on 4 Av. This type of branching is relatively easy to schedule, as trains can be made to arrive at their merge point at staggered times so that they fit into a neatly spaced pattern in the middle. In this way, trains don",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 2025,
-                            "startIndex": 2024,
+                            "endIndex": 2141,
+                            "startIndex": 2140,
                             "textRun": {
                                 "content": "\u2019",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 2101,
-                            "startIndex": 2025,
+                            "endIndex": 2217,
+                            "startIndex": 2141,
                             "textRun": {
                                 "content": "t conflict with one another, and they provide more service to denser areas.\n",
                                 "textStyle": {}
@@ -1058,23 +1265,23 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 1429
+                "startIndex": 1545
             },
             {
-                "endIndex": 2103,
+                "endIndex": 2219,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 2102,
+                            "endIndex": 2218,
                             "inlineObjectElement": {
                                 "inlineObjectId": "kix.m2mjb2rybdms",
                                 "textStyle": {}
                             },
-                            "startIndex": 2101
+                            "startIndex": 2217
                         },
                         {
-                            "endIndex": 2103,
-                            "startIndex": 2102,
+                            "endIndex": 2219,
+                            "startIndex": 2218,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -1086,15 +1293,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 2101
+                "startIndex": 2217
             },
             {
-                "endIndex": 2113,
+                "endIndex": 2229,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 2109,
-                            "startIndex": 2103,
+                            "endIndex": 2225,
+                            "startIndex": 2219,
                             "textRun": {
                                 "content": "Source",
                                 "textStyle": {
@@ -1103,15 +1310,15 @@
                             }
                         },
                         {
-                            "endIndex": 2111,
-                            "startIndex": 2109,
+                            "endIndex": 2227,
+                            "startIndex": 2225,
                             "textRun": {
                                 "content": ": ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 2112,
+                            "endIndex": 2228,
                             "richLink": {
                                 "richLinkId": "kix.vad8z8ais0i1",
                                 "richLinkProperties": {
@@ -1121,11 +1328,11 @@
                                 },
                                 "textStyle": {}
                             },
-                            "startIndex": 2111
+                            "startIndex": 2227
                         },
                         {
-                            "endIndex": 2113,
-                            "startIndex": 2112,
+                            "endIndex": 2229,
+                            "startIndex": 2228,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -1137,15 +1344,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 2103
+                "startIndex": 2219
             },
             {
-                "endIndex": 2215,
+                "endIndex": 2331,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 2215,
-                            "startIndex": 2113,
+                            "endIndex": 2331,
+                            "startIndex": 2229,
                             "textRun": {
                                 "content": "Reverse branching makes scheduling transit systems incredibly complex and allows delays to propagate.\n",
                                 "textStyle": {}
@@ -1165,15 +1372,15 @@
                         }
                     }
                 },
-                "startIndex": 2113
+                "startIndex": 2229
             },
             {
-                "endIndex": 2242,
+                "endIndex": 2358,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 2221,
-                            "startIndex": 2215,
+                            "endIndex": 2337,
+                            "startIndex": 2331,
                             "textRun": {
                                 "content": "Credit",
                                 "textStyle": {
@@ -1182,24 +1389,24 @@
                             }
                         },
                         {
-                            "endIndex": 2226,
-                            "startIndex": 2221,
+                            "endIndex": 2342,
+                            "startIndex": 2337,
                             "textRun": {
                                 "content": ": ETA",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 2228,
-                            "startIndex": 2226,
+                            "endIndex": 2344,
+                            "startIndex": 2342,
                             "textRun": {
                                 "content": " (",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 2240,
-                            "startIndex": 2228,
+                            "endIndex": 2356,
+                            "startIndex": 2344,
                             "textRun": {
                                 "content": "Kara Fischer",
                                 "textStyle": {
@@ -1220,16 +1427,16 @@
                             }
                         },
                         {
-                            "endIndex": 2241,
-                            "startIndex": 2240,
+                            "endIndex": 2357,
+                            "startIndex": 2356,
                             "textRun": {
                                 "content": ")",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 2242,
-                            "startIndex": 2241,
+                            "endIndex": 2358,
+                            "startIndex": 2357,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -1241,23 +1448,23 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 2215
+                "startIndex": 2331
             },
             {
-                "endIndex": 3002,
+                "endIndex": 3118,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 2277,
-                            "startIndex": 2242,
+                            "endIndex": 2393,
+                            "startIndex": 2358,
                             "textRun": {
                                 "content": "The subway, however, also has many ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 2293,
-                            "startIndex": 2277,
+                            "endIndex": 2409,
+                            "startIndex": 2393,
                             "textRun": {
                                 "content": "reverse branches",
                                 "textStyle": {
@@ -1266,16 +1473,16 @@
                             }
                         },
                         {
-                            "endIndex": 3001,
-                            "startIndex": 2293,
+                            "endIndex": 3117,
+                            "startIndex": 2409,
                             "textRun": {
                                 "content": ", where services that have already branched out from one central trunk line join with a branch of another. A prominent example are the 7 Av (2/3) and Lexington Av (4/5) Expresses: these lines branch in the outer boroughs, but the 2 and 5 trains, which run separately in Manhattan, merge onto the same tracks along White Plains Rd in the Bronx and Nostrand Av in Brooklyn. Reverse branches are incredibly difficult to schedule: ensuring that trains always come to interlockings at different times quickly becomes a very difficult, and often impossible, problem to solve. Perhaps worse, when delays mess up this delicate balance, they can cause cascading delays across lines that would otherwise be unaffected.",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 3002,
-                            "startIndex": 3001,
+                            "endIndex": 3118,
+                            "startIndex": 3117,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -1287,23 +1494,23 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 2242
+                "startIndex": 2358
             },
             {
-                "endIndex": 3503,
+                "endIndex": 3619,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 3133,
-                            "startIndex": 3002,
+                            "endIndex": 3249,
+                            "startIndex": 3118,
                             "textRun": {
                                 "content": "There is one simple solution to this scheduling and delay-inducing headache: eliminating reverse branches through a process called ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 3146,
-                            "startIndex": 3133,
+                            "endIndex": 3262,
+                            "startIndex": 3249,
                             "textRun": {
                                 "content": "deinterlining",
                                 "textStyle": {
@@ -1312,24 +1519,24 @@
                             }
                         },
                         {
-                            "endIndex": 3262,
-                            "startIndex": 3146,
+                            "endIndex": 3378,
+                            "startIndex": 3262,
                             "textRun": {
                                 "content": ". Deinterlining simplifies the subway\u2019s complex and delicate arrangement, creating a more robust, reliable network. ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 3334,
-                            "startIndex": 3262,
+                            "endIndex": 3450,
+                            "startIndex": 3378,
                             "textRun": {
                                 "content": "This is why, as the broader transit advocacy has noted for years (e.g., ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 3343,
-                            "startIndex": 3334,
+                            "endIndex": 3459,
+                            "startIndex": 3450,
                             "textRun": {
                                 "content": "Alon Levy",
                                 "textStyle": {
@@ -1350,16 +1557,16 @@
                             }
                         },
                         {
-                            "endIndex": 3345,
-                            "startIndex": 3343,
+                            "endIndex": 3461,
+                            "startIndex": 3459,
                             "textRun": {
                                 "content": ", ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 3362,
-                            "startIndex": 3345,
+                            "endIndex": 3478,
+                            "startIndex": 3461,
                             "textRun": {
                                 "content": "vanshnookenraggen",
                                 "textStyle": {
@@ -1380,16 +1587,16 @@
                             }
                         },
                         {
-                            "endIndex": 3364,
-                            "startIndex": 3362,
+                            "endIndex": 3480,
+                            "startIndex": 3478,
                             "textRun": {
                                 "content": ", ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 3376,
-                            "startIndex": 3364,
+                            "endIndex": 3492,
+                            "startIndex": 3480,
                             "textRun": {
                                 "content": "Uday Schultz",
                                 "textStyle": {
@@ -1410,16 +1617,16 @@
                             }
                         },
                         {
-                            "endIndex": 3378,
-                            "startIndex": 3376,
+                            "endIndex": 3494,
+                            "startIndex": 3492,
                             "textRun": {
                                 "content": ", ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 3383,
-                            "startIndex": 3378,
+                            "endIndex": 3499,
+                            "startIndex": 3494,
                             "textRun": {
                                 "content": "NYTIP",
                                 "textStyle": {
@@ -1440,16 +1647,16 @@
                             }
                         },
                         {
-                            "endIndex": 3385,
-                            "startIndex": 3383,
+                            "endIndex": 3501,
+                            "startIndex": 3499,
                             "textRun": {
                                 "content": ", ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 3410,
-                            "startIndex": 3385,
+                            "endIndex": 3526,
+                            "startIndex": 3501,
                             "textRun": {
                                 "content": "Joint Transit Association",
                                 "textStyle": {
@@ -1470,16 +1677,16 @@
                             }
                         },
                         {
-                            "endIndex": 3412,
-                            "startIndex": 3410,
+                            "endIndex": 3528,
+                            "startIndex": 3526,
                             "textRun": {
                                 "content": ", ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 3426,
-                            "startIndex": 3412,
+                            "endIndex": 3542,
+                            "startIndex": 3528,
                             "textRun": {
                                 "content": "Mystic Transit",
                                 "textStyle": {
@@ -1500,8 +1707,8 @@
                             }
                         },
                         {
-                            "endIndex": 3503,
-                            "startIndex": 3426,
+                            "endIndex": 3619,
+                            "startIndex": 3542,
                             "textRun": {
                                 "content": "), deinterlining is a crucial step in enabling better service on the subway.\n",
                                 "textStyle": {}
@@ -1513,39 +1720,39 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 3002
+                "startIndex": 3118
             },
             {
-                "endIndex": 4039,
+                "endIndex": 4155,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 3524,
-                            "startIndex": 3503,
+                            "endIndex": 3640,
+                            "startIndex": 3619,
                             "textRun": {
                                 "content": "Fortunately, the MTA ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 3534,
-                            "startIndex": 3524,
+                            "endIndex": 3650,
+                            "startIndex": 3640,
                             "textRun": {
                                 "content": "eliminated",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 3626,
-                            "startIndex": 3534,
+                            "endIndex": 3742,
+                            "startIndex": 3650,
                             "textRun": {
                                 "content": " one reverse branch that was a major source of delays this morning, December 8th, 2025: the ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 3634,
-                            "startIndex": 3626,
+                            "endIndex": 3750,
+                            "startIndex": 3742,
                             "textRun": {
                                 "content": "F/M swap",
                                 "textStyle": {
@@ -1566,24 +1773,24 @@
                             }
                         },
                         {
-                            "endIndex": 3635,
-                            "startIndex": 3634,
+                            "endIndex": 3751,
+                            "startIndex": 3750,
                             "textRun": {
                                 "content": ".",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 3712,
-                            "startIndex": 3635,
+                            "endIndex": 3828,
+                            "startIndex": 3751,
                             "textRun": {
                                 "content": " They are also planning to eliminate another by addressing the bottleneck at ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 3773,
-                            "startIndex": 3712,
+                            "endIndex": 3889,
+                            "startIndex": 3828,
                             "textRun": {
                                 "content": "Nostrand Junction as part of the MTA\u2019s 2025\u20132029 Capital Plan",
                                 "textStyle": {
@@ -1604,24 +1811,24 @@
                             }
                         },
                         {
-                            "endIndex": 3858,
-                            "startIndex": 3773,
+                            "endIndex": 3974,
+                            "startIndex": 3889,
                             "textRun": {
                                 "content": ". ETA applauds the MTA for working to simplify its system to make it faster and more ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 3866,
-                            "startIndex": 3858,
+                            "endIndex": 3982,
+                            "startIndex": 3974,
                             "textRun": {
                                 "content": "reliable",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 4039,
-                            "startIndex": 3866,
+                            "endIndex": 4155,
+                            "startIndex": 3982,
                             "textRun": {
                                 "content": ". We encourage the agency to go further and also consider deinterlining DeKalb Interlocking to greatly reduce the cost and complexity of the planned 6 Av CBTC installation.\n",
                                 "textStyle": {}
@@ -1633,15 +1840,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 3503
+                "startIndex": 3619
             },
             {
-                "endIndex": 4056,
+                "endIndex": 4172,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 4056,
-                            "startIndex": 4039,
+                            "endIndex": 4172,
+                            "startIndex": 4155,
                             "textRun": {
                                 "content": "Why deinterline?\n",
                                 "textStyle": {}
@@ -1654,23 +1861,23 @@
                         "namedStyleType": "HEADING_3"
                     }
                 },
-                "startIndex": 4039
+                "startIndex": 4155
             },
             {
-                "endIndex": 4450,
+                "endIndex": 4566,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 4057,
-                            "startIndex": 4056,
+                            "endIndex": 4173,
+                            "startIndex": 4172,
                             "textRun": {
                                 "content": "T",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 4450,
-                            "startIndex": 4057,
+                            "endIndex": 4566,
+                            "startIndex": 4173,
                             "textRun": {
                                 "content": "he biggest frustration of many transit riders is waiting, whether for the train to arrive at the platform or for it to get moving again if it stops in the tunnel. The worst waits are unexpected ones, when the train is suddenly stuck behind another one or delayed because of switch problems. Interlining introduces new merge points and switch movements and therefore more unpredictable waits. \n",
                                 "textStyle": {}
@@ -1682,23 +1889,23 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 4056
+                "startIndex": 4172
             },
             {
-                "endIndex": 5378,
+                "endIndex": 5494,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 4754,
-                            "startIndex": 4450,
+                            "endIndex": 4870,
+                            "startIndex": 4566,
                             "textRun": {
                                 "content": "Interlining makes it far more difficult for the MTA to schedule its services. Two trains cannot occupy the same physical tracks at the same time, so each one must be scheduled to arrive at each station with enough time to alight and board passengers and continue onwards. This is simple for two services ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 4829,
-                            "startIndex": 4754,
+                            "endIndex": 4945,
+                            "startIndex": 4870,
                             "textRun": {
                                 "content": "that share just one track segment. During peak-hour service, however, today",
                                 "textStyle": {
@@ -1715,8 +1922,8 @@
                             }
                         },
                         {
-                            "endIndex": 4830,
-                            "startIndex": 4829,
+                            "endIndex": 4946,
+                            "startIndex": 4945,
                             "textRun": {
                                 "content": "\u2019",
                                 "textStyle": {
@@ -1733,8 +1940,8 @@
                             }
                         },
                         {
-                            "endIndex": 5378,
-                            "startIndex": 4830,
+                            "endIndex": 5494,
+                            "startIndex": 4946,
                             "textRun": {
                                 "content": "s interlined network requires either tight, often unrealistically short gaps between merging trains, or worse, forces merging conflicts. In other words, interlining not only creates built-in delays, but leaves the schedule of the entire connected subway network liable to collapse from even small delays. For example, a delay on the R in Queens could cascade to the N in Midtown, then to the D train in Brooklyn, which could affect the B in Manhattan, and so on. The result is that a disruption at one location can cascade across the whole system.\n",
                                 "textStyle": {
@@ -1756,14 +1963,14 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 4450
+                "startIndex": 4566
             },
             {
-                "endIndex": 5380,
+                "endIndex": 5496,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 5379,
+                            "endIndex": 5495,
                             "inlineObjectElement": {
                                 "inlineObjectId": "kix.ongo2wlt70r6",
                                 "textStyle": {
@@ -1778,11 +1985,11 @@
                                     }
                                 }
                             },
-                            "startIndex": 5378
+                            "startIndex": 5494
                         },
                         {
-                            "endIndex": 5380,
-                            "startIndex": 5379,
+                            "endIndex": 5496,
+                            "startIndex": 5495,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {
@@ -1804,15 +2011,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 5378
+                "startIndex": 5494
             },
             {
-                "endIndex": 5390,
+                "endIndex": 5506,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 5386,
-                            "startIndex": 5380,
+                            "endIndex": 5502,
+                            "startIndex": 5496,
                             "textRun": {
                                 "content": "Source",
                                 "textStyle": {
@@ -1830,8 +2037,8 @@
                             }
                         },
                         {
-                            "endIndex": 5388,
-                            "startIndex": 5386,
+                            "endIndex": 5504,
+                            "startIndex": 5502,
                             "textRun": {
                                 "content": ": ",
                                 "textStyle": {
@@ -1848,7 +2055,7 @@
                             }
                         },
                         {
-                            "endIndex": 5389,
+                            "endIndex": 5505,
                             "richLink": {
                                 "richLinkId": "kix.aqxen8aw027f",
                                 "richLinkProperties": {
@@ -1858,11 +2065,11 @@
                                 },
                                 "textStyle": {}
                             },
-                            "startIndex": 5388
+                            "startIndex": 5504
                         },
                         {
-                            "endIndex": 5390,
-                            "startIndex": 5389,
+                            "endIndex": 5506,
+                            "startIndex": 5505,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {
@@ -1884,31 +2091,31 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 5380
+                "startIndex": 5496
             },
             {
-                "endIndex": 5669,
+                "endIndex": 5785,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 5505,
-                            "startIndex": 5390,
+                            "endIndex": 5621,
+                            "startIndex": 5506,
                             "textRun": {
                                 "content": "Many of New York\u2019s subway lines are interconnected through delicate acts of interlining, allowing delays to spread.",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 5506,
-                            "startIndex": 5505,
+                            "endIndex": 5622,
+                            "startIndex": 5621,
                             "textRun": {
                                 "content": " ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 5669,
-                            "startIndex": 5506,
+                            "endIndex": 5785,
+                            "startIndex": 5622,
                             "textRun": {
                                 "content": "This graph shows all B Division services that share tracks with at least one other service. Services that share tracks after the F/M swap are connected by a line.\n",
                                 "textStyle": {}
@@ -1928,15 +2135,15 @@
                         }
                     }
                 },
-                "startIndex": 5390
+                "startIndex": 5506
             },
             {
-                "endIndex": 5698,
+                "endIndex": 5814,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 5675,
-                            "startIndex": 5669,
+                            "endIndex": 5791,
+                            "startIndex": 5785,
                             "textRun": {
                                 "content": "Credit",
                                 "textStyle": {
@@ -1945,24 +2152,24 @@
                             }
                         },
                         {
-                            "endIndex": 5680,
-                            "startIndex": 5675,
+                            "endIndex": 5796,
+                            "startIndex": 5791,
                             "textRun": {
                                 "content": ": ETA",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 5682,
-                            "startIndex": 5680,
+                            "endIndex": 5798,
+                            "startIndex": 5796,
                             "textRun": {
                                 "content": " (",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 5698,
-                            "startIndex": 5682,
+                            "endIndex": 5814,
+                            "startIndex": 5798,
                             "textRun": {
                                 "content": "William Meehan)\n",
                                 "textStyle": {}
@@ -1974,15 +2181,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 5669
+                "startIndex": 5785
             },
             {
-                "endIndex": 6047,
+                "endIndex": 6163,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 6047,
-                            "startIndex": 5698,
+                            "endIndex": 6163,
+                            "startIndex": 5814,
                             "textRun": {
                                 "content": "To mitigate potential systemwide delays, the MTA limits peak frequency below what is theoretically possible on each line. Even in normal operations, many parts of the system that serve densely populated areas are left with frequency that is poor and uneven due to the compromises needed to make the present heavily intertwined service pattern work.\n",
                                 "textStyle": {
@@ -2004,15 +2211,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 5698
+                "startIndex": 5814
             },
             {
-                "endIndex": 6089,
+                "endIndex": 6205,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 6089,
-                            "startIndex": 6047,
+                            "endIndex": 6205,
+                            "startIndex": 6163,
                             "textRun": {
                                 "content": "Deinterlining has several clear benefits:\n",
                                 "textStyle": {
@@ -2034,10 +2241,10 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 6047
+                "startIndex": 6163
             },
             {
-                "endIndex": 6199,
+                "endIndex": 6315,
                 "paragraph": {
                     "bullet": {
                         "listId": "kix.vk9vd58uyjua",
@@ -2045,8 +2252,8 @@
                     },
                     "elements": [
                         {
-                            "endIndex": 6109,
-                            "startIndex": 6089,
+                            "endIndex": 6225,
+                            "startIndex": 6205,
                             "textRun": {
                                 "content": "Improved reliability",
                                 "textStyle": {
@@ -2055,8 +2262,8 @@
                             }
                         },
                         {
-                            "endIndex": 6199,
-                            "startIndex": 6109,
+                            "endIndex": 6315,
+                            "startIndex": 6225,
                             "textRun": {
                                 "content": ": Problems with one service are less likely to cascade into problems with other services.\n",
                                 "textStyle": {}
@@ -2076,10 +2283,10 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 6089
+                "startIndex": 6205
             },
             {
-                "endIndex": 6358,
+                "endIndex": 6474,
                 "paragraph": {
                     "bullet": {
                         "listId": "kix.vk9vd58uyjua",
@@ -2087,8 +2294,8 @@
                     },
                     "elements": [
                         {
-                            "endIndex": 6213,
-                            "startIndex": 6199,
+                            "endIndex": 6329,
+                            "startIndex": 6315,
                             "textRun": {
                                 "content": "Improved speed",
                                 "textStyle": {
@@ -2097,24 +2304,24 @@
                             }
                         },
                         {
-                            "endIndex": 6332,
-                            "startIndex": 6213,
+                            "endIndex": 6448,
+                            "startIndex": 6329,
                             "textRun": {
                                 "content": ": There are fewer delays as one train waits for another and fewer uses of slow switches. Higher reliability allows for ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 6356,
-                            "startIndex": 6332,
+                            "endIndex": 6472,
+                            "startIndex": 6448,
                             "textRun": {
                                 "content": "reduced schedule padding",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 6358,
-                            "startIndex": 6356,
+                            "endIndex": 6474,
+                            "startIndex": 6472,
                             "textRun": {
                                 "content": ".\n",
                                 "textStyle": {}
@@ -2134,10 +2341,10 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 6199
+                "startIndex": 6315
             },
             {
-                "endIndex": 6614,
+                "endIndex": 6730,
                 "paragraph": {
                     "bullet": {
                         "listId": "kix.vk9vd58uyjua",
@@ -2145,8 +2352,8 @@
                     },
                     "elements": [
                         {
-                            "endIndex": 6373,
-                            "startIndex": 6358,
+                            "endIndex": 6489,
+                            "startIndex": 6474,
                             "textRun": {
                                 "content": "Higher capacity",
                                 "textStyle": {
@@ -2155,16 +2362,16 @@
                             }
                         },
                         {
-                            "endIndex": 6613,
-                            "startIndex": 6373,
+                            "endIndex": 6729,
+                            "startIndex": 6489,
                             "textRun": {
                                 "content": ": The limiting factor to train throughput is reliability and regularity, as the minimum headway between trains needs to be scheduled with some slack to allow for delays and slower switches. With fewer delays, the maximum capacity is higher.",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 6614,
-                            "startIndex": 6613,
+                            "endIndex": 6730,
+                            "startIndex": 6729,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {
@@ -2194,31 +2401,31 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 6358
+                "startIndex": 6474
             },
             {
-                "endIndex": 7085,
+                "endIndex": 7201,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 6749,
-                            "startIndex": 6614,
+                            "endIndex": 6865,
+                            "startIndex": 6730,
                             "textRun": {
                                 "content": "Deinterlining is not a new idea: the MTA has discussed it for years. The reason it hasn\u2019t happened\u2014besides sheer institutional inertia\u2014",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 7084,
-                            "startIndex": 6749,
+                            "endIndex": 7200,
+                            "startIndex": 6865,
                             "textRun": {
                                 "content": "is that reverse branching offers more one-seat rides. Interlining gives riders along certain branches the choice to take trains between multiple trunks without needing to transfer. For instance, today, passengers along Nostrand Av can take a single ride to either the East or West Sides of Manhattan on the 5 or 2 trains, respectively.",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 7085,
-                            "startIndex": 7084,
+                            "endIndex": 7201,
+                            "startIndex": 7200,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -2230,55 +2437,55 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 6614
+                "startIndex": 6730
             },
             {
-                "endIndex": 7717,
+                "endIndex": 7833,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 7601,
-                            "startIndex": 7085,
+                            "endIndex": 7717,
+                            "startIndex": 7201,
                             "textRun": {
                                 "content": "While this is an advantage of the current system to some riders, the benefits of deinterlining greatly outweigh the drawbacks. Right now, riders must wait longer for the particular train heading to their destination, and overall service frequency is limited by merge points and scheduling. While deinterlined service will require some riders to make a transfer, the higher frequency and reduced delays of a deinterlined system mean that the vast majority of trips will actually be shorter, even with a transfer. What",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 7602,
-                            "startIndex": 7601,
+                            "endIndex": 7718,
+                            "startIndex": 7717,
                             "textRun": {
                                 "content": "\u2019",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 7664,
-                            "startIndex": 7602,
+                            "endIndex": 7780,
+                            "startIndex": 7718,
                             "textRun": {
                                 "content": "s more, this service simplification will make it so delays can",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 7665,
-                            "startIndex": 7664,
+                            "endIndex": 7781,
+                            "startIndex": 7780,
                             "textRun": {
                                 "content": "\u2019",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 7716,
-                            "startIndex": 7665,
+                            "endIndex": 7832,
+                            "startIndex": 7781,
                             "textRun": {
                                 "content": "t spread, making massive meltdowns far less likely.",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 7717,
-                            "startIndex": 7716,
+                            "endIndex": 7833,
+                            "startIndex": 7832,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -2290,23 +2497,23 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 7085
+                "startIndex": 7201
             },
             {
-                "endIndex": 8096,
+                "endIndex": 8212,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 8095,
-                            "startIndex": 7717,
+                            "endIndex": 8211,
+                            "startIndex": 7833,
                             "textRun": {
                                 "content": "That said, due to the way that public feedback biases towards the status quo\u2014and because the benefits of deinterlining are not always readily apparent to the lay audience\u2014the MTA has been wary of pushing these reforms in the past. The reality, however, is that most riders already transfer, and deinterlining will make the vast majority of subway rides faster and more reliable.",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 8096,
-                            "startIndex": 8095,
+                            "endIndex": 8212,
+                            "startIndex": 8211,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -2318,31 +2525,31 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 7717
+                "startIndex": 7833
             },
             {
-                "endIndex": 8144,
+                "endIndex": 8260,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 8118,
-                            "startIndex": 8096,
+                            "endIndex": 8234,
+                            "startIndex": 8212,
                             "textRun": {
                                 "content": "Opportunity and Risk: ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 8121,
-                            "startIndex": 8118,
+                            "endIndex": 8237,
+                            "startIndex": 8234,
                             "textRun": {
                                 "content": "The",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 8144,
-                            "startIndex": 8121,
+                            "endIndex": 8260,
+                            "startIndex": 8237,
                             "textRun": {
                                 "content": " Need for More Service\n",
                                 "textStyle": {}
@@ -2355,47 +2562,47 @@
                         "namedStyleType": "HEADING_3"
                     }
                 },
-                "startIndex": 8096
+                "startIndex": 8212
             },
             {
-                "endIndex": 8723,
+                "endIndex": 8839,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 8204,
-                            "startIndex": 8144,
+                            "endIndex": 8320,
+                            "startIndex": 8260,
                             "textRun": {
                                 "content": "Deinterlining will enable the subway to run better service. ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 8509,
-                            "startIndex": 8204,
+                            "endIndex": 8625,
+                            "startIndex": 8320,
                             "textRun": {
                                 "content": "This will especially be true during rush hours, when the current system of complicated merges limits the number of trains that can run. To succeed with the public, however, deinterlining must be linked with an increase in service at all times to ensure that new transfers are offset by reduced wait times.",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 8644,
-                            "startIndex": 8509,
+                            "endIndex": 8760,
+                            "startIndex": 8625,
                             "textRun": {
                                 "content": " The trust needed for the public to accept changes to their commutes\u2014both for relatively low-impact changes today and potentially more ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 8654,
-                            "startIndex": 8644,
+                            "endIndex": 8770,
+                            "startIndex": 8760,
                             "textRun": {
                                 "content": "aggressive",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 8723,
-                            "startIndex": 8654,
+                            "endIndex": 8839,
+                            "startIndex": 8770,
                             "textRun": {
                                 "content": " service streamlining in the future\u2014will be neither kept nor earned.\n",
                                 "textStyle": {}
@@ -2407,31 +2614,31 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 8144
+                "startIndex": 8260
             },
             {
-                "endIndex": 9248,
+                "endIndex": 9364,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 8941,
-                            "startIndex": 8723,
+                            "endIndex": 9057,
+                            "startIndex": 8839,
                             "textRun": {
                                 "content": "Peak frequency gains are the most exciting to talk about, especially as they are most clearly what is enabled by deinterlining, but off-peak frequency must also be boosted, because riders remember the worst transfers, ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 9246,
-                            "startIndex": 8941,
+                            "endIndex": 9362,
+                            "startIndex": 9057,
                             "textRun": {
                                 "content": "even if it has less of an effect on merges. Put simply, riders remember their worst transfers, not their best ones. Riders today often prefer one-seat rides not so much because they involve less walking, but because of the risk that infrequent or delayed service will make their whole trip take far longer",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 9248,
-                            "startIndex": 9246,
+                            "endIndex": 9364,
+                            "startIndex": 9362,
                             "textRun": {
                                 "content": ".\n",
                                 "textStyle": {}
@@ -2443,15 +2650,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 8723
+                "startIndex": 8839
             },
             {
-                "endIndex": 9664,
+                "endIndex": 9780,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 9664,
-                            "startIndex": 9248,
+                            "endIndex": 9780,
+                            "startIndex": 9364,
                             "textRun": {
                                 "content": "At the end of the day, one of the major benefits of deinterlining is that it reduces the possibility of delays. Riders will accept additional transfers only if their justified concerns over long waits and significant delays are addressed. For deinterlining to be successful, the MTA must prioritize these lower risks and the higher system reliability. The most effective way to do this is through increased service.\n",
                                 "textStyle": {}
@@ -2463,15 +2670,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 9248
+                "startIndex": 9364
             },
             {
-                "endIndex": 9677,
+                "endIndex": 9793,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 9668,
-                            "startIndex": 9664,
+                            "endIndex": 9784,
+                            "startIndex": 9780,
                             "textRun": {
                                 "content": "The ",
                                 "textStyle": {
@@ -2484,8 +2691,8 @@
                             }
                         },
                         {
-                            "endIndex": 9676,
-                            "startIndex": 9668,
+                            "endIndex": 9792,
+                            "startIndex": 9784,
                             "textRun": {
                                 "content": "F/M swap",
                                 "textStyle": {
@@ -2506,8 +2713,8 @@
                             }
                         },
                         {
-                            "endIndex": 9677,
-                            "startIndex": 9676,
+                            "endIndex": 9793,
+                            "startIndex": 9792,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {
@@ -2526,14 +2733,14 @@
                         "namedStyleType": "HEADING_3"
                     }
                 },
-                "startIndex": 9664
+                "startIndex": 9780
             },
             {
-                "endIndex": 9679,
+                "endIndex": 9795,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 9678,
+                            "endIndex": 9794,
                             "inlineObjectElement": {
                                 "inlineObjectId": "kix.4x3387bq18e",
                                 "textStyle": {
@@ -2552,11 +2759,11 @@
                                     "underline": true
                                 }
                             },
-                            "startIndex": 9677
+                            "startIndex": 9793
                         },
                         {
-                            "endIndex": 9679,
-                            "startIndex": 9678,
+                            "endIndex": 9795,
+                            "startIndex": 9794,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -2568,15 +2775,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 9677
+                "startIndex": 9793
             },
             {
-                "endIndex": 9689,
+                "endIndex": 9805,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 9685,
-                            "startIndex": 9679,
+                            "endIndex": 9801,
+                            "startIndex": 9795,
                             "textRun": {
                                 "content": "Source",
                                 "textStyle": {
@@ -2585,15 +2792,15 @@
                             }
                         },
                         {
-                            "endIndex": 9687,
-                            "startIndex": 9685,
+                            "endIndex": 9803,
+                            "startIndex": 9801,
                             "textRun": {
                                 "content": ": ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 9688,
+                            "endIndex": 9804,
                             "richLink": {
                                 "richLinkId": "kix.usybw2nyqzw8",
                                 "richLinkProperties": {
@@ -2603,11 +2810,11 @@
                                 },
                                 "textStyle": {}
                             },
-                            "startIndex": 9687
+                            "startIndex": 9803
                         },
                         {
-                            "endIndex": 9689,
-                            "startIndex": 9688,
+                            "endIndex": 9805,
+                            "startIndex": 9804,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -2619,15 +2826,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 9679
+                "startIndex": 9795
             },
             {
-                "endIndex": 9701,
+                "endIndex": 9817,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 9695,
-                            "startIndex": 9689,
+                            "endIndex": 9811,
+                            "startIndex": 9805,
                             "textRun": {
                                 "content": "Credit",
                                 "textStyle": {
@@ -2636,8 +2843,8 @@
                             }
                         },
                         {
-                            "endIndex": 9701,
-                            "startIndex": 9695,
+                            "endIndex": 9817,
+                            "startIndex": 9811,
                             "textRun": {
                                 "content": ": MTA\n",
                                 "textStyle": {}
@@ -2649,23 +2856,23 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 9689
+                "startIndex": 9805
             },
             {
-                "endIndex": 10158,
+                "endIndex": 10274,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 9743,
-                            "startIndex": 9701,
+                            "endIndex": 9859,
+                            "startIndex": 9817,
                             "textRun": {
                                 "content": "This morning, December 8th, 2025, the MTA ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 9775,
-                            "startIndex": 9743,
+                            "endIndex": 9891,
+                            "startIndex": 9859,
                             "textRun": {
                                 "content": "permanently switched the tunnels",
                                 "textStyle": {
@@ -2686,8 +2893,8 @@
                             }
                         },
                         {
-                            "endIndex": 10158,
-                            "startIndex": 9775,
+                            "endIndex": 10274,
+                            "startIndex": 9891,
                             "textRun": {
                                 "content": " that the F and M trains use between Queens and Manhattan on weekdays. The F train will instead serve 5 Av/53 St, Lexington Av/53 St, Court Sq, and Queens Plaza together with the E train, and the M train will instead serve 57 St, Lexington Av/63 St, Roosevelt Island, and Queensbridge. On nights and weekends when the M doesn\u2019t run to Queens, the F train will continue to use 63 St.\n",
                                 "textStyle": {}
@@ -2699,23 +2906,23 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 9701
+                "startIndex": 9817
             },
             {
-                "endIndex": 10676,
+                "endIndex": 10792,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 10260,
-                            "startIndex": 10158,
+                            "endIndex": 10376,
+                            "startIndex": 10274,
                             "textRun": {
                                 "content": "This change will reduce the number of merges between the E/F/M/R in Long Island City from 3 to 1. The ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 10353,
-                            "startIndex": 10260,
+                            "endIndex": 10469,
+                            "startIndex": 10376,
                             "textRun": {
                                 "content": "current set of merges around Queens Plaza delay a staggering 15\u201320% of rush-hour E/M/R trains",
                                 "textStyle": {
@@ -2736,8 +2943,8 @@
                             }
                         },
                         {
-                            "endIndex": 10676,
-                            "startIndex": 10353,
+                            "endIndex": 10792,
+                            "startIndex": 10469,
                             "textRun": {
                                 "content": ". Instead, the E will now share tracks with 2 other services (the C and F) instead of 3, and the M will now share tracks with 3 other services (the F, J/Z, and R) instead of 4. The F/M swap will isolate the local and express tracks of the Queens Blvd Line, so delays can no longer propagate between the E/F and M/R trains.\n",
                                 "textStyle": {}
@@ -2749,14 +2956,14 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 10158
+                "startIndex": 10274
             },
             {
-                "endIndex": 10678,
+                "endIndex": 10794,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 10677,
+                            "endIndex": 10793,
                             "inlineObjectElement": {
                                 "inlineObjectId": "kix.pjfgxn2htrgc",
                                 "textStyle": {
@@ -2775,11 +2982,11 @@
                                     "underline": true
                                 }
                             },
-                            "startIndex": 10676
+                            "startIndex": 10792
                         },
                         {
-                            "endIndex": 10678,
-                            "startIndex": 10677,
+                            "endIndex": 10794,
+                            "startIndex": 10793,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -2791,15 +2998,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 10676
+                "startIndex": 10792
             },
             {
-                "endIndex": 10688,
+                "endIndex": 10804,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 10684,
-                            "startIndex": 10678,
+                            "endIndex": 10800,
+                            "startIndex": 10794,
                             "textRun": {
                                 "content": "Source",
                                 "textStyle": {
@@ -2808,15 +3015,15 @@
                             }
                         },
                         {
-                            "endIndex": 10686,
-                            "startIndex": 10684,
+                            "endIndex": 10802,
+                            "startIndex": 10800,
                             "textRun": {
                                 "content": ": ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 10687,
+                            "endIndex": 10803,
                             "richLink": {
                                 "richLinkId": "kix.ulq66j3oee6d",
                                 "richLinkProperties": {
@@ -2826,11 +3033,11 @@
                                 },
                                 "textStyle": {}
                             },
-                            "startIndex": 10686
+                            "startIndex": 10802
                         },
                         {
-                            "endIndex": 10688,
-                            "startIndex": 10687,
+                            "endIndex": 10804,
+                            "startIndex": 10803,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -2842,15 +3049,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 10678
+                "startIndex": 10794
             },
             {
-                "endIndex": 10724,
+                "endIndex": 10840,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 10694,
-                            "startIndex": 10688,
+                            "endIndex": 10810,
+                            "startIndex": 10804,
                             "textRun": {
                                 "content": "Credit",
                                 "textStyle": {
@@ -2859,16 +3066,16 @@
                             }
                         },
                         {
-                            "endIndex": 10705,
-                            "startIndex": 10694,
+                            "endIndex": 10821,
+                            "startIndex": 10810,
                             "textRun": {
                                 "content": ": MTA, via ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 10723,
-                            "startIndex": 10705,
+                            "endIndex": 10839,
+                            "startIndex": 10821,
                             "textRun": {
                                 "content": "Roosevelt Islander",
                                 "textStyle": {
@@ -2889,8 +3096,8 @@
                             }
                         },
                         {
-                            "endIndex": 10724,
-                            "startIndex": 10723,
+                            "endIndex": 10840,
+                            "startIndex": 10839,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -2902,23 +3109,23 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 10688
+                "startIndex": 10804
             },
             {
-                "endIndex": 11415,
+                "endIndex": 11531,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 11025,
-                            "startIndex": 10724,
+                            "endIndex": 11141,
+                            "startIndex": 10840,
                             "textRun": {
                                 "content": "The value of deinterlining was proven by a recent natural experiment. Two years ago, the 63 St tunnel was closed for track replacement, eliminating these delay-causing merges. The MTA used the closure as an opportunity to collect data on how these changes might affect train service. During the work, ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 11099,
-                            "startIndex": 11025,
+                            "endIndex": 11215,
+                            "startIndex": 11141,
                             "textRun": {
                                 "content": "riders saw faster and more reliable trips, including at peak commute times",
                                 "textStyle": {
@@ -2939,16 +3146,16 @@
                             }
                         },
                         {
-                            "endIndex": 11137,
-                            "startIndex": 11099,
+                            "endIndex": 11253,
+                            "startIndex": 11215,
                             "textRun": {
                                 "content": ". Based on this data, the MTA expects ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 11219,
-                            "startIndex": 11137,
+                            "endIndex": 11335,
+                            "startIndex": 11253,
                             "textRun": {
                                 "content": "that for every rider who sees a longer commute, 2.5 riders will have shorter trips",
                                 "textStyle": {
@@ -2969,16 +3176,16 @@
                             }
                         },
                         {
-                            "endIndex": 11221,
-                            "startIndex": 11219,
+                            "endIndex": 11337,
+                            "startIndex": 11335,
                             "textRun": {
                                 "content": ", ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 11256,
-                            "startIndex": 11221,
+                            "endIndex": 11372,
+                            "startIndex": 11337,
                             "textRun": {
                                 "content": "saving riders a cumulative 2 months",
                                 "textStyle": {
@@ -2999,33 +3206,33 @@
                             }
                         },
                         {
-                            "endIndex": 11292,
-                            "startIndex": 11256,
+                            "endIndex": 11408,
+                            "startIndex": 11372,
                             "textRun": {
                                 "content": " of time during rush hour every day.",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 11293,
+                            "endIndex": 11409,
                             "footnoteReference": {
                                 "footnoteId": "kix.e1kj91cxiuvy",
                                 "footnoteNumber": "1",
                                 "textStyle": {}
                             },
-                            "startIndex": 11292
+                            "startIndex": 11408
                         },
                         {
-                            "endIndex": 11299,
-                            "startIndex": 11293,
+                            "endIndex": 11415,
+                            "startIndex": 11409,
                             "textRun": {
                                 "content": " Only ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 11362,
-                            "startIndex": 11299,
+                            "endIndex": 11478,
+                            "startIndex": 11415,
                             "textRun": {
                                 "content": "2% of riders will see their trips slowed by more than 4 minutes",
                                 "textStyle": {
@@ -3046,8 +3253,8 @@
                             }
                         },
                         {
-                            "endIndex": 11415,
-                            "startIndex": 11362,
+                            "endIndex": 11531,
+                            "startIndex": 11478,
                             "textRun": {
                                 "content": ". And all riders will see far more reliable service.\n",
                                 "textStyle": {}
@@ -3059,39 +3266,39 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 10724
+                "startIndex": 10840
             },
             {
-                "endIndex": 12015,
+                "endIndex": 12131,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 11514,
-                            "startIndex": 11415,
+                            "endIndex": 11630,
+                            "startIndex": 11531,
                             "textRun": {
                                 "content": "Crucially, the MTA has committed to improving peak M train frequency on the 63 St line from every 6",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 11515,
-                            "startIndex": 11514,
+                            "endIndex": 11631,
+                            "startIndex": 11630,
                             "textRun": {
                                 "content": "\u2013",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 11528,
-                            "startIndex": 11515,
+                            "endIndex": 11644,
+                            "startIndex": 11631,
                             "textRun": {
                                 "content": "7 minutes to ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 11543,
-                            "startIndex": 11528,
+                            "endIndex": 11659,
+                            "startIndex": 11644,
                             "textRun": {
                                 "content": "every 6 minutes",
                                 "textStyle": {
@@ -3112,16 +3319,16 @@
                             }
                         },
                         {
-                            "endIndex": 11676,
-                            "startIndex": 11543,
+                            "endIndex": 11792,
+                            "startIndex": 11659,
                             "textRun": {
                                 "content": ", 1 minute longer than average waits for the current F (every 4 minutes). This is the key to successful deinterlining, ensuring that ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 11721,
-                            "startIndex": 11676,
+                            "endIndex": 11837,
+                            "startIndex": 11792,
                             "textRun": {
                                 "content": "98% of riders see faster or the same commutes",
                                 "textStyle": {
@@ -3142,8 +3349,8 @@
                             }
                         },
                         {
-                            "endIndex": 12015,
-                            "startIndex": 11721,
+                            "endIndex": 12131,
+                            "startIndex": 11837,
                             "textRun": {
                                 "content": ". With the increased frequency, frequent and reliable transfers diminish the value of one-seat rides. It would be better yet if M frequencies could be raised further; however, turnback capacity at Forest Hills and merge delays at Myrtle Av with the J/Z limit how many more M trains can be run.\n",
                                 "textStyle": {}
@@ -3155,23 +3362,23 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 11415
+                "startIndex": 11531
             },
             {
-                "endIndex": 12496,
+                "endIndex": 12612,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 12019,
-                            "startIndex": 12015,
+                            "endIndex": 12135,
+                            "startIndex": 12131,
                             "textRun": {
                                 "content": "The ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 12027,
-                            "startIndex": 12019,
+                            "endIndex": 12143,
+                            "startIndex": 12135,
                             "textRun": {
                                 "content": "schedule",
                                 "textStyle": {
@@ -3192,40 +3399,40 @@
                             }
                         },
                         {
-                            "endIndex": 12253,
-                            "startIndex": 12027,
+                            "endIndex": 12369,
+                            "startIndex": 12143,
                             "textRun": {
                                 "content": " released by the MTA today, however, only shows a small increase in service over the course of the day. There will be 9 tph both before and after the swap, with only 6 out of 18 morning rush-hour M trains having the promised 6",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 12254,
-                            "startIndex": 12253,
+                            "endIndex": 12370,
+                            "startIndex": 12369,
                             "textRun": {
                                 "content": " ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 12396,
-                            "startIndex": 12254,
+                            "endIndex": 12512,
+                            "startIndex": 12370,
                             "textRun": {
                                 "content": "minute headways or better. We hope that the MTA will continue to improve M service in upcoming schedule updates, at least up to the promised 6",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 12397,
-                            "startIndex": 12396,
+                            "endIndex": 12513,
+                            "startIndex": 12512,
                             "textRun": {
                                 "content": " ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 12496,
-                            "startIndex": 12397,
+                            "endIndex": 12612,
+                            "startIndex": 12513,
                             "textRun": {
                                 "content": "minute headways, to ensure that as many people as possible see a positive impact from this change.\n",
                                 "textStyle": {}
@@ -3237,15 +3444,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 12015
+                "startIndex": 12131
             },
             {
-                "endIndex": 13286,
+                "endIndex": 13402,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 13286,
-                            "startIndex": 12496,
+                            "endIndex": 13402,
+                            "startIndex": 12612,
                             "textRun": {
                                 "content": "The F/M swap is a perfect place to start deinterlining, as it will actually provide many one-seat rides and significantly reduce crowding. Most demand from Queens Blvd is towards the 53 St line and its connection to both the 6 and the core of Midtown. The F/M swap will increase service from 24 tph (trains per hour) to 30 tph on 53 St, significantly reducing the extreme crowding, especially at Lexington Av\u201353 St. Riders at that station can now take an E or F express train every two minutes, instead of what most currently do: wait four minutes for an E while avoiding a local M. Better still, most F riders actually originate east of Forest Hills and those commuters prefer 53 St. This change will give them a one-seat ride on the F instead of forcing a transfer to the more crowded E.\n",
                                 "textStyle": {}
@@ -3257,15 +3464,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 12496
+                "startIndex": 12612
             },
             {
-                "endIndex": 13822,
+                "endIndex": 13938,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 13822,
-                            "startIndex": 13286,
+                            "endIndex": 13938,
+                            "startIndex": 13402,
                             "textRun": {
                                 "content": "These are precisely the benefits that we expect from deinterlining, and it\u2019s great to see NYCT President Demetrius Crichlow touting them. It\u2019s also important to note that, because these trains travel across the entire city, these benefits affect the entire service, not just where the deinterlining occurs. That means riders many miles away, who may rarely if ever go to or through Roosevelt Island or Long Island City, also benefit. Indeed, half of the subway system will become incrementally more reliable overnight with this change.\n",
                                 "textStyle": {}
@@ -3277,15 +3484,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 13286
+                "startIndex": 13402
             },
             {
-                "endIndex": 14759,
+                "endIndex": 14875,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 14759,
-                            "startIndex": 13822,
+                            "endIndex": 14875,
+                            "startIndex": 13938,
                             "textRun": {
                                 "content": "The one unfortunate drawback to the F/M swap isn\u2019t actually related to deinterlining at all, but rather to the swap\u2019s inconsistency. The new service pattern, with all of its benefits, will only be available on weekdays. This will regrettably add some additional complexity in riding the system, as the F will return to 63 St overnight and on weekends. This is the right tradeoff in the short term, as the M currently does not serve 6 Av or Queens Blvd on nights or weekends, and this small amount of complexity should not stand in the way of deinterlining. It does, however, make it much more valuable for the M to run its full route on weekends and later into the evening. This would not only double service on Queens Blvd, but would also give Brooklyn M riders more consistent service to Manhattan and Queens. We strongly encourage the MTA to look into extending the M on weekends and nights to fully lock in the benefits of the swap.\n",
                                 "textStyle": {}
@@ -3297,15 +3504,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 13822
+                "startIndex": 13938
             },
             {
-                "endIndex": 14777,
+                "endIndex": 14893,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 14777,
-                            "startIndex": 14759,
+                            "endIndex": 14893,
+                            "startIndex": 14875,
                             "textRun": {
                                 "content": "Nostrand Junction\n",
                                 "textStyle": {}
@@ -3318,23 +3525,23 @@
                         "namedStyleType": "HEADING_3"
                     }
                 },
-                "startIndex": 14759
+                "startIndex": 14875
             },
             {
-                "endIndex": 15532,
+                "endIndex": 15648,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 15138,
-                            "startIndex": 14777,
+                            "endIndex": 15254,
+                            "startIndex": 14893,
                             "textRun": {
                                 "content": "Nostrand (or Rogers) Junction is where the 2 and 5 join with the 3 and 4 on Eastern Pkwy in Brooklyn, immediately east of the Franklin Av station. Unfortunately, unlike the F/M swap, the junction was not built fully grade-separated, forcing the 2, 3, and 5 to all briefly share a single section of track. This imposes a significant capacity limit on the 2/3/5, ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 15193,
-                            "startIndex": 15138,
+                            "endIndex": 15309,
+                            "startIndex": 15254,
                             "textRun": {
                                 "content": "limiting them to a combined 35 tph through the junction",
                                 "textStyle": {
@@ -3355,8 +3562,8 @@
                             }
                         },
                         {
-                            "endIndex": 15532,
-                            "startIndex": 15193,
+                            "endIndex": 15648,
+                            "startIndex": 15309,
                             "textRun": {
                                 "content": ". As a result, the 2/3 are limited to 22 tph and the 5 to 13 tph, even though their Manhattan sections, the 7 Av and Lexington Av Expresses, are some of the most overcrowded lines entering Midtown. What\u2019s more, because the 2 and 5 (and the 3 briefly) come together in a reverse branch, the junction is also the source of countless delays.\n",
                                 "textStyle": {}
@@ -3368,23 +3575,23 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 14777
+                "startIndex": 14893
             },
             {
-                "endIndex": 15534,
+                "endIndex": 15650,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 15533,
+                            "endIndex": 15649,
                             "inlineObjectElement": {
                                 "inlineObjectId": "kix.fve2ca21aopn",
                                 "textStyle": {}
                             },
-                            "startIndex": 15532
+                            "startIndex": 15648
                         },
                         {
-                            "endIndex": 15534,
-                            "startIndex": 15533,
+                            "endIndex": 15650,
+                            "startIndex": 15649,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -3396,15 +3603,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 15532
+                "startIndex": 15648
             },
             {
-                "endIndex": 15584,
+                "endIndex": 15700,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 15540,
-                            "startIndex": 15534,
+                            "endIndex": 15656,
+                            "startIndex": 15650,
                             "textRun": {
                                 "content": "Source",
                                 "textStyle": {
@@ -3413,16 +3620,16 @@
                             }
                         },
                         {
-                            "endIndex": 15542,
-                            "startIndex": 15540,
+                            "endIndex": 15658,
+                            "startIndex": 15656,
                             "textRun": {
                                 "content": ": ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 15583,
-                            "startIndex": 15542,
+                            "endIndex": 15699,
+                            "startIndex": 15658,
                             "textRun": {
                                 "content": "nostrand-junction-southbound-service.webp",
                                 "textStyle": {
@@ -3443,8 +3650,8 @@
                             }
                         },
                         {
-                            "endIndex": 15584,
-                            "startIndex": 15583,
+                            "endIndex": 15700,
+                            "startIndex": 15699,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -3456,15 +3663,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 15534
+                "startIndex": 15650
             },
             {
-                "endIndex": 15688,
+                "endIndex": 15804,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 15688,
-                            "startIndex": 15584,
+                            "endIndex": 15804,
+                            "startIndex": 15700,
                             "textRun": {
                                 "content": "A track diagram of the current layout of Nostrand Junction with current southbound service highlighted.\n",
                                 "textStyle": {}
@@ -3476,15 +3683,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 15584
+                "startIndex": 15700
             },
             {
-                "endIndex": 15715,
+                "endIndex": 15831,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 15694,
-                            "startIndex": 15688,
+                            "endIndex": 15810,
+                            "startIndex": 15804,
                             "textRun": {
                                 "content": "Credit",
                                 "textStyle": {
@@ -3493,16 +3700,16 @@
                             }
                         },
                         {
-                            "endIndex": 15705,
-                            "startIndex": 15694,
+                            "endIndex": 15821,
+                            "startIndex": 15810,
                             "textRun": {
                                 "content": ": MTA, via ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 15714,
-                            "startIndex": 15705,
+                            "endIndex": 15830,
+                            "startIndex": 15821,
                             "textRun": {
                                 "content": "Gothamist",
                                 "textStyle": {
@@ -3523,8 +3730,8 @@
                             }
                         },
                         {
-                            "endIndex": 15715,
-                            "startIndex": 15714,
+                            "endIndex": 15831,
+                            "startIndex": 15830,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -3536,23 +3743,23 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 15688
+                "startIndex": 15804
             },
             {
-                "endIndex": 17040,
+                "endIndex": 17156,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 16211,
-                            "startIndex": 15715,
+                            "endIndex": 16327,
+                            "startIndex": 15831,
                             "textRun": {
                                 "content": "Solving this capacity bottleneck and perennial delay factory requires separating that shared section of track. This could be achieved by fully grade-separating Nostrand Junction like many other junctions across the system\u2014a costly proposition\u2014or it could be achieved by deinterlining the 2/3 from the 4/5, with the 2/3 both serving Nostrand and the 4/5 staying on Eastern Pkwy. However, in order to maintain service levels, deinterlining would require strategically adding new switches. In 2009, ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 16240,
-                            "startIndex": 16211,
+                            "endIndex": 16356,
+                            "startIndex": 16327,
                             "textRun": {
                                 "content": "the MTA studied these options",
                                 "textStyle": {
@@ -3573,32 +3780,32 @@
                             }
                         },
                         {
-                            "endIndex": 16266,
-                            "startIndex": 16240,
+                            "endIndex": 16382,
+                            "startIndex": 16356,
                             "textRun": {
                                 "content": " and found that full grade",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 16267,
-                            "startIndex": 16266,
+                            "endIndex": 16383,
+                            "startIndex": 16382,
                             "textRun": {
                                 "content": " ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 16289,
-                            "startIndex": 16267,
+                            "endIndex": 16405,
+                            "startIndex": 16383,
                             "textRun": {
                                 "content": "separation would cost ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 16301,
-                            "startIndex": 16289,
+                            "endIndex": 16417,
+                            "startIndex": 16405,
                             "textRun": {
                                 "content": "$1.6 billion",
                                 "textStyle": {
@@ -3619,16 +3826,16 @@
                             }
                         },
                         {
-                            "endIndex": 16385,
-                            "startIndex": 16301,
+                            "endIndex": 16501,
+                            "startIndex": 16417,
                             "textRun": {
                                 "content": ", 4.6x as much as deinterlining with a new switch immediately east of the junction (",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 16397,
-                            "startIndex": 16385,
+                            "endIndex": 16513,
+                            "startIndex": 16501,
                             "textRun": {
                                 "content": "$343 million",
                                 "textStyle": {
@@ -3649,16 +3856,16 @@
                             }
                         },
                         {
-                            "endIndex": 16480,
-                            "startIndex": 16397,
+                            "endIndex": 16596,
+                            "startIndex": 16513,
                             "textRun": {
                                 "content": "). By 2023, the cost of deinterlining with upgraded terminal switches had risen to ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 16492,
-                            "startIndex": 16480,
+                            "endIndex": 16608,
+                            "startIndex": 16596,
                             "textRun": {
                                 "content": "$410 million",
                                 "textStyle": {
@@ -3679,16 +3886,16 @@
                             }
                         },
                         {
-                            "endIndex": 16500,
-                            "startIndex": 16492,
+                            "endIndex": 16616,
+                            "startIndex": 16608,
                             "textRun": {
                                 "content": " in the ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 16547,
-                            "startIndex": 16500,
+                            "endIndex": 16663,
+                            "startIndex": 16616,
                             "textRun": {
                                 "content": "20-Year Needs Assessment Comparative Evaluation",
                                 "textStyle": {
@@ -3709,16 +3916,16 @@
                             }
                         },
                         {
-                            "endIndex": 16620,
-                            "startIndex": 16547,
+                            "endIndex": 16736,
+                            "startIndex": 16663,
                             "textRun": {
                                 "content": ", still far cheaper than the alternative. Then in 2025, the MTA included ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 16662,
-                            "startIndex": 16620,
+                            "endIndex": 16778,
+                            "startIndex": 16736,
                             "textRun": {
                                 "content": "Nostrand deinterlining in the updated 2025",
                                 "textStyle": {
@@ -3739,8 +3946,8 @@
                             }
                         },
                         {
-                            "endIndex": 16663,
-                            "startIndex": 16662,
+                            "endIndex": 16779,
+                            "startIndex": 16778,
                             "textRun": {
                                 "content": "\u2013",
                                 "textStyle": {
@@ -3761,8 +3968,8 @@
                             }
                         },
                         {
-                            "endIndex": 16680,
-                            "startIndex": 16663,
+                            "endIndex": 16796,
+                            "startIndex": 16779,
                             "textRun": {
                                 "content": "2029 Capital Plan",
                                 "textStyle": {
@@ -3783,16 +3990,16 @@
                             }
                         },
                         {
-                            "endIndex": 16689,
-                            "startIndex": 16680,
+                            "endIndex": 16805,
+                            "startIndex": 16796,
                             "textRun": {
                                 "content": ", with a ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 16732,
-                            "startIndex": 16689,
+                            "endIndex": 16848,
+                            "startIndex": 16805,
                             "textRun": {
                                 "content": "new switch immediately east of the junction",
                                 "textStyle": {
@@ -3813,8 +4020,8 @@
                             }
                         },
                         {
-                            "endIndex": 17040,
-                            "startIndex": 16732,
+                            "endIndex": 17156,
+                            "startIndex": 16848,
                             "textRun": {
                                 "content": ". This plan (yet to be priced) would enable 4 and 5 trains to access the local track between Franklin Av and Utica Av. Otherwise, a new 8 train would be needed to serve those local stations, as planned in the 20-Year Needs Assessment; this would also maintain a less intensive reverse branch of the 5 and 8.\n",
                                 "textStyle": {}
@@ -3826,23 +4033,23 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 15715
+                "startIndex": 15831
             },
             {
-                "endIndex": 17865,
+                "endIndex": 17981,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 17188,
-                            "startIndex": 17040,
+                            "endIndex": 17304,
+                            "startIndex": 17156,
                             "textRun": {
                                 "content": "The benefits of deinterlining to remove this reverse branch of the 2 and 5 are massive. The MTA estimates that deinterlining Nostrand Junction will ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 17221,
-                            "startIndex": 17188,
+                            "endIndex": 17337,
+                            "startIndex": 17304,
                             "textRun": {
                                 "content": "save riders 1.7 minutes every day",
                                 "textStyle": {
@@ -3863,41 +4070,41 @@
                             }
                         },
                         {
-                            "endIndex": 17256,
-                            "startIndex": 17221,
+                            "endIndex": 17372,
+                            "startIndex": 17337,
                             "textRun": {
                                 "content": ", a cumulative 1 year of time daily",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 17257,
+                            "endIndex": 17373,
                             "footnoteReference": {
                                 "footnoteId": "kix.n4plem8941kt",
                                 "footnoteNumber": "2",
                                 "textStyle": {}
                             },
-                            "startIndex": 17256
+                            "startIndex": 17372
                         },
                         {
-                            "endIndex": 17795,
-                            "startIndex": 17257,
+                            "endIndex": 17911,
+                            "startIndex": 17373,
                             "textRun": {
                                 "content": " across over 300,000 daily riders. Moreover, in combination with planned signaling improvements (Communication-Based Train Control or CBTC) and switch replacements, this will allow both the 2/3 and 4/5 to run at 30 tph\u2014a 36% and 15% capacity increase, respectively\u2014greatly reducing crowding on 7th and Lexington Av. Some riders would have to transfer between the 2/3 and 4/5 at Franklin Av or Nevins St; that said, because the transfer would be a simple matter of crossing the platform, transferring riders will only incur an additional 1",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 17796,
-                            "startIndex": 17795,
+                            "endIndex": 17912,
+                            "startIndex": 17911,
                             "textRun": {
                                 "content": " ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 17865,
-                            "startIndex": 17796,
+                            "endIndex": 17981,
+                            "startIndex": 17912,
                             "textRun": {
                                 "content": "minute penalty in return for far more frequent and reliable service.\n",
                                 "textStyle": {}
@@ -3909,23 +4116,23 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 17040
+                "startIndex": 17156
             },
             {
-                "endIndex": 18801,
+                "endIndex": 18917,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 18015,
-                            "startIndex": 17865,
+                            "endIndex": 18131,
+                            "startIndex": 17981,
                             "textRun": {
                                 "content": "Nostrand Junction deinterlining cannot happen immediately, as it requires the construction of the aforementioned new switches. Still, the MTA has now ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 18050,
-                            "startIndex": 18015,
+                            "endIndex": 18166,
+                            "startIndex": 18131,
                             "textRun": {
                                 "content": "committed to deinterlining Nostrand",
                                 "textStyle": {
@@ -3946,16 +4153,16 @@
                             }
                         },
                         {
-                            "endIndex": 18088,
-                            "startIndex": 18050,
+                            "endIndex": 18204,
+                            "startIndex": 18166,
                             "textRun": {
                                 "content": " by including these crossovers in the ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 18100,
-                            "startIndex": 18088,
+                            "endIndex": 18216,
+                            "startIndex": 18204,
                             "textRun": {
                                 "content": "updated 2025",
                                 "textStyle": {
@@ -3976,8 +4183,8 @@
                             }
                         },
                         {
-                            "endIndex": 18101,
-                            "startIndex": 18100,
+                            "endIndex": 18217,
+                            "startIndex": 18216,
                             "textRun": {
                                 "content": "\u2013",
                                 "textStyle": {
@@ -3998,8 +4205,8 @@
                             }
                         },
                         {
-                            "endIndex": 18118,
-                            "startIndex": 18101,
+                            "endIndex": 18234,
+                            "startIndex": 18217,
                             "textRun": {
                                 "content": "2029 Capital Plan",
                                 "textStyle": {
@@ -4020,16 +4227,16 @@
                             }
                         },
                         {
-                            "endIndex": 18296,
-                            "startIndex": 18118,
+                            "endIndex": 18412,
+                            "startIndex": 18234,
                             "textRun": {
                                 "content": ". And while they haven\u2019t yet committed to running increased service afterward, this project is part of an earlier service-led planning study of CBTC and capacity across the IRT (",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 18314,
-                            "startIndex": 18296,
+                            "endIndex": 18430,
+                            "startIndex": 18412,
                             "textRun": {
                                 "content": "IRT Capacity Study",
                                 "textStyle": {
@@ -4050,16 +4257,16 @@
                             }
                         },
                         {
-                            "endIndex": 18781,
-                            "startIndex": 18314,
+                            "endIndex": 18897,
+                            "startIndex": 18430,
                             "textRun": {
                                 "content": "), which presumed a future baseline of 30 tph on both trunks. The same terminal switches that are planned for deinterlining are also needed to improve the Brooklyn IRT terminals so that Flatbush Av, Utica Av, and New Lots Av can all turn 30 tph with CBTC. And given the extreme crowding on the Lexington Av Express and the study\u2019s future baseline plan, it is very likely service will be increased once the 35 tph Nostrand bottleneck is removed, as recommended by the ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 18799,
-                            "startIndex": 18781,
+                            "endIndex": 18915,
+                            "startIndex": 18897,
                             "textRun": {
                                 "content": "IRT Capacity Study",
                                 "textStyle": {
@@ -4080,8 +4287,8 @@
                             }
                         },
                         {
-                            "endIndex": 18801,
-                            "startIndex": 18799,
+                            "endIndex": 18917,
+                            "startIndex": 18915,
                             "textRun": {
                                 "content": ".\n",
                                 "textStyle": {}
@@ -4093,15 +4300,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 17865
+                "startIndex": 17981
             },
             {
-                "endIndex": 18854,
+                "endIndex": 18970,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 18854,
-                            "startIndex": 18801,
+                            "endIndex": 18970,
+                            "startIndex": 18917,
                             "textRun": {
                                 "content": "The Holy Grail of Deinterlining: DeKalb Interlocking\n",
                                 "textStyle": {}
@@ -4114,23 +4321,23 @@
                         "namedStyleType": "HEADING_3"
                     }
                 },
-                "startIndex": 18801
+                "startIndex": 18917
             },
             {
-                "endIndex": 19654,
+                "endIndex": 19770,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 19571,
-                            "startIndex": 18854,
+                            "endIndex": 19687,
+                            "startIndex": 18970,
                             "textRun": {
                                 "content": "Riders on the B/D/N/Q trains between Brooklyn and Manhattan are no strangers to delays. Trains often get stuck for minutes in the tunnel north of DeKalb Av station or on the Manhattan Bridge before entering the tunnel. Each of these services merges with at least two others, allowing delays to easily propagate and compound. Interactions between trains forced by interlining are so complex that forced waits are inevitable due to the impossibility of scheduling fully delay-free merges, even with recent MTA dispatching improvements. The impacts of this merge are so disruptive that DeKalb Interlocking is a top contender amongst advocates for the most disruptive case of interlining in the system. Combined with the ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 19592,
-                            "startIndex": 19571,
+                            "endIndex": 19708,
+                            "startIndex": 19687,
                             "textRun": {
                                 "content": "truly ancient signals",
                                 "textStyle": {
@@ -4151,8 +4358,8 @@
                             }
                         },
                         {
-                            "endIndex": 19654,
-                            "startIndex": 19592,
+                            "endIndex": 19770,
+                            "startIndex": 19708,
                             "textRun": {
                                 "content": ", this makes DeKalb the infamous delay capital of the subway.\n",
                                 "textStyle": {}
@@ -4164,23 +4371,23 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 18854
+                "startIndex": 18970
             },
             {
-                "endIndex": 20519,
+                "endIndex": 20635,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 19671,
-                            "startIndex": 19654,
+                            "endIndex": 19787,
+                            "startIndex": 19770,
                             "textRun": {
                                 "content": "The MTA plans to ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 19698,
-                            "startIndex": 19671,
+                            "endIndex": 19814,
+                            "startIndex": 19787,
                             "textRun": {
                                 "content": "upgrade DeKalb Interlocking",
                                 "textStyle": {
@@ -4201,16 +4408,16 @@
                             }
                         },
                         {
-                            "endIndex": 19757,
-                            "startIndex": 19698,
+                            "endIndex": 19873,
+                            "startIndex": 19814,
                             "textRun": {
                                 "content": " as part of the 6 Av CBTC project. This junction currently ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 19792,
-                            "startIndex": 19757,
+                            "endIndex": 19908,
+                            "startIndex": 19873,
                             "textRun": {
                                 "content": "requires an employee at the station",
                                 "textStyle": {
@@ -4231,16 +4438,16 @@
                             }
                         },
                         {
-                            "endIndex": 19825,
-                            "startIndex": 19792,
+                            "endIndex": 19941,
+                            "startIndex": 19908,
                             "textRun": {
                                 "content": " to push a physical button on a \u201c",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 19836,
-                            "startIndex": 19825,
+                            "endIndex": 19952,
+                            "startIndex": 19941,
                             "textRun": {
                                 "content": "model board",
                                 "textStyle": {
@@ -4261,16 +4468,16 @@
                             }
                         },
                         {
-                            "endIndex": 20477,
-                            "startIndex": 19836,
+                            "endIndex": 20593,
+                            "startIndex": 19952,
                             "textRun": {
                                 "content": "\u201d to select each train\u2019s route. These controls are from the 1950s, and the buttons frequently break, making modernization a critical upgrade. Besides just the merge conflicts, CBTC will significantly speed up trains near DeKalb and on the bridge approaches, so it\u2019s critical that CBTC is installed here as quickly and smoothly as possible. However, the current rolling stock complicates things. The old trains that will remain on the N/Q are not compatible with CBTC, and they will have to run alongside new CBTC-equipped trains through the interlocking before newer trains arrive to replace them. Thus, the MTA has asked for options in the ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 20480,
-                            "startIndex": 20477,
+                            "endIndex": 20596,
+                            "startIndex": 20593,
                             "textRun": {
                                 "content": "RFI",
                                 "textStyle": {
@@ -4291,8 +4498,8 @@
                             }
                         },
                         {
-                            "endIndex": 20519,
-                            "startIndex": 20480,
+                            "endIndex": 20635,
+                            "startIndex": 20596,
                             "textRun": {
                                 "content": ", outlining a few potential solutions.\n",
                                 "textStyle": {}
@@ -4304,23 +4511,23 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 19654
+                "startIndex": 19770
             },
             {
-                "endIndex": 21368,
+                "endIndex": 21484,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 20913,
-                            "startIndex": 20519,
+                            "endIndex": 21029,
+                            "startIndex": 20635,
                             "textRun": {
                                 "content": "One option is to convert the interlocking to CBTC, but retain all of the current wayside signals for the old trains and integrate them into CBTC. This has never been done before. For previous CBTC projects, the MTA kept a stripped-down version of the wayside signals for backup, but this has added enormous complexity and cost. For example, QBL East CBTC has been significantly delayed because ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 20984,
-                            "startIndex": 20913,
+                            "endIndex": 21100,
+                            "startIndex": 21029,
                             "textRun": {
                                 "content": "there is barely anyone left who understands the ancient wayside signals",
                                 "textStyle": {
@@ -4341,16 +4548,16 @@
                             }
                         },
                         {
-                            "endIndex": 21139,
-                            "startIndex": 20984,
+                            "endIndex": 21255,
+                            "startIndex": 21100,
                             "textRun": {
                                 "content": ". At DeKalb, it would be even worse, as the wayside signals would require full integration, not serving as a backup. The MTA has wisely transitioned to a \u201c",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 21151,
-                            "startIndex": 21139,
+                            "endIndex": 21267,
+                            "startIndex": 21255,
                             "textRun": {
                                 "content": "CBTC-Centric",
                                 "textStyle": {
@@ -4371,8 +4578,8 @@
                             }
                         },
                         {
-                            "endIndex": 21368,
-                            "startIndex": 21151,
+                            "endIndex": 21484,
+                            "startIndex": 21267,
                             "textRun": {
                                 "content": "\u201d approach for the recent Crosstown Line project, with far fewer wayside signals to reduce costs, and has committed to making all future CBTC projects CBTC-Centric. It would be a mistake to reverse course for DeKalb.\n",
                                 "textStyle": {}
@@ -4384,15 +4591,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 20519
+                "startIndex": 20635
             },
             {
-                "endIndex": 21697,
+                "endIndex": 21813,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 21697,
-                            "startIndex": 21368,
+                            "endIndex": 21813,
+                            "startIndex": 21484,
                             "textRun": {
                                 "content": "The second option would be to not install CBTC in the interlocking at all, and instead partially upgrade the signals with Programmable Logic Controllers (PLCs). This would be an improvement\u2014albeit nowhere near as much as CBTC\u2014and it would have to be ripped out for CBTC shortly after, requiring lengthy shutdowns all over again.\n",
                                 "textStyle": {}
@@ -4404,15 +4611,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 21368
+                "startIndex": 21484
             },
             {
-                "endIndex": 21968,
+                "endIndex": 22084,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 21968,
-                            "startIndex": 21697,
+                            "endIndex": 22084,
+                            "startIndex": 21813,
                             "textRun": {
                                 "content": "But if the MTA deinterlines DeKalb, then CBTC can be added to 6 Av without any problem, as the B/D will be fully upgraded to new R211 trains by that time. This would greatly reduce the complexity, disruption, and cost of this signal upgrade, massively benefiting riders.\n",
                                 "textStyle": {}
@@ -4424,15 +4631,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 21697
+                "startIndex": 21813
             },
             {
-                "endIndex": 22377,
+                "endIndex": 22493,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 22377,
-                            "startIndex": 21968,
+                            "endIndex": 22493,
+                            "startIndex": 22084,
                             "textRun": {
                                 "content": "The drawbacks of deinterlining DeKalb Interlocking are somewhat stronger than the F/M swap or Nostrand Junction. Brooklyn riders losing a one-seat ride could only transfer at Atlantic Av, a notoriously long transfer; by riding the R one stop (only from 4 Av to Brighton); or at Herald Sq, already in Midtown. At face value, then, deinterlining DeKalb poses the potential for seriously inconveniencing riders.\n",
                                 "textStyle": {}
@@ -4444,48 +4651,48 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 21968
+                "startIndex": 22084
             },
             {
-                "endIndex": 23365,
+                "endIndex": 23481,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 22543,
-                            "startIndex": 22377,
+                            "endIndex": 22659,
+                            "startIndex": 22493,
                             "textRun": {
                                 "content": "This theoretical rationale for not deinterlining DeKalb, however, falls apart in practice. For one, few stations even benefit from one-seat rides. 11 express stations",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 22544,
+                            "endIndex": 22660,
                             "footnoteReference": {
                                 "footnoteId": "kix.tp26lj60pfz5",
                                 "footnoteNumber": "3",
                                 "textStyle": {}
                             },
-                            "startIndex": 22543
+                            "startIndex": 22659
                         },
                         {
-                            "endIndex": 22926,
-                            "startIndex": 22544,
+                            "endIndex": 23042,
+                            "startIndex": 22660,
                             "textRun": {
                                 "content": " see a choice between trunks in southern Brooklyn, but 29 local or branch stations do not. The increased convenience for riders at a minority of stations is paid for by increased delays and lower frequencies at all of them. Worse, the value of the added convenience of the one-seat rides created by deinterlining is very low. Every Broadway Express stop is less than a half-mile (10",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 22927,
-                            "startIndex": 22926,
+                            "endIndex": 23043,
+                            "startIndex": 23042,
                             "textRun": {
                                 "content": " ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 23365,
-                            "startIndex": 22927,
+                            "endIndex": 23481,
+                            "startIndex": 23043,
                             "textRun": {
                                 "content": "minute) walk from a 6 Av Express stop; most stops are closer still. For most riders, then, a lack of choice between trunks has very little impact on their walking times in Manhattan. And both originating and transferring riders won\u2019t have to gamble on which station to walk to in order to reach their destination sooner. Even for those losing one-seat rides, more reliable and frequent service will almost always overwhelm the downsides.\n",
                                 "textStyle": {}
@@ -4497,15 +4704,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 22377
+                "startIndex": 22493
             },
             {
-                "endIndex": 24122,
+                "endIndex": 24238,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 24122,
-                            "startIndex": 23365,
+                            "endIndex": 24238,
+                            "startIndex": 23481,
                             "textRun": {
                                 "content": "Given this cost-benefit analysis, we think the only reason DeKalb interlining has stuck around as long as it has is historical inertia. However, the existing pipeline of deinterlining projects, as well as the timing of signal and train upgrades, offers the opportunity to reconsider the status quo. We strongly urge the MTA to study the travel time savings for riders for different deinterlining schemes, assigning the B/D/N/Q trains to different lines in southern Brooklyn. We anticipate that riders plagued with historically unreliable service will see faster and significantly less stressful rides to boot. It\u2019s rare that bringing improvements of this magnitude to riders can be cost-effective or even save money. We hope the MTA seizes the opportunity.\n",
                                 "textStyle": {}
@@ -4517,15 +4724,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 23365
+                "startIndex": 23481
             },
             {
-                "endIndex": 24158,
+                "endIndex": 24274,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 24158,
-                            "startIndex": 24122,
+                            "endIndex": 24274,
+                            "startIndex": 24238,
                             "textRun": {
                                 "content": "Simplicity is Reliability and Speed\n",
                                 "textStyle": {}
@@ -4538,47 +4745,47 @@
                         "namedStyleType": "HEADING_3"
                     }
                 },
-                "startIndex": 24122
+                "startIndex": 24238
             },
             {
-                "endIndex": 24588,
+                "endIndex": 24704,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 24360,
-                            "startIndex": 24158,
+                            "endIndex": 24476,
+                            "startIndex": 24274,
                             "textRun": {
                                 "content": "The New York City Subway is the most complex in the world, with a huge number of lines merging with one another, often multiple times over the course of their run. This historical artifact of the system",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 24361,
-                            "startIndex": 24360,
+                            "endIndex": 24477,
+                            "startIndex": 24476,
                             "textRun": {
                                 "content": "\u2019",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 24435,
-                            "startIndex": 24361,
+                            "endIndex": 24551,
+                            "startIndex": 24477,
                             "textRun": {
                                 "content": "s creation is almost unique in the world, and causes issues that often don",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 24436,
-                            "startIndex": 24435,
+                            "endIndex": 24552,
+                            "startIndex": 24551,
                             "textRun": {
                                 "content": "\u2019",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 24588,
-                            "startIndex": 24436,
+                            "endIndex": 24704,
+                            "startIndex": 24552,
                             "textRun": {
                                 "content": "t arise elsewhere. At worst, the subway can be a house of cards, where a single issue on one train can cascade and cause delays across the entire city.\n",
                                 "textStyle": {}
@@ -4590,15 +4797,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 24158
+                "startIndex": 24274
             },
             {
-                "endIndex": 25051,
+                "endIndex": 25167,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 25051,
-                            "startIndex": 24588,
+                            "endIndex": 25167,
+                            "startIndex": 24704,
                             "textRun": {
                                 "content": "When it comes to train routing, simplicity is better. It makes scheduling far simpler, it eliminates conflicts between trains, it removes switches, allowing service to run faster and more frequently, and it makes the entire system more reliable. Simplifying the subway revolves around deinterlining. It may seem counterintuitive at first to riders who lose a one-seat ride, but all riders are sure to notice a more reliable, faster, more frequent subway network.\n",
                                 "textStyle": {}
@@ -4610,15 +4817,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 24588
+                "startIndex": 24704
             },
             {
-                "endIndex": 25303,
+                "endIndex": 25419,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 25303,
-                            "startIndex": 25051,
+                            "endIndex": 25419,
+                            "startIndex": 25167,
                             "textRun": {
                                 "content": "We celebrate the MTA for finally taking to steps to deinterline some of its biggest bottlenecks, and encourage the MTA to continue the process. It is one of the easiest, most cost-effective ways to build a subway system that works better for everyone.\n",
                                 "textStyle": {}
@@ -4630,15 +4837,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 25051
+                "startIndex": 25167
             },
             {
-                "endIndex": 25315,
+                "endIndex": 25431,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 25315,
-                            "startIndex": 25303,
+                            "endIndex": 25431,
+                            "startIndex": 25419,
                             "textRun": {
                                 "content": "Corrections\n",
                                 "textStyle": {}
@@ -4651,10 +4858,10 @@
                         "namedStyleType": "HEADING_3"
                     }
                 },
-                "startIndex": 25303
+                "startIndex": 25419
             },
             {
-                "endIndex": 25537,
+                "endIndex": 25653,
                 "paragraph": {
                     "bullet": {
                         "listId": "kix.a1w6b9hf4a89",
@@ -4664,24 +4871,24 @@
                     },
                     "elements": [
                         {
-                            "endIndex": 25379,
-                            "startIndex": 25315,
+                            "endIndex": 25495,
+                            "startIndex": 25431,
                             "textRun": {
                                 "content": "An earlier version of this piece incorrectly stated that the MTA",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 25380,
-                            "startIndex": 25379,
+                            "endIndex": 25496,
+                            "startIndex": 25495,
                             "textRun": {
                                 "content": "\u2019",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 25537,
-                            "startIndex": 25380,
+                            "endIndex": 25653,
+                            "startIndex": 25496,
                             "textRun": {
                                 "content": "s new schedule for the M train did not increase service. The schedule does include a modest service increase, just not one that reaches the levels promised.\n",
                                 "textStyle": {}
@@ -4702,15 +4909,15 @@
                         "spacingMode": "COLLAPSE_LISTS"
                     }
                 },
-                "startIndex": 25315
+                "startIndex": 25431
             },
             {
-                "endIndex": 25538,
+                "endIndex": 25654,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 25538,
-                            "startIndex": 25537,
+                            "endIndex": 25654,
+                            "startIndex": 25653,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -4723,7 +4930,7 @@
                         "spacingMode": "NEVER_COLLAPSE"
                     }
                 },
-                "startIndex": 25537
+                "startIndex": 25653
             }
         ]
     },
@@ -5051,6 +5258,54 @@
                 }
             },
             "objectId": "kix.m2mjb2rybdms"
+        },
+        "kix.oh08r3ibm2a7": {
+            "inlineObjectProperties": {
+                "embeddedObject": {
+                    "embeddedObjectBorder": {
+                        "color": {
+                            "color": {
+                                "rgbColor": {}
+                            }
+                        },
+                        "dashStyle": "SOLID",
+                        "propertyState": "NOT_RENDERED",
+                        "width": {
+                            "unit": "PT"
+                        }
+                    },
+                    "imageProperties": {
+                        "cropProperties": {}
+                    },
+                    "marginBottom": {
+                        "magnitude": 9,
+                        "unit": "PT"
+                    },
+                    "marginLeft": {
+                        "magnitude": 9,
+                        "unit": "PT"
+                    },
+                    "marginRight": {
+                        "magnitude": 9,
+                        "unit": "PT"
+                    },
+                    "marginTop": {
+                        "magnitude": 9,
+                        "unit": "PT"
+                    },
+                    "size": {
+                        "height": {
+                            "magnitude": 190.125,
+                            "unit": "PT"
+                        },
+                        "width": {
+                            "magnitude": 190.125,
+                            "unit": "PT"
+                        }
+                    }
+                }
+            },
+            "objectId": "kix.oh08r3ibm2a7"
         },
         "kix.ongo2wlt70r6": {
             "inlineObjectProperties": {
@@ -6312,7 +6567,7 @@
             }
         }
     },
-    "modifiedTime": "2026-12-19T03:30:02.606Z",
+    "modifiedTime": "2026-12-19T06:32:17.481Z",
     "namedRanges": {},
     "namedStyles": {
         "styles": [
@@ -6666,7 +6921,7 @@
             }
         ]
     },
-    "openComments": 14,
+    "openComments": 16,
     "openSuggestions": 0,
     "positionedObjects": {},
     "suggestions": "rejected",

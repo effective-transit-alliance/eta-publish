@@ -6,15 +6,21 @@ December 7, 2025
 
 - the image `f-m-swap-weekday-service-logo` has no caption
 - the image `queens-plaza-merges` has no caption
-- 14 comment threads still open on this tab
+- 16 comment threads still open on this tab
 - the `Header` section leaves `Goals:` empty
 - the `Header` section leaves `Audience:` empty
 - the `Header` section leaves `Short:` empty
 - the `Header` section leaves `SEO Description:` empty
 - the image `f-m-swap-weekday-service-logo` has no alt text and no caption; add a description to it in the doc
 - the image `queens-plaza-merges` has no alt text and no caption; add a description to it in the doc
+- the image `b-division-interlining-graph` is credited to ETA and looks like a chart, but has no `SVG:` line; link the chart's SVG on one under it, so the SVG publishes instead of the raster
 - the image `reverse-branching` is credited to ETA and looks like a chart, but has no `SVG:` line; link the chart's SVG on one under it, so the SVG publishes instead of the raster
 - the image `b-division-interlining-graph` is credited to ETA and looks like a chart, but has no `SVG:` line; link the chart's SVG on one under it, so the SVG publishes instead of the raster
+
+![New York’s subway system is connected by a delicate system of interlining.](images/b-division-interlining-graph-f0c0fdef.png)\
+New York’s subway system is connected by a delicate system of interlining.\
+Credit: ETA (William Meehan)
+<!-- Source: [b-division-interlining-graph.png](<https://drive.google.com/file/d/1xCGoWWWtcEMI2iW69poYg2OSb3nX-rtv/view>) -->
 
 #### A House of Cards
 
@@ -66,7 +72,7 @@ In other words, interlining not only creates built-in delays, but leaves the sch
 For example, a delay on the R in Queens could cascade to the N in Midtown, then to the D train in Brooklyn, which could affect the B in Manhattan, and so on.
 The result is that a disruption at one location can cascade across the whole system.
 
-![Many of New York’s subway lines are interconnected through delicate acts of interlining, allowing delays to spread. This graph shows all B Division services that share tracks with at least one other service. Services that share tracks after the F/M swap are connected by a line.](images/b-division-interlining-graph.png)\
+![Many of New York’s subway lines are interconnected through delicate acts of interlining, allowing delays to spread. This graph shows all B Division services that share tracks with at least one other service. Services that share tracks after the F/M swap are connected by a line.](images/b-division-interlining-graph-3f683e9e.png)\
 Many of New York’s subway lines are interconnected through delicate acts of interlining, allowing delays to spread. This graph shows all B Division services that share tracks with at least one other service. Services that share tracks after the F/M swap are connected by a line.\
 Credit: ETA (William Meehan)
 <!-- Source: [b-division-interlining-graph.png](<https://drive.google.com/file/d/1xCGoWWWtcEMI2iW69poYg2OSb3nX-rtv/view>) -->
