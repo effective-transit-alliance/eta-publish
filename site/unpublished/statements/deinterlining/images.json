@@ -20,8 +20,15 @@
         "pixels_sha256": "49eb2057dedad5df3c8d7ecb7c421f2b1cd86cd0a25056e37aa7c4df9cad241c",
         "width": 900
     },
+    "kix.oh08r3ibm2a7": {
+        "file": "b-division-interlining-graph-f0c0fdef.png",
+        "flatness": 0.99,
+        "height": 1080,
+        "pixels_sha256": "088519edd652de22bab14ee57dda6791f85f9d46c7ef624ae80ed52f7ed3ebff",
+        "width": 1080
+    },
     "kix.ongo2wlt70r6": {
-        "file": "b-division-interlining-graph.png",
+        "file": "b-division-interlining-graph-3f683e9e.png",
         "flatness": 0.99,
         "height": 1080,
         "pixels_sha256": "088519edd652de22bab14ee57dda6791f85f9d46c7ef624ae80ed52f7ed3ebff",
