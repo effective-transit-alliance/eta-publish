@@ -3067,7 +3067,8 @@
                             "namedStyleType": "NORMAL_TEXT",
                             "spaceBelow": {
                                 "unit": "PT"
-                            }
+                            },
+                            "spacingMode": "NEVER_COLLAPSE"
                         }
                     }
                 },
@@ -3130,7 +3131,11 @@
                         ],
                         "paragraphStyle": {
                             "direction": "LEFT_TO_RIGHT",
-                            "namedStyleType": "NORMAL_TEXT"
+                            "namedStyleType": "NORMAL_TEXT",
+                            "spaceBelow": {
+                                "unit": "PT"
+                            },
+                            "spacingMode": "NEVER_COLLAPSE"
                         }
                     },
                     "startIndex": 203
@@ -3225,6 +3230,7 @@
         "kix.6iv6rxu0joqi": {
             "inlineObjectProperties": {
                 "embeddedObject": {
+                    "description": "A comparison of monthly fare passes. Note: for cities with multiple zones, only an inner zone pass is used.",
                     "embeddedObjectBorder": {
                         "color": {
                             "color": {
@@ -3880,7 +3886,7 @@
             }
         }
     },
-    "modifiedTime": "2026-09-15T01:00:08.419Z",
+    "modifiedTime": "2026-12-19T00:49:03.761Z",
     "namedRanges": {},
     "namedStyles": {
         "styles": [
