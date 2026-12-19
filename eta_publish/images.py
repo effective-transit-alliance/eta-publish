@@ -19,7 +19,7 @@ import hashlib
 import io
 import json
 import os
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping
 from concurrent.futures import ThreadPoolExecutor
 from glob import escape
 from importlib.metadata import version as distribution_version
@@ -61,6 +61,12 @@ EXTENSIONS = {
     "image/webp": ".webp",
     "image/svg+xml": ".svg",
 }
+
+
+type Fetched = tuple[str, bytes, str, bool]
+"""What `_fetch_image` got for a picture: its content type, its bytes,
+why its live source could not be had, if it could not,
+and whether the document's copy is out of date with it."""
 
 
 MAX_AT_ONCE = 8
@@ -136,8 +142,35 @@ def draw_charts(doc: Document, outdir: Path, *, offline: bool = False) -> dict[s
     return written
 
 
+def fetch_pictures(doc: Document, *, session: requests.Session | None = None) -> dict[str, Fetched]:
+    """What `download` fetches for each raster with a URI, by object id, writing nothing.
+
+    For a build that has to know a picture's pixels before naming it,
+    which only the bytes say (see `download`): it names the pictures,
+    then hands these to `download` rather than fetching them twice.
+    Nothing is warned about here, since naming parses the document again:
+    `download` warns of each picture in the document it writes.
+    """
+    wanted: list[tuple[Image, str]] = []
+    for image in doc.images:
+        uri = image.live_uri or image.source_uri
+        if image.plot is None and image.vector is None and bool(uri):
+            wanted.append((image, uri))
+    return {
+        image.object_id: (content_type, body, live_failure, stale)
+        for image, content_type, body, live_failure, stale in _fetch_all(
+            wanted, session or requests.Session()
+        )
+    }
+
+
 def download(
-    doc: Document, outdir: Path, *, session: requests.Session | None = None, offline: bool = False
+    doc: Document,
+    outdir: Path,
+    *,
+    session: requests.Session | None = None,
+    offline: bool = False,
+    fetched: Mapping[str, Fetched] | None = None,
 ) -> dict[str, Path]:
     """Fetch every image in `doc`, returning object id to written path.
 
@@ -155,6 +188,11 @@ def download(
     The fetches run together and the writes do not.
     A warning is part of the published page, so the order they are raised in
     has to be the order the document is in, whatever order the network answers.
+
+    `fetched` is what `fetch_pictures` already got, by object id, which is not fetched again.
+
+    Placements of one picture have one filename (see `image_filenames`),
+    and the file is written once, from the first of them in the document.
     """
     outdir.mkdir(parents=True, exist_ok=True)
     http = session or requests.Session()
@@ -219,6 +257,7 @@ def download(
     # is never saved.
     written.update(draw_charts(doc, outdir, offline=offline))
     wanted: list[tuple[Image, str]] = []
+    written_as: dict[str, Path] = {}
     for image in doc.images:
         if image.plot is not None:
             continue
@@ -244,7 +283,7 @@ def download(
         written[image.object_id] = existing
         doc.image_files[image.object_id] = existing.name
 
-    for image, content_type, body, live_failure, stale in _fetch_all(wanted, http):
+    for image, content_type, body, live_failure, stale in _fetch_all(wanted, http, fetched):
         _said_of_source(image, live_failure, stale, doc)
         extension = EXTENSIONS.get(content_type)
         if extension is None:
@@ -257,8 +296,12 @@ def download(
                 f"which is not an image type this knows how to name; "
                 f"expected one of {', '.join(sorted(EXTENSIONS))}"
             )
-        dest = outdir / f"{image.filename}{extension}"
-        replace_bytes(dest, crop_to(image, body, doc))
+        data = crop_to(image, body, doc)
+        dest = written_as.get(image.filename)
+        if dest is None:
+            dest = outdir / f"{image.filename}{extension}"
+            replace_bytes(dest, data)
+            written_as[image.filename] = dest
         written[image.object_id] = dest
         doc.image_files[image.object_id] = dest.name
 
@@ -321,11 +364,14 @@ def _said_of_source(image: Image, live_failure: str, stale: bool, doc: Document)
 
 
 def _fetch_all(
-    wanted: list[tuple[Image, str]], http: requests.Session
+    wanted: list[tuple[Image, str]],
+    http: requests.Session,
+    fetched: Mapping[str, Fetched] | None = None,
 ) -> Iterator[tuple[Image, str, bytes, str, bool]]:
     """Each image with what came back for it, in the order `wanted` is in,
     why its live source could not be had, if it could not,
     and whether the document's copy is out of date with it.
+    An image `fetched` has, by object id, is not fetched again.
 
     The requests overlap; what is yielded does not.
     A failure is raised as the document reaches it rather than as it happens,
@@ -333,10 +379,18 @@ def _fetch_all(
     """
     if not wanted:
         return
-    with ThreadPoolExecutor(max_workers=min(len(wanted), MAX_AT_ONCE)) as pool:
-        started = [(image, pool.submit(_fetch_image, image, uri, http)) for image, uri in wanted]
-        for image, fetching in started:
-            yield image, *fetching.result()
+    had = dict[str, Fetched]() if fetched is None else fetched
+    asked = [(image, uri) for image, uri in wanted if image.object_id not in had]
+    with ThreadPoolExecutor(max_workers=max(1, min(len(asked), MAX_AT_ONCE))) as pool:
+        started = {
+            image.object_id: pool.submit(_fetch_image, image, uri, http) for image, uri in asked
+        }
+        for image, _ in wanted:
+            fetching = started.get(image.object_id)
+            content_type, body, live_failure, stale = (
+                had[image.object_id] if fetching is None else fetching.result()
+            )
+            yield image, content_type, body, live_failure, stale
 
 
 def _fetch_image(image: Image, uri: str, http: requests.Session) -> tuple[str, bytes, str, bool]:

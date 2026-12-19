@@ -935,6 +935,12 @@ A character that name wrote percent-encoded, as one copied out of a URL does, is
 Anything else a URL cannot carry as it is becomes `_`,
 as does an encoded space or a character Windows allows in no file name, such as `%2F` or `%3A`.
 A `Video:` line's file is named for its link's text, or hashed from its URL where the text is the URL.
+Two `Source:` lines naming one file tell two pictures apart by a hash too,
+unless they are one picture placed twice:
+placements with one name, one crop, and the same pixels are published as one file under the plain name.
+A build that downloads the pictures hashes their pixels before naming them,
+and one that does not reads the `pixels_sha256` the last build recorded in `images.json`,
+so every kind of build gives them the same names.
 Inserting one image into a 54-image publication
 must not rename the other 53 or move their published URLs.
 The same applies to heading anchors.
