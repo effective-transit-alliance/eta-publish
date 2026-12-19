@@ -544,12 +544,6 @@ class Image:
 
     alt: str = ""
     source_uri: str | None = None
-    content_hash: str = ""
-    """`content_hash` of the document's copy, empty where there is none.
-
-    Placements of one picture have the same one,
-    which is how they come to share a file: see `image_filenames`."""
-
     crop: Crop = field(default_factory=lambda: Crop())
     vector: Vector | None = None
     location: Location | None = field(default=None, compare=False, repr=False)

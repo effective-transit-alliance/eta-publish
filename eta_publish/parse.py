@@ -37,7 +37,6 @@ from .json_values import json_number, json_str
 from .linked_charts import LINKED_CHARTS, chart_reference, linked_plot, linked_table, saved_chart
 from .naming import (
     AnchorAllocator,
-    content_hash,
     image_filename,
     image_filenames,
     names_nothing,
@@ -1419,7 +1418,6 @@ class Parser:
             filename=image_filename(object_id, crop_key=crop.key),
             alt=embedded.get("description") or embedded.get("title") or "",
             source_uri=uri,
-            content_hash=image_props.get("contentHash") or (content_hash(uri) if uri else ""),
             crop=crop,
             location=where,
         )
@@ -2798,8 +2796,7 @@ class Parser:
             return titles.get(object_id, "") if names_nothing(source) else source
 
         names = image_filenames(
-            (image.object_id, image.crop.key, name_of(image.object_id), image.content_hash)
-            for image in self.doc.images
+            (image.object_id, image.crop.key, name_of(image.object_id)) for image in self.doc.images
         )
         drawn = [chart.figure for chart in self.doc.charts]
         for figure in self.doc.figures:
