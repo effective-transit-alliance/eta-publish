@@ -28,7 +28,7 @@
   ],
 )
 
-=== A House of Cards
+= A House of Cards
 
 Every New York subway rider knows the frustration of train stops and delays.
 One minute, you are speeding along; the next, you slow to a crawl and stop, for no obvious reason.
@@ -65,7 +65,7 @@ They are also planning to eliminate another by addressing the bottleneck at #lin
 ETA applauds the MTA for working to simplify its system to make it faster and more reliable.
 We encourage the agency to go further and also consider deinterlining DeKalb Interlocking to greatly reduce the cost and complexity of the planned 6 Av CBTC installation.
 
-=== Why deinterline?
+= Why Deinterline?
 
 The biggest frustration of many transit riders is waiting, whether for the train to arrive at the platform or for it to get moving again if it stops in the tunnel.
 The worst waits are unexpected ones, when the train is suddenly stuck behind another one or delayed because of switch problems.
@@ -107,7 +107,7 @@ What’s more, this service simplification will make it so delays can’t spread
 That said, due to the way that public feedback biases towards the status quo—and because the benefits of deinterlining are not always readily apparent to the lay audience—the MTA has been wary of pushing these reforms in the past.
 The reality, however, is that most riders already transfer, and deinterlining will make the vast majority of subway rides faster and more reliable.
 
-=== Opportunity and Risk: The Need for More Service
+= Opportunity and Risk: The Need for More Service
 
 Deinterlining will enable the subway to run better service.
 This will especially be true during rush hours, when the current system of complicated merges limits the number of trains that can run.
@@ -123,7 +123,7 @@ Riders will accept additional transfers only if their justified concerns over lo
 For deinterlining to be successful, the MTA must prioritize these lower risks and the higher system reliability.
 The most effective way to do this is through increased service.
 
-=== The #link("https://www.mta.info/article/f-m-swap")[F/M swap]#super[#link(<src8>)[\[8\]]]
+= The #link("https://www.mta.info/article/f-m-swap")[F/M Swap]#super[#link(<src8>)[\[8\]]]
 
 #figure(
   link("https://effective-transit-alliance.github.io/eta-publish/statements/deinterlining/#/media/File:f-m-swap-weekday-service-logo.jpg")[#capped_image("print/f-m-swap-weekday-service-logo.jpg")],
@@ -177,7 +177,7 @@ It does, however, make it much more valuable for the M to run its full route on 
 This would not only double service on Queens Blvd, but would also give Brooklyn M riders more consistent service to Manhattan and Queens.
 We strongly encourage the MTA to look into extending the M on weekends and nights to fully lock in the benefits of the swap.
 
-=== Nostrand Junction
+= Nostrand Junction
 
 Nostrand (or Rogers) Junction is where the 2 and 5 join with the 3 and 4 on Eastern Pkwy in Brooklyn, immediately east of the Franklin Av station.
 Unfortunately, unlike the F/M swap, the junction was not built fully grade-separated, forcing the 2, 3, and 5 to all briefly share a single section of track.
@@ -209,7 +209,7 @@ And while they haven’t yet committed to running increased service afterward, t
 The same terminal switches that are planned for deinterlining are also needed to improve the Brooklyn IRT terminals so that Flatbush Av, Utica Av, and New Lots Av can all turn 30 tph with CBTC.
 And given the extreme crowding on the Lexington Av Express and the study’s future baseline plan, it is very likely service will be increased once the 35 tph Nostrand bottleneck is removed, as recommended by the #link("https://ia601408.us.archive.org/15/items/irt-capacity-study-final-reportt-redacted/IRT%20Capacity%20Study%20Final%20Reportt_Redacted_.pdf")[IRT Capacity Study]#super[#link(<src23>)[\[23\]]].
 
-=== The Holy Grail of Deinterlining: DeKalb Interlocking
+= The Holy Grail of Deinterlining: DeKalb Interlocking
 
 Riders on the B/D/N/Q trains between Brooklyn and Manhattan are no strangers to delays.
 Trains often get stuck for minutes in the tunnel north of DeKalb Av station or on the Manhattan Bridge before entering the tunnel.
@@ -262,7 +262,7 @@ We anticipate that riders plagued with historically unreliable service will see 
 It’s rare that bringing improvements of this magnitude to riders can be cost-effective or even save money.
 We hope the MTA seizes the opportunity.
 
-=== Simplicity is Reliability and Speed
+= Simplicity is Reliability and Speed
 
 The New York City Subway is the most complex in the world, with a huge number of lines merging with one another, often multiple times over the course of their run.
 This historical artifact of the system’s creation is almost unique in the world, and causes issues that often don’t arise elsewhere.
@@ -276,7 +276,7 @@ It may seem counterintuitive at first to riders who lose a one-seat ride, but al
 We celebrate the MTA for finally taking to steps to deinterline some of its biggest bottlenecks, and encourage the MTA to continue the process.
 It is one of the easiest, most cost-effective ways to build a subway system that works better for everyone.
 
-=== Corrections
+= Corrections
 
 - An earlier version of this piece incorrectly stated that the MTA’s new schedule for the M train did not increase service. The schedule does include a modest service increase, just not one that reaches the levels promised.
 

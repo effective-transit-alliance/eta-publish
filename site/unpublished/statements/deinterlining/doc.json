@@ -1112,7 +1112,7 @@
                     "paragraphStyle": {
                         "direction": "LEFT_TO_RIGHT",
                         "headingId": "h.ro1fqhwhecuz",
-                        "namedStyleType": "HEADING_3"
+                        "namedStyleType": "HEADING_1"
                     }
                 },
                 "startIndex": 1058
@@ -1826,7 +1826,7 @@
                             "endIndex": 4556,
                             "startIndex": 4539,
                             "textRun": {
-                                "content": "Why deinterline?\n",
+                                "content": "Why Deinterline?\n",
                                 "textStyle": {}
                             }
                         }
@@ -1834,7 +1834,7 @@
                     "paragraphStyle": {
                         "direction": "LEFT_TO_RIGHT",
                         "headingId": "h.b1ijrqfw9itq",
-                        "namedStyleType": "HEADING_3"
+                        "namedStyleType": "HEADING_1"
                     }
                 },
                 "startIndex": 4539
@@ -2508,26 +2508,10 @@
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 8618,
+                            "endIndex": 8644,
                             "startIndex": 8596,
                             "textRun": {
-                                "content": "Opportunity and Risk: ",
-                                "textStyle": {}
-                            }
-                        },
-                        {
-                            "endIndex": 8621,
-                            "startIndex": 8618,
-                            "textRun": {
-                                "content": "The",
-                                "textStyle": {}
-                            }
-                        },
-                        {
-                            "endIndex": 8644,
-                            "startIndex": 8621,
-                            "textRun": {
-                                "content": " Need for More Service\n",
+                                "content": "Opportunity and Risk: The Need for More Service\n",
                                 "textStyle": {}
                             }
                         }
@@ -2535,7 +2519,7 @@
                     "paragraphStyle": {
                         "direction": "LEFT_TO_RIGHT",
                         "headingId": "h.3zl2ii40jsco",
-                        "namedStyleType": "HEADING_3"
+                        "namedStyleType": "HEADING_1"
                     }
                 },
                 "startIndex": 8596
@@ -2670,7 +2654,7 @@
                             "endIndex": 10176,
                             "startIndex": 10168,
                             "textRun": {
-                                "content": "F/M swap",
+                                "content": "F/M Swap",
                                 "textStyle": {
                                     "foregroundColor": {
                                         "color": {
@@ -2706,7 +2690,7 @@
                     "paragraphStyle": {
                         "direction": "LEFT_TO_RIGHT",
                         "headingId": "h.fcmmm6k3e2mg",
-                        "namedStyleType": "HEADING_3"
+                        "namedStyleType": "HEADING_1"
                     }
                 },
                 "startIndex": 10164
@@ -3498,7 +3482,7 @@
                     "paragraphStyle": {
                         "direction": "LEFT_TO_RIGHT",
                         "headingId": "h.ka4fjpqzea6s",
-                        "namedStyleType": "HEADING_3"
+                        "namedStyleType": "HEADING_1"
                     }
                 },
                 "startIndex": 15259
@@ -4294,7 +4278,7 @@
                     "paragraphStyle": {
                         "direction": "LEFT_TO_RIGHT",
                         "headingId": "h.2b0gdn5wn88u",
-                        "namedStyleType": "HEADING_3"
+                        "namedStyleType": "HEADING_1"
                     }
                 },
                 "startIndex": 19301
@@ -4718,7 +4702,7 @@
                     "paragraphStyle": {
                         "direction": "LEFT_TO_RIGHT",
                         "headingId": "h.xrmigmbtdhs",
-                        "namedStyleType": "HEADING_3"
+                        "namedStyleType": "HEADING_1"
                     }
                 },
                 "startIndex": 24622
@@ -4831,7 +4815,7 @@
                     "paragraphStyle": {
                         "direction": "LEFT_TO_RIGHT",
                         "headingId": "h.ft0xc3u6800a",
-                        "namedStyleType": "HEADING_3"
+                        "namedStyleType": "HEADING_1"
                     }
                 },
                 "startIndex": 25803
@@ -6543,7 +6527,7 @@
             }
         }
     },
-    "modifiedTime": "2026-12-19T06:41:01.990Z",
+    "modifiedTime": "2026-12-19T06:51:58.681Z",
     "namedRanges": {},
     "namedStyles": {
         "styles": [
