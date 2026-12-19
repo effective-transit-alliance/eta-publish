@@ -128,6 +128,7 @@ class Check(StrEnum):
     CODE_BLOCK_NEAR_LIMIT = "code-block-near-limit"
     FOOTNOTE_UNDEFINED = "footnote-undefined"
     ARCHIVE_FAILED = "archive-failed"
+    ARCHIVE_UNREADABLE = "archive-unreadable"
 
     # The house style: `style.py`.
     EXTRA_SPACE_AFTER_SENTENCE = "extra-space-after-sentence"

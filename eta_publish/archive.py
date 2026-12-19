@@ -22,10 +22,11 @@ import json
 import os
 import re
 import time
-from collections.abc import Callable, Collection, Mapping
+from collections.abc import Callable, Collection, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
+from enum import Enum, auto
 from functools import partial
 from io import BytesIO
 from pathlib import Path
@@ -817,6 +818,23 @@ def check_pending(doc: Document) -> None:
         )
 
 
+def check_unreadable(doc: Document) -> None:
+    """Warn about each PDF none of whose captures could be read, on every build.
+
+    From the record, as `check_pending` is, so an offline build warns the same.
+    """
+    for url in _documents(doc):
+        archived = doc.archives.get(url)
+        if archived is None or archived.error != NO_READABLE_CAPTURE:
+            continue
+        doc.warn(
+            Check.ARCHIVE_UNREADABLE,
+            "no capture of the PDF {} could be read ({}); it publishes as not archived",
+            Shown(url),
+            archived.reason,
+        )
+
+
 def _keys() -> dict[str, str] | None:
     """The headers a capture request carries, or `None` if there are no keys.
 
@@ -1257,19 +1275,27 @@ def _indexed(http: requests.Session, url: str, *, pdf: bool = False) -> Archived
         return _index_answer(http, url, pdf=pdf)
 
 
-def _index_answer(http: requests.Session, url: str, *, pdf: bool = False) -> Archived | None:
-    """What the index said, asked for while holding the gate."""
+def _index_rows(
+    http: requests.Session,
+    url: str,
+    *,
+    pdf: bool,
+    fields: Sequence[str],
+    extra: Mapping[str, str],
+) -> list[list[str]]:
+    """What the index says of the captures that came back `200`, oldest first, a row each.
+
+    A row holds `fields`, in that order. `extra` is what narrows the answer, such as a limit.
+    """
     response = _checked(
         http.get(
             INDEX,
             params={
                 "url": url,
                 "output": "json",
-                "fl": "timestamp",
+                "fl": ",".join(fields),
                 "filter": ["statuscode:200", *([f"mimetype:{PDF_TYPE}"] if pdf else [])],
-                # The last row is the newest, and the only one wanted: this is
-                # asked once per source, and a publication has 113 of them.
-                "limit": "-1",
+                **extra,
             },
             timeout=60,
         )
@@ -1277,9 +1303,17 @@ def _index_answer(http: requests.Session, url: str, *, pdf: bool = False) -> Arc
     # A page with no capture answers with nothing at all rather than with an
     # empty list, and the first row of an answer names the fields.
     rows = json_list(response.json()) if response.text.strip() else []
-    if len(rows) < 2:
+    return [[str(value) for value in json_list(row)] for row in rows[1:]]
+
+
+def _index_answer(http: requests.Session, url: str, *, pdf: bool = False) -> Archived | None:
+    """What the index said, asked for while holding the gate."""
+    # The last row is the newest, and the only one wanted: this is
+    # asked once per source, and a publication has 113 of them.
+    rows = _index_rows(http, url, pdf=pdf, fields=("timestamp",), extra={"limit": "-1"})
+    if not rows:
         return None
-    stamp = str(json_list(rows[1])[0])
+    stamp = rows[0][0]
     # Built here rather than taken as given: the record is committed and
     # compared against a fresh build byte for byte.
     return Archived(snapshot=f"https://web.archive.org/web/{stamp}/{url}", timestamp=stamp)
@@ -1594,13 +1628,20 @@ def unchanging(url: str) -> bool:
 
 
 def uncounted(doc: Document) -> list[str]:
-    """The PDFs cited by page whose pages are not yet counted, in the order cited."""
+    """The PDFs cited by page whose pages are not yet counted, in the order cited.
+
+    Not one recorded as having no readable capture until `INDEX_LIFETIME` has
+    passed since that was found, so that a build does not download its newest
+    captures again every time.
+    """
     return [
         url
         for url in dict.fromkeys(
             document_url(source) for source in doc.sources if cited_page(source) is not None
         )
-        if url in doc.archives and not doc.archives[url].pages
+        if url in doc.archives
+        and not doc.archives[url].pages
+        and not _unreadable_stands(doc.archives[url])
     ]
 
 
@@ -1625,6 +1666,20 @@ def count_pages(
     lookups checked the type was accepted on its status alone, and that is how
     `TCP_Final_Report.pdf` came to be archived as a bot check.
 
+    A capture that is a PDF by its first bytes but that `pypdf` cannot read,
+    truncated, encrypted, or malformed, is not one to link to: counting the live
+    file instead would leave the source linked to a file that does not open.
+    So the index is asked for the URL's older `200` captures of a PDF, and the
+    newest `READABLE_CAPTURES_TRIED` of its distinct digests, newest first,
+    are downloaded until one reads. That one replaces the record, with its own
+    date and pages. Where none does, the source publishes as not archived
+    because no capture of it could be read, and `check_unreadable` says so on
+    every build. That is a fact about the captures, so it is recorded and left
+    alone until `INDEX_LIFETIME` has passed, when the index is searched again.
+    An index that could not be asked is about the moment, and is recorded
+    `pending`: the next build looks the source up again before it searches
+    the index again.
+
     A capture that could not be downloaded is counted from the live file
     instead, which is the same document: the capture of a Substack attachment
     redirected to an older one that answered `503` after twenty seconds, and
@@ -1642,19 +1697,26 @@ def count_pages(
         return 0
     http = session or _session()
 
-    def count(url: str) -> int | None:
+    def count(url: str) -> Counted:
         if rows is not None:
             _SAYING.say = partial(rows.show, url)
         try:
             archived = doc.archives[url]
+            if archived.error == NO_READABLE_CAPTURE and not archived.pending:
+                # Past `INDEX_LIFETIME`, or `uncounted` would not have asked.
+                # Before the live file: a count from it would leave the source
+                # unarchived and counted, so never searched for again.
+                return _readable_capture(http, url, unreadable="")
             if unchanging(url):
                 _status("downloading the live file")
                 live = _pages(http, url)
-                if bool(live):
+                if isinstance(live, int) and live:
                     return live
             if archived.snapshot and not archived.error:
                 _status("downloading the capture")
                 pages = _pages(http, wayback_url(archived.timestamp, url, modifier=UNREWRITTEN))
+                if isinstance(pages, Unreadable):
+                    return _readable_capture(http, url, unreadable=archived.timestamp)
                 if pages is not None:
                     return pages
                 _status("capture failed; downloading the live file")
@@ -1662,7 +1724,7 @@ def count_pages(
                 _status("downloading the live file")
             live = _pages(http, url)
             # Not a PDF live says nothing about the capture, which stays.
-            return live or None
+            return live if isinstance(live, int) and live else None
         finally:
             _SAYING.say = None
             if rows is not None:
@@ -1673,26 +1735,129 @@ def count_pages(
     with ThreadPoolExecutor(max_workers=COUNT_AT_ONCE) as pool:
         counted = list(pool.map(count, wanted))
     for url, pages in zip(wanted, counted, strict=True):
-        if bool(pages):
+        if isinstance(pages, Archived):
+            doc.archives[url] = pages
+        elif bool(pages):
             doc.archives[url] = replace(doc.archives[url], pages=pages)
         elif pages == 0 and doc.archives[url].snapshot:
             del doc.archives[url]
-    return sum(1 for pages in counted if bool(pages))
+    return sum(1 for c in counted if bool(c.pages if isinstance(c, Archived) else c))
 
 
 PDF_MAGIC = b"%PDF"
 """What every PDF starts with, and what a login wall or an error page does not."""
 
 
-def _pages(http: requests.Session, url: str) -> int | None:
-    """The pages of the PDF at `url`: 0 if it is not one, `None` if it could not be fetched."""
+class Unreadable(Enum):
+    """A file that starts like a PDF and that `pypdf` cannot read."""
+
+    UNREADABLE = auto()
+
+
+type Counted = int | Archived | None
+"""What counting one PDF came to: its pages, the capture that replaces an
+unreadable one, or nothing to record."""
+
+
+def _pages(http: requests.Session, url: str) -> int | Unreadable | None:
+    """The pages of the PDF at `url`.
+
+    0 if it is not a PDF, `Unreadable.UNREADABLE` if it starts like one and
+    cannot be read, `None` if it could not be fetched.
+    """
     try:
-        response = _checked(http.get(url, timeout=COUNT_TIMEOUT.total_seconds()))
+        return _fetched_pages(http, url)
     except requests.RequestException, Busy:
         return None
+
+
+def _fetched_pages(http: requests.Session, url: str) -> int | Unreadable:
+    """The pages of the PDF at `url`, as `_pages`, raising where it could not be fetched."""
+    response = _checked(http.get(url, timeout=COUNT_TIMEOUT.total_seconds()))
     if not response.content.startswith(PDF_MAGIC):
         return 0
     try:
         return len(PdfReader(BytesIO(response.content)).pages)
     except PyPdfError:
-        return 0
+        return Unreadable.UNREADABLE
+
+
+NO_READABLE_CAPTURE = "error:no-readable-capture"
+"""Why a PDF none of whose captures could be read publishes as not archived."""
+
+READABLE_CAPTURES_TRIED = 5
+"""How many distinct captures of a PDF are downloaded looking for one that reads.
+
+Each is a file of megabytes, downloaded one after another while the build
+waits, and a PDF whose newest five distinct captures all fail to read is not
+one whose sixth will. Past this the source is recorded as unreadable.
+"""
+
+
+def _unreadable_stands(archived: Archived) -> bool:
+    """Whether a record of no readable capture is young enough not to search again."""
+    if archived.error != NO_READABLE_CAPTURE or archived.pending:
+        return False
+    try:
+        tried = datetime.strptime(archived.timestamp[:8], "%Y%m%d").replace(tzinfo=UTC)
+    except ValueError:
+        return False
+    return datetime.now(UTC) - tried < INDEX_LIFETIME
+
+
+def _readable_capture(http: requests.Session, url: str, *, unreadable: str) -> Archived:
+    """The newest capture of the PDF `url` that reads, or why none does.
+
+    The index is asked for every `200` capture of a PDF at `url`. Identical
+    ones read the same, so each digest counts once, at its newest capture,
+    which is the one linked. The digest of `unreadable`, the capture already
+    found unreadable, is skipped: its identical copies fail the same way.
+    The newest `READABLE_CAPTURES_TRIED` of the rest are downloaded, newest
+    first, until one parses, each asked for as patiently as the index is.
+    An index that cannot be asked, or that answers with something that is not
+    a list of captures, is about the moment, and so is a capture that could
+    not be downloaded: the CACWG briefing's whole capture answered `500` once
+    on a build, and the next request for it, seconds later, downloaded it.
+    Either is recorded `pending`, and the next build looks the source up again
+    before it searches the index again. Going on to older captures instead
+    would link one of them for good, since a counted source is not searched
+    again. A capture the archive answers `4xx` for is an answer about that
+    capture, and the search goes on to the next.
+    """
+
+    def ask() -> list[tuple[str, str]]:
+        _status("queued for index")
+        with _INDEXING:
+            _status("index, for a readable capture")
+            rows = _index_rows(http, url, pdf=True, fields=("timestamp", "digest"), extra={})
+            return [(stamp, digest) for stamp, digest in rows]
+
+    try:
+        captures = _patiently(ask)
+    except (Busy, requests.RequestException, ValueError) as e:
+        return _unanswered(e)
+    skipped = {digest for stamp, digest in captures if stamp == unreadable}
+    newest: dict[str, str] = {}
+    for stamp, digest in captures:
+        if digest not in skipped:
+            newest[digest] = max(stamp, newest.get(digest, ""))
+    for stamp in sorted(newest.values(), reverse=True)[:READABLE_CAPTURES_TRIED]:
+        _status(f"downloading the capture of {stamp}")
+        raw = wayback_url(stamp, url, modifier=UNREWRITTEN)
+        try:
+            pages = _patiently(partial(_fetched_pages, http, raw))
+        except requests.HTTPError:
+            continue
+        except (Busy, requests.RequestException) as e:
+            return _unanswered(e)
+        if isinstance(pages, int) and pages:
+            return Archived(
+                snapshot=f"https://web.archive.org/web/{stamp}/{url}", timestamp=stamp, pages=pages
+            )
+    return Archived(timestamp=today(), error=NO_READABLE_CAPTURE)
+
+
+def _unanswered(e: Exception) -> Archived:
+    """The record of a search for a readable capture that the archive did not answer."""
+    short = e.short if isinstance(e, Busy) and e.short else NO_ANSWER
+    return Archived(timestamp=today(), error=short, pending=True, said=str(e) or type(e).__name__)
