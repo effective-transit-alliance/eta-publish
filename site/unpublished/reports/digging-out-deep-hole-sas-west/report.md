@@ -10,7 +10,7 @@ August 19, 2026
 ![The MTA’s SAS West St Nicholas Av station diagram on top combined with a Grand Central Madison escalator on the bottom, which is on fire.](images/st-nicholas-av-station-gcm-escalator-on-fire.jpg)\
 Composite image of the MTA’s [SAS West St Nicholas Av station diagram](<https://www.mta.info/document/196361#page=28>)<sup>\[1\]</sup> and a Grand Central Madison escalator.\
 [Credit: MTA](<https://www.mta.info/document/196361#page=28>)<sup>\[1\]</sup>, ETA (Blair Lorenzo)
-<!-- Source: [st-nicholas-av-station-gcm-escalator-on-fire.jpg](<https://drive.google.com/file/d/1cvN7VCg86UrH8rFm4o5w0_XxCM0lyyS-/view>) -->
+<!-- Source: [st-nicholas-av-station-gcm-escalator-on-fire.jpg](<https://drive.google.com/file/d/1MxGtUwhcShNHou4oByEKxQ2H-UlhBXmA/view>) -->
 
 ## Addendum
 
@@ -363,7 +363,7 @@ A ventilation and daylight structure from Milan’s M1 line.\
 ![The nearly 10-story ventilation structure at 69 St and 2 Av on SAS Phase 1.](images/69-st-ventilation-structure.jpg)\
 The nearly 10-story ventilation structure at 69 St and 2 Av on SAS Phase 1.\
 Credit: ETA, Blair Lorenzo
-<!-- Source: [69-st-ventilation-structure.jpg](<https://drive.google.com/file/d/1iHzv_IsiYODNusFORYVIce-kr4hiiE7a/view>) -->
+<!-- Source: [69-st-ventilation-structure.jpg](<https://drive.google.com/file/d/1qX7no7b652TIXXh1EoCjVOtzMjvWNwKh/view>) -->
 
 Indeed, a key element for Seattle’s recent value engineering has been reducing headhouse and ventilation structures.
 Early signs from cost-savings measures on the proposed [West Seattle Link Extension](<https://www.theurbanist.org/sound-transit-reveals-new-cost-saving-measures-for-west-seattle-link/>)<sup>\[79\]</sup> suggest that a series of measures stand to cut $3 billion from a previously estimated cost of $8 billion.
@@ -596,7 +596,7 @@ Furthermore, while this station is not truly elevator-only, the stairs are only 
 ![A rendering of the short below-mezzanine and elevator-only entrance to the 116 St station on SAS Phase 2.](images/SAS_Phase_2_NEPA_Re-evaluation_3_-_116_St_Entrance_1_Cutaway_-_p30-2cf0e732.png)\
 A rendering of the short below-mezzanine and elevator-only entrance to the 116 St station on SAS Phase 2.\
 [Credit: MTA](<https://www.mta.info/document/179396#page=30>)<sup>\[102\]</sup>
-<!-- Source: [SAS Phase 2 NEPA Re-evaluation 3 - 116 St Entrance 1 Cutaway - p30.png](<https://drive.google.com/file/d/1Wp_s6Zave4soptRgTWsdQYMbx9uZvLmN/view>) -->
+<!-- Source: [SAS Phase 2 NEPA Re-evaluation 3 - 116 St Entrance 1 Cutaway - p30.png](<https://drive.google.com/file/d/1D_bBirSX8OCnX1ndpABlJ21PcwWg8f7k/view>) -->
 
 ![A station diagram of Montreal’s Édouard-Montpetit station, showing the elevator-only interchange between the Blue Line and REM.](images/diagram-station-edouard-montpetit-REM-ed748d24.png)\
 A station diagram of Montreal’s Édouard-Montpetit station, showing the elevator-only interchange between the Blue Line and REM.\
