@@ -482,6 +482,24 @@ def test_an_archive_today_link_is_pointed_at_the_page_it_captured() -> None:
     ]
 
 
+def test_a_header_label_s_underline_is_taken_off_its_colon() -> None:
+    header = _header(("Goals", ""), ("Audience", "Riders"), ("Phase", "Draft"))
+    header[1] = _para(8, ("Goals:\n", UNDERLINED))
+    header[2] = _para(
+        15,
+        ("Audience:", UNDERLINED),
+        " ",
+        ("Riders", {**UNDERLINED, "link": {"url": "https://example.org/"}}),
+        "\n",
+    )
+    doc = parse(_doc(*header))
+    notices = [w for w in doc.warnings if w.check == Check.LABEL_UNDERLINE_RUNS_ON]
+    assert [notice.marks[0].fix for notice in notices] == [
+        (Underline(Location(TAB, None, 13, 14), underline=False),),
+        (Underline(Location(TAB, None, 23, 24), underline=False),),
+    ]
+
+
 def test_a_label_s_underline_is_taken_off_its_value() -> None:
     title = _para(1, "Headline\n", style="TITLE")
     picture = {
@@ -502,8 +520,8 @@ def test_a_label_s_underline_is_taken_off_its_value() -> None:
         "i": {"inlineObjectProperties": {"embeddedObject": {"imageProperties": properties}}}
     }
     doc = parse(document)
-    # From after the colon, 19 units on, to the end of the underlined run.
-    assert _edits(doc, "runs past it") == [("underline", 19, 25, False)]
+    # From the colon, 18 units on, to the end of the underlined run.
+    assert _edits(doc, "runs past its name") == [("underline", 18, 25, False)]
 
 
 def test_a_link_carried_onto_a_label_is_taken_off_it_and_only_it() -> None:
@@ -1019,6 +1037,9 @@ def test_out_of_order_header_moves_url_and_inserts_missing_fields_in_their_slots
         ("URL", "/briefs/trains"),
         ("Short", "Trains."),
     )
+    # Its colon underlined with it, which is not copied.
+    url = header[4]
+    header[4] = _para(url["startIndex"], ("URL:", UNDERLINED), " /briefs/trains\n")
     doc = parse(_doc(*header))
     check(doc, suggest_header_fields=True)
     (order,) = [
@@ -1029,6 +1050,11 @@ def test_out_of_order_header_moves_url_and_inserts_missing_fields_in_their_slots
     assert deletion.location == doc.header_lines["URL"].paragraph
     assert isinstance(before_channel, Replace)
     assert before_channel.text == "SME/Liaison:\nPhase:\nURL: /briefs/trains\n"
+    assert [before_channel.text[start:end] for start, end in before_channel.underlines] == [
+        "SME/Liaison",
+        "Phase",
+        "URL",
+    ]
     channel = doc.header_lines["Discussion Channel"].paragraph
     assert channel is not None
     assert before_channel.location.start == before_channel.location.end == channel.start

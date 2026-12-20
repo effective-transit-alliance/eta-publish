@@ -4,6 +4,7 @@ October 21, 2026
 
 **Warnings**
 
+- the underline on `Social Title Card:` runs past its name; underline only the name, not the colon or anything after it: `Social Title Card: social_card-ibx_automation.jpg`
 - the image `IBX_NU_Side_Platform_Crop_2026_0825.original` has asset lines after its caption or credit; move them above both
 - the image `ridership` has asset lines after its caption or credit; move them above both
 - the image `automated_share_by_year_2016_to_2026` has asset lines after its caption or credit; move them above both

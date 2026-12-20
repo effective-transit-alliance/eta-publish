@@ -4,6 +4,10 @@ September 9, 2026
 
 **Warnings**
 
+- the underline on `Phase:` runs past its name; underline only the name, not the colon or anything after it: `Phase: Published`
+- the underline on `Discussion Channel:` runs past its name; underline only the name, not the colon or anything after it: `Discussion Channel: #prj-noise-announcements`
+- the underline on `Publish Due Date:` runs past its name; underline only the name, not the colon or anything after it: `Publish Due Date: Sep 9, 2026`
+- the underline on `Public Contributors:` runs past its name; underline only the name, not the colon or anything after it: `Public Contributors: Blair Lorenzo, Alon Levy, Madison...`
 - the `Header` section has an unrecognized `Related Document:` line; check it for a typo, or take the underline off its label if it is a note for writers
 - the `Header` section has an unrecognized `Video:` line; check it for a typo, or take the underline off its label if it is a note for writers
 - dropped a line between the `Header` section and the headline: `In its new brief report, ETA outlines the best practices for transit audio desig`

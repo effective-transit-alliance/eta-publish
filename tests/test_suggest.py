@@ -117,8 +117,44 @@ def test_inserted_header_labels_are_underlined_and_kept_on_rerun() -> None:
         unit.char
         for unit in docs.segments[None]
         if any(dict(style).get("underline") is False for style in unit.restyle.values())
-    ] == list("The line")
+    ] == list(":\n:\nThe line")
     again_changes_nothing(docs, notice, unmark)
+
+
+def test_an_underline_suggestion_docs_takes_onto_the_newline_is_kept() -> None:
+    docs = FakeDocs(BODY)
+    where = docs.at("headline")
+    notice = warned(
+        Mark(where, fix=(Underline(where, underline=False),)), check=Check.LABEL_UNDERLINE_RUNS_ON
+    )
+    run(docs, notice)
+    (sid,) = docs.open_suggestions()
+    newline = docs.segments[None][where.end - docs.offset(None)]
+    assert newline.char == "\n"
+    newline.restyle[sid] = (("underline", False),)
+    again_changes_nothing(docs, notice)
+
+
+def test_a_suggestion_underlining_past_the_label_is_replaced() -> None:
+    docs = FakeDocs(BODY)
+    text = "Goals:\nVideo: a script\n"
+    edit = Replace(
+        docs.point("A headline\n"),
+        text,
+        links=((14, 22, "https://example.org/"),),
+        underlines=((0, 5), (7, 12)),
+    )
+    notice = warned(Mark(docs.at("A headline"), fix=(edit,)), check=Check.HEADER_FIELD_MISSING)
+    run(docs, notice)
+    again_changes_nothing(docs, notice)
+    (old,) = docs.open_suggestions()
+    for unit in docs.segments[None]:
+        if unit.inserted == old and unit.char == ":":
+            unit.restyle[old] = (("underline", True),)
+
+    outcome = run(docs, notice)
+    assert sorted(step.verb for step in outcome.steps) == [Verb.CREATE, Verb.DELETE]
+    again_changes_nothing(docs, notice)
 
 
 def again_changes_nothing(

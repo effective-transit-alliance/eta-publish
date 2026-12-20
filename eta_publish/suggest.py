@@ -86,6 +86,7 @@ from .nodes import (
     Span,
     Underline,
     key_line,
+    utf16_length,
 )
 from .parse import parse
 from .site import Publication, check_kind, publication_path
@@ -613,25 +614,31 @@ def _plan_suggestions(
     open_ids = {sid for sid, thread in ours.items() if thread.get("status") == "OPEN"}
     on_tab = suggested_changes(lives, open_ids)
     # Each open change of ours, by what it changes, with the suggestions making it.
-    open_changes: dict[Change, list[str]] = defaultdict(list)
+    open_changes: dict[Change, list[tuple[str, Change]]] = defaultdict(list)
     for sid, changes in on_tab.items():
         for change in changes:
-            open_changes[change].append(sid)
+            open_changes[change].append((sid, change))
             if change.kind is Kind.REPLACE and change.start < change.end and change.value:
                 # Also the deletion and the insertion it is made of: a deletion and
                 # an insertion at its start, sent together for two marks, are one
                 # suggestion in Docs, and each mark's is in it.
                 for part in (replace(change, value=""), replace(change, end=change.start)):
-                    open_changes[part].append(sid)
+                    open_changes[part].append((sid, part))
 
     steps: list[Step] = []
     creating: list[tuple[Step, Placed]] = []
     claimed: set[str] = set()
     for one in sorted(placed, key=lambda p: _order(p.mark.location)):
         changes = [wanted_change(edit, seen) for edit in one.mark.fix]
-        if all(open_changes.get(change) for change in changes):
-            for change in changes:
-                claimed.add(open_changes[change].pop(0))
+        made = [
+            next((m for m in open_changes.get(change, ()) if change.underlined_as(m[1])), None)
+            for change in changes
+        ]
+        if None not in made:
+            for change, match in zip(changes, made, strict=True):
+                if match is not None:
+                    open_changes[change].remove(match)
+                    claimed.add(match[0])
             steps.append(
                 Step(Verb.KEEP, Thing.SUGGESTION, one.key, mark=one.mark, notice=one.notice)
             )
@@ -856,6 +863,18 @@ def _suggestion_requests(
                 if text:
                     requests.append(
                         {"insertText": {"location": _point(tab, segment, start), "text": text}}
+                    )
+                if text and edit.sets_underlines:
+                    # Docs styles inserted text as the text beside it, often an underlined label.
+                    # Before the links, since linking text underlines it.
+                    requests.append(
+                        {
+                            "updateTextStyle": {
+                                "range": _range(tab, segment, start, start + utf16_length(text)),
+                                "textStyle": {"underline": False},
+                                "fields": "underline",
+                            }
+                        }
                     )
                 requests += _inserted_links(tab, segment, start, edit.links)
                 for first, last in edit.underlines:

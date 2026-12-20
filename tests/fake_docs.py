@@ -363,7 +363,9 @@ class FakeDocs:
                 for name in body["fields"].split(",")
             )
             for unit in units[start:end]:
-                unit.restyle[sid] = fields
+                unit.restyle[sid] = tuple(
+                    {**dict(unit.restyle.get(sid, ())), **dict(fields)}.items()
+                )
             return (sid if own is None else ""), None
         if name == "updateParagraphStyle":
             start, end = self._span(segment, place)
