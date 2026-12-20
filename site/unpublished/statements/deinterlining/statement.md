@@ -5,7 +5,6 @@ December 7, 2025
 **Warnings**
 
 - the `Header` fields are out of order; put them in this order: `Project Manager:, SME/Liaison:, Phase:, URL:, Discussion Channel:, Draft Due Date:, Publish Due Date:, Goals:, Audience:, Public Contributors:, Private Contributors:, Short:, SEO Description:, Social Title Card:`
-- could not archive [`https://drive.google.com/file/d/1LUpOLNq_04C_DAjdUtOyqS2O9M4lvqI0/view`](<https://drive.google.com/file/d/1LUpOLNq_04C_DAjdUtOyqS2O9M4lvqI0/view>) (429 from https://web.archive.org/save); it publishes as not archived, and the next build that can asks again
 
 ![B Division interlining graph](images/b-division-interlining-graph.svg)\
 New York’s subway system is connected by a delicate system of interlining.\
@@ -281,7 +280,7 @@ Coney Island is not counted as it will always retain one-seat rides to both Manh
 10. (archived [Jun 8, 2026](<https://web.archive.org/web/20260608115206/https://www.youtube.com/watch?v=p4z9bk02MkQ&t=13s>)) [youtube.com/watch?v=p4z9bk02MkQ&t=13s](<https://www.youtube.com/watch?v=p4z9bk02MkQ&t=13s>)
 11. (archived [May 18, 2026](<https://web.archive.org/web/20260518020001/https://www.mta.info/press-release/mta-reminds-riders-fm-routes-between-manhattan-and-queens-are-swapping-starting#:~:text=approximately%2015%2D20%25%20of%20rush%20hour%20trains%20are%20delayed%20at%20Queens%20Plaza>)) [mta.info/press-release/mta-reminds-riders-fm-routes-between-manhattan-and-queens-are-swapping-starting](<https://www.mta.info/press-release/mta-reminds-riders-fm-routes-between-manhattan-and-queens-are-swapping-starting#:~:text=approximately%2015%2D20%25%20of%20rush%20hour%20trains%20are%20delayed%20at%20Queens%20Plaza>)
 12. (archived [Jan 6, 2026](<https://web.archive.org/web/20260106092327/https://rooseveltislander.com/2025/06/03/mta-plans-big-changes-coming-to-roosevelt-island-subway-service/>)) [rooseveltislander.com/2025/06/03/mta-plans-big-changes-coming-to-roosevelt-island-subway-service/](<https://rooseveltislander.com/2025/06/03/mta-plans-big-changes-coming-to-roosevelt-island-subway-service/>)
-13. (not archived: the archive did not answer) [drive.google.com/file/d/1LUpOLNq\_04C\_DAjdUtOyqS2O9M4lvqI0/view](<https://drive.google.com/file/d/1LUpOLNq_04C_DAjdUtOyqS2O9M4lvqI0/view>)
+13. (archived [Dec 20, 2026](<https://web.archive.org/web/20261220020203id_/https://drive.usercontent.google.com/download?id=1LUpOLNq_04C_DAjdUtOyqS2O9M4lvqI0&export=download>)) [drive.google.com/file/d/1LUpOLNq\_04C\_DAjdUtOyqS2O9M4lvqI0/view](<https://drive.google.com/file/d/1LUpOLNq_04C_DAjdUtOyqS2O9M4lvqI0/view>)
 14. (archived [May 18, 2026](<https://web.archive.org/web/20260518014652id_/https://www.mta.info/document/176416#page=6>)) [mta.info/document/176416#page=6](<https://www.mta.info/document/176416#page=6>)
 15. (archived [May 18, 2026](<https://web.archive.org/web/20260518014322id_/https://www.mta.info/document/186641#page=3>)) [mta.info/document/186641#page=3](<https://www.mta.info/document/186641#page=3>)
 16. (archived [May 18, 2026](<https://web.archive.org/web/20260518030321/https://www.mta.info/schedules/subway/m-train>)) [mta.info/schedules/subway/m-train](<https://www.mta.info/schedules/subway/m-train>)
