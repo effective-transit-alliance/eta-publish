@@ -25,6 +25,7 @@ from eta_publish.nodes import (
     Listed,
     Location,
     Mark,
+    Notice,
     Paragraph,
     ParagraphStyle,
     Replace,
@@ -34,6 +35,7 @@ from eta_publish.nodes import (
     Underline,
     key_line,
     locate,
+    plain_text,
     sliced,
     span,
     utf16_length,
@@ -684,6 +686,81 @@ def test_a_late_figure_source_can_move_with_its_label_and_link(chip_label: str |
             underlines=((0, 6),),
         ),
     )
+
+
+@pytest.mark.parametrize(("before", "after"), [("ETA, ", ""), ("", ", ETA"), ("", " (ETA)")])
+def test_an_eta_credit_suggestion_preserves_the_linked_name(before: str, after: str) -> None:
+    name = "𠮷田 Blair"
+    *header, _ = _header(("Public Contributors", name))
+    picture = _picture(_end(header[-1]))
+    at = _end(picture)
+    credit = _para(
+        at,
+        ("Credit", UNDERLINED),
+        f": {before}",
+        (name, {"link": {"url": "https://example.com/blair"}, "italic": True}),
+        f"{after}\n",
+    )
+    doc = parse(_with_picture(_doc(*header, picture, credit)))
+    (notice,) = [warning for warning in doc.warnings if warning.check is Check.ETA_CREDIT_ORDER]
+    (mark,) = notice.marks
+    prefix, suffix = mark.fix
+    assert isinstance(prefix, Replace) and isinstance(suffix, Replace)
+    offset = at + len("Credit: ")
+    assert prefix == Replace(Location(TAB, None, offset, offset + len(before)), "ETA (")
+    offset += utf16_length(before + name)
+    assert suffix == Replace(Location(TAB, None, offset, offset + len(after)), ")")
+    assert plain_text(doc.figures[0].credit) == f"Credit: {before}{name}{after}"
+
+
+def _credit_notices(value: str) -> tuple[list[Notice], int]:
+    """What is said of a credit to `value`, and where `value` starts."""
+    *header, _ = _header(("Public Contributors", "Bo, Alex Levy"))
+    picture = _picture(_end(header[-1]))
+    credit = _para(_end(picture), ("Credit", UNDERLINED), f": {value}\n")
+    doc = parse(_with_picture(_doc(*header, picture, credit)))
+    notices = [notice for notice in doc.warnings if notice.check is Check.ETA_CREDIT_ORDER]
+    return notices, _end(picture) + len("Credit: ")
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        "ETA, Alex Levy, Sam Anders, Bo",
+        "Alex Levy, Sam Anders, Bo, ETA",
+        "Alex Levy, Sam Anders, and Bo (ETA)",
+        "Alex Levy (ETA), Sam Anders (ETA), Bo (ETA)",
+        "ETA (Alex Levy, Sam Anders and Bo)",
+        "ETA (Alex Levy/Sam Anders & Bo)",
+        "ETA, Alex Levy; Sam Anders AND Bo",
+    ],
+)
+def test_an_eta_credit_to_several_people_is_suggested_as_one_list(value: str) -> None:
+    (notice,), start = _credit_notices(value)
+    (mark,) = notice.marks
+    # Applying the edits to the line gives the form the warning asks for.
+    fixed = value
+    for edit in reversed(mark.fix):
+        assert isinstance(edit, Replace)
+        begin, end = edit.location.start - start, edit.location.end - start
+        fixed = fixed[:begin] + edit.text + fixed[end:]
+    assert fixed == "ETA (Alex Levy, Sam Anders, Bo)"
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        "ETA (Alex Levy)",
+        "ETA (Alex Levy, Sam Anders)",
+        "ETA (Sandy Anders)",
+        "ETA, MTA",
+        "Alex Levy, MTA, ETA",
+        "Alex Levy (MTA), Sam Anders (ETA)",
+    ],
+)
+def test_eta_credits_in_form_or_beside_an_organization_are_left_alone(value: str) -> None:
+    notices, _ = _credit_notices(value)
+    assert not notices
 
 
 def test_a_credit_label_left_plain_is_underlined() -> None:

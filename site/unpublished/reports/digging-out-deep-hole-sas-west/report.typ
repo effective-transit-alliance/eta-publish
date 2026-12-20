@@ -9,6 +9,7 @@
   contributors: ([#link("https://www.etany.org/about-us#:~:text=Madison%20Feinberg")[Madison Feinberg]], [#link("https://www.etany.org/about-us#:~:text=Robert%20Hale")[Robert Hale]], "Darius Jankauskas", "Tim Lazaroff", [#link("https://www.etany.org/about-us#:~:text=Alon%20Levy")[Alon Levy]], [#link("https://www.etany.org/about-us#:~:text=Blair%20Lorenzo")[Blair Lorenzo]], [#link("https://www.etany.org/about-us#:~:text=William%20Meehan")[William Meehan]], [#link("https://www.etany.org/about-us#:~:text=Khyber%20Sen")[Khyber Sen]], "Franklin Tang", ),
   contributors_note: "We wish to acknowledge the following ETA members who contributed to this report, and without whose hard work it would not be possible:",
   warnings: (
+    [the #raw("Credit:") line credits #raw("ETA, Blair Lorenzo"); write #raw("ETA (Blair Lorenzo)")],
     [the image #raw("grand-central-madison-cavern") has asset lines after its caption or credit; move them above both],
     [the image #raw("zhongsheng-station-cross-section-f5b8dae7") has asset lines after its caption or credit; move them above both],
     [the image #raw("jingan-temple-pipe-jacking-cross-section-6a139fa2") has asset lines after its caption or credit; move them above both],

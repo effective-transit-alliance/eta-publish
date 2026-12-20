@@ -7,6 +7,7 @@
 - the image `img-ae6ddd33` has no caption
 - the image `img-ae6ddd33` has no `Credit:` line
 - the image `img-cf3f2056` has a `Credit:` line under it that is not read as its credit, because `Credit` is not underlined; underline it in the doc
+- the `Credit:` line credits `Blair Lorenzo, ETA`; write `ETA (Blair Lorenzo)`
 - the image `Worldwide_Monthly_Pass_Ratios` has no `Credit:` line
 - 2 images are unnamed, so each publishes under a hash; give each a `Source:` line naming its file:
   - `img-ae6ddd33`

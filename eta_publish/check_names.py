@@ -51,6 +51,7 @@ class Check(StrEnum):
     VIDEO_CAPTION_ENDS_BEFORE_START = "video-caption-ends-before-start"
     UNKNOWN_MODIFIER = "unknown-modifier"
     LABEL_UNDERLINE_RUNS_ON = "label-underline-runs-on"
+    ETA_CREDIT_ORDER = "eta-credit-order"
     LABEL_PARTLY_LINKED = "label-partly-linked"
     HEADER_FIELD_RETIRED = "header-field-retired"
     HEADER_FIELD_UNKNOWN = "header-field-unknown"

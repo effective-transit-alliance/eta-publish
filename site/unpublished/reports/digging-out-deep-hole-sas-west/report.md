@@ -4,6 +4,7 @@ August 19, 2026
 
 **Warnings**
 
+- the `Credit:` line credits `ETA, Blair Lorenzo`; write `ETA (Blair Lorenzo)`
 - the image `grand-central-madison-cavern` has asset lines after its caption or credit; move them above both
 - the image `zhongsheng-station-cross-section-f5b8dae7` has asset lines after its caption or credit; move them above both
 - the image `jingan-temple-pipe-jacking-cross-section-6a139fa2` has asset lines after its caption or credit; move them above both
