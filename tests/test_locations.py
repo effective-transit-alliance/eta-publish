@@ -4,6 +4,7 @@ Docs counts in UTF-16 code units and Python in code points,
 so every test here with an emoji in it is one the two would disagree on.
 """
 
+import pytest
 from paths import HOST
 
 from eta_publish.check_names import Check
@@ -641,6 +642,50 @@ def _with_picture(document: JsonObject) -> JsonObject:
     return document
 
 
+@pytest.mark.parametrize(
+    "chip_label", [None, "Source", "SVG"], ids=["link", "file-chip", "svg-chip"]
+)
+def test_a_late_figure_source_can_move_with_its_label_and_link(chip_label: str | None) -> None:
+    title = _para(1, "Headline\n", style="TITLE")
+    picture = _picture(_end(title))
+    caption = _para(_end(picture), "🚇 A train.\n")
+    credit = _para(_end(caption), ("Credit", UNDERLINED), ": MTA\n")
+    url = "https://drive.google.com/file/d/train/view"
+    label = chip_label or "Source"
+    source = _para(
+        _end(credit), (label, UNDERLINED), ": ", ("train.jpg", {"link": {"url": url}}), "\n"
+    )
+    if chip_label is not None:
+        at = _end(credit) + len(label) + 2
+        source["paragraph"]["elements"][2:] = [
+            {
+                "startIndex": at,
+                "endIndex": at + 1,
+                "richLink": {"richLinkProperties": {"title": "train.jpg", "uri": url}},
+            },
+            _run("\n", at + 1),
+        ]
+        source["endIndex"] = at + 2
+    after = _para(_end(source), "Next paragraph.\n")
+    doc = parse(_with_picture(_doc(title, picture, caption, credit, source, after)))
+    check(doc)
+
+    (warning,) = [w for w in doc.warnings if w.check is Check.FIGURE_FIELDS_OUT_OF_ORDER]
+    (mark,) = warning.marks
+    if chip_label == "SVG":
+        assert not mark.fix
+        return
+    assert mark.fix == (
+        Replace(Location(TAB, None, _end(credit), _end(source)), ""),
+        Replace(
+            Location(TAB, None, _end(picture), _end(picture)),
+            "Source: train.jpg\n",
+            links=((8, 17, url),),
+            underlines=((0, 6),),
+        ),
+    )
+
+
 def test_a_credit_label_left_plain_is_underlined() -> None:
     title = _para(1, "Headline\n", style="TITLE")
     caption = _para(12, "🚇 A train.\n")
@@ -845,9 +890,9 @@ def test_related_document_between_header_fields_can_become_a_writer_note() -> No
 
 def test_each_warning_s_key_says_what_it_is_about() -> None:
     header = _header(
-        ("Excerpt", "Trains."),
         ("Thesis", "More trains."),
         ("Goals", ""),
+        ("Excerpt", "Trains."),
         ("SEO Description", "word " * 80),
     )
     tagged = "https://example.org/a?id=1&utm_source=chatgpt.com"
@@ -870,15 +915,94 @@ def test_each_warning_s_key_says_what_it_is_about() -> None:
         f"image-unnamed: {filename}",
     } <= keys
     (missing,) = [notice for notice in doc.warnings if notice.check == Check.HEADER_FIELD_MISSING]
-    (edit,) = missing.marks[0].fix
-    assert isinstance(edit, Replace)
-    first = doc.header_lines["Excerpt"].key
-    assert first is not None
-    assert edit.location.start == edit.location.end == first.start
-    assert "Short" not in doc.meta
-    labels = [field for field in REQUIRED_FIELDS if field not in doc.meta and field != "Short"]
-    assert edit.text == "".join(f"{label}:\n" for label in labels)
-    assert [edit.text[start:end] for start, end in edit.underlines] == labels
+    goals = doc.header_lines["Goals"].key
+    excerpt = doc.header_lines["Excerpt"].key
+    seo = doc.header_lines["SEO Description"].location
+    assert goals is not None and excerpt is not None and seo is not None
+    before_goals, before_excerpt, after_seo = missing.marks[0].fix
+    assert isinstance(before_goals, Replace)
+    assert isinstance(before_excerpt, Replace)
+    assert isinstance(after_seo, Replace)
+    assert before_goals.location.start == before_goals.location.end == goals.start
+    assert before_goals.text == "".join(f"{label}:\n" for label in REQUIRED_FIELDS[:6])
+    assert before_excerpt.location.start == before_excerpt.location.end == excerpt.start
+    assert before_excerpt.text == "Audience:\nPublic Contributors:\nPrivate Contributors:\n"
+    assert after_seo.location.start == after_seo.location.end == seo.end
+    assert after_seo.text == "\nSocial Title Card:"
+    assert [after_seo.text[start:end] for start, end in after_seo.underlines] == [
+        "Social Title Card"
+    ]
+
+
+def test_out_of_order_header_moves_url_and_inserts_missing_fields_in_their_slots() -> None:
+    header = _header(
+        ("Project Manager", "A writer"),
+        ("Discussion Channel", "#trains"),
+        ("Goals", "More trains."),
+        ("URL", "/briefs/trains"),
+        ("Short", "Trains."),
+    )
+    doc = parse(_doc(*header))
+    check(doc, suggest_header_fields=True)
+    (order,) = [
+        notice for notice in doc.warnings if notice.check == Check.HEADER_FIELDS_OUT_OF_ORDER
+    ]
+    deletion, before_channel, *_ = order.marks[0].fix
+    assert isinstance(deletion, Replace) and deletion.text == ""
+    assert deletion.location == doc.header_lines["URL"].paragraph
+    assert isinstance(before_channel, Replace)
+    assert before_channel.text == "SME/Liaison:\nPhase:\nURL: /briefs/trains\n"
+    channel = doc.header_lines["Discussion Channel"].paragraph
+    assert channel is not None
+    assert before_channel.location.start == before_channel.location.end == channel.start
+
+
+def test_header_order_fix_does_not_move_the_winning_duplicate() -> None:
+    doc = parse(
+        _doc(
+            *_header(
+                ("Discussion Channel", "#trains"),
+                ("Goals", "More trains."),
+                ("URL", "/old"),
+                ("URL", "/new"),
+                ("Short", "Trains."),
+            )
+        )
+    )
+    check(doc, suggest_header_fields=True)
+    (order,) = [
+        notice for notice in doc.warnings if notice.check == Check.HEADER_FIELDS_OUT_OF_ORDER
+    ]
+    assert doc.meta["URL"] == "/new"
+    assert not order.marks[0].fix
+
+
+def test_header_order_fix_does_not_drop_a_chip_or_an_unread_element() -> None:
+    elements: tuple[JsonObject, ...] = (
+        {"person": {"personProperties": {"name": "A"}}},
+        {"equation": {}},
+    )
+    for element in elements:
+        header = _header(
+            ("Discussion Channel", "#trains"),
+            ("Goals", "More trains."),
+            ("URL", "/trains"),
+            ("Short", "Trains."),
+        )
+        url = header[3]
+        runs = url["paragraph"]["elements"]
+        at = runs[1]["startIndex"]
+        runs[1:] = [
+            _run(": ", at),
+            {"startIndex": at + 2, "endIndex": at + 3, **element},
+            _run("trains\n", at + 3),
+        ]
+        doc = parse(_doc(*header))
+        check(doc, suggest_header_fields=True)
+        (order,) = [
+            notice for notice in doc.warnings if notice.check == Check.HEADER_FIELDS_OUT_OF_ORDER
+        ]
+        assert not order.marks[0].fix
 
 
 def test_a_link_docs_split_into_several_runs_is_one_link_with_one_source_number() -> None:

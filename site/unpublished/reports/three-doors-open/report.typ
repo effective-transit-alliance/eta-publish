@@ -8,6 +8,15 @@
   dateline: "December 17, 2026",
   contributors: ("John Ericson", "Darius Jankauskas", "Thor Kargatis", [#link("https://www.etany.org/about-us#:~:text=Alon%20Levy")[Alon Levy]], [#link("https://www.etany.org/about-us#:~:text=Blair%20Lorenzo")[Blair Lorenzo]], [#link("https://www.etany.org/about-us#:~:text=Khyber%20Sen")[Khyber Sen]], ),
   contributors_note: "We wish to acknowledge the following ETA members who contributed to this report, and without whose hard work it would not be possible:",
+  warnings: (
+    [the image #raw("52579353189_4baca20653_b") has asset lines after its caption or credit; move them above both],
+    [the image #raw("Interior_of_a_Peter_Witt_streetcar_of_the_TTC,_showing_the_pay_upon_exit_system") has asset lines after its caption or credit; move them above both],
+    [the image #raw("labeled-single-channel-door-aa8cb073") has asset lines after its caption or credit; move them above both],
+    [the image #raw("labeled-double-channel-door") has asset lines after its caption or credit; move them above both],
+    [the image #raw("Solaris-video-frame-mt-pleasant-jul21") has asset lines after its caption or credit; move them above both],
+    [the image #raw("Solaris_trolly_bus_20260722_Web_021") has asset lines after its caption or credit; move them above both],
+    [the image #raw("Solaris_trolly_bus_20260722_Web_012") has asset lines after its caption or credit; move them above both],
+  ),
   hero: [
 #figure(
   link("https://effective-transit-alliance.github.io/eta-publish/reports/three-doors-open/#/media/File:52579353189_4baca20653_b.jpg")[#capped_image("print/52579353189_4baca20653_b.jpg", alt: "A third door, like the one on this bus in Singapore, can speed service and improve passenger flow.")],

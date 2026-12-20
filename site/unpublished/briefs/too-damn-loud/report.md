@@ -21,6 +21,7 @@ September 9, 2026
   - [`https://www.sciencedirect.com/science/article/abs/pii/S0966692316302393`](<https://www.sciencedirect.com/science/article/abs/pii/S0966692316302393>)
   - [`https://www.amny.com/news/mta-nyc-subway-ads-and-money/`](<https://www.amny.com/news/mta-nyc-subway-ads-and-money/>)
   - [`https://sbahn.berlin/fahren/bauen-stoerung/`](<https://sbahn.berlin/fahren/bauen-stoerung/>)
+- the `Header` fields are out of order; put them in this order: `Project Manager:, Phase:, URL:, Discussion Channel:, Publish Due Date:, Public Contributors:, Private Contributors:, Short:, SEO Description:`
 - the `Header` section has no `SME/Liaison:` line
 - the `Header` section has no `Goals:` line
 - the `Header` section has no `Audience:` line

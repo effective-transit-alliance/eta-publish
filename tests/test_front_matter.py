@@ -263,9 +263,7 @@ def test_no_date_is_still_no_dateline() -> None:
     assert 'class="dateline"' not in published(URL="/reports/x")
 
 
-def test_a_title_header_field_does_not_set_the_headline() -> None:
-    """One way of saying it. A document carrying both publishes one of them,
-    and which one should not be a fact about the parser."""
+def test_title_is_an_unrecognized_header_field() -> None:
     document: JsonObject = {
         "title": "SAS West Feasibility Response",
         "body": {
@@ -279,13 +277,12 @@ def test_a_title_header_field_does_not_set_the_headline() -> None:
     doc = parse(document)
     assert doc.title == "SAS West Feasibility Response"
     assert any("no `Title`-styled paragraph" in w for w in map(str, doc.warnings))
-    assert any("not what the headline comes from" in w for w in map(str, doc.warnings))
+    assert any("unrecognized `Title:`" in w for w in map(str, doc.warnings))
 
-    # A `Title`-styled paragraph wins, and the document says nothing.
     document["body"]["content"][-1] = para("The Real Headline", "TITLE")
     doc = parse(document)
     assert doc.title == "The Real Headline"
-    assert not any("Title" in w for w in map(str, doc.warnings))
+    assert any("unrecognized `Title:`" in w for w in map(str, doc.warnings))
 
 
 def test_a_field_written_twice_says_which_one_won() -> None:

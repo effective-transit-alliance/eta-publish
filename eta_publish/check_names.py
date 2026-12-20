@@ -56,7 +56,6 @@ class Check(StrEnum):
     HEADER_FIELD_UNKNOWN = "header-field-unknown"
     HEADER_FIELD_REPEATED = "header-field-repeated"
     NO_TITLE = "no-title"
-    TITLE_IN_HEADER = "title-in-header"
     FOOTNOTE_UNREFERENCED = "footnote-unreferenced"
     SOCIAL_CARD_WITHOUT_PICTURE = "social-card-without-picture"
     CHART_LINE_NOT_UNDER_TABLE = "chart-line-not-under-table"
@@ -73,6 +72,7 @@ class Check(StrEnum):
 
     # What a publication should have: `checks.py`.
     HEADER_FIELD_MISSING = "header-field-missing"
+    HEADER_FIELDS_OUT_OF_ORDER = "header-fields-out-of-order"
     HEADER_FIELD_EMPTY = "header-field-empty"
     SOCIAL_CARD_WITHOUT_FILE = "social-card-without-file"
     HEADER_FIELD_UNFINISHED = "header-field-unfinished"
@@ -87,6 +87,7 @@ class Check(StrEnum):
     IMAGE_WITHOUT_CAPTION = "image-without-caption"
     CREDIT_NOT_UNDERLINED = "credit-not-underlined"
     IMAGE_WITHOUT_CREDIT = "image-without-credit"
+    FIGURE_FIELDS_OUT_OF_ORDER = "figure-fields-out-of-order"
     IMAGE_UNNAMED = "image-unnamed"
     LINK_TRACKING_TAG = "link-tracking-tag"
     PDF_PAGE_OUT_OF_RANGE = "pdf-page-out-of-range"

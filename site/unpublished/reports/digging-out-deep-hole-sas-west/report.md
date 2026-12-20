@@ -4,7 +4,22 @@ August 19, 2026
 
 **Warnings**
 
+- the image `grand-central-madison-cavern` has asset lines after its caption or credit; move them above both
+- the image `zhongsheng-station-cross-section-f5b8dae7` has asset lines after its caption or credit; move them above both
+- the image `jingan-temple-pipe-jacking-cross-section-6a139fa2` has asset lines after its caption or credit; move them above both
+- the image `W125irtjeh-6c3ad309` has asset lines after its caption or credit; move them above both
+- the image `72nd_Street_IRT_Broadway_013-a5e93aab` has asset lines after its caption or credit; move them above both
+- the image `heping-south-street-station-pipe-roof` has asset lines after its caption or credit; move them above both
+- the image `nyc-mta-116th-station-design-a718beb8` has asset lines after its caption or credit; move them above both
+- the image `alaska-junction-station-single-box` has asset lines after its caption or credit; move them above both
+- the image `galleria-tratta-centrale` has asset lines after its caption or credit; move them above both
+- the image `port-authority-1957-path-6-connection-schematic` has asset lines after its caption or credit; move them above both
+- the image `steinway04` has asset lines after its caption or credit; move them above both
+- the image `freedom-tunnel-four-tracks` has asset lines after its caption or credit; move them above both
+- the image `SAS_Phase_2_NEPA_Re-evaluation_3_-_116_St_Entrance_1_Cutaway_-_p30-2cf0e732` has asset lines after its caption or credit; move them above both
+- the image `diagram-station-edouard-montpetit-REM-ed748d24` has asset lines after its caption or credit; move them above both
 - 1 comment thread still open on this tab
+- the `Header` fields are out of order; put them in this order: `Project Manager:, SME/Liaison:, Phase:, URL:, Discussion Channel:, Draft Due Date:, Press Due Date:, Publish Due Date:, Goals:, Audience:, Public Contributors:, Private Contributors:, Short:, SEO Description:, Social Title Card:`
 - `SEO Description:` is 398 characters, over the 300 a search result shows:
   > A 125 St subway should be a slam dunk. But at $7.7B and with stations more than 100 ft underground, it would be the most expensive subway in the world, and cost riders more than 5 minutes every trip before ever stepping on a train. By using international best practices & building more shallowly, how~~ever, NY would not only be able to build more for less, but would also save riders time every day.~~
 ![The MTA’s SAS West St Nicholas Av station diagram on top combined with a Grand Central Madison escalator on the bottom, which is on fire.](images/st-nicholas-av-station-gcm-escalator-on-fire.jpg)\

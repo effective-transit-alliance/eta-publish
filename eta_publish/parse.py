@@ -131,22 +131,25 @@ RESERVED_ANCHORS = frozenset({"footnotes", "contributors"})
 SOFT_BREAK = "\v"
 
 
-REQUIRED_FIELDS = (
+HEADER_FIELDS = (
     "Project Manager",
     "SME/Liaison",
     "Phase",
+    "URL",
     "Discussion Channel",
+    "Draft Due Date",
+    "Press Due Date",
+    "Final Due Date",
     "Publish Due Date",
     "Goals",
     "Audience",
     "Public Contributors",
     "Private Contributors",
-    "URL",
     "Short",
     "SEO Description",
     "Social Title Card",
 )
-"""Every field the `Header` section must carry, in the order it writes them.
+"""Recognized fields in canonical `Header` order.
 
 Spelled as the document spells them, because the spelling is the name:
 a key is recorded exactly as typed, so `Url:` is not `URL:`
@@ -154,23 +157,19 @@ but an unrecognized field, and says so.
 That is the point of checking at all,
 since a misspelled field is silently missing everywhere it is read.
 
-A missing one is warned about by name rather than as a list of twelve,
-because a warning naming one line is a line to go and add
-and a warning naming twelve is a paragraph nobody reads twice.
 """
 
 # Fields the header may carry and nothing requires.
 # The three due dates are the schedule the editors keep;
 # the site index shows a draft the last one it has,
 # and a publication that has shipped no longer needs them.
-# `Title` is a second answer to a question the headline already answers,
-# which `title` warns about separately.
 OPTIONAL_FIELDS = (
     "Draft Due Date",
     "Press Due Date",
     "Final Due Date",
-    "Title",
 )
+
+REQUIRED_FIELDS = tuple(field for field in HEADER_FIELDS if field not in OPTIONAL_FIELDS)
 
 SOCIAL_CARD = "Social Title Card"
 """The header field naming the share card, with the picture itself on the line under it.
@@ -185,7 +184,7 @@ RETIRED_FIELDS = frozenset({"Excerpt"})
 Said apart from an unknown field, which is likelier a typo to fix than a line to delete.
 """
 
-KNOWN_FIELDS = frozenset(REQUIRED_FIELDS) | frozenset(OPTIONAL_FIELDS)
+KNOWN_FIELDS = frozenset(HEADER_FIELDS)
 """Every field name the header is allowed to use.
 
 A key outside this is kept and warned about rather than dropped:
@@ -456,7 +455,7 @@ CREDIT_LABEL = "credit"
 
 TITLE_LABEL = "title"
 """A table's title, on the line directly under it.
-Read only there, in the body: the `Header` section's `Title:` is a field, read as fields are."""
+Read only there, in the body."""
 
 # What ends a label: a colon where the line was typed,
 # a bracket where the label is the text of a link.
@@ -1264,7 +1263,9 @@ class Parser:
         the publication says, so it is not emitted.
         """
         props = chip.get("personProperties", {})
-        return Text(text=props.get("name") or props.get("email", ""), location=where)
+        return Text(
+            text=props.get("name") or props.get("email", ""), location=where, smart_chip=True
+        )
 
     def _date(self, chip: JsonObject, where: Location | None = None) -> Text:
         """A date smart chip renders the way the document shows it."""
@@ -1275,7 +1276,7 @@ class Parser:
                 "a date chip carries no timestamp; dropped",
                 marks=[where],
             )
-        return Text(text=text, location=where, when=chip_when(chip))
+        return Text(text=text, location=where, when=chip_when(chip), smart_chip=True)
 
     def _href(
         self, url: str | None, where: Location | None = None, chip: bool = False
@@ -1340,6 +1341,7 @@ class Parser:
             text=props.get("title", ""),
             href=self._href(props.get("uri"), where, chip=True),
             location=where,
+            smart_chip=True,
         )
 
     def _text_run(self, run: JsonObject, where: Location | None = None) -> list[Inline]:
@@ -1760,6 +1762,11 @@ class Parser:
                     # A source line after a figure sits between the image and
                     # its caption, so it belongs to the figure above it.
                     source = unmarked(inlines)
+                    if last.caption or last.credit:
+                        where = self.location(item) if i < len(content) else None
+                        last.late_assets.append(
+                            (inlines, where if style == "NORMAL_TEXT" else None)
+                        )
                     last.source = last.source + source
                     self._label_images.update(dict.fromkeys(links, last))
                     self._claim_name(last, source)
@@ -1912,16 +1919,20 @@ class Parser:
                         continue
                     line_note = labelled(line)
                     if is_credit_note(line_note):
+                        self._figure_details_start(last, line, item, style)
                         self._check_label(line, line_note)
                         last.credit = unmarked(line)
                         caption_slot = 0
                         claimed = True
                     elif is_source_note(line_note) or is_asset_note(line_note):
+                        if last.caption or last.credit:
+                            last.late_assets.append((line, None))
                         self._check_label(line, line_note)
                         last.source = last.source + unmarked(line)
                         self._claim_name(last, line)
                         claimed = True
                     elif caption_slot:
+                        self._figure_details_start(last, line, item, style)
                         if starts_with_label(line, CAPTION_LABEL):
                             # Nothing reads a `Caption:` label, so the word is
                             # published as the first of the caption.
@@ -1951,6 +1962,17 @@ class Parser:
                 caption = plain_text(block.caption)
                 block.image = replace(block.image, alt=_unannounced(caption.strip()))
         return out
+
+    def _figure_details_start(
+        self, figure: Figure, line: list[Inline], item: JsonObject, style: str
+    ) -> None:
+        """Record a paragraph boundary before the first caption or credit line."""
+        if figure.caption or figure.credit or style != "NORMAL_TEXT":
+            return
+        first = span(line)
+        paragraph = self.location(item)
+        if first is not None and paragraph is not None and first.start == paragraph.start:
+            figure.caption_or_credit_start = replace(first, end=first.start)
 
     def _claim_name(self, figure: Figure, source: list[Inline]) -> None:
         """Note what a source line calls this figure's image, if it calls it anything.
@@ -2320,7 +2342,12 @@ class Parser:
                 self._check_label(line, note)
                 if field[0] == "Related Document" and len(lines) == 1 and not has_image(para):
                     writer_notes.append((i, len(self.doc.warnings)))
-                key = self._meta_line(*field, line, note)
+                paragraph = (
+                    self.location(content[i])
+                    if len(lines) == 1 and not has_image(para) and style == "NORMAL_TEXT"
+                    else None
+                )
+                key = self._meta_line(*field, line, note, paragraph)
                 last_field = i
             if key == SOCIAL_CARD and has_image(para):
                 # The picture a Shift+Enter under the field rather than a paragraph.
@@ -2504,11 +2531,13 @@ class Parser:
                 about=clipped(plain_text(line).strip()),
             )
 
-    def _meta_line(self, key: str, value: str, line: list[Inline], note: Labelled) -> str:
+    def _meta_line(
+        self, key: str, value: str, line: list[Inline], note: Labelled, paragraph: Location | None
+    ) -> str:
         """Record one `Key: value` header line, labelled `note`, and answer which key it set."""
         value = value.strip()
         named = locate(line, note.label_at, note.label_at + len(note.label))
-        written = HeaderLine(lines=(tuple(line),), key=named)
+        written = HeaderLine(lines=(tuple(line),), key=named, paragraph=paragraph)
         if key in RETIRED_FIELDS:
             self.doc.warn(
                 Check.HEADER_FIELD_RETIRED,
@@ -2571,10 +2600,6 @@ class Parser:
     def title(self, content: list[JsonObject]) -> str:
         """The headline, which is the `Title`-styled paragraph and only that.
 
-        Not a `Title:` line in the `Header` section as well:
-        the style is the one that shows, where a headline set in the header
-        is one nobody reading the document sees at the top of it.
-
         The Drive filename is the last resort and a warning, not a third way:
         it is a working name, and the SAS West report lives in a doc called
         `SAS West Feasibility Response`.
@@ -2595,18 +2620,6 @@ class Parser:
             Shown("Title"),
             marks=[self.tab_start()],
         )
-        if self.doc.meta.get("Title", ""):
-            # Said separately, because it is a different thing to fix:
-            # the headline is written down, in a line that does not set it.
-            self.doc.warn(
-                Check.TITLE_IN_HEADER,
-                "the {} section has {}, which is not what the headline comes from; "
-                "style that line as {} in the body instead",
-                Shown("Header"),
-                Shown(f"Title: {self.doc.meta['Title']}"),
-                Shown("Title"),
-                marks=[self.doc.header_lines["Title"].location],
-            )
         return filename
 
     def footnotes(self) -> list[Footnote]:
