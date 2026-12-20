@@ -270,7 +270,7 @@ def build_all(
         commit_pull(repo, site, before, log)
         if failed_list is not None:
             failed_list.write_text("".join(f"{label(publication)}\n" for publication in failed))
-    publication_outcome(*sites)
+    publication_outcome(*sites, deploying=from_committed)
 
 
 def committed(publications: Path, outdir: Path) -> bool:

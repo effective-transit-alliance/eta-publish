@@ -26,6 +26,7 @@ from .build import (
     check_code_block_size,
 )
 from .build_cache import prune_build_cache
+from .check_names import Check
 from .emit.html import Piece
 from .logo import write_logo
 from .naming import ASSET_DIR, PARTIAL, UNPUBLISHED_DIR, partial_name, squarespace_name
@@ -427,13 +428,42 @@ def summarize(site: Site) -> None:
     )
 
 
-def publication_outcome(*sites: Site) -> None:
+MISSING_MEDIA = {
+    Check.VECTOR_DOWNLOAD_FAILED,
+    Check.VECTOR_COPY_MISSING,
+    Check.IMAGE_URIS_MISSING,
+    Check.IMAGE_WITHOUT_URI,
+    Check.EMBED_LOOKUP_FAILED,
+    Check.EMBED_DOWNLOAD_FAILED,
+}
+"""Failures that leave a hole in a deployment.
+
+A raster served from the document or a video recovered from a verified copy
+still has its media, so neither fallback belongs here.
+"""
+
+
+def publication_outcome(*sites: Site, deploying: bool = False) -> None:
     """What is said once every site is built, and the exit status they add up to."""
     if ANONYMOUS_WARNED.is_set():
         # Last, so it is what is on screen when the build ends.
         log = console.for_stream()
         log.line()
         console.write(anonymous_warning(), log)
+    if deploying:
+        incomplete = [
+            label(built.publication)
+            for site in sites
+            for built in site.built
+            if any(w.check in MISSING_MEDIA for w in built.doc.warnings)
+        ]
+        if incomplete:
+            # The build has already printed each file and the reason it was omitted.
+            for name in incomplete:
+                console.write(
+                    console.failed(name, "cannot deploy with missing media"), console.for_stream()
+                )
+            raise Exit(code=1)
     # Non-zero when anything failed, even though the rest of the site was written,
     # so an unattended run cannot fail quietly.
     if any(site.failed for site in sites):
