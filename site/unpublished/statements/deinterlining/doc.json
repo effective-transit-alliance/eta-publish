@@ -805,11 +805,11 @@
                         {
                             "endIndex": 1071,
                             "richLink": {
-                                "richLinkId": "kix.kdrapi20r07g",
+                                "richLinkId": "kix.9b2u4g51iwzl",
                                 "richLinkProperties": {
-                                    "mimeType": "image/jpeg",
-                                    "title": "social_card-deinterlining.jpg",
-                                    "uri": "https://drive.google.com/file/d/1bYDbVDp3M8lt29afmFYQaKdF5ywuN2hN/view"
+                                    "mimeType": "image/png",
+                                    "title": "social_card-deinterlining.png",
+                                    "uri": "https://drive.google.com/open?id=1m4v-QQ4AQ_MeyGWCU3qNgQP2uZ-_0kH6"
                                 },
                                 "textStyle": {}
                             },
@@ -839,7 +839,7 @@
                         {
                             "endIndex": 1073,
                             "inlineObjectElement": {
-                                "inlineObjectId": "kix.srr15j6ibcu7",
+                                "inlineObjectId": "kix.f4mg7t2ai3p1",
                                 "textStyle": {}
                             },
                             "startIndex": 1072
@@ -5483,6 +5483,55 @@
             },
             "objectId": "kix.4x3387bq18e"
         },
+        "kix.f4mg7t2ai3p1": {
+            "inlineObjectProperties": {
+                "embeddedObject": {
+                    "embeddedObjectBorder": {
+                        "color": {
+                            "color": {
+                                "rgbColor": {}
+                            }
+                        },
+                        "dashStyle": "SOLID",
+                        "propertyState": "NOT_RENDERED",
+                        "width": {
+                            "unit": "PT"
+                        }
+                    },
+                    "imageProperties": {
+                        "cropProperties": {},
+                        "sourceUri": "https://lh3.google.com/u/0/d/1m4v-QQ4AQ_MeyGWCU3qNgQP2uZ-_0kH6=w2048-h1072?auditContext=thumbnail"
+                    },
+                    "marginBottom": {
+                        "magnitude": 9,
+                        "unit": "PT"
+                    },
+                    "marginLeft": {
+                        "magnitude": 9,
+                        "unit": "PT"
+                    },
+                    "marginRight": {
+                        "magnitude": 9,
+                        "unit": "PT"
+                    },
+                    "marginTop": {
+                        "magnitude": 9,
+                        "unit": "PT"
+                    },
+                    "size": {
+                        "height": {
+                            "magnitude": 206.53665865384616,
+                            "unit": "PT"
+                        },
+                        "width": {
+                            "magnitude": 394.125,
+                            "unit": "PT"
+                        }
+                    }
+                }
+            },
+            "objectId": "kix.f4mg7t2ai3p1"
+        },
         "kix.fve2ca21aopn": {
             "inlineObjectProperties": {
                 "embeddedObject": {
@@ -5627,54 +5676,6 @@
                 }
             },
             "objectId": "kix.pjfgxn2htrgc"
-        },
-        "kix.srr15j6ibcu7": {
-            "inlineObjectProperties": {
-                "embeddedObject": {
-                    "embeddedObjectBorder": {
-                        "color": {
-                            "color": {
-                                "rgbColor": {}
-                            }
-                        },
-                        "dashStyle": "SOLID",
-                        "propertyState": "NOT_RENDERED",
-                        "width": {
-                            "unit": "PT"
-                        }
-                    },
-                    "imageProperties": {
-                        "cropProperties": {}
-                    },
-                    "marginBottom": {
-                        "magnitude": 9,
-                        "unit": "PT"
-                    },
-                    "marginLeft": {
-                        "magnitude": 9,
-                        "unit": "PT"
-                    },
-                    "marginRight": {
-                        "magnitude": 9,
-                        "unit": "PT"
-                    },
-                    "marginTop": {
-                        "magnitude": 9,
-                        "unit": "PT"
-                    },
-                    "size": {
-                        "height": {
-                            "magnitude": 206.57300693240902,
-                            "unit": "PT"
-                        },
-                        "width": {
-                            "magnitude": 393.375,
-                            "unit": "PT"
-                        }
-                    }
-                }
-            },
-            "objectId": "kix.srr15j6ibcu7"
         },
         "kix.umnvlawqcsg": {
             "inlineObjectProperties": {
@@ -6890,7 +6891,7 @@
             }
         }
     },
-    "modifiedTime": "2026-12-20T10:45:21.861Z",
+    "modifiedTime": "2026-12-20T10:45:24.842Z",
     "namedRanges": {},
     "namedStyles": {
         "styles": [
