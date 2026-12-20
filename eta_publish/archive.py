@@ -657,8 +657,7 @@ def capture(
                 url,
                 pdf=url in pdfs,
                 anonymous=anonymous,
-                index=not _stands("index", cached["index"].get(url, "")),
-                replay=not _stands("replay", cached["replay"].get(url, "")),
+                cached=cached,
             )
         finally:
             _SAYING.say = None
@@ -704,8 +703,8 @@ def capture(
     answered = list(zip(wanted, results, strict=True))
     _remember(
         {
-            "index": [url for url, result in answered if result.unindexed],
-            "replay": [url for url, result in answered if result.unserved],
+            "index": [result.unindexed for result in results if result.unindexed],
+            "replay": [result.unserved for result in results if result.unserved],
         }
     )
     for url, result in answered:
@@ -884,8 +883,9 @@ class Lookup:
 
     archived: Archived | None = None
     already: bool = False
-    unindexed: bool = False
-    unserved: bool = False
+    unindexed: str = ""
+    """The URL the index had no capture for, which can differ from the citation."""
+    unserved: str = ""
     """The replay was asked and served nothing, which stands for an hour."""
     unanswered: bool = False
     """The archive could not be asked at all, so nothing is known either way."""
@@ -898,14 +898,49 @@ class Lookup:
     a source already pending keeps the reason that request heard."""
 
 
+def _drive_pdf(http: requests.Session, url: str) -> str | None:
+    """The public download URL if a Drive viewer links to a PDF.
+
+    The same viewer serves images, and Google sends even PDFs as
+    `application/octet-stream`. Read just the signature before deciding.
+    """
+    parts = urlsplit(url)
+    if parts.hostname != "drive.google.com":
+        return None
+    match = re.fullmatch(r"/file/d/([\w-]+)/view/?", parts.path, re.ASCII)
+    if not match:
+        return None
+    download = f"https://drive.usercontent.google.com/download?id={match[1]}&export=download"
+    with http.get(download, stream=True, timeout=60) as response:
+        _checked(response)
+        if next(response.iter_content(chunk_size=len(PDF_MAGIC)), b"") == PDF_MAGIC:
+            return download
+        if response.headers.get("content-type", "").startswith("text/html"):
+            raise Busy(f"Google Drive served an HTML page instead of the file at {url}")
+    return None
+
+
+def _drive_capture(http: requests.Session, url: str, capture: Archived) -> Archived | None:
+    """Verify the file itself, including when Save Page Now reports success.
+
+    A redirect could leave the archive and serve the live file instead.
+    """
+    snapshot = wayback_url(capture.timestamp, url, modifier=UNREWRITTEN)
+    response = _checked_service(http.get(snapshot, timeout=60, allow_redirects=False))
+    if response.status_code == OK:
+        pages = _pdf_pages(response.content)
+        if isinstance(pages, int) and pages:
+            return replace(capture, snapshot=snapshot, pages=pages)
+    return None
+
+
 def _archive(
     http: requests.Session,
     headers: dict[str, str] | None,
     url: str,
     *,
     pdf: bool = False,
-    index: bool = True,
-    replay: bool = True,
+    cached: dict[str, dict[str, str]] | None = None,
     anonymous: bool = False,
 ) -> Lookup:
     """One source: the capture it already has, or a new one, or why neither."""
@@ -920,22 +955,52 @@ def _archive(
             # Nothing to look up and nothing to ask for: it is already archived,
             # and asking the Wayback Machine about it only ever answers `403`.
             return Lookup(_patiently(lambda: _added(http, url, item)), already=True)
+        download = _drive_pdf(http, url)
+        if download is not None:
+            url = download
+            # Neither the replay nor the index can filter these by MIME type.
+            pdf = False
+        # A cached miss for the Drive viewer says nothing about the download.
+        index = cached is None or not _stands("index", cached["index"].get(url, ""))
+        replay = cached is None or not _stands("replay", cached["replay"].get(url, ""))
+        rejected: set[str] = set()
+
+        def verified(candidate: Archived | None) -> Archived | None:
+            if download is None or candidate is None or not candidate.snapshot:
+                return candidate
+            if candidate.timestamp in rejected:
+                return None
+            checked = _drive_capture(http, download, candidate)
+            if checked is None:
+                rejected.add(candidate.timestamp)
+            return checked
+
+        def submitted(candidate: Archived) -> Lookup:
+            checked = verified(candidate)
+            if checked is None:
+                raise Busy(f"the capture of {url} did not serve a readable PDF")
+            return Lookup(checked)
+
         # The replay first, which is half a second; then, with keys, any
         # capture already asked for, which is one status request; and only
         # then the index, which is twenty to sixty times slower than either
         # and when busy is minutes of being told to slow down. A source with a
         # capture still running was asked of the index on every build first,
         # and that was most of a build spent waiting on one photo.
-        found = _patiently(lambda: _existing(http, url, pdf=pdf, index=False, replay=replay))
+        found = verified(
+            _patiently(lambda: _existing(http, url, pdf=pdf, index=False, replay=replay))
+        )
         if found is not None:
             return Lookup(found, already=True)
         job = _recorded_job(url) if headers is not None else None
         if headers is not None and job is not None:
-            asked = _job(http, headers, url, job)
+            asked = verified(_job(http, headers, url, job))
             if asked is not None:
                 return Lookup(asked)
         if index:
-            found = _patiently(lambda: _existing(http, url, pdf=pdf, index=True, replay=False))
+            found = verified(
+                _patiently(lambda: _existing(http, url, pdf=pdf, index=True, replay=False))
+            )
             if found is not None:
                 return Lookup(found, already=True)
         if headers is None and anonymous:
@@ -943,18 +1008,20 @@ def _archive(
             # about the moment is asked again by the next build, not this one.
             if _requested_lately(url):
                 return _asked_lately()
-            return Lookup(_submit_anonymously(http, url))
+            return submitted(_submit_anonymously(http, url))
         if headers is None:
+            if rejected:
+                raise Busy(f"the capture of {url} did not serve a readable PDF")
             # `unindexed` only where the index was the one that said so. Where it
             # was held back, this build learned nothing, and writing today's
             # date would renew the entry on every build and expire it never.
-            return Lookup(unindexed=index, unserved=replay)
+            return Lookup(unindexed=url if index else "", unserved=url if replay else "")
         # A capture already asked for was asked about above, before the index:
         # it may have worked where no lookup can see it, filed under the
         # address the source redirected to. Its answer was to ask again.
         if _requested_lately(url):
             return _asked_lately()
-        return Lookup(_submit(http, headers, url))
+        return submitted(_submit(http, headers, url))
     except (Busy, requests.RequestException) as e:
         # Nothing about the source. A read that timed out, a connection that
         # dropped, a name that would not resolve: all of them are about getting
@@ -1774,10 +1841,14 @@ def _pages(http: requests.Session, url: str) -> int | Unreadable | None:
 def _fetched_pages(http: requests.Session, url: str) -> int | Unreadable:
     """The pages of the PDF at `url`, as `_pages`, raising where it could not be fetched."""
     response = _checked(http.get(url, timeout=COUNT_TIMEOUT.total_seconds()))
-    if not response.content.startswith(PDF_MAGIC):
+    return _pdf_pages(response.content)
+
+
+def _pdf_pages(content: bytes) -> int | Unreadable:
+    if not content.startswith(PDF_MAGIC):
         return 0
     try:
-        return len(PdfReader(BytesIO(response.content)).pages)
+        return len(PdfReader(BytesIO(content)).pages)
     except PyPdfError:
         return Unreadable.UNREADABLE
 

@@ -1003,6 +1003,10 @@ The ordinary Wayback URL for a PDF is not the PDF:
 it is an HTML page carrying the capture toolbar with the file inside it,
 so the browser applies `#page=50` to that wrapper and the reader gets the cover.
 Asked for raw, the same capture comes back as the PDF itself.
+For a public Google Drive file link, the publisher checks the download for a PDF signature.
+If it finds one, it asks Wayback for the download and checks that the raw capture opens as a PDF.
+The citation and the key in `archives.json` keep the original Drive link.
+The archive link opens the file directly, even when the citation names no page.
 An HTML capture is the archived document,
 so an anchor in one already resolves and it keeps the ordinary URL.
 A build submits only what is missing from it,

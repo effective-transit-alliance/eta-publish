@@ -1789,6 +1789,96 @@ def anonymous(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(archive, "PATIENCE", (timedelta(),) * 3)
 
 
+DRIVE_VIEW = "https://drive.google.com/file/d/abc_123-xyz/view?usp=drive_link"
+DRIVE_FILE = "https://drive.usercontent.google.com/download?id=abc_123-xyz&export=download"
+DRIVE_STAMP = "20261220020203"
+DRIVE_RAW = f"{archive.REPLAY}/{DRIVE_STAMP}id_/{DRIVE_FILE}"
+
+
+class Drive(SavingAnonymously):
+    def __init__(self, live: bytes, replay: bytes, *, existing: bool = False) -> None:
+        super().__init__(302, location=f"{archive.REPLAY}/{DRIVE_STAMP}/{DRIVE_FILE}")
+        self.files = {DRIVE_FILE: live, DRIVE_RAW: replay}
+        self.live_type = "application/octet-stream"
+        if existing:
+            self.captures = [(DRIVE_STAMP, 200)]
+
+    @override
+    def request(
+        self, method: object, url: object, *args: object, **kwargs: object
+    ) -> requests.Response:
+        if str(url) not in self.files:
+            other = super().request(method, url, *args, **kwargs)
+            assert isinstance(other, requests.Response)
+            return other
+        response = requests.Response()
+        response.url = str(url)
+        response.status_code = 200
+        response.headers["content-type"] = (
+            self.live_type if url == DRIVE_FILE else "application/octet-stream"
+        )
+        response.raw = BytesIO(self.files[str(url)])
+        return response
+
+
+@pytest.mark.parametrize("existing", [True, False])
+def test_drive_pdf_keeps_the_viewer_citation_and_archives_the_download(
+    anonymous: None, existing: bool, tmp_path: Path
+) -> None:
+    pdf = _pdf(12)
+    session = Drive(pdf, pdf, existing=existing)
+    doc = cites(DRIVE_VIEW, f"{DRIVE_VIEW}#page=3")
+    archive.capture(doc, session=session)
+    assert session.saved == ([] if existing else [f"{archive.SAVE}/{DRIVE_FILE}"])
+    write_archive_index(tmp_path, doc)
+    restored = cites(DRIVE_VIEW)
+    read_archive_index(tmp_path, restored)
+    expected = Archived(snapshot=DRIVE_RAW, timestamp=DRIVE_STAMP, pages=12)
+    assert restored.archives == {DRIVE_VIEW: expected}
+    assert restored.archived(f"{DRIVE_VIEW}#page=3") == replace(
+        expected, snapshot=f"{DRIVE_RAW}#page=3"
+    )
+
+
+@pytest.mark.parametrize("body", [b"<html>Sign in</html>", b"%PDF-1.7 truncated"])
+def test_a_drive_capture_must_open_as_a_pdf(anonymous: None, body: bytes) -> None:
+    doc = cites(DRIVE_VIEW)
+    archive.capture(doc, session=Drive(_pdf(1), body))
+    assert doc.archives[DRIVE_VIEW].pending
+    assert not doc.archives[DRIVE_VIEW].snapshot
+
+
+def test_a_viewer_miss_does_not_hide_a_drive_pdf_capture(unkeyed: None) -> None:
+    archive._remember({"index": [DRIVE_VIEW], "replay": [DRIVE_VIEW]})
+    doc = cites(DRIVE_VIEW)
+    pdf = _pdf(12)
+    assert archive.capture(doc, session=Drive(pdf, pdf, existing=True)) == (1, 0)
+    assert doc.archives[DRIVE_VIEW].snapshot == DRIVE_RAW
+
+
+def test_a_drive_pdf_miss_is_cached_under_the_download(unkeyed: None) -> None:
+    archive.capture(cites(DRIVE_VIEW), session=Drive(_pdf(1), b""))
+    for entries in archive._cached().values():
+        assert DRIVE_FILE in entries
+        assert DRIVE_VIEW not in entries
+
+
+def test_a_drive_sign_in_page_leaves_the_file_pending(anonymous: None) -> None:
+    doc = cites(DRIVE_VIEW)
+    session = Drive(b"<html>Sign in</html>", b"", existing=True)
+    session.live_type = "text/html"
+    archive.capture(doc, session=session)
+    assert doc.archives[DRIVE_VIEW].pending
+    assert not session.saved
+
+
+def test_a_drive_image_keeps_its_viewer_capture(anonymous: None) -> None:
+    doc = cites(DRIVE_VIEW)
+    session = Drive(b"<svg/>", b"", existing=True)
+    archive.capture(doc, session=session)
+    assert doc.archives[DRIVE_VIEW].snapshot == f"{archive.REPLAY}/{DRIVE_STAMP}/{DRIVE_VIEW}"
+
+
 def test_without_keys_a_source_with_no_capture_is_captured_anonymously(anonymous: None) -> None:
     doc = cites("https://a.example/1")
     session = SavingAnonymously(
