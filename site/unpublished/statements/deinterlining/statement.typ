@@ -5,17 +5,14 @@
   headline: [Deinterlining: Simpler Service, Fewer Delays],
   subtitle: none,
   phase: "",
-  dateline: "December 7, 2025",
+  dateline: "December 8, 2025",
   contributors: ("John Ericson", [#link("https://www.etany.org/about-us#:~:text=Madison%20Feinberg")[Madison Feinberg]], [#link("https://www.etany.org/about-us#:~:text=Robert%20Hale")[Robert Hale]], "Darius Jankauskas", [#link("https://www.etany.org/about-us#:~:text=Blair%20Lorenzo")[Blair Lorenzo]], [#link("https://www.etany.org/about-us#:~:text=William%20Meehan")[William Meehan]], "Samuel Santaella", [#link("https://www.etany.org/about-us#:~:text=Khyber%20Sen")[Khyber Sen]], ),
   contributors_note: "We wish to acknowledge the following ETA members who contributed to this statement, and without whose hard work it would not be possible:",
-  warnings: (
-    [the #raw("Header") fields are out of order; put them in this order: #raw("Project Manager:, SME/Liaison:, Phase:, URL:, Discussion Channel:, Draft Due Date:, Publish Due Date:, Goals:, Audience:, Public Contributors:, Private Contributors:, Short:, SEO Description:, Social Title Card:")],
-  ),
   hero: [
 #figure(
   link("https://effective-transit-alliance.github.io/eta-publish/statements/deinterlining/#/media/File:b-division-interlining-graph.svg")[#capped_image("print/b-division-interlining-graph.svg", alt: "B Division interlining graph")],
   caption: [New York’s subway system is connected by a delicate system of interlining. \
-  Credit: ETA (William Meehan)],
+  Credit: ETA (William Meehan, Khyber Sen)],
 )
   ],
 )
@@ -74,7 +71,7 @@ The result is that a disruption at one location can cascade across the whole sys
 #figure(
   link("https://effective-transit-alliance.github.io/eta-publish/statements/deinterlining/#/media/File:b-division-interlining-graph.svg")[#capped_image("print/b-division-interlining-graph.svg", alt: "B Division interlining graph")],
   caption: [Many of New York’s subway lines are interconnected through delicate acts of interlining, allowing delays to spread. This graph shows all B Division services that share tracks with at least one other service. Services that share tracks after the F/M swap are connected by a line. \
-  Credit: ETA (William Meehan)],
+  Credit: ETA (William Meehan, Khyber Sen)],
 )
 
 To mitigate potential systemwide delays, the MTA limits peak frequency below what is theoretically possible on each line.

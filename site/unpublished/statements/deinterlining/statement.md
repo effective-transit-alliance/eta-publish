@@ -1,14 +1,10 @@
 # Deinterlining: Simpler Service, Fewer Delays
 
-December 7, 2025
-
-**Warnings**
-
-- the `Header` fields are out of order; put them in this order: `Project Manager:, SME/Liaison:, Phase:, URL:, Discussion Channel:, Draft Due Date:, Publish Due Date:, Goals:, Audience:, Public Contributors:, Private Contributors:, Short:, SEO Description:, Social Title Card:`
+December 8, 2025
 
 ![B Division interlining graph](images/b-division-interlining-graph.svg)\
 New York’s subway system is connected by a delicate system of interlining.\
-Credit: ETA (William Meehan)
+Credit: ETA (William Meehan, Khyber Sen)
 <!-- Source: [b-division-interlining-graph.png](<https://drive.google.com/file/d/1xCGoWWWtcEMI2iW69poYg2OSb3nX-rtv/view>)SVG: [b-division-interlining-graph.svg](<https://drive.google.com/file/d/1JEnRdKHDCasghmigw8iGWKEQgzyL4Z2f/view?usp=drivesdk>) -->
 
 ## A House of Cards
@@ -63,7 +59,7 @@ The result is that a disruption at one location can cascade across the whole sys
 
 ![B Division interlining graph](images/b-division-interlining-graph.svg)\
 Many of New York’s subway lines are interconnected through delicate acts of interlining, allowing delays to spread. This graph shows all B Division services that share tracks with at least one other service. Services that share tracks after the F/M swap are connected by a line.\
-Credit: ETA (William Meehan)
+Credit: ETA (William Meehan, Khyber Sen)
 <!-- Source: [b-division-interlining-graph.png](<https://drive.google.com/file/d/1xCGoWWWtcEMI2iW69poYg2OSb3nX-rtv/view>)SVG: [b-division-interlining-graph.svg](<https://drive.google.com/file/d/1JEnRdKHDCasghmigw8iGWKEQgzyL4Z2f/view?usp=drivesdk>) -->
 
 To mitigate potential systemwide delays, the MTA limits peak frequency below what is theoretically possible on each line.

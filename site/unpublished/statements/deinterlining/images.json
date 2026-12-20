@@ -14,16 +14,6 @@
         "file": "reverse-branching.svg",
         "sha256": "04da92815e2499b16955cf4c82828ffb3de8a79d693dbda6f4ea9c7e0c45492c"
     },
-    "kix.oh08r3ibm2a7": {
-        "alt": "B Division interlining graph",
-        "file": "b-division-interlining-graph.svg",
-        "sha256": "bbb6a363e691bc65df4b2d7e305a8effa2742fd2f71aa3707a870a315dcc8b60"
-    },
-    "kix.ongo2wlt70r6": {
-        "alt": "B Division interlining graph",
-        "file": "b-division-interlining-graph.svg",
-        "sha256": "bbb6a363e691bc65df4b2d7e305a8effa2742fd2f71aa3707a870a315dcc8b60"
-    },
     "kix.pjfgxn2htrgc": {
         "alt": "Current merges limit E F M R reliability",
         "file": "queens-plaza-merges.svg",
@@ -35,5 +25,15 @@
         "height": 628,
         "pixels_sha256": "ba9b788060da8aadd1d39e4ef4eddebff7e5e74b9230bf138e4a972ef1be2eb6",
         "width": 1200
+    },
+    "kix.umnvlawqcsg": {
+        "alt": "B Division interlining graph",
+        "file": "b-division-interlining-graph.svg",
+        "sha256": "bbb6a363e691bc65df4b2d7e305a8effa2742fd2f71aa3707a870a315dcc8b60"
+    },
+    "kix.vwt5apblr3ii": {
+        "alt": "B Division interlining graph",
+        "file": "b-division-interlining-graph.svg",
+        "sha256": "bbb6a363e691bc65df4b2d7e305a8effa2742fd2f71aa3707a870a315dcc8b60"
     }
 }
