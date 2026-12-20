@@ -37,7 +37,7 @@ from eta_publish.nodes import (
     span,
     utf16_length,
 )
-from eta_publish.parse import after_label, labelled, parse
+from eta_publish.parse import REQUIRED_FIELDS, after_label, labelled, parse
 
 TAB = "t.0"
 
@@ -843,20 +843,28 @@ def test_each_warning_s_key_says_what_it_is_about() -> None:
     )
     caption = _para(_end(body) + 2, ("Credit", UNDERLINED), ": MTA\n")
     doc = parse(_with_picture(_doc(*header, body, _picture(_end(body)), caption)))
-    check(doc)
+    check(doc, suggest_header_fields=True)
     filename = doc.figures[0].image.filename
     keys = {key for notice in doc.warnings for key in notice.keys}
     assert {
         "header-field-retired: Excerpt",
         "header-field-unknown: Thesis",
         "header-field-empty: Goals",
-        "header-field-missing: Audience",
         "seo-description-too-long",
         "url-not-linked: http://a.b/c",
         f"link-tracking-tag: {tagged}",
         f"image-without-caption: {filename}",
         f"image-unnamed: {filename}",
     } <= keys
+    (missing,) = [notice for notice in doc.warnings if notice.check == Check.HEADER_FIELD_MISSING]
+    (edit,) = missing.marks[0].fix
+    assert isinstance(edit, Replace)
+    first = doc.header_lines["Excerpt"].key
+    assert first is not None
+    assert edit.location.start == edit.location.end == first.start
+    labels = [field for field in REQUIRED_FIELDS if field not in doc.meta]
+    assert edit.text == "".join(f"{label}:\n" for label in labels)
+    assert [edit.text[start:end] for start, end in edit.underlines] == labels
 
 
 def test_a_link_docs_split_into_several_runs_is_one_link_with_one_source_number() -> None:

@@ -92,6 +92,25 @@ def verbs(outcome: Outcome) -> list[tuple[Verb, Thing, str]]:
     return [(step.verb, step.thing, step.key) for step in outcome.steps]
 
 
+def test_inserted_header_labels_are_underlined_and_kept_on_rerun() -> None:
+    docs = FakeDocs(BODY)
+    where = Location(TAB, None, 12, 12)
+    text = "Goals:\nAudience:\n"
+    notice = warned(
+        Mark(where, fix=(Replace(where, text, underlines=((0, 5), (7, 15))),)),
+        check=Check.HEADER_FIELD_MISSING,
+    )
+    outcome = run(docs, notice)
+    assert [(step.verb, step.thing) for step in outcome.steps] == [(Verb.CREATE, Thing.SUGGESTION)]
+    assert [
+        unit.char
+        for unit in docs.segments[None]
+        if unit.inserted is not None
+        and dict(unit.restyle.get(unit.inserted, ())).get("underline") is True
+    ] == list("GoalsAudience")
+    again_changes_nothing(docs, notice)
+
+
 def again_changes_nothing(
     docs: FakeDocs, *notices: Notice, overlap: Overlap = Overlap.COMMENT
 ) -> None:

@@ -858,6 +858,16 @@ def _suggestion_requests(
                         {"insertText": {"location": _point(tab, segment, start), "text": text}}
                     )
                 requests += _inserted_links(tab, segment, start, edit.links)
+                for first, last in edit.underlines:
+                    requests.append(
+                        {
+                            "updateTextStyle": {
+                                "range": _range(tab, segment, start + first, start + last),
+                                "textStyle": {"underline": True},
+                                "fields": "underline",
+                            }
+                        }
+                    )
             case Underline(underline=underline):
                 requests.append(
                     {
@@ -1041,7 +1051,7 @@ def warnings_of(document: JsonObject, records: Path | None) -> tuple[Document, l
     # Named as a build that does not download the pictures names them,
     # so a picture placed twice is called what the page calls it.
     doc = parse(document, None if records is None else recorded_pixels(records))
-    check(doc)
+    check(doc, suggest_header_fields=True)
     said: list[str] = []
     try:
         publication_path(doc)

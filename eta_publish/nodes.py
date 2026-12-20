@@ -1195,6 +1195,9 @@ class Replace:
     """Spans of `text`, in UTF-16 units, each linked to its URL once it is in.
     The rest of it Docs styles as the text before it."""
 
+    underlines: tuple[tuple[int, int], ...] = ()
+    """Spans of `text`, in UTF-16 units, to underline once it is inserted."""
+
 
 @dataclass(frozen=True)
 class Underline:
