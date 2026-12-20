@@ -8,17 +8,6 @@
   dateline: "October 21, 2026",
   contributors: ("John Ericson", [#link("https://www.etany.org/about-us#:~:text=Madison%20Feinberg")[Madison Feinberg]], "Daniel Fleer", [#link("https://www.etany.org/about-us#:~:text=Robert%20Hale")[Robert Hale]], "Darius Jankauskas", [#link("https://www.etany.org/about-us#:~:text=Alon%20Levy")[Alon Levy]], [#link("https://www.etany.org/about-us#:~:text=Blair%20Lorenzo")[Blair Lorenzo]], [#link("https://www.etany.org/about-us#:~:text=Khyber%20Sen")[Khyber Sen]], ),
   contributors_note: "We wish to acknowledge the following ETA members who contributed to this report, and without whose hard work it would not be possible:",
-  warnings: (
-    [the underline on #raw("Social Title Card:") runs past its name; underline only the name, not the colon or anything after it: #raw("Social Title Card: social_card-ibx_automation.jpg")],
-    [the image #raw("IBX_NU_Side_Platform_Crop_2026_0825.original") has asset lines after its caption or credit; move them above both],
-    [the image #raw("ridership") has asset lines after its caption or credit; move them above both],
-    [the image #raw("automated_share_by_year_2016_to_2026") has asset lines after its caption or credit; move them above both],
-    [the image #raw("automated_share_by_year_ex_china_2016_to_2026") has asset lines after its caption or credit; move them above both],
-    [the image #raw("JFK_AirTrain_Front") has asset lines after its caption or credit; move them above both],
-    [the image #raw("Close_CBTC_operations_at_Jackson_Heights_20250717_204920-d3faa511") has asset lines after its caption or credit; move them above both],
-    [the image #raw("Skyline_platform_screen_doors") has asset lines after its caption or credit; move them above both],
-    [the image #raw("Harsimus_Cove_HBLR_4th_St_RR_Crossing-d646232e") has asset lines after its caption or credit; move them above both],
-  ),
   hero: [
 #figure(
   link("https://effective-transit-alliance.github.io/eta-publish/reports/ibx-automation/#/media/File:IBX_NU_Side_Platform_Crop_2026_0825.original.jpg")[#capped_image("print/IBX_NU_Side_Platform_Crop_2026_0825.original.jpg", alt: "A new artistic rendering of the IBX at New Utrecht Av. It appears to show a high-level platform on the far-side platform, although this is not yet confirmed. The station still lacks any platform screen doors (PSDs).")],
@@ -137,9 +126,9 @@ The presentation was done on March 26, 2024 by WSP, the consultant for the envir
 More recently, agency personnel have visited the #link("https://bqrail.substack.com/api/v1/file/69603a69-34d1-4d20-b44a-921b6c45714e.pdf#page=9")[REM in Montreal]#super[#link(<src35>)[\[35\]]] and the under-construction #link("https://bqrail.substack.com/api/v1/file/444137f8-68a8-4ab2-92e4-b52053366020.pdf#page=22")[Ontario Line in Toronto]#super[#link(<src36>)[\[36\]]], both of which are ALMs.
 Now is the time to follow through and commit to automation.
 
-Automation is classified in the following internationally standardized grades, each called #emph[grades of automation] (GoA) with an associated number:
+Automation is classified in the following internationally standardized grades, each called a #emph[grade of automation] (GoA) with an associated number:
 
-- GoA0: line of sight manual operation with no signaling protection
+- GoA0: line-of-sight manual operation with no signaling protection
 - GoA1: manual operation with signaling that protects train safety through Automatic Train Protection (ATP)
 - GoA2: automated driving: the train drives automatically under Automatic Train Operation (ATO), but the operator opens the doors, closes the doors, and presses a button to start the automatic driving until the next station
 - GoA3: driverless operation (DTO): the train runs automatically, but there is an on-board attendant to operate the train in emergencies
