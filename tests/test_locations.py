@@ -830,6 +830,19 @@ def test_a_key_stays_when_the_numbers_in_its_warning_move() -> None:
         assert keys_again[: len(keys)] == keys
 
 
+def test_related_document_between_header_fields_can_become_a_writer_note() -> None:
+    fields = (("Short", "More trains."), ("Related Document", "Video script."))
+    doc = parse(_doc(*_header(*fields, ("URL", "/briefs/trains"))))
+    (notice,) = [w for w in doc.warnings if w.check == Check.HEADER_FIELD_UNKNOWN]
+    (mark,) = notice.marks
+    assert mark.fix == (Underline(mark.location, False),)
+    assert mark.location == doc.header_lines["Related Document"].key
+
+    doc = parse(_doc(*_header(*fields)))
+    (notice,) = [w for w in doc.warnings if w.check == Check.HEADER_FIELD_UNKNOWN]
+    assert not notice.marks[0].fix
+
+
 def test_each_warning_s_key_says_what_it_is_about() -> None:
     header = _header(
         ("Excerpt", "Trains."),
