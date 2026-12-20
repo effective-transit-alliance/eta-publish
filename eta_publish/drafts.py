@@ -254,7 +254,9 @@ def deploy(
     except pages.Refused as e:
         refuse(str(e), what)
     built = deployed(branch, pages.PRODUCTION_BRANCH)
-    build_and_upload(branch, token, says(built), suggestions, archive, comments, what=what)
+    build_and_upload(
+        branch, token, says(built), suggestions, archive, comments, what=what, deploying=True
+    )
 
 
 def build_and_upload(
@@ -266,6 +268,7 @@ def build_and_upload(
     comments: bool,
     *,
     what: str,
+    deploying: bool = False,
 ) -> None:
     """Build the drafts site for `branch`, saying it was `built` from that,
     and upload it there with `token`, if all of it built."""
@@ -273,7 +276,7 @@ def build_and_upload(
         sites = build_drafts_site(
             work, branch, suggestions, True, archive, comments, False, built, what=what
         )
-        publication_outcome(*sites)
+        publication_outcome(*sites, deploying=deploying)
         log = console.for_stream()
         log.line()
         try:

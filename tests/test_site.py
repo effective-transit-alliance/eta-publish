@@ -34,6 +34,7 @@ from eta_publish.build import (
     write_image_index,
 )
 from eta_publish.build_cache import build_cache_dir
+from eta_publish.check_names import Check
 from eta_publish.docs_json import JsonObject
 from eta_publish.emit.html import banner_markup, publication_page
 from eta_publish.naming import ASSET_DIR, IMAGE_DIR, PRINT_DIR, UNPUBLISHED_DIR, WEB_DIR
@@ -1893,6 +1894,27 @@ def test_capturing_without_keys_is_said_once_and_again_after_the_summary(
     assert capsys.readouterr().err.count("WITHOUT archive.org keys") == 1
     publish.publication_outcome(Site(built=[], failed=[]))
     assert "WITHOUT archive.org keys" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(
+    "check",
+    [Check.IMAGE_WITHOUT_URI, Check.EMBED_LOOKUP_FAILED, Check.EMBED_DOWNLOAD_FAILED],
+)
+def test_missing_media_in_either_list_blocks_only_deployment(check: Check) -> None:
+    from eta_publish.publish import publication_outcome
+
+    doc = Document()
+    site = Site(built=[Built(Publication(url="example"), doc, SLUG)])
+    doc.warn(Check.IMAGE_SOURCE_DOWNLOAD_FAILED, "using the document's copy")
+    doc.warn(Check.ARCHIVE_FAILED, "archive unavailable")
+    publication_outcome(site, deploying=True)
+
+    doc.warn(check, "missing media")
+    publication_outcome(site)
+    for sites in [(site, Site()), (Site(), site)]:
+        with pytest.raises(Exit) as caught:
+            publication_outcome(*sites, deploying=True)
+        assert caught.value.exit_code == 1
 
 
 def test_one_ctrl_c_stops_a_build_without_waiting_for_its_publications(

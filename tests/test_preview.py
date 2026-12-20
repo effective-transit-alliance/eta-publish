@@ -14,12 +14,15 @@ from typing import override
 
 import pytest
 from requests import Response, Session
+from test_animated_svg import animated_document
+from test_committed_build import png
 from test_site import FIXTURE, SLUG, seed_image_index
 from typer.testing import CliRunner, Result
 
 import eta_publish.build as build_module
 import eta_publish.preview as preview
 from eta_publish.__main__ import app
+from eta_publish.fetch import FetchFailed
 from eta_publish.naming import REPOSITORY, UNPUBLISHED_DIR
 from eta_publish.provenance import Provenance, local
 
@@ -481,12 +484,13 @@ def deploy_drafts(
     branch: str,
     answers: list[tuple[str, dict[str, str | int], object]] | None = None,
     down: bool = False,
+    url: str = "",
 ) -> tuple[Result, Uploads, GitHub]:
     """`eta-publish drafts deploy --branch <branch>`, laid out as `preview_drafts` lays it out,
     with GitHub's API giving `answers`, none by default."""
     monkeypatch.chdir(tmp_path)
     write_drafts_list(tmp_path / "publications.toml", "", HOSTS)
-    write_drafts_list(tmp_path / "drafts" / "publications.toml", "", HOSTS)
+    write_drafts_list(tmp_path / "drafts" / "publications.toml", url, HOSTS)
     uploads = Uploads()
     monkeypatch.setattr(preview, "upload", uploads)
     github = GitHub(answers or [], down)
@@ -495,6 +499,39 @@ def deploy_drafts(
         app, ["drafts", "deploy", "--branch", branch, "--no-archive", "--no-comments"]
     )
     return result, uploads, github
+
+
+def test_deploy_with_an_unshared_svg_keeps_the_previous_site(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, repo: Path
+) -> None:
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    monkeypatch.setenv("CLOUDFLARE_API_TOKEN", "secret")
+    document = animated_document()
+    document.update({"title": FIXTURE["title"], "tabTitle": "Draft 2"})
+    card = document["inlineObjects"]["io.card"]["inlineObjectProperties"]["embeddedObject"]
+    card["imageProperties"]["contentUri"] = "https://x.invalid/card"
+    saved = tmp_path / "doc.json"
+    saved.write_text(json.dumps(document))
+
+    def denied(file_id: str) -> bytes:
+        raise FetchFailed("not shared with CI")
+
+    def picture(session: Session, url: str, **kwargs: object) -> Response:
+        assert url == "https://x.invalid/card"
+        response = Response()
+        response.status_code = 200
+        response.headers["Content-Type"] = "image/png"
+        response._content = png((10, 20, 30))
+        return response
+
+    monkeypatch.setattr("eta_publish.images.download_drive_file", denied)
+    monkeypatch.setattr(Session, "get", picture)
+    result, uploads, _ = deploy_drafts(tmp_path, monkeypatch, "main", down=True, url=str(saved))
+    assert "boarding.svg" in result.output, result.output
+    assert "not shared with CI" in result.output
+    assert "cannot deploy with missing media" in result.output
+    assert result.exit_code == 1
+    assert uploads.calls == []
 
 
 def test_deploy_refuses_outside_github_actions_and_uploads_nothing(
