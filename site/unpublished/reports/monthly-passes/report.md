@@ -4,10 +4,9 @@ April 29, 2026
 
 **Warnings**
 
-- the image `Worldwide_Monthly_Pass_Ratios` has no `Credit:` line
 - 1 image is unnamed, so each publishes under a hash; give each a `Source:` line naming its file:
   - `img-cf3f2056`: Tapping onto the subway with OMNY.
-- 32 comment threads still open on this tab
+- 31 comment threads still open on this tab
 - the `Header` section leaves `Goals:` empty
 - the `Header` section leaves `Audience:` empty
 - the `Social Title Card:` line is missing the link to the card's file; put the file's name after the colon, linked to the file, and the picture itself on the line under it
@@ -78,7 +77,8 @@ That means that a full-time worker commuting to and from their job every day wou
 Things are even worse under the current weekly fare capping scheme: at $35 per week, the equivalent of an unlimited pass now breaks even at **50 rides per month, the highest ratio in the world**.
 
 ![Worldwide Monthly Pass Ratios: Column and line chart of Pass Ratio and Average for each City.](images/Worldwide_Monthly_Pass_Ratios.svg)\
-_A comparison of monthly fare pass ratios. Note: for cities with multiple zones, only an inner zone pass is used._
+A comparison of monthly fare pass ratios. Note: for cities with multiple zones, only an inner zone pass is used.\
+Credit: ETA
 
 Worldwide Monthly Pass Ratios
 

@@ -2037,13 +2037,7 @@
                             "startIndex": 7970,
                             "textRun": {
                                 "content": "A comparison of monthly fare pass ratios. Note: for cities with multiple zones, only an inner zone pass is used.\n",
-                                "textStyle": {
-                                    "fontSize": {
-                                        "magnitude": 10,
-                                        "unit": "PT"
-                                    },
-                                    "italic": true
-                                }
+                                "textStyle": {}
                             }
                         }
                     ],
@@ -2055,48 +2049,24 @@
                 "startIndex": 7970
             },
             {
-                "endIndex": 8925,
+                "endIndex": 8095,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 8740,
+                            "endIndex": 8089,
                             "startIndex": 8083,
                             "textRun": {
-                                "content": "Other cities across both the country and the globe have taken a very different approach: they keep the cost of their monthly pass comparatively low in order to encourage as many riders as possible to use them. In ETA\u2019s data, the average breakeven point is 29, usually higher in English-speaking countries and Japan, and lower in Continental Europe. In Tokyo, for example, the breakeven point for monthly passes is a high 38; in Paris, which offers one of the least generous monthly discounts in Europe, it\u2019s 36; and in the entirety of Germany, the Deutschlandticket is available for \u20ac63 a month, leading to a ratio of about 16 in Berlin. Domestically, both ",
-                                "textStyle": {}
-                            }
-                        },
-                        {
-                            "endIndex": 8749,
-                            "startIndex": 8740,
-                            "textRun": {
-                                "content": "Chicago\u2019s",
-                                "textStyle": {}
-                            }
-                        },
-                        {
-                            "endIndex": 8823,
-                            "startIndex": 8749,
-                            "textRun": {
-                                "content": " and San Francisco\u2019s monthly passes are priced at 30 rides to break even. ",
-                                "textStyle": {}
-                            }
-                        },
-                        {
-                            "endIndex": 8923,
-                            "startIndex": 8823,
-                            "textRun": {
-                                "content": "New York\u2019s current pass ratio for monthly riders is a full two-thirds higher than the global average",
+                                "content": "Credit",
                                 "textStyle": {
-                                    "bold": true
+                                    "underline": true
                                 }
                             }
                         },
                         {
-                            "endIndex": 8925,
-                            "startIndex": 8923,
+                            "endIndex": 8095,
+                            "startIndex": 8089,
                             "textRun": {
-                                "content": ".\n",
+                                "content": ": ETA\n",
                                 "textStyle": {}
                             }
                         }
@@ -2109,20 +2079,74 @@
                 "startIndex": 8083
             },
             {
-                "endIndex": 10320,
+                "endIndex": 8937,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 9097,
-                            "startIndex": 8925,
+                            "endIndex": 8752,
+                            "startIndex": 8095,
+                            "textRun": {
+                                "content": "Other cities across both the country and the globe have taken a very different approach: they keep the cost of their monthly pass comparatively low in order to encourage as many riders as possible to use them. In ETA\u2019s data, the average breakeven point is 29, usually higher in English-speaking countries and Japan, and lower in Continental Europe. In Tokyo, for example, the breakeven point for monthly passes is a high 38; in Paris, which offers one of the least generous monthly discounts in Europe, it\u2019s 36; and in the entirety of Germany, the Deutschlandticket is available for \u20ac63 a month, leading to a ratio of about 16 in Berlin. Domestically, both ",
+                                "textStyle": {}
+                            }
+                        },
+                        {
+                            "endIndex": 8761,
+                            "startIndex": 8752,
+                            "textRun": {
+                                "content": "Chicago\u2019s",
+                                "textStyle": {}
+                            }
+                        },
+                        {
+                            "endIndex": 8835,
+                            "startIndex": 8761,
+                            "textRun": {
+                                "content": " and San Francisco\u2019s monthly passes are priced at 30 rides to break even. ",
+                                "textStyle": {}
+                            }
+                        },
+                        {
+                            "endIndex": 8935,
+                            "startIndex": 8835,
+                            "textRun": {
+                                "content": "New York\u2019s current pass ratio for monthly riders is a full two-thirds higher than the global average",
+                                "textStyle": {
+                                    "bold": true
+                                }
+                            }
+                        },
+                        {
+                            "endIndex": 8937,
+                            "startIndex": 8935,
+                            "textRun": {
+                                "content": ".\n",
+                                "textStyle": {}
+                            }
+                        }
+                    ],
+                    "paragraphStyle": {
+                        "direction": "LEFT_TO_RIGHT",
+                        "namedStyleType": "NORMAL_TEXT"
+                    }
+                },
+                "startIndex": 8095
+            },
+            {
+                "endIndex": 10332,
+                "paragraph": {
+                    "elements": [
+                        {
+                            "endIndex": 9109,
+                            "startIndex": 8937,
                             "textRun": {
                                 "content": "In Europe, low monthly pass ratios are part of an overall strategy to not only boost ridership in general, but to incentivize off-peak trips in particular. This is because ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 9159,
-                            "startIndex": 9097,
+                            "endIndex": 9171,
+                            "startIndex": 9109,
                             "textRun": {
                                 "content": "off-peak rides are far cheaper to provide than peak-hour rides",
                                 "textStyle": {
@@ -2144,33 +2168,33 @@
                             }
                         },
                         {
-                            "endIndex": 9541,
-                            "startIndex": 9159,
+                            "endIndex": 9553,
+                            "startIndex": 9171,
                             "textRun": {
                                 "content": ". Transit systems must be designed to provide enough capacity during peak hours, creating a large reserve of buses, trains, and staff that are only needed for a few hours a day and are underutilized the rest of the time. What\u2019s more, maintenance costs scale with peak service and not off-peak service, and crew scheduling is easier when the peak-to-base ratio of frequency is lower.",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 9542,
+                            "endIndex": 9554,
                             "footnoteReference": {
                                 "footnoteId": "kix.oxkymqn12q12",
                                 "footnoteNumber": "3",
                                 "textStyle": {}
                             },
-                            "startIndex": 9541
+                            "startIndex": 9553
                         },
                         {
-                            "endIndex": 10102,
-                            "startIndex": 9542,
+                            "endIndex": 10114,
+                            "startIndex": 9554,
                             "textRun": {
                                 "content": " The same effect can be seen in other modes of travel, which often adopt peak pricing to mitigate these extra costs, such as high airline and intercity rail fares at busy times, congestion pricing and tolls that vary by time of day, surge pricing on app-hailed vehicle rides, and parking rates that rise during peak hours. Rather than ration service through peak fares, unlimited passes allow a system to better use peak resources by running more of them during the day and stimulating off-peak travel by making it effectively free for regular riders. ETA has ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 10175,
-                            "startIndex": 10102,
+                            "endIndex": 10187,
+                            "startIndex": 10114,
                             "textRun": {
                                 "content": "previously argued that the MTA can and should run better off-peak service",
                                 "textStyle": {
@@ -2191,8 +2215,8 @@
                             }
                         },
                         {
-                            "endIndex": 10320,
-                            "startIndex": 10175,
+                            "endIndex": 10332,
+                            "startIndex": 10187,
                             "textRun": {
                                 "content": " for this reason: filling empty cars is essentially free, and running more service off-peak is far cheaper than adding service during rush hour.\n",
                                 "textStyle": {}
@@ -2204,23 +2228,23 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 8925
+                "startIndex": 8937
             },
             {
-                "endIndex": 10934,
+                "endIndex": 10946,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 10336,
-                            "startIndex": 10320,
+                            "endIndex": 10348,
+                            "startIndex": 10332,
                             "textRun": {
                                 "content": "In other words, ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 10488,
-                            "startIndex": 10336,
+                            "endIndex": 10500,
+                            "startIndex": 10348,
                             "textRun": {
                                 "content": "transit passes create all of the social, economic, and environmental benefits of increased transit ridership while lowering the per-rider operating cost",
                                 "textStyle": {
@@ -2229,8 +2253,8 @@
                             }
                         },
                         {
-                            "endIndex": 10934,
-                            "startIndex": 10488,
+                            "endIndex": 10946,
+                            "startIndex": 10500,
                             "textRun": {
                                 "content": ". This is especially important post-pandemic, as ridership during off-peak and weekend hours has grown far faster than peak travel. The transit agencies around the world that have recovered best from COVID have leaned into this fact, providing more service off-peak and on weekends while working to encourage more people to ride for reasons other than commuting. Reasonably priced transit passes have played a major role in enabling this growth.\n",
                                 "textStyle": {}
@@ -2242,15 +2266,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 10320
+                "startIndex": 10332
             },
             {
-                "endIndex": 10975,
+                "endIndex": 10987,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 10975,
-                            "startIndex": 10934,
+                            "endIndex": 10987,
+                            "startIndex": 10946,
                             "textRun": {
                                 "content": "Choosing a Ratio for the Hybrid Work Era\n",
                                 "textStyle": {}
@@ -2263,23 +2287,23 @@
                         "namedStyleType": "HEADING_1"
                     }
                 },
-                "startIndex": 10934
+                "startIndex": 10946
             },
             {
-                "endIndex": 11239,
+                "endIndex": 11251,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 11071,
-                            "startIndex": 10975,
+                            "endIndex": 11083,
+                            "startIndex": 10987,
                             "textRun": {
                                 "content": "The MTA has argued that relying on weekly fare caps makes sense in a post-pandemic world, where ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 11132,
-                            "startIndex": 11071,
+                            "endIndex": 11144,
+                            "startIndex": 11083,
                             "textRun": {
                                 "content": "remote and hybrid work means fewer people commuting every day",
                                 "textStyle": {
@@ -2300,16 +2324,16 @@
                             }
                         },
                         {
-                            "endIndex": 11147,
-                            "startIndex": 11132,
+                            "endIndex": 11159,
+                            "startIndex": 11144,
                             "textRun": {
                                 "content": ", many of whom ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 11203,
-                            "startIndex": 11147,
+                            "endIndex": 11215,
+                            "startIndex": 11159,
                             "textRun": {
                                 "content": "may not know in advance if they will be traveling enough",
                                 "textStyle": {
@@ -2330,8 +2354,8 @@
                             }
                         },
                         {
-                            "endIndex": 11239,
-                            "startIndex": 11203,
+                            "endIndex": 11251,
+                            "startIndex": 11215,
                             "textRun": {
                                 "content": " to make a monthly pass worthwhile.\n",
                                 "textStyle": {}
@@ -2343,15 +2367,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 10975
+                "startIndex": 10987
             },
             {
-                "endIndex": 11432,
+                "endIndex": 11444,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 11432,
-                            "startIndex": 11239,
+                            "endIndex": 11444,
+                            "startIndex": 11251,
                             "textRun": {
                                 "content": "However, the logic of the MTA\u2019s solution is precisely backwards. If a pass is so expensive that regular riders are unsure if they will break even, that means the pass itself is too expensive. \n",
                                 "textStyle": {}
@@ -2363,15 +2387,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 11239
+                "startIndex": 11251
             },
             {
-                "endIndex": 12161,
+                "endIndex": 12173,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 12161,
-                            "startIndex": 11432,
+                            "endIndex": 12173,
+                            "startIndex": 11444,
                             "textRun": {
                                 "content": "The pandemic was a global event, and the rise of hybrid work has not been a uniquely American phenomenon by any means. For years after the pandemic, Parisian ridership patterns had reduced ridership on Mondays and Fridays while the other three weekdays bounced back to pre-pandemic ridership. And yet, these systems have adjusted their fare policy so that the vast majority of local riders will hit the pass ratio. Having a pass encourages riders to develop what in old transit research was called the ridership habit: taking transit becomes the default option for any trip. If riders only seldom hit the pass ratio, however, then it is far more difficult to develop the habit of using transit for off-peak, non-essential trips.\n",
                                 "textStyle": {}
@@ -2383,15 +2407,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 11432
+                "startIndex": 11444
             },
             {
-                "endIndex": 12559,
+                "endIndex": 12571,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 12559,
-                            "startIndex": 12161,
+                            "endIndex": 12571,
+                            "startIndex": 12173,
                             "textRun": {
                                 "content": "If the rise of hybrid work meant fewer people were hitting the fare cap, that was not a reason to give up on passes altogether and retreat to fare capping, but rather an indication that it was time to lower the ratio for passes so they remain competitive. The pandemic should have been a wake-up call for the MTA that their pass ratio, which was already too high, was now becoming truly untenable.\n",
                                 "textStyle": {}
@@ -2403,39 +2427,39 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 12161
+                "startIndex": 12173
             },
             {
-                "endIndex": 13349,
+                "endIndex": 13361,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 12629,
-                            "startIndex": 12559,
+                            "endIndex": 12641,
+                            "startIndex": 12571,
                             "textRun": {
                                 "content": "Lowering the pass ratio would require some combination of raising the ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 12640,
-                            "startIndex": 12629,
+                            "endIndex": 12652,
+                            "startIndex": 12641,
                             "textRun": {
                                 "content": "single-ride",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 13275,
-                            "startIndex": 12640,
+                            "endIndex": 13287,
+                            "startIndex": 12652,
                             "textRun": {
                                 "content": " fare and increasing the short-term subsidy to MTA operations. The funds required, however, would probably not be as high as might be expected, because of the savings that passes offer: regular revenue, increased off-peak travel, easier fare inspections, and less fare evasion. Without a more detailed study on ridership elasticities by travel purpose, we can\u2019t give an exact recommendation for how much of each is required. Systems with very large monthly discounts, with ratios below 20, have either low farebox recovery ratios or single-ride fares in excess of $5, but systems with ratios in the high 20s or so do not. As such, the ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 13347,
-                            "startIndex": 13275,
+                            "endIndex": 13359,
+                            "startIndex": 13287,
                             "textRun": {
                                 "content": "MTA should move its pass ratio to be in line with practices of around 30",
                                 "textStyle": {
@@ -2452,8 +2476,8 @@
                             }
                         },
                         {
-                            "endIndex": 13349,
-                            "startIndex": 13347,
+                            "endIndex": 13361,
+                            "startIndex": 13359,
                             "textRun": {
                                 "content": ".\n",
                                 "textStyle": {}
@@ -2465,23 +2489,23 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 12559
+                "startIndex": 12571
             },
             {
-                "endIndex": 13606,
+                "endIndex": 13618,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 13456,
-                            "startIndex": 13349,
+                            "endIndex": 13468,
+                            "startIndex": 13361,
                             "textRun": {
                                 "content": "Affordable passes lower the cost to provide service while increasing ridership. Most importantly, however, ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 13604,
-                            "startIndex": 13456,
+                            "endIndex": 13616,
+                            "startIndex": 13468,
                             "textRun": {
                                 "content": "increasing the number of New Yorkers with transit passes creates the most valuable outcome of all: more people using transit for more of their trips",
                                 "textStyle": {
@@ -2490,8 +2514,8 @@
                             }
                         },
                         {
-                            "endIndex": 13606,
-                            "startIndex": 13604,
+                            "endIndex": 13618,
+                            "startIndex": 13616,
                             "textRun": {
                                 "content": ".\n",
                                 "textStyle": {}
@@ -2503,15 +2527,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 13349
+                "startIndex": 13361
             },
             {
-                "endIndex": 13652,
+                "endIndex": 13664,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 13652,
-                            "startIndex": 13606,
+                            "endIndex": 13664,
+                            "startIndex": 13618,
                             "textRun": {
                                 "content": "OMNY\u2019s Fare Cap in Practice: Left in the Dark\n",
                                 "textStyle": {}
@@ -2524,15 +2548,15 @@
                         "namedStyleType": "HEADING_1"
                     }
                 },
-                "startIndex": 13606
+                "startIndex": 13618
             },
             {
-                "endIndex": 14026,
+                "endIndex": 14038,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 14026,
-                            "startIndex": 13652,
+                            "endIndex": 14038,
+                            "startIndex": 13664,
                             "textRun": {
                                 "content": "In theory, fare capping realizes many of the same benefits as unlimited passes. For example, passengers who have hit the cap already, and even some who know they will definitely hit it, will in principle behave in the same way as passengers who have prepaid passes. But the technical limitations of OMNY make it difficult for users to appreciate those benefits in practice.\n",
                                 "textStyle": {}
@@ -2544,23 +2568,23 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 13652
+                "startIndex": 13664
             },
             {
-                "endIndex": 14621,
+                "endIndex": 14633,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 14156,
-                            "startIndex": 14026,
+                            "endIndex": 14168,
+                            "startIndex": 14038,
                             "textRun": {
                                 "content": "For one, as currently designed, the system is unable to alert riders and inform them they have hit the fare cap when they tap in. ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 14293,
-                            "startIndex": 14156,
+                            "endIndex": 14305,
+                            "startIndex": 14168,
                             "textRun": {
                                 "content": "Indeed, pay-per-ride OMNY users cannot even see their current balance without either signing up online or going to a fare machine, while ",
                                 "textStyle": {
@@ -2577,8 +2601,8 @@
                             }
                         },
                         {
-                            "endIndex": 14302,
-                            "startIndex": 14293,
+                            "endIndex": 14314,
+                            "startIndex": 14305,
                             "textRun": {
                                 "content": "MetroCard",
                                 "textStyle": {
@@ -2595,8 +2619,8 @@
                             }
                         },
                         {
-                            "endIndex": 14342,
-                            "startIndex": 14302,
+                            "endIndex": 14354,
+                            "startIndex": 14314,
                             "textRun": {
                                 "content": " users could swipe at balance checkers. ",
                                 "textStyle": {
@@ -2613,32 +2637,32 @@
                             }
                         },
                         {
-                            "endIndex": 14576,
-                            "startIndex": 14342,
+                            "endIndex": 14588,
+                            "startIndex": 14354,
                             "textRun": {
                                 "content": "As a result, unless riders register their card online and check their status regularly, they have no way of knowing if they have earned a transit pass or not. This negates many of the advantages of an unlimited ride pass, namely, the ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 14584,
-                            "startIndex": 14576,
+                            "endIndex": 14596,
+                            "startIndex": 14588,
                             "textRun": {
                                 "content": "carefree",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 14620,
-                            "startIndex": 14584,
+                            "endIndex": 14632,
+                            "startIndex": 14596,
                             "textRun": {
                                 "content": " ability to use transit at any time.",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 14621,
-                            "startIndex": 14620,
+                            "endIndex": 14633,
+                            "startIndex": 14632,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {
@@ -2652,80 +2676,80 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 14026
+                "startIndex": 14038
             },
             {
-                "endIndex": 15770,
+                "endIndex": 15782,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 14687,
-                            "startIndex": 14621,
+                            "endIndex": 14699,
+                            "startIndex": 14633,
                             "textRun": {
                                 "content": "Making matters worse, OMNY\u2019s weekly fare capping is not nearly as ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 14696,
-                            "startIndex": 14687,
+                            "endIndex": 14708,
+                            "startIndex": 14699,
                             "textRun": {
                                 "content": "intuitive",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 15372,
-                            "startIndex": 14696,
+                            "endIndex": 15384,
+                            "startIndex": 14708,
                             "textRun": {
                                 "content": " or cost-saving as it has been marketed to be, because of the way it tallies rides. OMNY doesn\u2019t use a moving window that examines your past seven days of rides every time you tap. Instead, the system uses a fixed seven-day window that starts from the first time your card is used after the end of a previous window. For example, imagine you return to New York after a trip. You tap in on a Thursday, and then don\u2019t ride again until the next Tuesday, and then proceed to ride twice a day that entire week. You might reasonably assume you will hit the fare cap\u2014after all, you will have taken more than 12 rides in seven days\u2014but in reality, because your cap window is now from ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 15392,
-                            "startIndex": 15372,
+                            "endIndex": 15404,
+                            "startIndex": 15384,
                             "textRun": {
                                 "content": "Thursday to Thursday",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 15405,
-                            "startIndex": 15392,
+                            "endIndex": 15417,
+                            "startIndex": 15404,
                             "textRun": {
                                 "content": ", not Tuesday",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 15417,
-                            "startIndex": 15405,
+                            "endIndex": 15429,
+                            "startIndex": 15417,
                             "textRun": {
                                 "content": " to Tuesday,",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 15580,
-                            "startIndex": 15417,
+                            "endIndex": 15592,
+                            "startIndex": 15429,
                             "textRun": {
                                 "content": " you will wind up paying for each ride. If you take additional rides beyond commuting starting the Monday you return, you could in fact pay for as many as 23 rides",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 15581,
+                            "endIndex": 15593,
                             "footnoteReference": {
                                 "footnoteId": "kix.ft2yvun3mz94",
                                 "footnoteNumber": "4",
                                 "textStyle": {}
                             },
-                            "startIndex": 15580
+                            "startIndex": 15592
                         },
                         {
-                            "endIndex": 15770,
-                            "startIndex": 15581,
+                            "endIndex": 15782,
+                            "startIndex": 15593,
                             "textRun": {
                                 "content": " that week before you hit the cap\u2014almost double the \u201c12 rides in seven days\u201d expectation. This is precisely the type of planning complexity that unlimited passes are designed to eliminate.\n",
                                 "textStyle": {}
@@ -2737,23 +2761,23 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 14621
+                "startIndex": 14633
             },
             {
-                "endIndex": 16235,
+                "endIndex": 16247,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 16184,
-                            "startIndex": 15770,
+                            "endIndex": 16196,
+                            "startIndex": 15782,
                             "textRun": {
                                 "content": "Recently, there have been multiple reports that bus proof-of-payment has been severely hampered by fare inspectors being unable for technical reasons to verify when riders have met the cap just by tapping their payment mechanisms to a verification device. This has led to MTA staff asking riders to display bank account information, which not only is an unacceptable violation of privacy, but has also resulted in ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 16232,
-                            "startIndex": 16184,
+                            "endIndex": 16244,
+                            "startIndex": 16196,
                             "textRun": {
                                 "content": "tickets being issued to fare-paying straphangers",
                                 "textStyle": {
@@ -2774,8 +2798,8 @@
                             }
                         },
                         {
-                            "endIndex": 16235,
-                            "startIndex": 16232,
+                            "endIndex": 16247,
+                            "startIndex": 16244,
                             "textRun": {
                                 "content": ". \n",
                                 "textStyle": {}
@@ -2787,15 +2811,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 15770
+                "startIndex": 15782
             },
             {
-                "endIndex": 16808,
+                "endIndex": 16820,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 16808,
-                            "startIndex": 16235,
+                            "endIndex": 16820,
+                            "startIndex": 16247,
                             "textRun": {
                                 "content": "These fare issues are technical problems that should have been ironed-out years ago, and need to be fixed as soon as possible. At the same time, they illustrate that the additional complexity of fare capping is not free. Prepaid monthly passes by their nature can only be implemented in a way that avoids these technical issues altogether. This simplicity is not just good for passengers: it\u2019s also good for agencies with limited resources. There was no need to transition away from tried-and-true monthly passes at the same time the MTA was switching to digital payments.\n",
                                 "textStyle": {}
@@ -2807,39 +2831,39 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 16235
+                "startIndex": 16247
             },
             {
-                "endIndex": 17088,
+                "endIndex": 17100,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 17016,
-                            "startIndex": 16808,
+                            "endIndex": 17028,
+                            "startIndex": 16820,
                             "textRun": {
                                 "content": "Fare capping already requires riders to weigh the marginal cost of a transit trip before hitting the cap. But with OMNY, riders often have a hard time knowing if they have hit the cap in the first place. The ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 17037,
-                            "startIndex": 17016,
+                            "endIndex": 17049,
+                            "startIndex": 17028,
                             "textRun": {
                                 "content": "easiest-to-understand",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 17087,
-                            "startIndex": 17037,
+                            "endIndex": 17099,
+                            "startIndex": 17049,
                             "textRun": {
                                 "content": " fare system, of course, is a pass bought upfront.",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 17088,
-                            "startIndex": 17087,
+                            "endIndex": 17100,
+                            "startIndex": 17099,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -2851,15 +2875,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 16808
+                "startIndex": 16820
             },
             {
-                "endIndex": 17139,
+                "endIndex": 17151,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 17139,
-                            "startIndex": 17088,
+                            "endIndex": 17151,
+                            "startIndex": 17100,
                             "textRun": {
                                 "content": "The Unique Circumstances that Created Fare Capping\n",
                                 "textStyle": {}
@@ -2872,31 +2896,31 @@
                         "namedStyleType": "HEADING_1"
                     }
                 },
-                "startIndex": 17088
+                "startIndex": 17100
             },
             {
-                "endIndex": 17774,
+                "endIndex": 17786,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 17735,
-                            "startIndex": 17139,
+                            "endIndex": 17747,
+                            "startIndex": 17151,
                             "textRun": {
                                 "content": "Fare capping was invented in London after the introduction of the Oyster fare card in 2003. This new smartcard had the capability to automatically compute whether, for the card\u2019s history, it would have been more advantageous to pay per ride or buy a day pass. Once the passenger reached enough trips in one day for the pass to have been worth it, the system retroactively decided that the passenger must have bought a day pass, and stopped charging for further trips. Essentially all fare capping since has been based on generalizing this system\u2014one based on a complicated fare system and nearly ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 17750,
-                            "startIndex": 17735,
+                            "endIndex": 17762,
+                            "startIndex": 17747,
                             "textRun": {
                                 "content": "thirty-year-old",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 17774,
-                            "startIndex": 17750,
+                            "endIndex": 17786,
+                            "startIndex": 17762,
                             "textRun": {
                                 "content": " technical limitations.\n",
                                 "textStyle": {}
@@ -2908,15 +2932,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 17139
+                "startIndex": 17151
             },
             {
-                "endIndex": 18006,
+                "endIndex": 18018,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 18006,
-                            "startIndex": 17774,
+                            "endIndex": 18018,
+                            "startIndex": 17786,
                             "textRun": {
                                 "content": "London is hardly the first city in the world to have introduced a smartcard for its subway system. But it was the first to implement a fare cap, however, because of a unique combination of fare complexity and technical limitations:\n",
                                 "textStyle": {}
@@ -2928,10 +2952,10 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 17774
+                "startIndex": 17786
             },
             {
-                "endIndex": 18345,
+                "endIndex": 18357,
                 "paragraph": {
                     "bullet": {
                         "listId": "kix.16aglsw21ike",
@@ -2939,25 +2963,25 @@
                     },
                     "elements": [
                         {
-                            "endIndex": 18171,
-                            "startIndex": 18006,
+                            "endIndex": 18183,
+                            "startIndex": 18018,
                             "textRun": {
                                 "content": "It has day, weekly, and monthly passes and expects regular riders to use them; some Asian early adopter cities of smart cards, like Singapore, have no passes at all.",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 18172,
+                            "endIndex": 18184,
                             "footnoteReference": {
                                 "footnoteId": "kix.s0hx416k6mnb",
                                 "footnoteNumber": "5",
                                 "textStyle": {}
                             },
-                            "startIndex": 18171
+                            "startIndex": 18183
                         },
                         {
-                            "endIndex": 18345,
-                            "startIndex": 18172,
+                            "endIndex": 18357,
+                            "startIndex": 18184,
                             "textRun": {
                                 "content": " At the same time, the London monthly pass multiplier is high, and therefore the norm in most of Continental Europe that every rider should get a monthly pass doesn\u2019t hold.\n",
                                 "textStyle": {}
@@ -2978,10 +3002,10 @@
                         "spacingMode": "COLLAPSE_LISTS"
                     }
                 },
-                "startIndex": 18006
+                "startIndex": 18018
             },
             {
-                "endIndex": 19078,
+                "endIndex": 19090,
                 "paragraph": {
                     "bullet": {
                         "listId": "kix.16aglsw21ike",
@@ -2989,24 +3013,24 @@
                     },
                     "elements": [
                         {
-                            "endIndex": 18521,
-                            "startIndex": 18345,
+                            "endIndex": 18533,
+                            "startIndex": 18357,
                             "textRun": {
                                 "content": "It has a complex multi-zone system, with nine zones for the London Underground, a separate fare system for buses, and a commuter rail network that is mostly but not completely ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 18536,
-                            "startIndex": 18521,
+                            "endIndex": 18548,
+                            "startIndex": 18533,
                             "textRun": {
                                 "content": "fare-integrated",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 19078,
-                            "startIndex": 18536,
+                            "endIndex": 19090,
+                            "startIndex": 18548,
                             "textRun": {
                                 "content": " with the Underground. Importantly, this complex fare system means that much of what might be considered a central-city ride in other cities actually crosses multiple zones. As a result, a rider who travels more than just a single round-trip commuter per day is likely to wind up travelling across multiple, changing combinations of zones as they travel to different destinations across the city. In contrast, Continental European cities\u2019 zone systems are for the suburbs, whereas the entire city is usually in a single zone, as in New York.\n",
                                 "textStyle": {}
@@ -3027,10 +3051,10 @@
                         "spacingMode": "COLLAPSE_LISTS"
                     }
                 },
-                "startIndex": 18345
+                "startIndex": 18357
             },
             {
-                "endIndex": 19436,
+                "endIndex": 19448,
                 "paragraph": {
                     "bullet": {
                         "listId": "kix.16aglsw21ike",
@@ -3038,24 +3062,24 @@
                     },
                     "elements": [
                         {
-                            "endIndex": 19271,
-                            "startIndex": 19078,
+                            "endIndex": 19283,
+                            "startIndex": 19090,
                             "textRun": {
                                 "content": "Oyster\u2019s trip history could remember, for each card, enough past transactions to be able to implement a daily or weekly cap, but not a monthly cap. This technological limit, now over 20 years o",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 19278,
-                            "startIndex": 19271,
+                            "endIndex": 19290,
+                            "startIndex": 19283,
                             "textRun": {
                                 "content": "ld and ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 19436,
-                            "startIndex": 19278,
+                            "endIndex": 19448,
+                            "startIndex": 19290,
                             "textRun": {
                                 "content": "no longer relevant, has been reified to the point that people expecting London-style fare capping still only implement daily and weekly but not monthly caps.\n",
                                 "textStyle": {}
@@ -3076,23 +3100,23 @@
                         "spacingMode": "COLLAPSE_LISTS"
                     }
                 },
-                "startIndex": 19078
+                "startIndex": 19090
             },
             {
-                "endIndex": 19901,
+                "endIndex": 19913,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 19496,
-                            "startIndex": 19436,
+                            "endIndex": 19508,
+                            "startIndex": 19448,
                             "textRun": {
                                 "content": "In the United States, reform-oriented organizations such as ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 19509,
-                            "startIndex": 19496,
+                            "endIndex": 19521,
+                            "startIndex": 19508,
                             "textRun": {
                                 "content": "TransitCenter",
                                 "textStyle": {
@@ -3113,16 +3137,16 @@
                             }
                         },
                         {
-                            "endIndex": 19564,
-                            "startIndex": 19509,
+                            "endIndex": 19576,
+                            "startIndex": 19521,
                             "textRun": {
                                 "content": " have seen the Oyster fare cap in action in London and ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 19574,
-                            "startIndex": 19564,
+                            "endIndex": 19586,
+                            "startIndex": 19576,
                             "textRun": {
                                 "content": "advocated ",
                                 "textStyle": {
@@ -3143,8 +3167,8 @@
                             }
                         },
                         {
-                            "endIndex": 19583,
-                            "startIndex": 19574,
+                            "endIndex": 19595,
+                            "startIndex": 19586,
                             "textRun": {
                                 "content": "importing",
                                 "textStyle": {
@@ -3165,8 +3189,8 @@
                             }
                         },
                         {
-                            "endIndex": 19586,
-                            "startIndex": 19583,
+                            "endIndex": 19598,
+                            "startIndex": 19595,
                             "textRun": {
                                 "content": " it",
                                 "textStyle": {
@@ -3187,16 +3211,16 @@
                             }
                         },
                         {
-                            "endIndex": 19607,
-                            "startIndex": 19586,
+                            "endIndex": 19619,
+                            "startIndex": 19598,
                             "textRun": {
                                 "content": " to the United States",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 19901,
-                            "startIndex": 19607,
+                            "endIndex": 19913,
+                            "startIndex": 19619,
                             "textRun": {
                                 "content": ". The technical context of London and the Oyster card is not applicable to any US metro system with a flat fare. Instead, the organizations have made equity-based arguments, saying that prepaid monthly fares are difficult for poor riders, who may not have the money for a monthly pass upfront.\n",
                                 "textStyle": {}
@@ -3208,23 +3232,23 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 19436
+                "startIndex": 19448
             },
             {
-                "endIndex": 20622,
+                "endIndex": 20634,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 20053,
-                            "startIndex": 19901,
+                            "endIndex": 20065,
+                            "startIndex": 19913,
                             "textRun": {
                                 "content": "A better solution for low-income riders is the Fair Fares program, which offers reduced-cost travel to travelers below a certain income threshold. Both ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 20068,
-                            "startIndex": 20053,
+                            "endIndex": 20080,
+                            "startIndex": 20065,
                             "textRun": {
                                 "content": "Riders Alliance",
                                 "textStyle": {
@@ -3245,16 +3269,16 @@
                             }
                         },
                         {
-                            "endIndex": 20073,
-                            "startIndex": 20068,
+                            "endIndex": 20085,
+                            "startIndex": 20080,
                             "textRun": {
                                 "content": " and ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 20077,
-                            "startIndex": 20073,
+                            "endIndex": 20089,
+                            "startIndex": 20085,
                             "textRun": {
                                 "content": "PCAC",
                                 "textStyle": {
@@ -3275,24 +3299,24 @@
                             }
                         },
                         {
-                            "endIndex": 20578,
-                            "startIndex": 20077,
+                            "endIndex": 20590,
+                            "startIndex": 20089,
                             "textRun": {
                                 "content": " have proposed expanding the program\u2019s eligibility from a maximum income of 1.5 times the federal poverty line to 2 times to a larger income range, a more direct solution for equity concerns. Indeed, many of the European cities with low monthly fare ratios have reduced-fare products for children, students, retirees, and people qualifying for means-tested benefits. To reduce administrative barriers, some systems have piggybacked on Medicaid eligibility for access to means-tested fares, for example",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 20579,
-                            "startIndex": 20578,
+                            "endIndex": 20591,
+                            "startIndex": 20590,
                             "textRun": {
                                 "content": ",",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 20622,
-                            "startIndex": 20579,
+                            "endIndex": 20634,
+                            "startIndex": 20591,
                             "textRun": {
                                 "content": " Indego, Philadelphia\u2019s bike share system.\n",
                                 "textStyle": {}
@@ -3304,15 +3328,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 19901
+                "startIndex": 19913
             },
             {
-                "endIndex": 20640,
+                "endIndex": 20652,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 20640,
-                            "startIndex": 20622,
+                            "endIndex": 20652,
+                            "startIndex": 20634,
                             "textRun": {
                                 "content": "Bring Back Passes\n",
                                 "textStyle": {}
@@ -3325,15 +3349,15 @@
                         "namedStyleType": "HEADING_1"
                     }
                 },
-                "startIndex": 20622
+                "startIndex": 20634
             },
             {
-                "endIndex": 21046,
+                "endIndex": 21058,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 21046,
-                            "startIndex": 20640,
+                            "endIndex": 21058,
+                            "startIndex": 20652,
                             "textRun": {
                                 "content": "Ending the sale of monthly subway and bus passes with the end of MetroCard was a step in the wrong direction. Passes are a steady, guaranteed revenue stream, and ensuring that a high percentage of riders use passes not only works to reduce fare evasion, but makes service-improving policies like all-door bus boarding possible. Eliminating the pass pushed New York further away from global best practices.\n",
                                 "textStyle": {}
@@ -3345,63 +3369,63 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 20640
+                "startIndex": 20652
             },
             {
-                "endIndex": 21626,
+                "endIndex": 21638,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 21159,
-                            "startIndex": 21046,
+                            "endIndex": 21171,
+                            "startIndex": 21058,
                             "textRun": {
                                 "content": "That said, even before it was eliminated, New York\u2019s monthly pass was already the most expensive in the world by ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 21169,
-                            "startIndex": 21159,
+                            "endIndex": 21181,
+                            "startIndex": 21171,
                             "textRun": {
                                 "content": "break-even",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 21323,
-                            "startIndex": 21169,
+                            "endIndex": 21335,
+                            "startIndex": 21181,
                             "textRun": {
                                 "content": " ratio, far above the international average. Simply adding a monthly pass or a monthly fare cap to OMNY is not enough if it is priced at the same 46-ride ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 21333,
-                            "startIndex": 21323,
+                            "endIndex": 21345,
+                            "startIndex": 21335,
                             "textRun": {
                                 "content": "break-even",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 21602,
-                            "startIndex": 21333,
+                            "endIndex": 21614,
+                            "startIndex": 21345,
                             "textRun": {
                                 "content": " point as before. As cities around the world demonstrate, getting passes into the hands of riders is one of the best ways there is to boost ridership\u2014especially low-cost off-peak and weekend ridership. After all, the easiest transit trip to make is the one that you don",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 21603,
-                            "startIndex": 21602,
+                            "endIndex": 21615,
+                            "startIndex": 21614,
                             "textRun": {
                                 "content": "\u2019",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 21626,
-                            "startIndex": 21603,
+                            "endIndex": 21638,
+                            "startIndex": 21615,
                             "textRun": {
                                 "content": "t have to think about.\n",
                                 "textStyle": {}
@@ -3413,15 +3437,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 21046
+                "startIndex": 21058
             },
             {
-                "endIndex": 21627,
+                "endIndex": 21639,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 21627,
-                            "startIndex": 21626,
+                            "endIndex": 21639,
+                            "startIndex": 21638,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -3433,7 +3457,7 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 21626
+                "startIndex": 21638
             }
         ]
     },
@@ -4721,7 +4745,7 @@
             }
         }
     },
-    "modifiedTime": "2026-12-20T10:32:31.705Z",
+    "modifiedTime": "2026-12-20T10:58:57.711Z",
     "namedRanges": {},
     "namedStyles": {
         "styles": [
@@ -5075,7 +5099,7 @@
             }
         ]
     },
-    "openComments": 32,
+    "openComments": 31,
     "openSuggestions": 0,
     "positionedObjects": {},
     "suggestions": "rejected",

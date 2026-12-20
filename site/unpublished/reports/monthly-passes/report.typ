@@ -9,9 +9,8 @@
   contributors: ("John Ericson", [#link("https://www.etany.org/about-us#:~:text=Madison%20Feinberg")[Madison Feinberg]], "Elijah Fischer", [#link("https://www.etany.org/about-us#:~:text=Robert%20Hale")[Robert Hale]], "Darius Jankauskas", "Tim Lazaroff", [#link("https://www.etany.org/about-us#:~:text=Alon%20Levy")[Alon Levy]], [#link("https://www.etany.org/about-us#:~:text=Blair%20Lorenzo")[Blair Lorenzo]], "Samuel Santaella", [#link("https://www.etany.org/about-us#:~:text=Khyber%20Sen")[Khyber Sen]], ),
   contributors_note: "We wish to acknowledge the following ETA members who contributed to this report, and without whose hard work it would not be possible:",
   warnings: (
-    [the image #raw("Worldwide_Monthly_Pass_Ratios") has no #raw("Credit:") line],
     [1 image is unnamed, so each publishes under a hash; give each a #raw("Source:") line naming its file:#list([#raw("img-cf3f2056"): Tapping onto the subway with OMNY.], )],
-    [32 comment threads still open on this tab],
+    [31 comment threads still open on this tab],
     [the #raw("Header") section leaves #raw("Goals:") empty],
     [the #raw("Header") section leaves #raw("Audience:") empty],
     [the #raw("Social Title Card:") line is missing the link to the card's file; put the file's name after the colon, linked to the file, and the picture itself on the line under it],
@@ -88,7 +87,8 @@ Things are even worse under the current weekly fare capping scheme: at \$35 per 
 
 #figure(
   link("https://effective-transit-alliance.github.io/eta-publish/reports/monthly-passes/#/media/File:Worldwide_Monthly_Pass_Ratios.svg")[#capped_image("print/Worldwide_Monthly_Pass_Ratios.svg", alt: "Worldwide Monthly Pass Ratios: Column and line chart of Pass Ratio and Average for each City.")],
-  caption: [#emph[A comparison of monthly fare pass ratios. Note: for cities with multiple zones, only an inner zone pass is used.]],
+  caption: [A comparison of monthly fare pass ratios. Note: for cities with multiple zones, only an inner zone pass is used. \
+  Credit: ETA],
 )
 
 #figure(
