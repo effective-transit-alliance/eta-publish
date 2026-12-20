@@ -95,6 +95,10 @@ def check(doc: Document, *, suggest_header_fields: bool = False) -> None:
 
     if suggest_header_fields:
         missing = [field for field in REQUIRED_FIELDS if field not in doc.meta]
+        excerpt = doc.header_lines.get("Excerpt")
+        if "Short" in missing and excerpt is not None and excerpt.key is not None:
+            # The retired label's rename already supplies `Short:`.
+            missing.remove("Short")
         if missing:
             _warn_missing_header_fields(doc, missing, suggest=True)
 

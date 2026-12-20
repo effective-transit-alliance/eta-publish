@@ -875,7 +875,8 @@ def test_each_warning_s_key_says_what_it_is_about() -> None:
     first = doc.header_lines["Excerpt"].key
     assert first is not None
     assert edit.location.start == edit.location.end == first.start
-    labels = [field for field in REQUIRED_FIELDS if field not in doc.meta]
+    assert "Short" not in doc.meta
+    labels = [field for field in REQUIRED_FIELDS if field not in doc.meta and field != "Short"]
     assert edit.text == "".join(f"{label}:\n" for label in labels)
     assert [edit.text[start:end] for start, end in edit.underlines] == labels
 
