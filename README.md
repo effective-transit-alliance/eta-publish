@@ -1140,6 +1140,11 @@ and makes only the rest.
 A file no build has used for a week is removed.
 None of it is committed, and a build with none of it writes the same files, only more slowly.
 
+The pictures themselves are kept there too, in `images/recorded/`, each under the hash `images.json` records for it.
+An offline build uses the ones its own branch's `images.json` records,
+even if the last download was on another branch, where the document had other pictures.
+They are kept for 90 days without use, since a picture replaced in the document can't be downloaded again.
+
 Publications are built several at a time, since a build is nearly all waiting,
 so a list takes about as long as its slowest document rather than as long as
 all of them. They are still reported in the order the list gives them.

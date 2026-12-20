@@ -25,6 +25,9 @@ Not anything a build didn't use: another build may be using it.
 
 Never committed, and not a record of anything:
 a build with none of it makes the same bytes, only more slowly.
+
+Except the pictures themselves, in `images/recorded/`, which an offline build can't make:
+see `build.keep_pictures`.
 """
 
 from collections.abc import Callable
@@ -52,7 +55,14 @@ or for the archive lookups where `archive.ARCHIVE_CACHE` says.
 """
 
 CacheKind = Literal[
-    "images/found", "images/web", "images/print", "images/motion", "charts", "woff2", "pdfs"
+    "images/recorded",
+    "images/found",
+    "images/web",
+    "images/print",
+    "images/motion",
+    "charts",
+    "woff2",
+    "pdfs",
 ]
 """The folders under `build_cache_dir` the files are kept in, one for each kind of file.
 The `woff2` folder is not under `fonts/`, which is `typst`'s font directory and holds only fonts.
@@ -69,6 +79,14 @@ and as GitHub keeps a cache no run restores, so CI never keeps one longer.
 Every build uses all of what its publications make, so this is only what a build no longer makes:
 a picture replaced or taken out, a PDF compiled from what changed since,
 and what a branch made that nothing has built for a week.
+"""
+
+PICTURE_LIFETIME = timedelta(days=90)
+"""How long a picture in `images/recorded/` no build uses is kept.
+
+Longer than `UNUSED_LIFETIME`, since nothing can make it again:
+once it is replaced in the document, this may be the only copy
+of what a branch that has not been built for a while still records.
 """
 
 
@@ -125,6 +143,15 @@ def cache_bytes(kept: Path, data: bytes) -> None:
     replace_bytes(kept, data)
 
 
+def is_cached(kept: Path) -> bool:
+    """Whether `kept` is there, saying it was used if it is."""
+    try:
+        utime(kept)
+    except FileNotFoundError:
+        return False
+    return True
+
+
 def cache_file(kept: Path, source: Path) -> None:
     """Keep `source` as `kept`, linked rather than copied where it can be.
 
@@ -146,14 +173,17 @@ def cache_file(kept: Path, source: Path) -> None:
 
 
 def prune_build_cache() -> None:
-    """Remove every file in the `CacheKind` folders no build has used for `UNUSED_LIFETIME`.
+    """Remove every file in the `CacheKind` folders no build has used for `UNUSED_LIFETIME`,
+    or for `PICTURE_LIFETIME` in `images/recorded/`.
 
     Also what a build stopped partway left of a file it was putting in place.
     A file removed as a build reaches for it is one that build makes again.
     Nothing else in the cache, though it is the same directory.
     """
-    cutoff = time() - UNUSED_LIFETIME.total_seconds()
+    now = time()
     for kind in get_args(CacheKind):
+        lifetime = PICTURE_LIFETIME if kind == "images/recorded" else UNUSED_LIFETIME
+        cutoff = now - lifetime.total_seconds()
         folder = build_cache_dir() / kind
         if not folder.is_dir():
             continue

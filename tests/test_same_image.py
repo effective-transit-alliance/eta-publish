@@ -143,6 +143,53 @@ def build(root: Path, *, offline: bool = False, committed: bool = False) -> Site
     )
 
 
+SVG_URL = "https://raw.githubusercontent.com/kkysen/automated-metro-data/main/charts/share.svg"
+
+
+def svg(color: str) -> bytes:
+    return (
+        '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="30">'
+        f'<rect width="40" height="30" fill="{color}"/></svg>'
+    ).encode()
+
+
+@pytest.mark.usefixtures("empty_build_cache")
+def test_an_offline_build_uses_the_pictures_its_branch_records(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Not the ones last downloaded, which are not committed and so are shared by every branch."""
+    live = Live(monkeypatch)
+    linked = field("SVG: share.svg")
+    linked["paragraph"]["elements"][-1]["textRun"]["textStyle"] = {"link": {"url": SVG_URL}}
+    live.document["body"]["content"] += [para("Share", "HEADING_2"), image("io.svg"), linked]
+    live.document["inlineObjects"]["io.svg"] = copy.deepcopy(
+        live.document["inlineObjects"]["io.unnamed"]
+    )
+    live.colors["io.svg"] = (1, 2, 3)
+    live.pictures[SVG_URL] = svg("#c81e1e")
+    root = tmp_path / "site"
+    dest = root / UNPUBLISHED_DIR / "reports" / "a-draft"
+    assert build(root).failed == []
+    ours = outputs(dest)
+
+    # Another branch pulls the document with both pictures replaced under the same names.
+    live.colors["io.plan"] = live.colors["io.plan2"] = (160, 30, 160)
+    live.pictures[SVG_URL] = svg("#1e1ec8")
+    assert build(root).failed == []
+    theirs = outputs(dest)
+    before, after = (json.loads(built[IMAGES_JSON]) for built in (ours, theirs))
+    changed = {object_id for object_id in before if before[object_id] != after[object_id]}
+    assert changed == {"io.plan", "io.plan2", "io.svg"}
+    assert all(before[object_id]["file"] == after[object_id]["file"] for object_id in changed)
+
+    # Switching branches changes only what is committed.
+    for committed in (ours, theirs, ours):
+        for name, data in committed.items():
+            (dest / name).write_bytes(data)
+        assert build(root, offline=True).failed == []
+        assert outputs(dest) == committed
+
+
 def names(site: Site) -> dict[str, str]:
     doc = site.built[0].doc
     return {b.image.object_id: b.image.filename for b in doc.blocks if isinstance(b, Figure)}

@@ -5,7 +5,7 @@ import hashlib
 import io
 import json
 import threading
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass, field, replace
 from pathlib import Path, PurePosixPath
 from typing import TypedDict, TypeIs, cast, get_type_hints
@@ -35,7 +35,16 @@ from .archive import (
     uncounted,
     write_archive_index,
 )
-from .build_cache import CacheKind, cache_bytes, cached_path, code_hash, read_cached
+from .build_cache import (
+    CacheKind,
+    cache_bytes,
+    cache_file,
+    cached_path,
+    code_hash,
+    is_cached,
+    link_cached,
+    read_cached,
+)
 from .check_names import Check
 from .checks import check, check_charts, check_described, check_pages, plural
 from .docs_json import JsonObject
@@ -391,6 +400,54 @@ def write_image_index(
         index[object_id] = {"unpublished": why}
     index = dict(sorted(index.items()))
     (dest / IMAGES_JSON).write_text(json.dumps(index, indent=2, sort_keys=True) + "\n")
+
+
+PICTURE_KIND: CacheKind = "images/recorded"
+"""The folder in `build_cache_dir` the pictures themselves are kept in,
+each under the hash `images.json` records for it."""
+
+
+def _recorded_pictures(doc: Document, dest: Path) -> Iterator[tuple[Path, Path]]:
+    """Each picture `images.json` in `dest` records a hash for:
+    the file an offline build reads it from, and where it is kept in the cache.
+
+    For an SVG, that file is the original it was downloaded as,
+    which the published file is made from again on every build,
+    though the hash is still the published file's, the only one recorded.
+    Not a chart, which is drawn from the document.
+    """
+    index = dest / IMAGES_JSON
+    if not index.exists():
+        return
+    recorded: dict[str, JsonObject] = json.loads(index.read_text())
+    for image in doc.images:
+        entry = recorded.get(image.object_id, {})
+        digest = entry.get("pixels_sha256") or entry.get("sha256")
+        if image.plot is not None or "file" not in entry or not digest:
+            continue
+        name = original_name(image) or json_str(entry["file"])
+        file = dest / IMAGE_DIR / name
+        yield file, cached_path(PICTURE_KIND, json_str(digest), file.suffix)
+
+
+def keep_pictures(doc: Document, dest: Path) -> None:
+    """Keep each picture `images.json` in `dest` records, for `restore_pictures`."""
+    for file, kept in _recorded_pictures(doc, dest):
+        if not is_cached(kept):
+            cache_file(kept, file)
+
+
+def restore_pictures(doc: Document, dest: Path) -> None:
+    """Put back each picture `images.json` in `dest` records, for a build that downloads none.
+
+    The pictures are not committed, so what is on disk is what the last download wrote,
+    which may have been for another branch, where the document had another picture
+    under the same name.
+    `images.json` is committed, so it says which one this branch has.
+    One that is not in the cache is left as it is on disk.
+    """
+    for file, kept in _recorded_pictures(doc, dest):
+        link_cached(kept, file)
 
 
 FOUND_KIND: CacheKind = "images/found"
@@ -1416,11 +1473,14 @@ def build_one(
     if doc.images:
         if options.images:
             console.step("reusing the images" if options.offline else "writing the images")
+            if options.offline:
+                restore_pictures(doc, dest)
             written_images = download(
                 doc, dest / IMAGE_DIR, offline=options.offline, fetched=fetched
             )
             check_pixels(recorded, written_images)
             write_image_index(dest, written_images, doc.unpublished)
+            keep_pictures(doc, dest)
             # Not recorded in `images.json`: that file is committed, and a
             # JPEG encoder is not byte-stable between versions, so a Pillow
             # release would break the committed-site check months later
