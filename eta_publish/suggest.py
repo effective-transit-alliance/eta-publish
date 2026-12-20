@@ -67,6 +67,7 @@ from .inline import (
     Units,
     Unplaceable,
     align,
+    join_deletions,
     read_units,
     suggested_changes,
     wanted_change,
@@ -629,7 +630,7 @@ def _plan_suggestions(
     creating: list[tuple[Step, Placed]] = []
     claimed: set[str] = set()
     for one in sorted(placed, key=lambda p: _order(p.mark.location)):
-        changes = [wanted_change(edit, seen) for edit in one.mark.fix]
+        changes = join_deletions(wanted_change(edit, seen) for edit in one.mark.fix)
         made = [
             next((m for m in open_changes.get(change, ()) if change.underlined_as(m[1])), None)
             for change in changes
