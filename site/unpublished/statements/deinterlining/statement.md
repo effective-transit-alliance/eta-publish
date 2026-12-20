@@ -4,18 +4,15 @@ December 7, 2025
 
 **Warnings**
 
-- 13 comment threads still open on this tab
+- 1 comment thread still open on this tab
 - the `Header` section leaves `Audience:` empty
-- the image `b-division-interlining-graph` is credited to ETA and looks like a chart, but has no `SVG:` line; link the chart's SVG on one under it, so the SVG publishes instead of the raster
-- the image `reverse-branching` is credited to ETA and looks like a chart, but has no `SVG:` line; link the chart's SVG on one under it, so the SVG publishes instead of the raster
-- the image `b-division-interlining-graph` is credited to ETA and looks like a chart, but has no `SVG:` line; link the chart's SVG on one under it, so the SVG publishes instead of the raster
 - could not archive [`https://www.youtube.com/watch?v=p4z9bk02MkQ&t=13s`](<https://www.youtube.com/watch?v=p4z9bk02MkQ&t=13s>) (429 from https://web.archive.org/web/20260608115206/https://www.youtube.com/watch?v=p4z9bk02MkQ&t=13s); it publishes as not archived, and the next build that can asks again
 - could not archive [`https://drive.google.com/file/d/1LUpOLNq_04C_DAjdUtOyqS2O9M4lvqI0/view`](<https://drive.google.com/file/d/1LUpOLNq_04C_DAjdUtOyqS2O9M4lvqI0/view>) (429 from https://web.archive.org/save); it publishes as not archived, and the next build that can asks again
 
-![New York’s subway system is connected by a delicate system of interlining.](images/b-division-interlining-graph-f0c0fdef.png)\
+![B Division interlining graph](images/b-division-interlining-graph.svg)\
 New York’s subway system is connected by a delicate system of interlining.\
 Credit: ETA (William Meehan)
-<!-- Source: [b-division-interlining-graph.png](<https://drive.google.com/file/d/1xCGoWWWtcEMI2iW69poYg2OSb3nX-rtv/view>) -->
+<!-- Source: [b-division-interlining-graph.png](<https://drive.google.com/file/d/1xCGoWWWtcEMI2iW69poYg2OSb3nX-rtv/view>)SVG: [b-division-interlining-graph.svg](<https://drive.google.com/file/d/1JEnRdKHDCasghmigw8iGWKEQgzyL4Z2f/view?usp=drivesdk>) -->
 
 ## A House of Cards
 
@@ -34,10 +31,10 @@ For example, the A train has branches running to both Far Rockaway and Lefferts 
 The same is true of D and N trains, which have separate branches toward Coney Island, but share tracks running express on 4 Av. This type of branching is relatively easy to schedule, as trains can be made to arrive at their merge point at staggered times so that they fit into a neatly spaced pattern in the middle.
 In this way, trains don’t conflict with one another, and they provide more service to denser areas.
 
-![Reverse branching makes scheduling transit systems incredibly complex and allows delays to propagate.](images/reverse-branching.png)\
+![Reverse branching](images/reverse-branching.svg)\
 Reverse branching makes scheduling transit systems incredibly complex and allows delays to propagate.\
 Credit: ETA ([Kara Fischer](<https://thetransitgirl.tumblr.com/>)<sup>\[1\]</sup>)
-<!-- Source: [reverse-branching.png](<https://drive.google.com/file/d/1f9RxrBAGtv33LwtWJqOpXXAFt2-Dxff7/view>) -->
+<!-- Source: [reverse-branching.png](<https://drive.google.com/file/d/1f9RxrBAGtv33LwtWJqOpXXAFt2-Dxff7/view>)SVG: [reverse-branching.svg](<https://drive.google.com/file/d/11eqxPdPUZL6Nzld-qitTjOSz5c5sa69Y/view?usp=drivesdk>) -->
 
 The subway, however, also has many _reverse branches_, where services that have already branched out from one central trunk line join with a branch of another.
 A prominent example are the 7 Av (2/3) and Lexington Av (4/5) Expresses: these lines branch in the outer boroughs, but the 2 and 5 trains, which run separately in Manhattan, merge onto the same tracks along White Plains Rd in the Bronx and Nostrand Av in Brooklyn.
@@ -67,10 +64,10 @@ In other words, interlining not only creates built-in delays, but leaves the sch
 For example, a delay on the R in Queens could cascade to the N in Midtown, then to the D train in Brooklyn, which could affect the B in Manhattan, and so on.
 The result is that a disruption at one location can cascade across the whole system.
 
-![Many of New York’s subway lines are interconnected through delicate acts of interlining, allowing delays to spread. This graph shows all B Division services that share tracks with at least one other service. Services that share tracks after the F/M swap are connected by a line.](images/b-division-interlining-graph-3f683e9e.png)\
+![B Division interlining graph](images/b-division-interlining-graph.svg)\
 Many of New York’s subway lines are interconnected through delicate acts of interlining, allowing delays to spread. This graph shows all B Division services that share tracks with at least one other service. Services that share tracks after the F/M swap are connected by a line.\
 Credit: ETA (William Meehan)
-<!-- Source: [b-division-interlining-graph.png](<https://drive.google.com/file/d/1xCGoWWWtcEMI2iW69poYg2OSb3nX-rtv/view>) -->
+<!-- Source: [b-division-interlining-graph.png](<https://drive.google.com/file/d/1xCGoWWWtcEMI2iW69poYg2OSb3nX-rtv/view>)SVG: [b-division-interlining-graph.svg](<https://drive.google.com/file/d/1JEnRdKHDCasghmigw8iGWKEQgzyL4Z2f/view?usp=drivesdk>) -->
 
 To mitigate potential systemwide delays, the MTA limits peak frequency below what is theoretically possible on each line.
 Even in normal operations, many parts of the system that serve densely populated areas are left with frequency that is poor and uneven due to the compromises needed to make the present heavily intertwined service pattern work.
@@ -112,10 +109,10 @@ The most effective way to do this is through increased service.
 
 ## The [F/M Swap](<https://www.mta.info/article/f-m-swap>)<sup>\[8\]</sup>
 
-![The official F/M swap logo.](images/f-m-swap-weekday-service-logo.jpg)\
+![F/M swap, weekday service](images/f-m-swap-weekday-service-logo.svg)\
 The official F/M swap logo.\
 [Credit: MTA](<https://www.youtube.com/watch?v=p4z9bk02MkQ&t=13s>)<sup>\[10\]</sup>
-<!-- Source: [f-m-swap-weekday-service-logo.jpg](<https://drive.google.com/file/d/1azQrVtogtQqSc5_gtgWjafKVXMwalFr4/view>) -->
+<!-- Source: [f-m-swap-weekday-service-logo.jpg](<https://drive.google.com/file/d/1azQrVtogtQqSc5_gtgWjafKVXMwalFr4/view>)SVG: [f-m-swap-weekday-service-logo.svg](<https://drive.google.com/file/d/1T1VnyFrOdBBa0xABAU87iME_quw4CE_3/view?usp=drivesdk>) -->
 
 This morning, December 8th, 2025, the MTA [permanently switched the tunnels](<https://www.mta.info/article/f-m-swap>)<sup>\[8\]</sup> that the F and M trains use between Queens and Manhattan on weekdays.
 The F train will instead serve 5 Av/53 St, Lexington Av/53 St, Court Sq, and Queens Plaza together with the E train, and the M train will instead serve 57 St, Lexington Av/63 St, Roosevelt Island, and Queensbridge.
@@ -126,10 +123,10 @@ The [current set of merges around Queens Plaza delay a staggering 15–20% of ru
 Instead, the E will now share tracks with 2 other services (the C and F) instead of 3, and the M will now share tracks with 3 other services (the F, J/Z, and R) instead of 4.
 The F/M swap will isolate the local and express tracks of the Queens Blvd Line, so delays can no longer propagate between the E/F and M/R trains.
 
-![A map of the many merges around Queens Plaza.](images/queens-plaza-merges.jpg)\
+![Current merges limit E F M R reliability](images/queens-plaza-merges.svg)\
 A map of the many merges around Queens Plaza.\
 Credit: MTA, via [Roosevelt Islander](<https://rooseveltislander.com/2025/06/03/mta-plans-big-changes-coming-to-roosevelt-island-subway-service/>)<sup>\[12\]</sup> ([PDF](<https://drive.google.com/file/d/1LUpOLNq_04C_DAjdUtOyqS2O9M4lvqI0/view>)<sup>\[13\]</sup>)
-<!-- Source: [queens-plaza-merges.jpg](<https://drive.google.com/file/d/1kOG5EWDt75TwkE26JrA0T_yeI6UIYEYx/view>) -->
+<!-- Source: [queens-plaza-merges.jpg](<https://drive.google.com/file/d/1kOG5EWDt75TwkE26JrA0T_yeI6UIYEYx/view>)SVG: [queens-plaza-merges.svg](<https://drive.google.com/file/d/1Fe3_BEZFhFRGsyA039Q4thhchHC5rU7h/view?usp=drivesdk>) -->
 
 The value of deinterlining was proven by a recent natural experiment.
 Two years ago, the 63 St tunnel was closed for track replacement, eliminating these delay-causing merges.
@@ -172,10 +169,10 @@ This imposes a significant capacity limit on the 2/3/5, [limiting them to a comb
 As a result, the 2/3 are limited to 22 tph and the 5 to 13 tph, even though their Manhattan sections, the 7 Av and Lexington Av Expresses, are some of the most overcrowded lines entering Midtown.
 What’s more, because the 2 and 5 (and the 3 briefly) come together in a reverse branch, the junction is also the source of countless delays.
 
-![A track diagram of the current layout of Nostrand Junction with current southbound service highlighted.](images/nostrand-junction-southbound-service.png)\
+![Service through Nostrand Junction (only southbound service shown)](images/nostrand-junction-southbound-service.svg)\
 A track diagram of the current layout of Nostrand Junction with current southbound service highlighted.\
 Credit: MTA, via [Gothamist](<https://gothamist.com/news/mta-plans-to-untangle-one-of-nycs-worst-subway-bottlenecks>)<sup>\[18\]</sup>
-<!-- Source: [nostrand-junction-southbound-service.webp](<https://images-prod.gothamist.com/images/Nostr.2e16d0ba.fill-1336x852.format-webp.webpquality-60.webp>) -->
+<!-- Source: [nostrand-junction-southbound-service.webp](<https://images-prod.gothamist.com/images/Nostr.2e16d0ba.fill-1336x852.format-webp.webpquality-60.webp>)SVG: [nostrand-junction-southbound-service.svg](<https://drive.google.com/file/d/1QmHPAF1q3_bAby5aQLXIdw9h5yxKPxkF/view?usp=drivesdk>) -->
 
 Solving this capacity bottleneck and perennial delay factory requires separating that shared section of track.
 This could be achieved by fully grade-separating Nostrand Junction like many other junctions across the system—a costly proposition—or it could be achieved by deinterlining the 2/3 from the 4/5, with the 2/3 both serving Nostrand and the 4/5 staying on Eastern Pkwy.
