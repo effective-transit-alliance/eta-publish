@@ -56,7 +56,6 @@ class Check(StrEnum):
     HEADER_FIELD_UNKNOWN = "header-field-unknown"
     HEADER_FIELD_REPEATED = "header-field-repeated"
     NO_TITLE = "no-title"
-    TITLE_IN_HEADER = "title-in-header"
     FOOTNOTE_UNREFERENCED = "footnote-unreferenced"
     SOCIAL_CARD_WITHOUT_PICTURE = "social-card-without-picture"
     CHART_LINE_NOT_UNDER_TABLE = "chart-line-not-under-table"

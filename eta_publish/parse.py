@@ -163,13 +163,10 @@ and a warning naming twelve is a paragraph nobody reads twice.
 # The three due dates are the schedule the editors keep;
 # the site index shows a draft the last one it has,
 # and a publication that has shipped no longer needs them.
-# `Title` is a second answer to a question the headline already answers,
-# which `title` warns about separately.
 OPTIONAL_FIELDS = (
     "Draft Due Date",
     "Press Due Date",
     "Final Due Date",
-    "Title",
 )
 
 SOCIAL_CARD = "Social Title Card"
@@ -456,7 +453,7 @@ CREDIT_LABEL = "credit"
 
 TITLE_LABEL = "title"
 """A table's title, on the line directly under it.
-Read only there, in the body: the `Header` section's `Title:` is a field, read as fields are."""
+Read only there, in the body."""
 
 # What ends a label: a colon where the line was typed,
 # a bracket where the label is the text of a link.
@@ -2571,10 +2568,6 @@ class Parser:
     def title(self, content: list[JsonObject]) -> str:
         """The headline, which is the `Title`-styled paragraph and only that.
 
-        Not a `Title:` line in the `Header` section as well:
-        the style is the one that shows, where a headline set in the header
-        is one nobody reading the document sees at the top of it.
-
         The Drive filename is the last resort and a warning, not a third way:
         it is a working name, and the SAS West report lives in a doc called
         `SAS West Feasibility Response`.
@@ -2595,18 +2588,6 @@ class Parser:
             Shown("Title"),
             marks=[self.tab_start()],
         )
-        if self.doc.meta.get("Title", ""):
-            # Said separately, because it is a different thing to fix:
-            # the headline is written down, in a line that does not set it.
-            self.doc.warn(
-                Check.TITLE_IN_HEADER,
-                "the {} section has {}, which is not what the headline comes from; "
-                "style that line as {} in the body instead",
-                Shown("Header"),
-                Shown(f"Title: {self.doc.meta['Title']}"),
-                Shown("Title"),
-                marks=[self.doc.header_lines["Title"].location],
-            )
         return filename
 
     def footnotes(self) -> list[Footnote]:

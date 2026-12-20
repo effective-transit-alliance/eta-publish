@@ -846,15 +846,8 @@ def test_a_titled_chart_has_the_logo_beside_its_title(
 
 
 def test_a_title_line_under_a_table_is_its_caption_in_every_format() -> None:
-    """Only under a table: the `Header` section's `Title:` stays the field it was."""
-    doc = parse(
-        drafted(
-            [ACTIONS, field(f"Title: {TITLE}"), para("After the table.")],
-            changes={"Title": "A Title in the Header"},
-        )
-    )
+    doc = parse(drafted([ACTIONS, field(f"Title: {TITLE}"), para("After the table.")]))
     assert [str(w) for w in doc.warnings] == []
-    assert doc.meta["Title"] == "A Title in the Header"
     [titled, after] = doc.blocks
     assert isinstance(titled, Table)
     assert plain_text(titled.title) == TITLE
