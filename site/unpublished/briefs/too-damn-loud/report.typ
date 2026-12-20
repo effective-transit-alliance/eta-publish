@@ -21,6 +21,7 @@
     [24 suggestions still open on this tab; the build publishes the document without them, as it reads today],
     [2 comment threads still open on this tab],
     [3 links show their URL as their text; give each words in the doc:#list([#link("https://www.sciencedirect.com/science/article/abs/pii/S0966692316302393")[#raw("https://www.sciencedirect.com/science/article/abs/pii/S0966692316302393")]], [#link("https://www.amny.com/news/mta-nyc-subway-ads-and-money/")[#raw("https://www.amny.com/news/mta-nyc-subway-ads-and-money/")]], [#link("https://sbahn.berlin/fahren/bauen-stoerung/")[#raw("https://sbahn.berlin/fahren/bauen-stoerung/")]], )],
+    [the #raw("Header") fields are out of order; put them in this order: #raw("Project Manager:, Phase:, URL:, Discussion Channel:, Publish Due Date:, Public Contributors:, Private Contributors:, Short:, SEO Description:")],
     [the #raw("Header") section has no #raw("SME/Liaison:") line],
     [the #raw("Header") section has no #raw("Goals:") line],
     [the #raw("Header") section has no #raw("Audience:") line],

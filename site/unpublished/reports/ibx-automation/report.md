@@ -2,6 +2,17 @@
 
 October 21, 2026
 
+**Warnings**
+
+- the image `IBX_NU_Side_Platform_Crop_2026_0825.original` has asset lines after its caption or credit; move them above both
+- the image `ridership` has asset lines after its caption or credit; move them above both
+- the image `automated_share_by_year_2016_to_2026` has asset lines after its caption or credit; move them above both
+- the image `automated_share_by_year_ex_china_2016_to_2026` has asset lines after its caption or credit; move them above both
+- the image `JFK_AirTrain_Front` has asset lines after its caption or credit; move them above both
+- the image `Close_CBTC_operations_at_Jackson_Heights_20250717_204920-d3faa511` has asset lines after its caption or credit; move them above both
+- the image `Skyline_platform_screen_doors` has asset lines after its caption or credit; move them above both
+- the image `Harsimus_Cove_HBLR_4th_St_RR_Crossing-d646232e` has asset lines after its caption or credit; move them above both
+
 ![A new artistic rendering of the IBX at New Utrecht Av. It appears to show a high-level platform on the far-side platform, although this is not yet confirmed. The station still lacks any platform screen doors (PSDs).](images/IBX_NU_Side_Platform_Crop_2026_0825.original.jpg)\
 A new artistic rendering of the IBX at New Utrecht Av. It appears to show a high-level platform on the far-side platform, although this is not yet confirmed. The station still lacks any platform screen doors (PSDs).\
 Credit: MTA, [via Gothamist](<https://gothamist.com/news/new-renderings-of-the-mtas-ibx-project-serving-brooklyn-queens-are-out>)<sup>\[1\]</sup>

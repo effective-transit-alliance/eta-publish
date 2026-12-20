@@ -4,6 +4,7 @@ December 7, 2025
 
 **Warnings**
 
+- the `Header` fields are out of order; put them in this order: `Project Manager:, SME/Liaison:, Phase:, URL:, Discussion Channel:, Draft Due Date:, Publish Due Date:, Goals:, Audience:, Public Contributors:, Private Contributors:, Short:, SEO Description:, Social Title Card:`
 - could not archive [`https://drive.google.com/file/d/1LUpOLNq_04C_DAjdUtOyqS2O9M4lvqI0/view`](<https://drive.google.com/file/d/1LUpOLNq_04C_DAjdUtOyqS2O9M4lvqI0/view>) (429 from https://web.archive.org/save); it publishes as not archived, and the next build that can asks again
 
 ![B Division interlining graph](images/b-division-interlining-graph.svg)\

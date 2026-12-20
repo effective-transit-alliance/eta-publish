@@ -131,22 +131,25 @@ RESERVED_ANCHORS = frozenset({"footnotes", "contributors"})
 SOFT_BREAK = "\v"
 
 
-REQUIRED_FIELDS = (
+HEADER_FIELDS = (
     "Project Manager",
     "SME/Liaison",
     "Phase",
+    "URL",
     "Discussion Channel",
+    "Draft Due Date",
+    "Press Due Date",
+    "Final Due Date",
     "Publish Due Date",
     "Goals",
     "Audience",
     "Public Contributors",
     "Private Contributors",
-    "URL",
     "Short",
     "SEO Description",
     "Social Title Card",
 )
-"""Every field the `Header` section must carry, in the order it writes them.
+"""Recognized fields in canonical `Header` order.
 
 Spelled as the document spells them, because the spelling is the name:
 a key is recorded exactly as typed, so `Url:` is not `URL:`
@@ -154,9 +157,6 @@ but an unrecognized field, and says so.
 That is the point of checking at all,
 since a misspelled field is silently missing everywhere it is read.
 
-A missing one is warned about by name rather than as a list of twelve,
-because a warning naming one line is a line to go and add
-and a warning naming twelve is a paragraph nobody reads twice.
 """
 
 # Fields the header may carry and nothing requires.
@@ -168,6 +168,8 @@ OPTIONAL_FIELDS = (
     "Press Due Date",
     "Final Due Date",
 )
+
+REQUIRED_FIELDS = tuple(field for field in HEADER_FIELDS if field not in OPTIONAL_FIELDS)
 
 SOCIAL_CARD = "Social Title Card"
 """The header field naming the share card, with the picture itself on the line under it.
@@ -182,7 +184,7 @@ RETIRED_FIELDS = frozenset({"Excerpt"})
 Said apart from an unknown field, which is likelier a typo to fix than a line to delete.
 """
 
-KNOWN_FIELDS = frozenset(REQUIRED_FIELDS) | frozenset(OPTIONAL_FIELDS)
+KNOWN_FIELDS = frozenset(HEADER_FIELDS)
 """Every field name the header is allowed to use.
 
 A key outside this is kept and warned about rather than dropped:
@@ -1757,6 +1759,11 @@ class Parser:
                     # A source line after a figure sits between the image and
                     # its caption, so it belongs to the figure above it.
                     source = unmarked(inlines)
+                    if last.caption or last.credit:
+                        where = self.location(item) if i < len(content) else None
+                        last.late_assets.append(
+                            (inlines, where if style == "NORMAL_TEXT" else None)
+                        )
                     last.source = last.source + source
                     self._label_images.update(dict.fromkeys(links, last))
                     self._claim_name(last, source)
@@ -1909,16 +1916,20 @@ class Parser:
                         continue
                     line_note = labelled(line)
                     if is_credit_note(line_note):
+                        self._figure_details_start(last, line, item, style)
                         self._check_label(line, line_note)
                         last.credit = unmarked(line)
                         caption_slot = 0
                         claimed = True
                     elif is_source_note(line_note) or is_asset_note(line_note):
+                        if last.caption or last.credit:
+                            last.late_assets.append((line, None))
                         self._check_label(line, line_note)
                         last.source = last.source + unmarked(line)
                         self._claim_name(last, line)
                         claimed = True
                     elif caption_slot:
+                        self._figure_details_start(last, line, item, style)
                         if starts_with_label(line, CAPTION_LABEL):
                             # Nothing reads a `Caption:` label, so the word is
                             # published as the first of the caption.
@@ -1948,6 +1959,17 @@ class Parser:
                 caption = plain_text(block.caption)
                 block.image = replace(block.image, alt=_unannounced(caption.strip()))
         return out
+
+    def _figure_details_start(
+        self, figure: Figure, line: list[Inline], item: JsonObject, style: str
+    ) -> None:
+        """Record a paragraph boundary before the first caption or credit line."""
+        if figure.caption or figure.credit or style != "NORMAL_TEXT":
+            return
+        first = span(line)
+        paragraph = self.location(item)
+        if first is not None and paragraph is not None and first.start == paragraph.start:
+            figure.caption_or_credit_start = replace(first, end=first.start)
 
     def _claim_name(self, figure: Figure, source: list[Inline]) -> None:
         """Note what a source line calls this figure's image, if it calls it anything.
@@ -2317,7 +2339,12 @@ class Parser:
                 self._check_label(line, note)
                 if field[0] == "Related Document" and len(lines) == 1 and not has_image(para):
                     writer_notes.append((i, len(self.doc.warnings)))
-                key = self._meta_line(*field, line, note)
+                paragraph = (
+                    self.location(content[i])
+                    if len(lines) == 1 and not has_image(para) and style == "NORMAL_TEXT"
+                    else None
+                )
+                key = self._meta_line(*field, line, note, paragraph)
                 last_field = i
             if key == SOCIAL_CARD and has_image(para):
                 # The picture a Shift+Enter under the field rather than a paragraph.
@@ -2501,11 +2528,13 @@ class Parser:
                 about=clipped(plain_text(line).strip()),
             )
 
-    def _meta_line(self, key: str, value: str, line: list[Inline], note: Labelled) -> str:
+    def _meta_line(
+        self, key: str, value: str, line: list[Inline], note: Labelled, paragraph: Location | None
+    ) -> str:
         """Record one `Key: value` header line, labelled `note`, and answer which key it set."""
         value = value.strip()
         named = locate(line, note.label_at, note.label_at + len(note.label))
-        written = HeaderLine(lines=(tuple(line),), key=named)
+        written = HeaderLine(lines=(tuple(line),), key=named, paragraph=paragraph)
         if key in RETIRED_FIELDS:
             self.doc.warn(
                 Check.HEADER_FIELD_RETIRED,

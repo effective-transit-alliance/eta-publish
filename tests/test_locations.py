@@ -641,6 +641,32 @@ def _with_picture(document: JsonObject) -> JsonObject:
     return document
 
 
+def test_a_late_figure_source_can_move_with_its_label_and_link() -> None:
+    title = _para(1, "Headline\n", style="TITLE")
+    picture = _picture(_end(title))
+    caption = _para(_end(picture), "🚇 A train.\n")
+    credit = _para(_end(caption), ("Credit", UNDERLINED), ": MTA\n")
+    url = "https://example.com/train.jpg"
+    source = _para(
+        _end(credit), ("Source", UNDERLINED), ": ", ("train.jpg", {"link": {"url": url}}), "\n"
+    )
+    after = _para(_end(source), "Next paragraph.\n")
+    doc = parse(_with_picture(_doc(title, picture, caption, credit, source, after)))
+    check(doc)
+
+    (warning,) = [w for w in doc.warnings if w.check is Check.FIGURE_FIELDS_OUT_OF_ORDER]
+    (mark,) = warning.marks
+    assert mark.fix == (
+        Replace(Location(TAB, None, _end(credit), _end(source)), ""),
+        Replace(
+            Location(TAB, None, _end(picture), _end(picture)),
+            "Source: train.jpg\n",
+            links=((8, 17, url),),
+            underlines=((0, 6),),
+        ),
+    )
+
+
 def test_a_credit_label_left_plain_is_underlined() -> None:
     title = _para(1, "Headline\n", style="TITLE")
     caption = _para(12, "🚇 A train.\n")
@@ -845,9 +871,9 @@ def test_related_document_between_header_fields_can_become_a_writer_note() -> No
 
 def test_each_warning_s_key_says_what_it_is_about() -> None:
     header = _header(
-        ("Excerpt", "Trains."),
         ("Thesis", "More trains."),
         ("Goals", ""),
+        ("Excerpt", "Trains."),
         ("SEO Description", "word " * 80),
     )
     tagged = "https://example.org/a?id=1&utm_source=chatgpt.com"
@@ -870,15 +896,46 @@ def test_each_warning_s_key_says_what_it_is_about() -> None:
         f"image-unnamed: {filename}",
     } <= keys
     (missing,) = [notice for notice in doc.warnings if notice.check == Check.HEADER_FIELD_MISSING]
-    (edit,) = missing.marks[0].fix
-    assert isinstance(edit, Replace)
-    first = doc.header_lines["Excerpt"].key
-    assert first is not None
-    assert edit.location.start == edit.location.end == first.start
-    assert "Short" not in doc.meta
-    labels = [field for field in REQUIRED_FIELDS if field not in doc.meta and field != "Short"]
-    assert edit.text == "".join(f"{label}:\n" for label in labels)
-    assert [edit.text[start:end] for start, end in edit.underlines] == labels
+    goals = doc.header_lines["Goals"].key
+    excerpt = doc.header_lines["Excerpt"].key
+    seo = doc.header_lines["SEO Description"].location
+    assert goals is not None and excerpt is not None and seo is not None
+    before_goals, before_excerpt, after_seo = missing.marks[0].fix
+    assert isinstance(before_goals, Replace)
+    assert isinstance(before_excerpt, Replace)
+    assert isinstance(after_seo, Replace)
+    assert before_goals.location.start == before_goals.location.end == goals.start
+    assert before_goals.text == "".join(f"{label}:\n" for label in REQUIRED_FIELDS[:6])
+    assert before_excerpt.location.start == before_excerpt.location.end == excerpt.start
+    assert before_excerpt.text == "Audience:\nPublic Contributors:\nPrivate Contributors:\n"
+    assert after_seo.location.start == after_seo.location.end == seo.end
+    assert after_seo.text == "\nSocial Title Card:"
+    assert [after_seo.text[start:end] for start, end in after_seo.underlines] == [
+        "Social Title Card"
+    ]
+
+
+def test_out_of_order_header_moves_url_and_inserts_missing_fields_in_their_slots() -> None:
+    header = _header(
+        ("Project Manager", "A writer"),
+        ("Discussion Channel", "#trains"),
+        ("Goals", "More trains."),
+        ("URL", "/briefs/trains"),
+        ("Short", "Trains."),
+    )
+    doc = parse(_doc(*header))
+    check(doc, suggest_header_fields=True)
+    (order,) = [
+        notice for notice in doc.warnings if notice.check == Check.HEADER_FIELDS_OUT_OF_ORDER
+    ]
+    deletion, before_channel, *_ = order.marks[0].fix
+    assert isinstance(deletion, Replace) and deletion.text == ""
+    assert deletion.location == doc.header_lines["URL"].paragraph
+    assert isinstance(before_channel, Replace)
+    assert before_channel.text == "SME/Liaison:\nPhase:\nURL: /briefs/trains\n"
+    channel = doc.header_lines["Discussion Channel"].paragraph
+    assert channel is not None
+    assert before_channel.location.start == before_channel.location.end == channel.start
 
 
 def test_a_link_docs_split_into_several_runs_is_one_link_with_one_source_number() -> None:

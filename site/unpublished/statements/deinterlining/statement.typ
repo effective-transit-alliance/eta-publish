@@ -9,6 +9,7 @@
   contributors: ("John Ericson", [#link("https://www.etany.org/about-us#:~:text=Madison%20Feinberg")[Madison Feinberg]], [#link("https://www.etany.org/about-us#:~:text=Robert%20Hale")[Robert Hale]], "Darius Jankauskas", [#link("https://www.etany.org/about-us#:~:text=Blair%20Lorenzo")[Blair Lorenzo]], [#link("https://www.etany.org/about-us#:~:text=William%20Meehan")[William Meehan]], "Samuel Santaella", [#link("https://www.etany.org/about-us#:~:text=Khyber%20Sen")[Khyber Sen]], ),
   contributors_note: "We wish to acknowledge the following ETA members who contributed to this statement, and without whose hard work it would not be possible:",
   warnings: (
+    [the #raw("Header") fields are out of order; put them in this order: #raw("Project Manager:, SME/Liaison:, Phase:, URL:, Discussion Channel:, Draft Due Date:, Publish Due Date:, Goals:, Audience:, Public Contributors:, Private Contributors:, Short:, SEO Description:, Social Title Card:")],
     [could not archive #link("https://drive.google.com/file/d/1LUpOLNq_04C_DAjdUtOyqS2O9M4lvqI0/view")[#raw("https://drive.google.com/file/d/1LUpOLNq_04C_DAjdUtOyqS2O9M4lvqI0/view")] (429 from https://web.archive.org/save); it publishes as not archived, and the next build that can asks again],
   ),
   hero: [

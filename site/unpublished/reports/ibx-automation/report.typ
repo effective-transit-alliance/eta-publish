@@ -8,6 +8,16 @@
   dateline: "October 21, 2026",
   contributors: ("John Ericson", [#link("https://www.etany.org/about-us#:~:text=Madison%20Feinberg")[Madison Feinberg]], "Daniel Fleer", [#link("https://www.etany.org/about-us#:~:text=Robert%20Hale")[Robert Hale]], "Darius Jankauskas", [#link("https://www.etany.org/about-us#:~:text=Alon%20Levy")[Alon Levy]], [#link("https://www.etany.org/about-us#:~:text=Blair%20Lorenzo")[Blair Lorenzo]], [#link("https://www.etany.org/about-us#:~:text=Khyber%20Sen")[Khyber Sen]], ),
   contributors_note: "We wish to acknowledge the following ETA members who contributed to this report, and without whose hard work it would not be possible:",
+  warnings: (
+    [the image #raw("IBX_NU_Side_Platform_Crop_2026_0825.original") has asset lines after its caption or credit; move them above both],
+    [the image #raw("ridership") has asset lines after its caption or credit; move them above both],
+    [the image #raw("automated_share_by_year_2016_to_2026") has asset lines after its caption or credit; move them above both],
+    [the image #raw("automated_share_by_year_ex_china_2016_to_2026") has asset lines after its caption or credit; move them above both],
+    [the image #raw("JFK_AirTrain_Front") has asset lines after its caption or credit; move them above both],
+    [the image #raw("Close_CBTC_operations_at_Jackson_Heights_20250717_204920-d3faa511") has asset lines after its caption or credit; move them above both],
+    [the image #raw("Skyline_platform_screen_doors") has asset lines after its caption or credit; move them above both],
+    [the image #raw("Harsimus_Cove_HBLR_4th_St_RR_Crossing-d646232e") has asset lines after its caption or credit; move them above both],
+  ),
   hero: [
 #figure(
   link("https://effective-transit-alliance.github.io/eta-publish/reports/ibx-automation/#/media/File:IBX_NU_Side_Platform_Crop_2026_0825.original.jpg")[#capped_image("print/IBX_NU_Side_Platform_Crop_2026_0825.original.jpg", alt: "A new artistic rendering of the IBX at New Utrecht Av. It appears to show a high-level platform on the far-side platform, although this is not yet confirmed. The station still lacks any platform screen doors (PSDs).")],

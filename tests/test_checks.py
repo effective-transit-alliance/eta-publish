@@ -246,6 +246,8 @@ def test_a_draft_nobody_has_reviewed(tmp_path: Path) -> None:
         "as its credit, because `Credit` is not underlined; underline it in the doc",
         "the image `img-e5f3cc85` has no caption",
         "the image `station-costs` has no `Credit:` line",
+        "the image `Solaris_trolly_bus_20260722_Web_012` has asset lines after its caption or "
+        "credit; move them above both",
         "2 images are unnamed, so each publishes under a hash; give each a `Source:` "
         "line naming its file:\n"
         "- `img-e8909388`: The tunnel from the platform.\n"

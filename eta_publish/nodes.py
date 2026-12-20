@@ -698,6 +698,14 @@ class Figure:
     """The numbers a chart linked from Sheets is drawn from, published under it.
     A `Chart` has its own table, which the document has, for the same."""
 
+    caption_or_credit_start: Location | None = field(default=None, compare=False, repr=False)
+    """Where a standalone caption or credit paragraph begins, if that came first."""
+
+    late_assets: list[tuple[list[Inline], Location | None]] = field(
+        default_factory=list, compare=False, repr=False
+    )
+    """Asset lines written after the caption or credit, with a movable paragraph where available."""
+
 
 @dataclass(frozen=True)
 class CellSpan:
@@ -928,6 +936,9 @@ class HeaderLine:
 
     key: Location | None = None
     """Where the key is, without its colon."""
+
+    paragraph: Location | None = None
+    """A standalone normal paragraph containing this field, including its newline."""
 
     @property
     def location(self) -> Location | None:
@@ -1197,6 +1208,40 @@ class Replace:
 
     underlines: tuple[tuple[int, int], ...] = ()
     """Spans of `text`, in UTF-16 units, to underline once it is inserted."""
+
+
+def replacement_from_lines(where: Location, lines: Iterable[list[Inline]]) -> Replace | None:
+    """Write standalone lines with their links and underlines, if they can be copied faithfully."""
+    parts: list[str] = []
+    links: list[tuple[int, int, str]] = []
+    underlines: list[tuple[int, int]] = []
+    offset = 0
+    for line in lines:
+        for node in line:
+            if not isinstance(node, Text) or node.location is None:
+                return None
+            if (
+                node.bold
+                or node.italic
+                or node.strike
+                or node.color is not None
+                or node.sup
+                or node.sub
+            ):
+                return None
+            end = offset + utf16_length(node.text)
+            if node.location.end - node.location.start != end - offset or node.when is not None:
+                return None
+            href = node.written_href or node.href
+            if href is not None:
+                links.append((offset, end, href))
+            if node.underline:
+                underlines.append((offset, end))
+            parts.append(node.text)
+            offset = end
+        parts.append("\n")
+        offset += 1
+    return Replace(where, "".join(parts), links=tuple(links), underlines=tuple(underlines))
 
 
 @dataclass(frozen=True)

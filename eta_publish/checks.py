@@ -12,6 +12,7 @@ and appear both in the build log and on the site's index page.
 
 import re
 from dataclasses import replace
+from difflib import SequenceMatcher
 from itertools import groupby, zip_longest
 
 from .branding import credited_to_eta
@@ -40,11 +41,13 @@ from .nodes import (
     is_address,
     locate,
     plain_text,
+    replacement_from_lines,
     span,
     utf16_length,
 )
 from .parse import (
     CREDIT_LABEL,
+    HEADER_FIELDS,
     KNOWN_FIELDS,
     REQUIRED_FIELDS,
     SOCIAL_CARD,
@@ -93,19 +96,12 @@ def check(doc: Document, *, suggest_header_fields: bool = False) -> None:
         # Twelve more warnings saying the same thing would bury it.
         return
 
-    if suggest_header_fields:
-        missing = [field for field in REQUIRED_FIELDS if field not in doc.meta]
-        excerpt = doc.header_lines.get("Excerpt")
-        if "Short" in missing and excerpt is not None and excerpt.key is not None:
-            # The retired label's rename already supplies `Short:`.
-            missing.remove("Short")
-        if missing:
-            _warn_missing_header_fields(doc, missing, suggest=True)
+    _check_header_order(doc, suggest=suggest_header_fields)
 
     for field in REQUIRED_FIELDS:
         if field not in doc.meta:
             if not suggest_header_fields:
-                _warn_missing_header_fields(doc, [field])
+                _warn_missing_header_fields(doc, [field], doc.header)
             continue
         if field == SOCIAL_CARD and not doc.meta[field].strip():
             # "Empty" would read as wrong to a writer who pasted the picture there.
@@ -155,23 +151,126 @@ def check(doc: Document, *, suggest_header_fields: bool = False) -> None:
         )
 
 
+def _check_header_order(doc: Document, *, suggest: bool) -> None:
+    """Keep matching runs in place when suggesting a reorder."""
+    present = {field: line for field, line in doc.header_lines.items() if field in KNOWN_FIELDS}
+    excerpt = doc.header_lines.get("Excerpt")
+    if "Short" not in present and excerpt is not None and excerpt.key is not None:
+        # The retired label's existing rename supplies the field.
+        present = {
+            "Short" if field == "Excerpt" else field: line
+            for field, line in doc.header_lines.items()
+            if field == "Excerpt" or field in KNOWN_FIELDS
+        }
+    written = list(present)
+    canonical = [field for field in HEADER_FIELDS if field in present]
+    missing = [field for field in REQUIRED_FIELDS if field not in present] if suggest else []
+    if written != canonical:
+        matched = SequenceMatcher(None, written, canonical).get_matching_blocks()
+        stationary = {
+            field for start, _, count in matched for field in written[start : start + count]
+        }
+        moved = [field for field in written if field not in stationary]
+        fix = _header_edits(doc, present, moved, missing)
+        mark = Mark(doc.header, fix=fix) if doc.header is not None else None
+        doc.warn(
+            Check.HEADER_FIELDS_OUT_OF_ORDER,
+            "the {} fields are out of order; put them in this order: {}",
+            Shown("Header"),
+            Shown(", ".join(f"{field}:" for field in canonical)),
+            marks=[mark],
+        )
+        if fix and mark is not None:
+            if missing:
+                _warn_missing_header_fields(doc, missing, None)
+            return
+    if missing:
+        fix = _header_edits(doc, present, [], missing)
+        mark = Mark(doc.header, fix=fix) if doc.header is not None else None
+        _warn_missing_header_fields(doc, missing, mark)
+
+
+def _header_edits(
+    doc: Document, present: dict[str, HeaderLine], moved: list[str], missing: list[str]
+) -> tuple[Replace, ...]:
+    """Move standalone fields and group insertions that belong at the same point."""
+    edits: list[Replace] = []
+    for field in moved:
+        line = present[field]
+        paragraph = line.paragraph
+        where = line.location
+        if (
+            paragraph is None
+            or where is None
+            or where.start != paragraph.start
+            or where.end + 1 != paragraph.end
+            or field == SOCIAL_CARD
+            or (field == "Short" and line is doc.header_lines.get("Excerpt"))
+        ):
+            return ()
+        edits.append(Replace(paragraph, ""))
+
+    pending: list[str] = []
+    last: Location | None = None
+    for field in HEADER_FIELDS:
+        if field in moved or field in missing:
+            pending.append(field)
+        elif field in present:
+            line = present[field]
+            here = line.paragraph or line.location
+            if here is None:
+                return ()
+            if pending:
+                at = replace(here, end=here.start)
+                insertion = _header_insertion(at, pending, present)
+                if insertion is None:
+                    return ()
+                edits.append(insertion)
+                pending.clear()
+            last = line.location
+    if pending:
+        if last is not None:
+            at = replace(last, start=last.end)
+        elif doc.header_lines:
+            first = next(iter(doc.header_lines.values()))
+            here = first.paragraph or first.location
+            if here is None:
+                return ()
+            insertion = _header_insertion(replace(here, end=here.start), pending, present)
+            return (*edits, insertion) if insertion is not None else ()
+        else:
+            return ()
+        insertion = _header_insertion(at, pending, present)
+        if insertion is None:
+            return ()
+        edits.append(
+            replace(
+                insertion,
+                text="\n" + insertion.text.removesuffix("\n"),
+                links=tuple((start + 1, end + 1, url) for start, end, url in insertion.links),
+                underlines=tuple((start + 1, end + 1) for start, end in insertion.underlines),
+            )
+        )
+    return tuple(edits)
+
+
+def _header_insertion(
+    where: Location, fields: list[str], present: dict[str, HeaderLine]
+) -> Replace | None:
+    lines: list[list[Inline]] = []
+    for field in fields:
+        if field in present:
+            lines.append(list(present[field].lines[0]))
+        else:
+            label = replace(where, end=where.start + utf16_length(field))
+            colon = replace(where, start=label.end, end=label.end + 1)
+            lines.append([Text(field, underline=True, location=label), Text(":", location=colon)])
+    return replacement_from_lines(where, lines)
+
+
 def _warn_missing_header_fields(
-    doc: Document, missing: list[str], *, suggest: bool = False
+    doc: Document, missing: list[str], mark: Mark | Location | None
 ) -> None:
-    """Suggest the missing labels together so their insertions do not overlap."""
-    first = next(iter(doc.header_lines.values()), None)
-    mark = Mark(doc.header) if doc.header is not None else None
-    if suggest and first is not None and first.key is not None and mark is not None:
-        where = replace(first.key, end=first.key.start)
-        lines: list[str] = []
-        underlines: list[tuple[int, int]] = []
-        offset = 0
-        for field in missing:
-            end = offset + utf16_length(field)
-            underlines.append((offset, end))
-            lines.append(f"{field}:\n")
-            offset = end + 2
-        mark = replace(mark, fix=(Replace(where, "".join(lines), underlines=tuple(underlines)),))
     labels = ", ".join("{}" for field in missing)
     doc.warn(
         Check.HEADER_FIELD_MISSING,
@@ -409,6 +508,14 @@ def _check_figures(doc: Document) -> None:
             continue
         named = Shown(block.image.filename)
         here = block.image.location
+        if block.late_assets:
+            doc.warn(
+                Check.FIGURE_FIELDS_OUT_OF_ORDER,
+                "the image {} has asset lines after its caption or credit; move them above both",
+                named,
+                marks=[_move_figure_assets(block)],
+                about=block.image.filename,
+            )
         if not block.caption and not block.image.linked_chart:
             doc.warn(
                 Check.IMAGE_WITHOUT_CAPTION,
@@ -450,6 +557,28 @@ def _check_figures(doc: Document) -> None:
                 marks=[here],
                 about=block.image.filename,
             )
+
+
+def _move_figure_assets(figure: Figure) -> Mark | Location | None:
+    """Move standalone asset paragraphs without rewriting the caption or credit."""
+    target = figure.caption_or_credit_start
+    anchor = span(figure.late_assets[0][0]) or figure.image.location
+    if target is None or anchor is None:
+        return anchor
+    deletions: list[Replace] = []
+    for line, paragraph in figure.late_assets:
+        where = span(line)
+        if (
+            where is None
+            or paragraph is None
+            or (where.start != paragraph.start or where.end + 1 != paragraph.end)
+        ):
+            return anchor
+        deletions.append(Replace(paragraph, ""))
+    insert = replacement_from_lines(target, (line for line, _ in figure.late_assets))
+    if insert is None:
+        return anchor
+    return Mark(anchor, fix=(*deletions, insert))
 
 
 def _underlined_label(line: list[Inline]) -> Mark | None:
