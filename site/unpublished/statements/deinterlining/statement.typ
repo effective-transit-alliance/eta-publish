@@ -5,20 +5,14 @@
   headline: [Deinterlining: Simpler Service, Fewer Delays],
   subtitle: none,
   phase: "",
-  dateline: "December 7, 2025",
+  dateline: "December 8, 2025",
   contributors: ("John Ericson", [#link("https://www.etany.org/about-us#:~:text=Madison%20Feinberg")[Madison Feinberg]], [#link("https://www.etany.org/about-us#:~:text=Robert%20Hale")[Robert Hale]], "Darius Jankauskas", [#link("https://www.etany.org/about-us#:~:text=Blair%20Lorenzo")[Blair Lorenzo]], [#link("https://www.etany.org/about-us#:~:text=William%20Meehan")[William Meehan]], "Samuel Santaella", [#link("https://www.etany.org/about-us#:~:text=Khyber%20Sen")[Khyber Sen]], ),
   contributors_note: "We wish to acknowledge the following ETA members who contributed to this statement, and without whose hard work it would not be possible:",
-  warnings: (
-    [the #raw("Header") section leaves #raw("Audience:") empty],
-    [the image #raw("b-division-interlining-graph") is credited to ETA and looks like a chart, but has no #raw("SVG:") line; link the chart's SVG on one under it, so the SVG publishes instead of the raster],
-    [the image #raw("reverse-branching") is credited to ETA and looks like a chart, but has no #raw("SVG:") line; link the chart's SVG on one under it, so the SVG publishes instead of the raster],
-    [the image #raw("b-division-interlining-graph") is credited to ETA and looks like a chart, but has no #raw("SVG:") line; link the chart's SVG on one under it, so the SVG publishes instead of the raster],
-  ),
   hero: [
 #figure(
-  link("https://effective-transit-alliance.github.io/eta-publish/statements/deinterlining/#/media/File:b-division-interlining-graph.png")[#capped_image("print/b-division-interlining-graph.jpg", alt: "New York’s subway system is connected by a delicate system of interlining.")],
+  link("https://effective-transit-alliance.github.io/eta-publish/statements/deinterlining/#/media/File:b-division-interlining-graph.svg")[#capped_image("print/b-division-interlining-graph.svg", alt: "B Division interlining graph")],
   caption: [New York’s subway system is connected by a delicate system of interlining. \
-  Credit: ETA (William Meehan)],
+  Credit: ETA (William Meehan, Khyber Sen)],
 )
   ],
 )
@@ -41,7 +35,7 @@ The same is true of D and N trains, which have separate branches toward Coney Is
 In this way, trains don’t conflict with one another, and they provide more service to denser areas.
 
 #figure(
-  link("https://effective-transit-alliance.github.io/eta-publish/statements/deinterlining/#/media/File:reverse-branching.png")[#capped_image("print/reverse-branching.jpg", alt: "Reverse branching makes scheduling transit systems incredibly complex and allows delays to propagate.")],
+  link("https://effective-transit-alliance.github.io/eta-publish/statements/deinterlining/#/media/File:reverse-branching.svg")[#capped_image("print/reverse-branching.svg", alt: "Reverse branching")],
   caption: [Reverse branching makes scheduling transit systems incredibly complex and allows delays to propagate. \
   Credit: ETA (#link("https://thetransitgirl.tumblr.com/")[Kara Fischer]#super[#link(<src1>)[\[1\]]])],
 )
@@ -75,9 +69,9 @@ For example, a delay on the R in Queens could cascade to the N in Midtown, then 
 The result is that a disruption at one location can cascade across the whole system.
 
 #figure(
-  link("https://effective-transit-alliance.github.io/eta-publish/statements/deinterlining/#/media/File:b-division-interlining-graph.png")[#capped_image("print/b-division-interlining-graph.jpg", alt: "Many of New York’s subway lines are interconnected through delicate acts of interlining, allowing delays to spread. This graph shows all B Division services that share tracks with at least one other service. Services that share tracks after the F/M swap are connected by a line.")],
+  link("https://effective-transit-alliance.github.io/eta-publish/statements/deinterlining/#/media/File:b-division-interlining-graph.svg")[#capped_image("print/b-division-interlining-graph.svg", alt: "B Division interlining graph")],
   caption: [Many of New York’s subway lines are interconnected through delicate acts of interlining, allowing delays to spread. This graph shows all B Division services that share tracks with at least one other service. Services that share tracks after the F/M swap are connected by a line. \
-  Credit: ETA (William Meehan)],
+  Credit: ETA (William Meehan, Khyber Sen)],
 )
 
 To mitigate potential systemwide delays, the MTA limits peak frequency below what is theoretically possible on each line.
@@ -121,7 +115,7 @@ The most effective way to do this is through increased service.
 = The #link("https://www.mta.info/article/f-m-swap")[F/M Swap]#super[#link(<src8>)[\[8\]]]
 
 #figure(
-  link("https://effective-transit-alliance.github.io/eta-publish/statements/deinterlining/#/media/File:f-m-swap-weekday-service-logo.jpg")[#capped_image("print/f-m-swap-weekday-service-logo.jpg", alt: "The official F/M swap logo.")],
+  link("https://effective-transit-alliance.github.io/eta-publish/statements/deinterlining/#/media/File:f-m-swap-weekday-service-logo.svg")[#capped_image("print/f-m-swap-weekday-service-logo.svg", alt: "F/M swap, weekday service")],
   caption: [The official F/M swap logo. \
   #link("https://www.youtube.com/watch?v=p4z9bk02MkQ&t=13s")[Credit: MTA]#super[#link(<src10>)[\[10\]]]],
 )
@@ -136,7 +130,7 @@ Instead, the E will now share tracks with 2 other services (the C and F) instead
 The F/M swap will isolate the local and express tracks of the Queens Blvd Line, so delays can no longer propagate between the E/F and M/R trains.
 
 #figure(
-  link("https://effective-transit-alliance.github.io/eta-publish/statements/deinterlining/#/media/File:queens-plaza-merges.jpg")[#capped_image("print/queens-plaza-merges.jpg", alt: "A map of the many merges around Queens Plaza.")],
+  link("https://effective-transit-alliance.github.io/eta-publish/statements/deinterlining/#/media/File:queens-plaza-merges.svg")[#capped_image("print/queens-plaza-merges.svg", alt: "Current merges limit E F M R reliability")],
   caption: [A map of the many merges around Queens Plaza. \
   Credit: MTA, via #link("https://rooseveltislander.com/2025/06/03/mta-plans-big-changes-coming-to-roosevelt-island-subway-service/")[Roosevelt Islander]#super[#link(<src12>)[\[12\]]] (#link("https://drive.google.com/file/d/1LUpOLNq_04C_DAjdUtOyqS2O9M4lvqI0/view")[PDF]#super[#link(<src13>)[\[13\]]])],
 )
@@ -183,7 +177,7 @@ As a result, the 2/3 are limited to 22 tph and the 5 to 13 tph, even though thei
 What’s more, because the 2 and 5 (and the 3 briefly) come together in a reverse branch, the junction is also the source of countless delays.
 
 #figure(
-  link("https://effective-transit-alliance.github.io/eta-publish/statements/deinterlining/#/media/File:nostrand-junction-southbound-service.png")[#capped_image("print/nostrand-junction-southbound-service.jpg", alt: "A track diagram of the current layout of Nostrand Junction with current southbound service highlighted.")],
+  link("https://effective-transit-alliance.github.io/eta-publish/statements/deinterlining/#/media/File:nostrand-junction-southbound-service.svg")[#capped_image("print/nostrand-junction-southbound-service.svg", alt: "Service through Nostrand Junction (only southbound service shown)")],
   caption: [A track diagram of the current layout of Nostrand Junction with current southbound service highlighted. \
   Credit: MTA, via #link("https://gothamist.com/news/mta-plans-to-untangle-one-of-nycs-worst-subway-bottlenecks")[Gothamist]#super[#link(<src18>)[\[18\]]]],
 )
