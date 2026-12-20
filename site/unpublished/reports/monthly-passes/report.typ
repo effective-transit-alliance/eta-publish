@@ -1,54 +1,35 @@
 #import "template.typ": capped_image, publication, video_warning
 
 #show: publication.with(
-  title: "Monthly Passes",
-  headline: [Monthly Passes],
+  title: "Bring Back the Monthly: The Value of Affordable Transit Passes",
+  headline: [Bring Back the Monthly: The Value of Affordable Transit Passes],
   subtitle: none,
   phase: "",
   dateline: "",
   contributors: ("John Ericson", [#link("https://www.etany.org/about-us#:~:text=Madison%20Feinberg")[Madison Feinberg]], "Elijah Fischer", [#link("https://www.etany.org/about-us#:~:text=Robert%20Hale")[Robert Hale]], "Darius Jankauskas", "Tim Lazaroff", [#link("https://www.etany.org/about-us#:~:text=Alon%20Levy")[Alon Levy]], [#link("https://www.etany.org/about-us#:~:text=Blair%20Lorenzo")[Blair Lorenzo]], "Samuel Santaella", [#link("https://www.etany.org/about-us#:~:text=Khyber%20Sen")[Khyber Sen]], ),
   contributors_note: "We wish to acknowledge the following ETA members who contributed to this report, and without whose hard work it would not be possible:",
   warnings: (
-    [the #raw("Header") section has an unrecognized #raw("Description:") line; check it for a typo, or take the underline off its label if it is a note for writers],
-    [no #raw("Title")-styled paragraph, so the document name #raw("Monthly Passes") is being used as the headline; style the headline as #raw("Title") in the doc],
-    [the image #raw("img-ae6ddd33") has no caption],
-    [the image #raw("img-ae6ddd33") has no #raw("Credit:") line],
-    [the image #raw("img-cf3f2056") has a #raw("Credit:") line under it that is not read as its credit, because #raw("Credit") is not underlined; underline it in the doc],
     [the image #raw("Worldwide_Monthly_Pass_Ratios") has no #raw("Credit:") line],
-    [2 images are unnamed, so each publishes under a hash; give each a #raw("Source:") line naming its file:#list([#raw("img-ae6ddd33")], [#raw("img-cf3f2056"): Image: Tapping onto the subway with OMNY], )],
+    [1 image is unnamed, so each publishes under a hash; give each a #raw("Source:") line naming its file:#list([#raw("img-cf3f2056"): Tapping onto the subway with OMNY.], )],
     [1 suggestion still open on this tab; the build publishes the document without them, as it reads today],
     [26 comment threads still open on this tab],
     [2 URLs typed out but not linked; link each in the doc:#list([#link("https://doi.org/10.1061/(ASCE)0733-9488(2007)133:4(242)")[#raw("https://doi.org/10.1061/(ASCE)0733-9488(2007)133:4(242)")]], [#link("https://doi.org/10.3141/1735-13")[#raw("https://doi.org/10.3141/1735-13")]], )],
     [3 links show their URL as their text; give each words in the doc:#list([#link("https://www.ironmanturnstile.com/transportation-and-smart-hubs/")[#raw("https://www.ironmanturnstile.com/transportation-and-smart-hubs/")]], [#link("https://www.cubic.com/news-events/blogs/why-enforcement-cant-be-the-only-solution-for-transit-revenue-protection")[#raw("https://www.cubic.com/news-events/blogs/why-enforcement-cant-be-the-only-solution-for-transit-revenue-protection")]], [#link("https://www.etany.org/modernizing-new-york-commuter-rail")[#raw("https://www.etany.org/modernizing-new-york-commuter-rail")]], )],
-    [the #raw("Header") section has no #raw("SME/Liaison:") line],
     [the #raw("Header") section has no #raw("Publish Due Date:") line],
     [the #raw("Header") section has no #raw("Goals:") line],
     [the #raw("Header") section has no #raw("Audience:") line],
-    [the #raw("Header") section has no #raw("Short:") line],
-    [the #raw("Header") section has no #raw("SEO Description:") line],
-    [the #raw("Header") section has no #raw("Social Title Card:") line],
-    [style: an apostrophe should be #raw("’"), not #raw("'"): #raw("...o make is the one that you don't have to think about.")],
-    [style: a range should use an en dash, #raw("–"), not a hyphen: #raw("...rch Record (2000, 1745(1), 101-112). https://doi.org/10.3141/...")],
-    [the image #raw("img-ae6ddd33") has no alt text and no caption; add a description to it in the doc],
-    [the alt text of image #raw("img-cf3f2056") says #raw("Image"), which a screen reader already says; give the image alt text without it in the doc (right-click, Alt text)],
+    [the #raw("Social Title Card:") line is missing the link to the card's file; put the file's name after the colon, linked to the file, and the picture itself on the line under it],
   ),
   hero: [
 #figure(
-  link("https://effective-transit-alliance.github.io/eta-publish/reports/monthly-passes/#/media/File:img-ae6ddd33.jpg")[#capped_image("print/img-ae6ddd33.jpg")],
+  link("https://effective-transit-alliance.github.io/eta-publish/reports/monthly-passes/#/media/File:img-cf3f2056.jpg")[#capped_image("print/img-cf3f2056.jpg", alt: "Tapping onto the subway with OMNY.")],
+  caption: [Tapping onto the subway with OMNY. \
+  Credit: ETA (Blair Lorenzo)],
 )
   ],
 )
 
-= Bring Back the Monthly: The Value of Affordable Transit Passes
-
-#figure(
-  link("https://effective-transit-alliance.github.io/eta-publish/reports/monthly-passes/#/media/File:img-cf3f2056.jpg")[#capped_image("print/img-cf3f2056.jpg", alt: "Image: Tapping onto the subway with OMNY")],
-  caption: [Image: Tapping onto the subway with OMNY],
-)
-
-Credit: Blair Lorenzo, ETA
-
-== The Death of the Monthly
+= The Death of the Monthly
 
 When the MTA retired the MetroCard at the end of last year, it also brought an end to something that had been familiar to New York straphangers for nearly 30 years: the monthly unlimited-ride pass.
 Ever since the introduction of the unlimited-ride pass in 1998, regular subway and bus riders hadn’t needed to think about whether any given ride was worth the cost.
@@ -60,7 +41,7 @@ Other open-loop payment systems—systems that accept any contactless payment—
 This even includes the Port Authority’s new TAPP system, which uses identical technology to OMNY. 
 
 Instead, the MTA has decided to move to an entirely new system based on weekly fare capping.
-At least in theory, fare capping is designed to ensure that riders never pay more than \$35 (\$1 less than 12 rides) over seven days, although in reality, OMNY’s design has meant it doesn’t operate in the way many riders expect. #strong[This change not only eliminated a strong impetus to ride, but also effectively raised the fare for the MTA’s most loyal commuters by 14%], a massive jump considering that at the same time MetroCard was discontinued, the price of a single ride only increased by 3%#footnote[(\$35/7 days) / (\$132/30 days) = 1.136 vs \$3 / \$2.90 = 1.034].
+At least in theory, fare capping is designed to ensure that riders never pay more than \$35 (\$1 less than 12 rides) over seven days, although in reality, OMNY’s design has meant it doesn’t operate in the way many riders expect. #strong[This change not only eliminated a strong impetus to ride, but also effectively raised the fare for the MTA’s most loyal commuters by 14%], a massive jump considering that at the same time MetroCard was discontinued, the price of a single ride only increased by 3%.#footnote[(\$35/7 days) / (\$132/30 days) = 1.136 vs \$3 / \$2.90 = 1.034]
 
 In theory, fare capping should provide the same benefits as a transit pass.
 OMNY’s implementation of fare capping, however, makes it unlikely to provide the same impetus for transportation usage as a normal transit pass.
@@ -69,7 +50,7 @@ This would still leave a deeper issue than merely the lack of a monthly pass or 
 
 Even before it was discontinued, the MTA’s unlimited-ride pass was one of the most expensive transit passes in the world as measured by the number of rides required for the pass to break even.
 This made the monthly pass a far less attractive option to riders than it should have been—and that was before the rise of hybrid and remote work and the decline of regular commuting.
-The MTA pitched fare capping in part as a solution to ensure that riders weren’t wasting their investment. #strong[But this solved the wrong problem: rather than make passes less expensive, it only made it possible to purchase an overpriced pass piecemeal. ]
+The MTA pitched fare capping in part as a solution to ensure that riders weren’t wasting their investment. #strong[But this solved the wrong problem: rather than making passes less expensive, it only made it possible to purchase an overpriced pass piecemeal. ]
 
 Other transit systems around both the country and the world not only continue to use monthly passes, but craft policies specifically designed to encourage as many riders to use them as possible.
 For transit agencies, monthly passes provide regular, reliable revenue, reduce fare evasion, and reduce the cost of fare enforcement.
@@ -77,9 +58,9 @@ Perhaps more importantly, transit passes lead to an increase in ridership, espec
 This is because, for riders, a transit pass means freedom: taking transit is always an easy decision when the marginal cost of a trip is free.
 
 Getting affordable passes into the hands of as many riders as possible boosts ridership while lowering costs.
-The MTA and other transit agencies around the region should learn from the rest of the world, and reinstate a monthly pass option based on cost ratio comparable to New York’s peer cities.
+The MTA and other transit agencies around the region should learn from the rest of the world and reinstate a monthly pass option based on a cost ratio comparable to New York’s peer cities.
 
-== Why Monthly Passes Work
+= Why Monthly Passes Work
 
 More than anything else, #strong[transit passes boost ridership].
 As one study puts it, “Transit pass ownership status is the single most important variable associated with the daily number of transit trips made by urban residents.”#footnote[Badoe, D. & Yendeti, M., “Impact of Transit-Pass Ownership on Daily Number of Trips Made by Urban Public Transit,” #emph[Journal of Urban Planning and Development] (2007, 133:4, 242). https://doi.org/10.1061/(ASCE)0733-9488(2007)133:4(242)] This makes sense: once a rider has bought a pass, they no longer need to think about the marginal cost of any given trip, or how far away they are from hitting a fare cap.
@@ -93,11 +74,11 @@ They are also a powerful tool for transit agencies:
 - They #strong[reduce fare evasion], as those who have already purchased a pass have no incentive to evade the fare. Faregate vendors credit their systems with reducing #emph[opportunistic] fare evasion,#footnote[Ironman Turnstile mentions this in its brochure, #link("https://www.ironmanturnstile.com/transportation-and-smart-hubs/")[https://www.ironmanturnstile.com/transportation-and-smart-hubs/]#super[#link(<src9>)[\[9\]]], and Cubic mentions that as an argument for reducing fare payment friction, #link("https://www.cubic.com/news-events/blogs/why-enforcement-cant-be-the-only-solution-for-transit-revenue-protection")[https://www.cubic.com/news-events/blogs/why-enforcement-cant-be-the-only-solution-for-transit-revenue-protection]#super[#link(<src10>)[\[10\]]].] and the same arguments apply to prepaid passes: there is no reason for most people to avoid the fare if they have already paid.
 - They #strong[make all-door bus boarding and proof-of-payment easier to implement], as passes not only reduce evasion, but are quicker and easier to scan during an inspection.
 - They scale well with #strong[pre-tax commuter benefits], administered by organizations like TransitChek, Edenred, and JAWNT. These provide a specific pre-tax amount up to an IRS-defined limit. A consistently priced monthly pass allows easy configuration of that amount, whereas a cap leads to varied costs every month.
-- Historically, prepaid monthly passes have worked to reduce #strong[transaction costs], including curtailing the number of ticket-vending machines needed at stations. With modern payment by contactless card and app, this effect is reduced, but there is still less friction when the user buys one monthly than when they buy individual tickets. Many riders also prefer the simplicity of a single charge on their bank statement instead of dozens.
+- Historically, prepaid monthly passes have worked to reduce #strong[transaction costs], including curtailing the number of ticket-vending machines needed at stations. With modern payment by contactless card and app, this effect is reduced, but there is still less friction when the user buys one monthly pass than when they buy individual tickets. Many riders also prefer the simplicity of a single charge on their bank statement instead of dozens.
 
 As a result of all of this, the general policy of international transit operators has been to encourage as many riders to use transit passes as possible. #strong[More people utilizing passes means more riders and lower costs.]
 
-== The Problem: the MTA’s Pricey Pass Ratio
+= The Problem: the MTA’s Pricey Pass Ratio
 
 Even with all of those benefits, however, the MTA’s previous unlimited-ride pass had a major problem: #strong[it was far too expensive].
 This was already true before the pandemic, and has only been exacerbated by the pandemic rise of hybrid and remote work.
@@ -268,7 +249,7 @@ In Tokyo, for example, the breakeven point for monthly passes is a high 38; in P
 Domestically, both Chicago and San Francisco’s monthly passes are priced at 30 rides to break even. #strong[New York’s current pass ratio for monthly riders is fully two-thirds higher than the global average].
 
 In Europe, low monthly pass ratios are part of an overall strategy to not only boost ridership in general, but to incentivize off-peak trips in particular.
-This is because #strong[off-peak rides are far cheaper to provide than peak-hour rides].#footnote[Brian D. Taylor, Mark Garrett, and Hiroyuki Iseki, “Measuring Cost Variability in Provision of Transit Service,” #emph[Transportation Research Record] (2000, 1745(1), 101-112). https://doi.org/10.3141/1735-13 Professor Taylor also explains this phenomenon in #link("https://youtu.be/OVq1SRBy3aY?si=JyTyJlIe4zqtKe60")[this presentation for the Transit Costs Project]#super[#link(<src11>)[\[11\]]].]
+This is because #strong[off-peak rides are far cheaper to provide than peak-hour rides].#footnote[Brian D. Taylor, Mark Garrett, and Hiroyuki Iseki, “Measuring Cost Variability in Provision of Transit Service,” #emph[Transportation Research Record] (2000, 1745(1), 101–112). https://doi.org/10.3141/1735-13 Professor Taylor also explains this phenomenon in #link("https://youtu.be/OVq1SRBy3aY?si=JyTyJlIe4zqtKe60")[this presentation for the Transit Costs Project]#super[#link(<src11>)[\[11\]]].]
 Transit systems must be designed to provide enough capacity during peak hours, creating a large reserve of buses, trains, and staff that are only needed for a few hours a day and are underutilized the rest of the time.
 What’s more, maintenance costs scale with peak service and not off-peak service, and crew scheduling is easier when the peak-to-base ratio of frequency is lower.#footnote[See computations in our report, Modernizing New York Commuter Rail, #link("https://www.etany.org/modernizing-new-york-commuter-rail")[https://www.etany.org/modernizing-new-york-commuter-rail]#super[#link(<src12>)[\[12\]]], footnotes 73–77.
 Subway rolling stock lasts regardless of how intensively it is run, and the commuter rail crew schedules in Berlin, where there is limited difference between peak and off-peak frequency, get 12% more hours out of every train driver than Metro-North, which has to pay extra for split shifts, and 50% more than the LIRR, which does not.
@@ -282,7 +263,7 @@ This is especially important post-pandemic, as ridership during off-peak and wee
 The transit agencies around the world that have recovered best from COVID have leaned into this fact, providing more service off-peak and on weekends while working to encourage more people to ride for reasons other than commuting.
 Reasonably priced transit passes have played a major role in enabling this growth.
 
-== Choosing a Ratio for the Hybrid Work Era
+= Choosing a Ratio for the Hybrid Work Era
 
 The MTA has argued that relying on weekly fare caps makes sense in a post-pandemic world, where #link("https://www.mta.info/press-release/transcript-mta-chair-and-ceo-lieber-appears-brian-lehrer-show-0")[remote and hybrid work means fewer people commuting every day]#super[#link(<src2>)[\[2\]]], many of whom #link("https://www.mta.info/press-release/mta-pilot-major-changes-fare-structures-new-york-city-transit-lirr-and-metro-north")[may not know in advance if they will be traveling enough]#super[#link(<src3>)[\[3\]]] to make a monthly pass worthwhile.
 
@@ -307,7 +288,7 @@ As such, the MTA should move its pass ratio to be in line with practices of arou
 Affordable passes lower the cost to provide service while increasing ridership.
 Most importantly, however, #strong[increasing the number of New Yorkers with transit passes creates the most valuable outcome of all: more people using transit for more of their trips].
 
-== OMNY’s Fare Cap in Practice: Left in the Dark
+= OMNY’s Fare Cap in Practice: Left in the Dark
 
 In theory, fare capping realizes many of the same benefits as unlimited passes.
 For example, passengers who have hit the cap already, and even some who know they will definitely hit it, will in principle behave in the same way as passengers who have prepaid passes.
@@ -341,7 +322,7 @@ Fare capping already requires riders to weigh the marginal cost of a transit tri
 But with OMNY, riders often have a hard time knowing if they have hit the cap in the first place.
 The easiest to understand fare system, of course, is a pass bought upfront.
 
-== The Unique Circumstances that Created Fare Capping
+= The Unique Circumstances that Created Fare Capping
 
 Fare capping was invented in London after the introduction of the Oyster fare card in 2003.
 This new smartcard had the capability to automatically compute whether, for the card’s history, it would have been more advantageous to pay per ride or buy a day pass.
@@ -362,18 +343,18 @@ Instead, the organizations have made equity-based arguments, saying that prepaid
 A better solution for low-income riders is the Fair Fares program, which offers reduced-cost travel to travelers below a certain income threshold.
 Both #link("https://www.ridersalliance.org/news/its-time-to-expand-fair-fares")[Riders Alliance]#super[#link(<src7>)[\[7\]]] and #link("https://pcac.org/report/fairfares25/")[PCAC]#super[#link(<src8>)[\[8\]]] have proposed expanding the program’s eligibility from a maximum income of 1.5 times the federal poverty line to 2 times to a larger income range, a more direct solution for equity concerns.
 Indeed, many of the European cities with low monthly fare ratios have reduced-fare products for children, students, retirees, and people qualifying for means-tested benefits.
-To reduce administrative barriers, some systems have piggybacked on Medicaid eligibility for access to means-tested fares, for example Indego, Philadelphia’s bike share system.
+To reduce administrative barriers, some systems have piggybacked on Medicaid eligibility for access to means-tested fares, for example, Indego, Philadelphia’s bike share system.
 
-== Bring Back Passes
+= Bring Back Passes
 
 Ending the sale of monthly subway and bus passes with the end of MetroCard was a step in the wrong direction.
 Passes are a steady, guaranteed revenue stream, and ensuring that a high percentage of riders use passes not only works to reduce fare evasion, but makes service-improving policies like all-door bus boarding possible.
 Eliminating the pass pushed New York further away from global best practices.
 
-That said, even before it was eliminated, New York’s monthly pass was already the most expensive in the world by break even ratio, far above the international average.
+That said, even before it was eliminated, New York’s monthly pass was already the most expensive in the world by break-even ratio, far above the international average.
 Simply adding a monthly pass or a monthly fare cap to OMNY is not enough if it is priced at the same 46-ride breakeven point as before.
 As cities around the world demonstrate, getting passes into the hands of riders is one of the best ways there is to boost ridership—especially low-cost off-peak and weekend ridership.
-After all, the easiest transit trip to make is the one that you don't have to think about.
+After all, the easiest transit trip to make is the one that you don’t have to think about.
 
 = Sources
 
