@@ -657,8 +657,7 @@ def capture(
                 url,
                 pdf=url in pdfs,
                 anonymous=anonymous,
-                index=not _stands("index", cached["index"].get(url, "")),
-                replay=not _stands("replay", cached["replay"].get(url, "")),
+                cached=cached,
             )
         finally:
             _SAYING.say = None
@@ -704,8 +703,8 @@ def capture(
     answered = list(zip(wanted, results, strict=True))
     _remember(
         {
-            "index": [url for url, result in answered if result.unindexed],
-            "replay": [url for url, result in answered if result.unserved],
+            "index": [result.unindexed for result in results if result.unindexed],
+            "replay": [result.unserved for result in results if result.unserved],
         }
     )
     for url, result in answered:
@@ -884,8 +883,9 @@ class Lookup:
 
     archived: Archived | None = None
     already: bool = False
-    unindexed: bool = False
-    unserved: bool = False
+    unindexed: str = ""
+    """The URL the index had no capture for, which can differ from the citation."""
+    unserved: str = ""
     """The replay was asked and served nothing, which stands for an hour."""
     unanswered: bool = False
     """The archive could not be asked at all, so nothing is known either way."""
@@ -940,8 +940,7 @@ def _archive(
     url: str,
     *,
     pdf: bool = False,
-    index: bool = True,
-    replay: bool = True,
+    cached: dict[str, dict[str, str]] | None = None,
     anonymous: bool = False,
 ) -> Lookup:
     """One source: the capture it already has, or a new one, or why neither."""
@@ -961,6 +960,9 @@ def _archive(
             url = download
             # Neither the replay nor the index can filter these by MIME type.
             pdf = False
+        # A cached miss for the Drive viewer says nothing about the download.
+        index = cached is None or not _stands("index", cached["index"].get(url, ""))
+        replay = cached is None or not _stands("replay", cached["replay"].get(url, ""))
         rejected: set[str] = set()
 
         def verified(candidate: Archived | None) -> Archived | None:
@@ -1013,7 +1015,7 @@ def _archive(
             # `unindexed` only where the index was the one that said so. Where it
             # was held back, this build learned nothing, and writing today's
             # date would renew the entry on every build and expire it never.
-            return Lookup(unindexed=index, unserved=replay)
+            return Lookup(unindexed=url if index else "", unserved=url if replay else "")
         # A capture already asked for was asked about above, before the index:
         # it may have worked where no lookup can see it, filed under the
         # address the source redirected to. Its answer was to ask again.

@@ -1848,6 +1848,21 @@ def test_a_drive_capture_must_open_as_a_pdf(anonymous: None, body: bytes) -> Non
     assert not doc.archives[DRIVE_VIEW].snapshot
 
 
+def test_a_viewer_miss_does_not_hide_a_drive_pdf_capture(unkeyed: None) -> None:
+    archive._remember({"index": [DRIVE_VIEW], "replay": [DRIVE_VIEW]})
+    doc = cites(DRIVE_VIEW)
+    pdf = _pdf(12)
+    assert archive.capture(doc, session=Drive(pdf, pdf, existing=True)) == (1, 0)
+    assert doc.archives[DRIVE_VIEW].snapshot == DRIVE_RAW
+
+
+def test_a_drive_pdf_miss_is_cached_under_the_download(unkeyed: None) -> None:
+    archive.capture(cites(DRIVE_VIEW), session=Drive(_pdf(1), b""))
+    for entries in archive._cached().values():
+        assert DRIVE_FILE in entries
+        assert DRIVE_VIEW not in entries
+
+
 def test_a_drive_sign_in_page_leaves_the_file_pending(anonymous: None) -> None:
     doc = cites(DRIVE_VIEW)
     session = Drive(b"<html>Sign in</html>", b"", existing=True)
