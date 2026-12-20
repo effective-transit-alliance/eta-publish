@@ -52,6 +52,7 @@ from .parse import (
     REQUIRED_FIELDS,
     SOCIAL_CARD,
     Labelled,
+    check_eta_credit,
     is_asset_note,
     is_credit_note,
     is_source_note,
@@ -550,6 +551,7 @@ def _check_figures(doc: Document) -> None:
                 marks=[_underlined_label(credit)],
                 about=block.image.filename,
             )
+            check_eta_credit(doc, credit, labelled(credit))
         else:
             doc.warn(
                 Check.IMAGE_WITHOUT_CREDIT,

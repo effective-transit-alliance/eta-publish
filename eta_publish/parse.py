@@ -683,6 +683,98 @@ def is_credit_note(note: Labelled) -> bool:
     return _written_as_a_label(note) and bool(note.mark) and note.label.casefold() == CREDIT_LABEL
 
 
+def _credit_edge(line: list[Inline], start: int, end: int, text: str) -> Replace | None:
+    """Change a credit around its names if the text being changed is plain."""
+    offset = 0
+    for node in line:
+        if not isinstance(node, Text):
+            continue
+        stop = offset + len(node.text)
+        if (
+            start < stop
+            and offset < end
+            and (
+                node.href is not None
+                or node.bold
+                or node.italic
+                or node.strike
+                or node.color is not None
+                or node.sup
+                or node.sub
+                or node.when is not None
+            )
+        ):
+            return None
+        offset = stop
+    where = locate(line, start, end)
+    return None if where is None else Replace(where, text)
+
+
+# Regexes because these are short alternations over free text a writer typed,
+# and each match's offsets are what the suggestion edits.
+_ETA_CREDIT = re.compile(r"ETA,\s*(.+)|ETA\s*\((.+)\)|(.+?)\s*(?:,\s*ETA|\(ETA\))")
+_BETWEEN_PEOPLE = re.compile(
+    r"\s*(?:\(ETA\)\s*)?(?:,(?:\s*and\b)?|[/&;]|\band\b)\s*", re.IGNORECASE
+)
+
+
+def check_eta_credit(doc: Document, line: list[Inline], note: Labelled) -> None:
+    """Keep each name where it is so its link and formatting survive the suggestion."""
+    if note.mark != ":" or note.label.casefold() != CREDIT_LABEL:
+        return
+    value = note.value.rstrip()
+    match = _ETA_CREDIT.fullmatch(value)
+    if match is None:
+        return
+    group = match.lastindex
+    assert group is not None
+    first, last = match.span(group)
+    # What to write over each stretch of `value` that is not a name.
+    rewrites = [(0, first, "ETA (")]
+    names: list[str] = []
+    at = first
+    for between in _BETWEEN_PEOPLE.finditer(value, first, last):
+        names.append(value[at : between.start()])
+        rewrites.append((between.start(), between.end(), ", "))
+        at = between.end()
+    names.append(value[at:last])
+    rewrites.append((last, len(value), ")"))
+    # ETA people are credited who are not contributors to the publication,
+    # but one word that is not a contributor is likely an organization, as in `ETA, MTA`.
+    contributors = {name.casefold() for name in doc.contributors}
+    if any(
+        name.casefold() not in contributors
+        and (len(name.split()) < 2 or "(" in name or ")" in name)
+        for name in names
+    ):
+        return
+    canonical = f"ETA ({', '.join(names)})"
+    if value == canonical:
+        return
+    tail = plain_text(line)[note.mark_at + 1 :]
+    start = note.mark_at + 1 + len(tail) - len(tail.lstrip())
+    where = locate(line, start, start + len(value))
+    fix: tuple[Edit, ...] = ()
+    if where is not None and where.end - where.start == utf16_length(value):
+        edits = [
+            _credit_edge(line, start + begin, start + end, text)
+            for begin, end, text in rewrites
+            if value[begin:end] != text
+        ]
+        whole = tuple(edit for edit in edits if edit is not None)
+        if len(whole) == len(edits):
+            fix = whole
+    doc.warn(
+        Check.ETA_CREDIT_ORDER,
+        "the {} line credits {}; write {}",
+        Shown("Credit:"),
+        Shown(value),
+        Shown(canonical),
+        marks=[None if where is None else Mark(where, fix=fix)],
+        about=value,
+    )
+
+
 def is_title_note(note: Labelled) -> bool:
     """Whether `note` is a `Title:` line, under a table, saying what the table is."""
     return _written_as_a_label(note) and note.mark == ":" and note.label.casefold() == TITLE_LABEL
@@ -2442,6 +2534,8 @@ class Parser:
         """Warn about anything wrong with how `note`, the label heading `line`, is written."""
         self._bleed(line, note)
         self._modifiers(line, note)
+        if is_credit_note(note):
+            check_eta_credit(self.doc, line, note)
 
     def _label_links(self, content: list[Inline]) -> None:
         """Check each labelled line, even a field written outside its usual place."""

@@ -14,6 +14,7 @@
     [the image #raw("img-ae6ddd33") has no caption],
     [the image #raw("img-ae6ddd33") has no #raw("Credit:") line],
     [the image #raw("img-cf3f2056") has a #raw("Credit:") line under it that is not read as its credit, because #raw("Credit") is not underlined; underline it in the doc],
+    [the #raw("Credit:") line credits #raw("Blair Lorenzo, ETA"); write #raw("ETA (Blair Lorenzo)")],
     [the image #raw("Worldwide_Monthly_Pass_Ratios") has no #raw("Credit:") line],
     [2 images are unnamed, so each publishes under a hash; give each a #raw("Source:") line naming its file:#list([#raw("img-ae6ddd33")], [#raw("img-cf3f2056"): Image: Tapping onto the subway with OMNY], )],
     [1 suggestion still open on this tab; the build publishes the document without them, as it reads today],
