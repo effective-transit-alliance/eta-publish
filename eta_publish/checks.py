@@ -171,7 +171,9 @@ def _check_header_order(doc: Document, *, suggest: bool) -> None:
             field for start, _, count in matched for field in written[start : start + count]
         }
         moved = [field for field in written if field not in stationary]
-        fix = _header_edits(doc, present, moved, missing)
+        repeated = any(notice.check == Check.HEADER_FIELD_REPEATED for notice in doc.warnings)
+        # Moving the last copy above an earlier one would change which value wins.
+        fix = () if repeated else _header_edits(doc, present, moved, missing)
         mark = Mark(doc.header, fix=fix) if doc.header is not None else None
         doc.warn(
             Check.HEADER_FIELDS_OUT_OF_ORDER,

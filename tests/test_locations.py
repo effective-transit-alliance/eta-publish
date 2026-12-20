@@ -938,6 +938,54 @@ def test_out_of_order_header_moves_url_and_inserts_missing_fields_in_their_slots
     assert before_channel.location.start == before_channel.location.end == channel.start
 
 
+def test_header_order_fix_does_not_move_the_winning_duplicate() -> None:
+    doc = parse(
+        _doc(
+            *_header(
+                ("Discussion Channel", "#trains"),
+                ("Goals", "More trains."),
+                ("URL", "/old"),
+                ("URL", "/new"),
+                ("Short", "Trains."),
+            )
+        )
+    )
+    check(doc, suggest_header_fields=True)
+    (order,) = [
+        notice for notice in doc.warnings if notice.check == Check.HEADER_FIELDS_OUT_OF_ORDER
+    ]
+    assert doc.meta["URL"] == "/new"
+    assert not order.marks[0].fix
+
+
+def test_header_order_fix_does_not_drop_a_chip_or_an_unread_element() -> None:
+    elements: tuple[JsonObject, ...] = (
+        {"person": {"personProperties": {"name": "A"}}},
+        {"equation": {}},
+    )
+    for element in elements:
+        header = _header(
+            ("Discussion Channel", "#trains"),
+            ("Goals", "More trains."),
+            ("URL", "/trains"),
+            ("Short", "Trains."),
+        )
+        url = header[3]
+        runs = url["paragraph"]["elements"]
+        at = runs[1]["startIndex"]
+        runs[1:] = [
+            _run(": ", at),
+            {"startIndex": at + 2, "endIndex": at + 3, **element},
+            _run("trains\n", at + 3),
+        ]
+        doc = parse(_doc(*header))
+        check(doc, suggest_header_fields=True)
+        (order,) = [
+            notice for notice in doc.warnings if notice.check == Check.HEADER_FIELDS_OUT_OF_ORDER
+        ]
+        assert not order.marks[0].fix
+
+
 def test_a_link_docs_split_into_several_runs_is_one_link_with_one_source_number() -> None:
     """Docs splits a run at the edges of past edits, which made each piece a link of its own,
     each with a source number. A chip is not such a piece, even linking the same page."""

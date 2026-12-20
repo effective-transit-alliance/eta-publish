@@ -219,6 +219,9 @@ class Text:
 
     The text is only the chip's day, and the due dates in the header have times."""
 
+    smart_chip: bool = field(default=False, compare=False, repr=False)
+    """Whether the text stands in for a Docs smart chip."""
+
 
 @dataclass(frozen=True)
 class LineBreak:
@@ -1217,8 +1220,15 @@ def replacement_from_lines(where: Location, lines: Iterable[list[Inline]]) -> Re
     underlines: list[tuple[int, int]] = []
     offset = 0
     for line in lines:
+        previous: Location | None = None
         for node in line:
-            if not isinstance(node, Text) or node.location is None:
+            if not isinstance(node, Text) or node.location is None or node.smart_chip:
+                return None
+            if previous is not None and (
+                previous.end != node.location.start
+                or previous.tab_id != node.location.tab_id
+                or previous.segment_id != node.location.segment_id
+            ):
                 return None
             if (
                 node.bold
@@ -1239,6 +1249,7 @@ def replacement_from_lines(where: Location, lines: Iterable[list[Inline]]) -> Re
                 underlines.append((offset, end))
             parts.append(node.text)
             offset = end
+            previous = node.location
         parts.append("\n")
         offset += 1
     return Replace(where, "".join(parts), links=tuple(links), underlines=tuple(underlines))

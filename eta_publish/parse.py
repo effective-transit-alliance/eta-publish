@@ -1263,7 +1263,9 @@ class Parser:
         the publication says, so it is not emitted.
         """
         props = chip.get("personProperties", {})
-        return Text(text=props.get("name") or props.get("email", ""), location=where)
+        return Text(
+            text=props.get("name") or props.get("email", ""), location=where, smart_chip=True
+        )
 
     def _date(self, chip: JsonObject, where: Location | None = None) -> Text:
         """A date smart chip renders the way the document shows it."""
@@ -1274,7 +1276,7 @@ class Parser:
                 "a date chip carries no timestamp; dropped",
                 marks=[where],
             )
-        return Text(text=text, location=where, when=chip_when(chip))
+        return Text(text=text, location=where, when=chip_when(chip), smart_chip=True)
 
     def _href(
         self, url: str | None, where: Location | None = None, chip: bool = False
@@ -1339,6 +1341,7 @@ class Parser:
             text=props.get("title", ""),
             href=self._href(props.get("uri"), where, chip=True),
             location=where,
+            smart_chip=True,
         )
 
     def _text_run(self, run: JsonObject, where: Location | None = None) -> list[Inline]:
