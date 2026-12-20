@@ -104,10 +104,8 @@
         "timestamp": "20250725023654"
     },
     "https://www.youtube.com/watch?v=p4z9bk02MkQ&t=13s": {
-        "error": "the archive did not answer",
-        "pending": true,
-        "said": "429 from https://web.archive.org/web/20260608115206/https://www.youtube.com/watch?v=p4z9bk02MkQ&t=13s",
-        "timestamp": "20261219"
+        "snapshot": "https://web.archive.org/web/20260608115206/https://www.youtube.com/watch?v=p4z9bk02MkQ&t=13s",
+        "timestamp": "20260608115206"
     },
     "https://www.youtube.com/watch?v=pLBeZaJboVU": {
         "snapshot": "https://web.archive.org/web/20250920150313/https://www.youtube.com/watch?v=pLBeZaJboVU",

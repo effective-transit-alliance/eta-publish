@@ -4,9 +4,6 @@ December 7, 2025
 
 **Warnings**
 
-- 1 comment thread still open on this tab
-- the `Header` section leaves `Audience:` empty
-- could not archive [`https://www.youtube.com/watch?v=p4z9bk02MkQ&t=13s`](<https://www.youtube.com/watch?v=p4z9bk02MkQ&t=13s>) (429 from https://web.archive.org/web/20260608115206/https://www.youtube.com/watch?v=p4z9bk02MkQ&t=13s); it publishes as not archived, and the next build that can asks again
 - could not archive [`https://drive.google.com/file/d/1LUpOLNq_04C_DAjdUtOyqS2O9M4lvqI0/view`](<https://drive.google.com/file/d/1LUpOLNq_04C_DAjdUtOyqS2O9M4lvqI0/view>) (429 from https://web.archive.org/save); it publishes as not archived, and the next build that can asks again
 
 ![B Division interlining graph](images/b-division-interlining-graph.svg)\
@@ -280,7 +277,7 @@ Coney Island is not counted as it will always retain one-seat rides to both Manh
 7. (archived [Jul 25, 2025](<https://web.archive.org/web/20250725023654/https://www.youtube.com/watch?v=ew4LOZq6Eqo>)) [youtube.com/watch?v=ew4LOZq6Eqo](<https://www.youtube.com/watch?v=ew4LOZq6Eqo>)
 8. (archived [May 20, 2026](<https://web.archive.org/web/20260520225524/https://www.mta.info/article/f-m-swap>)) [mta.info/article/f-m-swap](<https://www.mta.info/article/f-m-swap>)
 9. (archived [May 18, 2026](<https://web.archive.org/web/20260518015538id_/https://www.mta.info/document/174186#page=23>)) [mta.info/document/174186#page=23](<https://www.mta.info/document/174186#page=23>)
-10. (not archived: the archive did not answer) [youtube.com/watch?v=p4z9bk02MkQ&t=13s](<https://www.youtube.com/watch?v=p4z9bk02MkQ&t=13s>)
+10. (archived [Jun 8, 2026](<https://web.archive.org/web/20260608115206/https://www.youtube.com/watch?v=p4z9bk02MkQ&t=13s>)) [youtube.com/watch?v=p4z9bk02MkQ&t=13s](<https://www.youtube.com/watch?v=p4z9bk02MkQ&t=13s>)
 11. (archived [May 18, 2026](<https://web.archive.org/web/20260518020001/https://www.mta.info/press-release/mta-reminds-riders-fm-routes-between-manhattan-and-queens-are-swapping-starting#:~:text=approximately%2015%2D20%25%20of%20rush%20hour%20trains%20are%20delayed%20at%20Queens%20Plaza>)) [mta.info/press-release/mta-reminds-riders-fm-routes-between-manhattan-and-queens-are-swapping-starting](<https://www.mta.info/press-release/mta-reminds-riders-fm-routes-between-manhattan-and-queens-are-swapping-starting#:~:text=approximately%2015%2D20%25%20of%20rush%20hour%20trains%20are%20delayed%20at%20Queens%20Plaza>)
 12. (archived [Jan 6, 2026](<https://web.archive.org/web/20260106092327/https://rooseveltislander.com/2025/06/03/mta-plans-big-changes-coming-to-roosevelt-island-subway-service/>)) [rooseveltislander.com/2025/06/03/mta-plans-big-changes-coming-to-roosevelt-island-subway-service/](<https://rooseveltislander.com/2025/06/03/mta-plans-big-changes-coming-to-roosevelt-island-subway-service/>)
 13. (not archived: the archive did not answer) [drive.google.com/file/d/1LUpOLNq\_04C\_DAjdUtOyqS2O9M4lvqI0/view](<https://drive.google.com/file/d/1LUpOLNq_04C_DAjdUtOyqS2O9M4lvqI0/view>)
