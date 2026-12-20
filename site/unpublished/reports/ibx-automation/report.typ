@@ -9,6 +9,7 @@
   contributors: ("John Ericson", [#link("https://www.etany.org/about-us#:~:text=Madison%20Feinberg")[Madison Feinberg]], "Daniel Fleer", [#link("https://www.etany.org/about-us#:~:text=Robert%20Hale")[Robert Hale]], "Darius Jankauskas", [#link("https://www.etany.org/about-us#:~:text=Alon%20Levy")[Alon Levy]], [#link("https://www.etany.org/about-us#:~:text=Blair%20Lorenzo")[Blair Lorenzo]], [#link("https://www.etany.org/about-us#:~:text=Khyber%20Sen")[Khyber Sen]], ),
   contributors_note: "We wish to acknowledge the following ETA members who contributed to this report, and without whose hard work it would not be possible:",
   warnings: (
+    [the underline on #raw("Social Title Card:") runs past its name; underline only the name, not the colon or anything after it: #raw("Social Title Card: social_card-ibx_automation.jpg")],
     [the image #raw("IBX_NU_Side_Platform_Crop_2026_0825.original") has asset lines after its caption or credit; move them above both],
     [the image #raw("ridership") has asset lines after its caption or credit; move them above both],
     [the image #raw("automated_share_by_year_2016_to_2026") has asset lines after its caption or credit; move them above both],

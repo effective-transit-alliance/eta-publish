@@ -357,7 +357,7 @@ def test_an_underline_running_into_the_value_is_warned_about() -> None:
     doc = parse(document)
     # Still the field it looks like: the underline is what needs fixing.
     assert doc.meta["Short"] == "A 125 St subway should be a slam dunk."
-    assert any("runs past it into the value" in w for w in map(str, doc.warnings))
+    assert any("runs past its name" in w for w in map(str, doc.warnings))
 
 
 def test_a_linked_value_is_not_a_bled_underline() -> None:

@@ -602,7 +602,7 @@ That is what makes a line a field rather than prose that holds a colon,
 and it is the only thing that does.
 Docs carries the underline forward as you keep typing,
 so turn it off after the name:
-an underline running into the value is reported.
+an underline running onto the colon or into the value is reported.
 So is a link Docs carried onto part of the name from the line above,
 which looks like the underline;
 the name still reads as the label it is.

@@ -513,16 +513,20 @@ class Labelled:
     """
 
     bled: bool
-    """Whether the underline ran past the mark into the value.
+    """Whether the underline ran past the label onto its colon or into the value.
 
     Docs carries a style forward as the writer keeps typing,
-    so a label underlined and a value underlined with it is the one
+    so a label underlined and what follows underlined with it is the one
     mistake this convention invites. The line is still the label it looks like;
     the underline is what needs fixing, and the warning says so."""
 
     label_at: int
     """Where in the line's plain text the label starts, as written:
     `label` and then its modifiers, up to `mark_at`."""
+
+    unmarked_at: int
+    """Where in the line's plain text nothing but a link should be underlined from:
+    the colon, or after any other mark."""
 
     mark_at: int
     """Where in the line's plain text the mark is, or its length where there is none.
@@ -575,6 +579,7 @@ def labelled(content: list[Inline]) -> Labelled:
     end = min(found) if found else len(line)
     # Nothing follows a line that is all label.
     after = end + 1 if found else len(line)
+    unmarked_at = end if line.startswith(":", end) else after
     name, modifiers = _modified(line[start:end].strip())
     label = _written(runs, start, end)
     return Labelled(
@@ -590,8 +595,11 @@ def labelled(content: list[Inline]) -> Labelled:
         underlined=any(run.underline for run in label)
         and all(run.underline or run.href is not None for run in label),
         linked=bool(label) and all(run.href is not None for run in label),
-        bled=any(run.underline and run.href is None for run in _written(runs, after, len(line))),
+        bled=any(
+            run.underline and run.href is None for run in _written(runs, unmarked_at, len(line))
+        ),
         label_at=start,
+        unmarked_at=unmarked_at,
         mark_at=end,
     )
 
@@ -2607,7 +2615,7 @@ class Parser:
             )
 
     def _bleed(self, line: list[Inline], note: Labelled) -> None:
-        """Warn where the underline marking a label ran on into its value.
+        """Warn where the underline marking a label ran on onto its colon or into its value.
 
         Docs carries a style forward as the writer keeps typing,
         which is the one mistake this convention invites.
@@ -2618,7 +2626,8 @@ class Parser:
         if note.bled:
             self.doc.warn(
                 Check.LABEL_UNDERLINE_RUNS_ON,
-                "the underline on {} runs past it into the value; underline the name only: {}",
+                "the underline on {} runs past its name; "
+                "underline only the name, not the colon or anything after it: {}",
                 Shown(f"{note.label}:"),
                 Shown(clipped(plain_text(line).strip())),
                 marks=[_unbled(line, note)],
@@ -3008,24 +3017,24 @@ def _without_label(line: list[Inline]) -> Mark | None:
 
 
 def _unbled(line: list[Inline], note: Labelled) -> Mark | None:
-    """A label's line with the underline taken off its value, wherever it ran on into it."""
-    value = locate(line, note.mark_at + 1, len(plain_text(line)))
-    if value is None:
+    """A label's line with the underline taken off everything after its name."""
+    rest = locate(line, note.unmarked_at, len(plain_text(line)))
+    if rest is None:
         return None
     fix: list[Edit] = []
     at = 0
     for node in line:
         if not isinstance(node, Text):
             continue
-        start = max(at, note.mark_at + 1)
+        start = max(at, note.unmarked_at)
         end = at + len(node.text)
         at = end
         if node.underline and start < end:
             where = locate(line, start, end)
             if where is None:
-                return Mark(value)
+                return Mark(rest)
             fix.append(Underline(where, underline=False))
-    return Mark(value, fix=tuple(fix))
+    return Mark(rest, fix=tuple(fix))
 
 
 def read_review(doc: Document, document: JsonObject) -> None:

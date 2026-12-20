@@ -121,6 +121,20 @@ def test_inserted_header_labels_are_underlined_and_kept_on_rerun() -> None:
     again_changes_nothing(docs, notice, unmark)
 
 
+def test_an_underline_suggestion_docs_takes_onto_the_newline_is_kept() -> None:
+    docs = FakeDocs(BODY)
+    where = docs.at("headline")
+    notice = warned(
+        Mark(where, fix=(Underline(where, underline=False),)), check=Check.LABEL_UNDERLINE_RUNS_ON
+    )
+    run(docs, notice)
+    (sid,) = docs.open_suggestions()
+    newline = docs.segments[None][where.end - docs.offset(None)]
+    assert newline.char == "\n"
+    newline.restyle[sid] = (("underline", False),)
+    again_changes_nothing(docs, notice)
+
+
 def test_a_suggestion_underlining_past_the_label_is_replaced() -> None:
     docs = FakeDocs(BODY)
     text = "Goals:\nVideo: a script\n"

@@ -407,7 +407,10 @@ def suggested_changes(lives: dict[str | None, Live], ids: set[str]) -> dict[str,
                         continue
                     linked[sid].append((piece.start, piece.end, url))
                 if state.get("underlineSuggested"):
-                    underlined[sid].append((piece.start, piece.end, bool(style.get("underline"))))
+                    # Docs takes a style on the end of a paragraph's text onto its newline too.
+                    text = live.units.text(piece.start, piece.end)
+                    end = piece.end - (len(text) > 1 and text.endswith("\n"))
+                    underlined[sid].append((piece.start, end, bool(style.get("underline"))))
         for sid in ids:
             deletions = [(at[s], at[e]) for s, e, _ in _runs(removed.get(sid, []), at)]
             for s, e, text in _runs(added.get(sid, []), at):

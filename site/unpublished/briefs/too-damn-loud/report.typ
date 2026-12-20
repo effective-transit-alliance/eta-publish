@@ -9,6 +9,10 @@
   contributors: ([#link("https://www.etany.org/about-us#:~:text=Madison%20Feinberg")[Madison Feinberg]], "Elijah Fischer", [#link("https://www.etany.org/about-us#:~:text=Robert%20Hale")[Robert Hale]], "Darius Jankauskas", "Tim Lazaroff", [#link("https://www.etany.org/about-us#:~:text=Alon%20Levy")[Alon Levy]], [#link("https://www.etany.org/about-us#:~:text=Blair%20Lorenzo")[Blair Lorenzo]], [#link("https://www.etany.org/about-us#:~:text=Khyber%20Sen")[Khyber Sen]], ),
   contributors_note: "We wish to acknowledge the following ETA members who contributed to this report, and without whose hard work it would not be possible:",
   warnings: (
+    [the underline on #raw("Phase:") runs past its name; underline only the name, not the colon or anything after it: #raw("Phase: Published")],
+    [the underline on #raw("Discussion Channel:") runs past its name; underline only the name, not the colon or anything after it: #raw("Discussion Channel: #prj-noise-announcements")],
+    [the underline on #raw("Publish Due Date:") runs past its name; underline only the name, not the colon or anything after it: #raw("Publish Due Date: Sep 9, 2026")],
+    [the underline on #raw("Public Contributors:") runs past its name; underline only the name, not the colon or anything after it: #raw("Public Contributors: Blair Lorenzo, Alon Levy, Madison...")],
     [the #raw("Header") section has an unrecognized #raw("Related Document:") line; check it for a typo, or take the underline off its label if it is a note for writers],
     [the #raw("Header") section has an unrecognized #raw("Video:") line; check it for a typo, or take the underline off its label if it is a note for writers],
     [dropped a line between the #raw("Header") section and the headline: #raw("In its new brief report, ETA outlines the best practices for transit audio desig")],
