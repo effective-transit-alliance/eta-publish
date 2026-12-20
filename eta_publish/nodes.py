@@ -1210,19 +1210,29 @@ class Replace:
     The rest of it Docs styles as the text before it."""
 
     underlines: tuple[tuple[int, int], ...] = ()
-    """Spans of `text`, in UTF-16 units, to underline once it is inserted."""
+    """Spans of `text`, in UTF-16 units, to underline once it is inserted.
+
+    With any of these or `links`, nothing else in `text` is underlined but the links."""
+
+    @property
+    def sets_underlines(self) -> bool:
+        """Whether this says what is underlined, rather than leaving it to the text beside it."""
+        return bool(self.links or self.underlines)
 
 
 def replacement_from_lines(
     where: Location, lines: Iterable[list[Inline]], *, link_file_chips: bool = False
 ) -> Replace | None:
-    """Write standalone lines with their links and underlines, if they can be copied faithfully."""
+    """Write standalone lines with their links, if they can be copied faithfully.
+
+    Only a label's name is underlined, up to its colon, however the line was written."""
     parts: list[str] = []
     links: list[tuple[int, int, str]] = []
     underlines: list[tuple[int, int]] = []
     offset = 0
     for line in lines:
         previous: Location | None = None
+        in_name = True
         for node in line:
             if not isinstance(node, Text) or node.location is None:
                 return None
@@ -1258,8 +1268,10 @@ def replacement_from_lines(
                 return None
             if href is not None:
                 links.append((offset, end, href))
-            if node.underline:
-                underlines.append((offset, end))
+            name, colon, _ = node.text.partition(":")
+            if node.underline and in_name and name:
+                underlines.append((offset, offset + utf16_length(name)))
+            in_name = in_name and not colon
             parts.append(node.text)
             offset = end
             previous = node.location

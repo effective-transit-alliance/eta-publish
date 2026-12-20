@@ -1019,6 +1019,9 @@ def test_out_of_order_header_moves_url_and_inserts_missing_fields_in_their_slots
         ("URL", "/briefs/trains"),
         ("Short", "Trains."),
     )
+    # Its colon underlined with it, which is not copied.
+    url = header[4]
+    header[4] = _para(url["startIndex"], ("URL:", UNDERLINED), " /briefs/trains\n")
     doc = parse(_doc(*header))
     check(doc, suggest_header_fields=True)
     (order,) = [
@@ -1029,6 +1032,11 @@ def test_out_of_order_header_moves_url_and_inserts_missing_fields_in_their_slots
     assert deletion.location == doc.header_lines["URL"].paragraph
     assert isinstance(before_channel, Replace)
     assert before_channel.text == "SME/Liaison:\nPhase:\nURL: /briefs/trains\n"
+    assert [before_channel.text[start:end] for start, end in before_channel.underlines] == [
+        "SME/Liaison",
+        "Phase",
+        "URL",
+    ]
     channel = doc.header_lines["Discussion Channel"].paragraph
     assert channel is not None
     assert before_channel.location.start == before_channel.location.end == channel.start

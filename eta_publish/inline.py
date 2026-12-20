@@ -34,6 +34,17 @@ class Piece:
     deleted_by: tuple[str, ...]
     restyled: JsonObject
     """`suggestedTextStyleChanges`, by suggestion id."""
+    style: JsonObject = field(default_factory=dict)
+    """`textStyle`, without any suggestion's changes to it."""
+
+    def underlined_by(self, sid: str) -> bool:
+        """Whether this is underlined with suggestion `sid` in, and not for being a link."""
+        change = self.restyled.get(sid, {})
+        state = change.get("textStyleSuggestionState", {})
+        style = change.get("textStyle", {})
+        underline = (style if state.get("underlineSuggested") else self.style).get("underline")
+        link = (style if state.get("linkSuggested") else self.style).get("link")
+        return bool(underline) and not link
 
 
 @dataclass
@@ -153,6 +164,7 @@ def _read_content(content: list[JsonObject], units: Units) -> None:
                         inserted,
                         deleted,
                         body.get("suggestedTextStyleChanges", {}),
+                        body.get("textStyle", {}),
                     )
                 )
         else:
@@ -287,13 +299,32 @@ class Change:
     start: int
     end: int
     value: str | bool
+    underlined: frozenset[int] | None = field(default=None, compare=False)
+    """Which units of an inserted `value` are underlined, leaving out links and spaces.
+
+    `None` where the edit leaves it to the text beside it.
+    Not compared, since that is not known of every edit: `underlined_as` does."""
+
+    def underlined_as(self, made: Change) -> bool:
+        """Whether `made`, an open suggestion of this change, underlines what this asks for."""
+        return self.underlined is None or self.underlined == made.underlined
 
 
 def wanted_change(edit: Edit, seen: dict[str | None, Units]) -> Change:
     where = edit.location
     match edit:
         case Replace(text=text):
-            return Change(Kind.REPLACE, where.segment_id, where.start, where.end, text)
+            underlined = None
+            if text and edit.sets_underlines:
+                units = Units()
+                units.put(0, utf16_length(text), text, (), ())
+                underlined = frozenset(
+                    at
+                    for start, end in edit.underlines
+                    for at in range(start, end)
+                    if not units.chars[at].isspace()
+                )
+            return Change(Kind.REPLACE, where.segment_id, where.start, where.end, text, underlined)
         case Underline(underline=underline):
             return Change(Kind.UNDERLINE, where.segment_id, where.start, where.end, underline)
         case Link(url=url):
@@ -379,14 +410,27 @@ def suggested_changes(lives: dict[str | None, Live], ids: set[str]) -> dict[str,
                     underlined[sid].append((piece.start, piece.end, bool(style.get("underline"))))
         for sid in ids:
             deletions = [(at[s], at[e]) for s, e, _ in _runs(removed.get(sid, []), at)]
-            for s, _, text in _runs(added.get(sid, []), at):
+            for s, e, text in _runs(added.get(sid, []), at):
                 point = at[s]
+                own = [
+                    (unit, piece.underlined_by(sid))
+                    for piece in live.units.pieces
+                    if sid in piece.inserted_by and s <= piece.start < e
+                    for unit in range(piece.start, piece.end)
+                ]
+                names = frozenset(
+                    offset
+                    for offset, (unit, is_underlined) in enumerate(own)
+                    if is_underlined and not live.units.chars[unit].isspace()
+                )
                 replaced = next((d for d in deletions if d[0] == point), None)
                 if replaced is not None:
                     deletions.remove(replaced)
-                    found[sid].append(Change(Kind.REPLACE, segment, point, replaced[1], text))
+                    found[sid].append(
+                        Change(Kind.REPLACE, segment, point, replaced[1], text, names)
+                    )
                 else:
-                    found[sid].append(Change(Kind.REPLACE, segment, point, point, text))
+                    found[sid].append(Change(Kind.REPLACE, segment, point, point, text, names))
             for s, e in deletions:
                 found[sid].append(Change(Kind.REPLACE, segment, s, e, ""))
             for kind, spans in (
