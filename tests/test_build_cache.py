@@ -6,9 +6,10 @@ from time import time
 
 import pytest
 
-from eta_publish.build import FOUND_KIND
+from eta_publish.build import FOUND_KIND, PICTURE_KIND
 from eta_publish.build_cache import (
     BUILD_CACHE,
+    PICTURE_LIFETIME,
     UNUSED_LIFETIME,
     build_cache_dir,
     cache_bytes,
@@ -79,6 +80,22 @@ def test_pruning_removes_only_what_no_build_used_for_the_lifetime() -> None:
     prune_build_cache()
 
     assert [p.name for p in (build_cache_dir() / PRINT_KIND).iterdir()] == [recent.name]
+
+
+def test_pruning_keeps_a_picture_longer_than_what_is_made_from_it() -> None:
+    picture = cached_path(PICTURE_KIND, "picture", ".png")
+    replaced = cached_path(PICTURE_KIND, "replaced", ".png")
+    copied = cached_path(PRINT_KIND, "picture", ".jpg")
+    for path in (picture, replaced, copied):
+        cache_bytes(path, b"picture")
+    for path in (picture, copied):
+        utime(path, (LONG_AGO, LONG_AGO))
+    long_unused = time() - PICTURE_LIFETIME.total_seconds() - 60
+    utime(replaced, (long_unused, long_unused))
+
+    prune_build_cache()
+
+    assert [path.exists() for path in (picture, replaced, copied)] == [True, False, False]
 
 
 def test_pruning_nothing_kept_does_nothing(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
