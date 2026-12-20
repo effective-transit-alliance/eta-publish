@@ -577,7 +577,11 @@ def _move_figure_assets(figure: Figure) -> Mark | Location | None:
         ):
             return anchor
         deletions.append(Replace(paragraph, ""))
-    insert = replacement_from_lines(target, (line for line, _ in figure.late_assets))
+    lines = [line for line, _ in figure.late_assets]
+    # An SVG chip also carries the MIME type the parser uses to validate the asset.
+    insert = replacement_from_lines(
+        target, lines, link_file_chips=all(is_source_note(labelled(line)) for line in lines)
+    )
     if insert is None:
         return anchor
     return Mark(anchor, fix=(*deletions, insert))

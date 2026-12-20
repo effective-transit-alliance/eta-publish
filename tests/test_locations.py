@@ -4,6 +4,7 @@ Docs counts in UTF-16 code units and Python in code points,
 so every test here with an emoji in it is one the two would disagree on.
 """
 
+import pytest
 from paths import HOST
 
 from eta_publish.check_names import Check
@@ -641,21 +642,39 @@ def _with_picture(document: JsonObject) -> JsonObject:
     return document
 
 
-def test_a_late_figure_source_can_move_with_its_label_and_link() -> None:
+@pytest.mark.parametrize(
+    "chip_label", [None, "Source", "SVG"], ids=["link", "file-chip", "svg-chip"]
+)
+def test_a_late_figure_source_can_move_with_its_label_and_link(chip_label: str | None) -> None:
     title = _para(1, "Headline\n", style="TITLE")
     picture = _picture(_end(title))
     caption = _para(_end(picture), "🚇 A train.\n")
     credit = _para(_end(caption), ("Credit", UNDERLINED), ": MTA\n")
-    url = "https://example.com/train.jpg"
+    url = "https://drive.google.com/file/d/train/view"
+    label = chip_label or "Source"
     source = _para(
-        _end(credit), ("Source", UNDERLINED), ": ", ("train.jpg", {"link": {"url": url}}), "\n"
+        _end(credit), (label, UNDERLINED), ": ", ("train.jpg", {"link": {"url": url}}), "\n"
     )
+    if chip_label is not None:
+        at = _end(credit) + len(label) + 2
+        source["paragraph"]["elements"][2:] = [
+            {
+                "startIndex": at,
+                "endIndex": at + 1,
+                "richLink": {"richLinkProperties": {"title": "train.jpg", "uri": url}},
+            },
+            _run("\n", at + 1),
+        ]
+        source["endIndex"] = at + 2
     after = _para(_end(source), "Next paragraph.\n")
     doc = parse(_with_picture(_doc(title, picture, caption, credit, source, after)))
     check(doc)
 
     (warning,) = [w for w in doc.warnings if w.check is Check.FIGURE_FIELDS_OUT_OF_ORDER]
     (mark,) = warning.marks
+    if chip_label == "SVG":
+        assert not mark.fix
+        return
     assert mark.fix == (
         Replace(Location(TAB, None, _end(credit), _end(source)), ""),
         Replace(

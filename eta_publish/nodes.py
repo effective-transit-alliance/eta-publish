@@ -1213,7 +1213,9 @@ class Replace:
     """Spans of `text`, in UTF-16 units, to underline once it is inserted."""
 
 
-def replacement_from_lines(where: Location, lines: Iterable[list[Inline]]) -> Replace | None:
+def replacement_from_lines(
+    where: Location, lines: Iterable[list[Inline]], *, link_file_chips: bool = False
+) -> Replace | None:
     """Write standalone lines with their links and underlines, if they can be copied faithfully."""
     parts: list[str] = []
     links: list[tuple[int, int, str]] = []
@@ -1222,7 +1224,7 @@ def replacement_from_lines(where: Location, lines: Iterable[list[Inline]]) -> Re
     for line in lines:
         previous: Location | None = None
         for node in line:
-            if not isinstance(node, Text) or node.location is None or node.smart_chip:
+            if not isinstance(node, Text) or node.location is None:
                 return None
             if previous is not None and (
                 previous.end != node.location.start
@@ -1240,9 +1242,20 @@ def replacement_from_lines(where: Location, lines: Iterable[list[Inline]]) -> Re
             ):
                 return None
             end = offset + utf16_length(node.text)
-            if node.location.end - node.location.start != end - offset or node.when is not None:
-                return None
             href = node.written_href or node.href
+            source_width = end - offset
+            if node.smart_chip:
+                if not link_file_chips or href is None or not node.text.strip():
+                    return None
+                url = urlsplit(href)
+                prefix = "/file/d/"
+                if url.hostname != "drive.google.com" or not url.path.startswith(prefix):
+                    return None
+                if not url.path.removeprefix(prefix).partition("/")[0]:
+                    return None
+                source_width = 1
+            if node.location.end - node.location.start != source_width or node.when is not None:
+                return None
             if href is not None:
                 links.append((offset, end, href))
             if node.underline:
