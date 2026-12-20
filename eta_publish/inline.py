@@ -12,8 +12,8 @@ so an edit already suggested is known for the one wanted by being equal to it.
 """
 
 from collections import defaultdict
-from collections.abc import Sequence
-from dataclasses import dataclass, field
+from collections.abc import Iterable, Sequence
+from dataclasses import dataclass, field, replace
 from enum import StrEnum
 
 from .docs_json import JsonObject
@@ -335,6 +335,23 @@ def wanted_change(edit: Edit, seen: dict[str | None, Units]) -> Change:
             paragraph = units.paragraph_at(where.start) if units else None
             start, end = paragraph or (where.start, where.end)
             return Change(Kind.STYLE, where.segment_id, start, end, named)
+
+
+def join_deletions(changes: Iterable[Change]) -> list[Change]:
+    """`changes` with each run of deletions that touch made one, as Docs joins them."""
+    joined: list[Change] = []
+    for change in sorted(changes, key=lambda c: (c.segment or "", c.start, c.end)):
+        last = joined[-1] if joined else None
+        if (
+            last is not None
+            and last.kind is change.kind is Kind.REPLACE
+            and last.value == change.value == ""
+            and (last.segment, last.end) == (change.segment, change.start)
+        ):
+            joined[-1] = replace(last, end=change.end)
+        else:
+            joined.append(change)
+    return joined
 
 
 def _runs(spans: list[tuple[int, int, str]], at: list[int]) -> list[tuple[int, int, str]]:

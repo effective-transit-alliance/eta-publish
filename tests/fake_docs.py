@@ -337,10 +337,13 @@ class FakeDocs:
         units = self.segments[segment]
         if name == "deleteContentRange":
             start, end = self._span(segment, place)
-            sid = self._new_suggestion()
+            # Docs joins deletions that touch into one suggestion.
+            after: set[str] = units[end].deleted if end < len(units) else set()
+            joined: str = next((sid for sid in after if self._is_ours(sid)), "")
+            sid = joined or self._new_suggestion()
             for unit in units[start:end]:
                 unit.deleted.add(sid)
-            return sid, (segment, start, sid)
+            return "" if joined else sid, (segment, start, sid)
         if name == "insertText":
             at = self._unit_at(segment, place["index"])
             assert 0 <= at <= len(units)
@@ -380,6 +383,9 @@ class FakeDocs:
         end = self._unit_at(segment, found["endIndex"])
         assert 0 <= start < end <= len(self.segments[segment]), (start, end)
         return start, end
+
+    def _is_ours(self, sid: str) -> bool:
+        return bool(self.suggestions[sid]["headPost"]["author"]["me"])
 
     def _new_suggestion(self) -> str:
         sid = f"suggest.ours{next(self._ids)}"

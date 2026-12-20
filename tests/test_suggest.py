@@ -374,6 +374,24 @@ def test_a_fix_of_several_edits_is_suggested_whole_and_kept_whole() -> None:
     again_changes_nothing(docs, notice)
 
 
+def test_neighboring_lines_moved_together_are_kept() -> None:
+    docs = FakeDocs("Short: s\nGoals: g\nAudience: a\nEnd\n")
+    notice = warned(
+        fixed(
+            docs,
+            Replace(docs.at("Goals: g\n"), ""),
+            Replace(docs.at("Audience: a\n"), ""),
+            Replace(docs.at("Short"), "Brief"),
+        )
+    )
+    run(docs, notice)
+    assert sorted(docs.suggested_by(sid) for sid in docs.open_suggestions()) == [
+        ("", "Goals: g\nAudience: a\n"),
+        ("Brief", "Short"),
+    ]
+    again_changes_nothing(docs, notice)
+
+
 def test_an_image_source_becomes_a_source_line_with_its_url_linked() -> None:
     """`Image Source:` linked to its URL becomes `Source: <url>` with the URL linked,
     the link part of the insertion's own suggestion, as Docs makes it."""
