@@ -4,6 +4,13 @@
         "file": "f-m-swap-weekday-service-logo.svg",
         "sha256": "d6de55d69dde63d7bcb3ad8ba3b96f7c741a550e8f279ff613ee9329e6112d12"
     },
+    "kix.f4mg7t2ai3p1": {
+        "file": "social_card-deinterlining.png",
+        "flatness": 0.21,
+        "height": 1072,
+        "pixels_sha256": "37d9ce312fa3e249e68b67f1ee96ce190059a832e4c3ae7b40817eac717c474f",
+        "width": 2048
+    },
     "kix.fve2ca21aopn": {
         "alt": "Service through Nostrand Junction (only southbound service shown)",
         "file": "nostrand-junction-southbound-service.svg",
@@ -14,26 +21,19 @@
         "file": "reverse-branching.svg",
         "sha256": "04da92815e2499b16955cf4c82828ffb3de8a79d693dbda6f4ea9c7e0c45492c"
     },
-    "kix.oh08r3ibm2a7": {
-        "alt": "B Division interlining graph",
-        "file": "b-division-interlining-graph.svg",
-        "sha256": "f5f4319a034433d5aa01c3ffddec29127e9e1dc18dbe16db1d10c87c76264740"
-    },
-    "kix.ongo2wlt70r6": {
-        "alt": "B Division interlining graph",
-        "file": "b-division-interlining-graph.svg",
-        "sha256": "f5f4319a034433d5aa01c3ffddec29127e9e1dc18dbe16db1d10c87c76264740"
-    },
     "kix.pjfgxn2htrgc": {
         "alt": "Current merges limit E F M R reliability",
         "file": "queens-plaza-merges.svg",
         "sha256": "24af025ea3c171cfb43c75a649f6c7050e698e884a541d3c39d862696535b96e"
     },
-    "kix.srr15j6ibcu7": {
-        "file": "social_card-deinterlining.jpg",
-        "flatness": 0.2,
-        "height": 628,
-        "pixels_sha256": "ba9b788060da8aadd1d39e4ef4eddebff7e5e74b9230bf138e4a972ef1be2eb6",
-        "width": 1200
+    "kix.umnvlawqcsg": {
+        "alt": "B Division interlining graph",
+        "file": "b-division-interlining-graph.svg",
+        "sha256": "bbb6a363e691bc65df4b2d7e305a8effa2742fd2f71aa3707a870a315dcc8b60"
+    },
+    "kix.vwt5apblr3ii": {
+        "alt": "B Division interlining graph",
+        "file": "b-division-interlining-graph.svg",
+        "sha256": "bbb6a363e691bc65df4b2d7e305a8effa2742fd2f71aa3707a870a315dcc8b60"
     }
 }

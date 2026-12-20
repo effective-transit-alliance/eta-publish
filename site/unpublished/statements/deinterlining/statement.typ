@@ -5,18 +5,14 @@
   headline: [Deinterlining: Simpler Service, Fewer Delays],
   subtitle: none,
   phase: "",
-  dateline: "December 7, 2025",
+  dateline: "December 8, 2025",
   contributors: ("John Ericson", [#link("https://www.etany.org/about-us#:~:text=Madison%20Feinberg")[Madison Feinberg]], [#link("https://www.etany.org/about-us#:~:text=Robert%20Hale")[Robert Hale]], "Darius Jankauskas", [#link("https://www.etany.org/about-us#:~:text=Blair%20Lorenzo")[Blair Lorenzo]], [#link("https://www.etany.org/about-us#:~:text=William%20Meehan")[William Meehan]], "Samuel Santaella", [#link("https://www.etany.org/about-us#:~:text=Khyber%20Sen")[Khyber Sen]], ),
   contributors_note: "We wish to acknowledge the following ETA members who contributed to this statement, and without whose hard work it would not be possible:",
-  warnings: (
-    [the #raw("Header") fields are out of order; put them in this order: #raw("Project Manager:, SME/Liaison:, Phase:, URL:, Discussion Channel:, Draft Due Date:, Publish Due Date:, Goals:, Audience:, Public Contributors:, Private Contributors:, Short:, SEO Description:, Social Title Card:")],
-    [could not archive #link("https://drive.google.com/file/d/1LUpOLNq_04C_DAjdUtOyqS2O9M4lvqI0/view")[#raw("https://drive.google.com/file/d/1LUpOLNq_04C_DAjdUtOyqS2O9M4lvqI0/view")] (429 from https://web.archive.org/save); it publishes as not archived, and the next build that can asks again],
-  ),
   hero: [
 #figure(
   link("https://effective-transit-alliance.github.io/eta-publish/statements/deinterlining/#/media/File:b-division-interlining-graph.svg")[#capped_image("print/b-division-interlining-graph.svg", alt: "B Division interlining graph")],
   caption: [New York’s subway system is connected by a delicate system of interlining. \
-  Credit: ETA (William Meehan)],
+  Credit: ETA (William Meehan, Khyber Sen)],
 )
   ],
 )
@@ -75,7 +71,7 @@ The result is that a disruption at one location can cascade across the whole sys
 #figure(
   link("https://effective-transit-alliance.github.io/eta-publish/statements/deinterlining/#/media/File:b-division-interlining-graph.svg")[#capped_image("print/b-division-interlining-graph.svg", alt: "B Division interlining graph")],
   caption: [Many of New York’s subway lines are interconnected through delicate acts of interlining, allowing delays to spread. This graph shows all B Division services that share tracks with at least one other service. Services that share tracks after the F/M swap are connected by a line. \
-  Credit: ETA (William Meehan)],
+  Credit: ETA (William Meehan, Khyber Sen)],
 )
 
 To mitigate potential systemwide delays, the MTA limits peak frequency below what is theoretically possible on each line.
@@ -292,7 +288,7 @@ It is one of the easiest, most cost-effective ways to build a subway system that
 + (archived #link("https://web.archive.org/web/20260608115206/https://www.youtube.com/watch?v=p4z9bk02MkQ&t=13s")[Jun 8, 2026]) #link("https://www.youtube.com/watch?v=p4z9bk02MkQ&t=13s")[#box[youtube.com/watch?]#box[v=]#box[p4z9bk02MkQ&]#box[t=]#box[13s]] <src10>
 + (archived #link("https://web.archive.org/web/20260518020001/https://www.mta.info/press-release/mta-reminds-riders-fm-routes-between-manhattan-and-queens-are-swapping-starting#:~:text=approximately%2015%2D20%25%20of%20rush%20hour%20trains%20are%20delayed%20at%20Queens%20Plaza")[May 18, 2026]) #link("https://www.mta.info/press-release/mta-reminds-riders-fm-routes-between-manhattan-and-queens-are-swapping-starting#:~:text=approximately%2015%2D20%25%20of%20rush%20hour%20trains%20are%20delayed%20at%20Queens%20Plaza")[mta.info/press-release/mta-reminds-riders-fm-routes-between-manhattan-and-queens-are-swapping-starting] <src11>
 + (archived #link("https://web.archive.org/web/20260106092327/https://rooseveltislander.com/2025/06/03/mta-plans-big-changes-coming-to-roosevelt-island-subway-service/")[Jan 6, 2026]) #link("https://rooseveltislander.com/2025/06/03/mta-plans-big-changes-coming-to-roosevelt-island-subway-service/")[rooseveltislander.com/2025/06/03/mta-plans-big-changes-coming-to-roosevelt-island-subway-service/] <src12>
-+ (not archived: the archive did not answer) #link("https://drive.google.com/file/d/1LUpOLNq_04C_DAjdUtOyqS2O9M4lvqI0/view")[drive.google.com/file/d/1LUpOLNq\_04C\_DAjdUtOyqS2O9M4lvqI0/view] <src13>
++ (archived #link("https://web.archive.org/web/20261220020203id_/https://drive.usercontent.google.com/download?id=1LUpOLNq_04C_DAjdUtOyqS2O9M4lvqI0&export=download")[Dec 20, 2026]) #link("https://drive.google.com/file/d/1LUpOLNq_04C_DAjdUtOyqS2O9M4lvqI0/view")[drive.google.com/file/d/1LUpOLNq\_04C\_DAjdUtOyqS2O9M4lvqI0/view] <src13>
 + (archived #link("https://web.archive.org/web/20260518014652id_/https://www.mta.info/document/176416#page=6")[May 18, 2026]) #link("https://www.mta.info/document/176416#page=6")[#box[mta.info/document/176416\#page=]#box[6]] <src14>
 + (archived #link("https://web.archive.org/web/20260518014322id_/https://www.mta.info/document/186641#page=3")[May 18, 2026]) #link("https://www.mta.info/document/186641#page=3")[#box[mta.info/document/186641\#page=]#box[3]] <src15>
 + (archived #link("https://web.archive.org/web/20260518030321/https://www.mta.info/schedules/subway/m-train")[May 18, 2026]) #link("https://www.mta.info/schedules/subway/m-train")[mta.info/schedules/subway/m-train] <src16>

@@ -1,9 +1,8 @@
 {
     "https://drive.google.com/file/d/1LUpOLNq_04C_DAjdUtOyqS2O9M4lvqI0/view": {
-        "error": "the archive did not answer",
-        "pending": true,
-        "said": "429 from https://web.archive.org/save",
-        "timestamp": "20261219"
+        "pages": 12,
+        "snapshot": "https://web.archive.org/web/20261220020203id_/https://drive.usercontent.google.com/download?id=1LUpOLNq_04C_DAjdUtOyqS2O9M4lvqI0&export=download",
+        "timestamp": "20261220020203"
     },
     "https://future.mta.info/documents/20-YearNeedsAssessment_ComparativeEvaluation.pdf": {
         "pages": 37,
