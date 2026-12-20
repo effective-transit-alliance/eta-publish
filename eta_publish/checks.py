@@ -41,6 +41,7 @@ from .nodes import (
     locate,
     plain_text,
     span,
+    utf16_length,
 )
 from .parse import (
     CREDIT_LABEL,
@@ -76,7 +77,7 @@ Every other field empty is a line somebody meant to come back to.
 """
 
 
-def check(doc: Document) -> None:
+def check(doc: Document, *, suggest_header_fields: bool = False) -> None:
     """Warn about everything a live publication should not be missing."""
     _check_figures(doc)
     _check_named(doc)
@@ -92,17 +93,21 @@ def check(doc: Document) -> None:
         # Twelve more warnings saying the same thing would bury it.
         return
 
+    if suggest_header_fields:
+        missing = [field for field in REQUIRED_FIELDS if field not in doc.meta]
+        excerpt = doc.header_lines.get("Excerpt")
+        if "Short" in missing and excerpt is not None and excerpt.key is not None:
+            # The retired label's rename already supplies `Short:`.
+            missing.remove("Short")
+        if missing:
+            _warn_missing_header_fields(doc, missing, suggest=True)
+
     for field in REQUIRED_FIELDS:
         if field not in doc.meta:
-            doc.warn(
-                Check.HEADER_FIELD_MISSING,
-                "the {} section has no {} line",
-                Shown("Header"),
-                Shown(f"{field}:"),
-                marks=[doc.header],
-                about=field,
-            )
-        elif field == SOCIAL_CARD and not doc.meta[field].strip():
+            if not suggest_header_fields:
+                _warn_missing_header_fields(doc, [field])
+            continue
+        if field == SOCIAL_CARD and not doc.meta[field].strip():
             # "Empty" would read as wrong to a writer who pasted the picture there.
             doc.warn(
                 Check.SOCIAL_CARD_WITHOUT_FILE,
@@ -148,6 +153,34 @@ def check(doc: Document) -> None:
             Quoted(seo[:SEO_LIMIT], Cut(seo[SEO_LIMIT:])),
             marks=[cut or doc.header_line("SEO Description")],
         )
+
+
+def _warn_missing_header_fields(
+    doc: Document, missing: list[str], *, suggest: bool = False
+) -> None:
+    """Suggest the missing labels together so their insertions do not overlap."""
+    first = next(iter(doc.header_lines.values()), None)
+    mark = Mark(doc.header) if doc.header is not None else None
+    if suggest and first is not None and first.key is not None and mark is not None:
+        where = replace(first.key, end=first.key.start)
+        lines: list[str] = []
+        underlines: list[tuple[int, int]] = []
+        offset = 0
+        for field in missing:
+            end = offset + utf16_length(field)
+            underlines.append((offset, end))
+            lines.append(f"{field}:\n")
+            offset = end + 2
+        mark = replace(mark, fix=(Replace(where, "".join(lines), underlines=tuple(underlines)),))
+    labels = ", ".join("{}" for field in missing)
+    doc.warn(
+        Check.HEADER_FIELD_MISSING,
+        "the {} section has no " + labels + (" line" if len(missing) == 1 else " lines"),
+        Shown("Header"),
+        *(Shown(f"{field}:") for field in missing),
+        marks=[mark],
+        about=", ".join(missing),
+    )
 
 
 def _check_contributors(doc: Document) -> None:

@@ -92,6 +92,35 @@ def verbs(outcome: Outcome) -> list[tuple[Verb, Thing, str]]:
     return [(step.verb, step.thing, step.key) for step in outcome.steps]
 
 
+def test_inserted_header_labels_are_underlined_and_kept_on_rerun() -> None:
+    docs = FakeDocs(BODY)
+    where = docs.point("A headline\n")
+    text = "Goals:\nAudience:\n"
+    notice = warned(
+        Mark(docs.at("A headline"), fix=(Replace(where, text, underlines=((0, 5), (7, 15))),)),
+        check=Check.HEADER_FIELD_MISSING,
+    )
+    label = docs.at("The line")
+    unmark = warned(Mark(label, fix=(Underline(label, False),)), check=Check.HEADER_FIELD_UNKNOWN)
+    outcome = run(docs, notice, unmark)
+    assert [(step.verb, step.thing) for step in outcome.steps] == [
+        (Verb.CREATE, Thing.SUGGESTION),
+        (Verb.CREATE, Thing.SUGGESTION),
+    ]
+    assert [
+        unit.char
+        for unit in docs.segments[None]
+        if unit.inserted is not None
+        and dict(unit.restyle.get(unit.inserted, ())).get("underline") is True
+    ] == list("GoalsAudience")
+    assert [
+        unit.char
+        for unit in docs.segments[None]
+        if any(dict(style).get("underline") is False for style in unit.restyle.values())
+    ] == list("The line")
+    again_changes_nothing(docs, notice, unmark)
+
+
 def again_changes_nothing(
     docs: FakeDocs, *notices: Notice, overlap: Overlap = Overlap.COMMENT
 ) -> None:

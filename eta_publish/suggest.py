@@ -829,7 +829,7 @@ def _comment_request(step: Step, lives: dict[str | None, Live], tab: str) -> Jso
 
 def _suggestion_requests(
     step: Step, lives: dict[str | None, Live], tab: str, ours: set[str], overlap: Overlap
-) -> list[tuple[str | None, int, list[JsonObject]]]:
+) -> list[tuple[str | None, int, int, list[JsonObject]]]:
     """Each edit of a mark's fix as the requests making it, with where it starts."""
     assert step.mark is not None
     made = []
@@ -858,6 +858,16 @@ def _suggestion_requests(
                         {"insertText": {"location": _point(tab, segment, start), "text": text}}
                     )
                 requests += _inserted_links(tab, segment, start, edit.links)
+                for first, last in edit.underlines:
+                    requests.append(
+                        {
+                            "updateTextStyle": {
+                                "range": _range(tab, segment, start + first, start + last),
+                                "textStyle": {"underline": True},
+                                "fields": "underline",
+                            }
+                        }
+                    )
             case Underline(underline=underline):
                 requests.append(
                     {
@@ -889,7 +899,7 @@ def _suggestion_requests(
                         }
                     }
                 )
-        made.append((segment, start, requests))
+        made.append((segment, start, end, requests))
     return made
 
 
@@ -964,11 +974,11 @@ def carry_out(
                 segment: align(units, seen.get(segment))
                 for segment, units in read_units(tab_content(inline, tab)).items()
             }
-            placed: list[tuple[Step, list[tuple[str | None, int, list[JsonObject]]]]] = []
+            placed: list[tuple[Step, list[tuple[str | None, int, int, list[JsonObject]]]]] = []
             for step in creating:
                 try:
                     if thing is Thing.COMMENT:
-                        placed.append((step, [(None, 0, [_comment_request(step, lives, tab)])]))
+                        placed.append((step, [(None, 0, 0, [_comment_request(step, lives, tab)])]))
                     else:
                         placed.append((step, _suggestion_requests(step, lives, tab, ours, overlap)))
                 except Unplaceable as e:
@@ -978,14 +988,15 @@ def carry_out(
             if not placed:
                 break
             edits = [
-                (segment, start, n, requests)
+                (segment, start, end, n, requests)
                 for n, (_, made) in enumerate(placed)
-                for segment, start, requests in made
+                for segment, start, end, requests in made
             ]
             # Last to first within each segment: an insertion moves only what comes after it.
-            edits.sort(key=lambda e: (e[0] or "", e[1]), reverse=True)
+            # A range starting at an insertion point must still see the original text.
+            edits.sort(key=lambda e: (e[0] or "", e[1], e[2]), reverse=True)
             requests = [request for *_, made in edits for request in made]
-            owners = [n for _, _, n, made in edits for _ in made]
+            owners = [n for *_, n, made in edits for _ in made]
             try:
                 answer = api.batch(
                     doc_id,
@@ -1005,7 +1016,7 @@ def carry_out(
 
 def _record(
     answer: JsonObject,
-    placed: list[tuple[Step, list[tuple[str | None, int, list[JsonObject]]]]],
+    placed: list[tuple[Step, list[tuple[str | None, int, int, list[JsonObject]]]]],
     owners: list[int],
 ) -> None:
     """Note on each step the id of what its requests made."""
@@ -1041,7 +1052,7 @@ def warnings_of(document: JsonObject, records: Path | None) -> tuple[Document, l
     # Named as a build that does not download the pictures names them,
     # so a picture placed twice is called what the page calls it.
     doc = parse(document, None if records is None else recorded_pixels(records))
-    check(doc)
+    check(doc, suggest_header_fields=True)
     said: list[str] = []
     try:
         publication_path(doc)

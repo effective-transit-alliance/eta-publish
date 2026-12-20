@@ -2243,6 +2243,8 @@ class Parser:
         # The field the last header line set, so the picture under a
         # `Social Title Card:` line is known to be the card rather than the publication's.
         last_key = ""
+        last_field = start
+        writer_notes: list[tuple[int, int]] = []
         # Whether a paragraph that is not a field has been passed since the last one.
         unread = False
         for i in range(start + 1, len(content)):
@@ -2316,13 +2318,24 @@ class Parser:
                     continue
                 self._spilled_link(line, note)
                 self._check_label(line, note)
+                if field[0] == "Related Document" and len(lines) == 1 and not has_image(para):
+                    writer_notes.append((i, len(self.doc.warnings)))
                 key = self._meta_line(*field, line, note)
+                last_field = i
             if key == SOCIAL_CARD and has_image(para):
                 # The picture a Shift+Enter under the field rather than a paragraph.
                 self._social_card(para)
             last_key = key
             unread = False
             end = i + 1
+
+        for index, warning in writer_notes:
+            # Only unmark a standalone note if another field keeps it inside the header.
+            notice = self.doc.warnings[warning]
+            if index < last_field and notice.marks:
+                (mark,) = notice.marks
+                fix = (Underline(mark.location, False),)
+                self.doc.warnings[warning] = replace(notice, marks=(replace(mark, fix=fix),))
 
         if not self.doc.meta:
             self.doc.warn(
