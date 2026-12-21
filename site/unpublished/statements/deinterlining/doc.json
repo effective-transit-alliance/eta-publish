@@ -505,12 +505,80 @@
                 "startIndex": 163
             },
             {
-                "endIndex": 321,
+                "endIndex": 294,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 204,
+                            "endIndex": 190,
                             "startIndex": 185,
+                            "textRun": {
+                                "content": "Goals",
+                                "textStyle": {
+                                    "underline": true
+                                }
+                            }
+                        },
+                        {
+                            "endIndex": 294,
+                            "startIndex": 190,
+                            "textRun": {
+                                "content": ": Convince people that deinterlining is good because NYCT can run more frequent, more reliable service.\n",
+                                "textStyle": {}
+                            }
+                        }
+                    ],
+                    "paragraphStyle": {
+                        "direction": "LEFT_TO_RIGHT",
+                        "namedStyleType": "NORMAL_TEXT",
+                        "spaceBelow": {
+                            "unit": "PT"
+                        },
+                        "spacingMode": "NEVER_COLLAPSE"
+                    }
+                },
+                "startIndex": 185
+            },
+            {
+                "endIndex": 482,
+                "paragraph": {
+                    "elements": [
+                        {
+                            "endIndex": 302,
+                            "startIndex": 294,
+                            "textRun": {
+                                "content": "Audience",
+                                "textStyle": {
+                                    "underline": true
+                                }
+                            }
+                        },
+                        {
+                            "endIndex": 482,
+                            "startIndex": 302,
+                            "textRun": {
+                                "content": ": General, educated audience so that more people support deinterlining and the MTA feels comfortable deinterlining without too much backlash. Some parts intended for MTA planners.\n",
+                                "textStyle": {}
+                            }
+                        }
+                    ],
+                    "paragraphStyle": {
+                        "direction": "LEFT_TO_RIGHT",
+                        "namedStyleType": "NORMAL_TEXT",
+                        "spaceBelow": {
+                            "unit": "PT"
+                        },
+                        "spacingMode": "NEVER_COLLAPSE"
+                    }
+                },
+                "startIndex": 294
+            },
+            {
+                "endIndex": 618,
+                "paragraph": {
+                    "elements": [
+                        {
+                            "endIndex": 501,
+                            "startIndex": 482,
                             "textRun": {
                                 "content": "Public Contributors",
                                 "textStyle": {
@@ -523,8 +591,8 @@
                             }
                         },
                         {
-                            "endIndex": 265,
-                            "startIndex": 204,
+                            "endIndex": 562,
+                            "startIndex": 501,
                             "textRun": {
                                 "content": ": Robert Hale, Blair Lorenzo, John Ericson, Madison Feinberg,",
                                 "textStyle": {
@@ -536,15 +604,15 @@
                             }
                         },
                         {
-                            "endIndex": 266,
-                            "startIndex": 265,
+                            "endIndex": 563,
+                            "startIndex": 562,
                             "textRun": {
                                 "content": " ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 267,
+                            "endIndex": 564,
                             "person": {
                                 "personId": "kix.uwd5kj4zapdt",
                                 "personProperties": {
@@ -553,11 +621,11 @@
                                 },
                                 "textStyle": {}
                             },
-                            "startIndex": 266
+                            "startIndex": 563
                         },
                         {
-                            "endIndex": 286,
-                            "startIndex": 267,
+                            "endIndex": 583,
+                            "startIndex": 564,
                             "textRun": {
                                 "content": ", Darius Jankauskas",
                                 "textStyle": {
@@ -569,16 +637,16 @@
                             }
                         },
                         {
-                            "endIndex": 320,
-                            "startIndex": 286,
+                            "endIndex": 617,
+                            "startIndex": 583,
                             "textRun": {
                                 "content": ", William Meehan, Samuel Santaella",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 321,
-                            "startIndex": 320,
+                            "endIndex": 618,
+                            "startIndex": 617,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {
@@ -599,15 +667,15 @@
                         "spacingMode": "NEVER_COLLAPSE"
                     }
                 },
-                "startIndex": 185
+                "startIndex": 482
             },
             {
-                "endIndex": 356,
+                "endIndex": 653,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 341,
-                            "startIndex": 321,
+                            "endIndex": 638,
+                            "startIndex": 618,
                             "textRun": {
                                 "content": "Private Contributors",
                                 "textStyle": {
@@ -620,8 +688,8 @@
                             }
                         },
                         {
-                            "endIndex": 356,
-                            "startIndex": 341,
+                            "endIndex": 653,
+                            "startIndex": 638,
                             "textRun": {
                                 "content": ": Ya Sin Allah\n",
                                 "textStyle": {
@@ -642,83 +710,7 @@
                         "spacingMode": "NEVER_COLLAPSE"
                     }
                 },
-                "startIndex": 321
-            },
-            {
-                "endIndex": 465,
-                "paragraph": {
-                    "elements": [
-                        {
-                            "endIndex": 361,
-                            "startIndex": 356,
-                            "textRun": {
-                                "content": "Goals",
-                                "textStyle": {
-                                    "underline": true
-                                }
-                            }
-                        },
-                        {
-                            "endIndex": 465,
-                            "startIndex": 361,
-                            "textRun": {
-                                "content": ": Convince people that deinterlining is good because NYCT can run more frequent, more reliable service.\n",
-                                "textStyle": {}
-                            }
-                        }
-                    ],
-                    "paragraphStyle": {
-                        "direction": "LEFT_TO_RIGHT",
-                        "namedStyleType": "NORMAL_TEXT",
-                        "spaceBelow": {
-                            "unit": "PT"
-                        },
-                        "spacingMode": "NEVER_COLLAPSE"
-                    }
-                },
-                "startIndex": 356
-            },
-            {
-                "endIndex": 653,
-                "paragraph": {
-                    "elements": [
-                        {
-                            "endIndex": 473,
-                            "startIndex": 465,
-                            "textRun": {
-                                "content": "Audience",
-                                "textStyle": {
-                                    "underline": true
-                                }
-                            }
-                        },
-                        {
-                            "endIndex": 652,
-                            "startIndex": 473,
-                            "textRun": {
-                                "content": ": General, educated audience so that more people support deinterlining and the MTA feels comfortable deinterlining without too much backlash. Some parts intended for MTA planners.",
-                                "textStyle": {}
-                            }
-                        },
-                        {
-                            "endIndex": 653,
-                            "startIndex": 652,
-                            "textRun": {
-                                "content": "\n",
-                                "textStyle": {}
-                            }
-                        }
-                    ],
-                    "paragraphStyle": {
-                        "direction": "LEFT_TO_RIGHT",
-                        "namedStyleType": "NORMAL_TEXT",
-                        "spaceBelow": {
-                            "unit": "PT"
-                        },
-                        "spacingMode": "NEVER_COLLAPSE"
-                    }
-                },
-                "startIndex": 465
+                "startIndex": 618
             },
             {
                 "endIndex": 847,
@@ -813,11 +805,11 @@
                         {
                             "endIndex": 1071,
                             "richLink": {
-                                "richLinkId": "kix.kdrapi20r07g",
+                                "richLinkId": "kix.9b2u4g51iwzl",
                                 "richLinkProperties": {
-                                    "mimeType": "image/jpeg",
-                                    "title": "social_card-deinterlining.jpg",
-                                    "uri": "https://drive.google.com/file/d/1bYDbVDp3M8lt29afmFYQaKdF5ywuN2hN/view"
+                                    "mimeType": "image/png",
+                                    "title": "social_card-deinterlining.png",
+                                    "uri": "https://drive.google.com/open?id=1m4v-QQ4AQ_MeyGWCU3qNgQP2uZ-_0kH6"
                                 },
                                 "textStyle": {}
                             },
@@ -847,7 +839,7 @@
                         {
                             "endIndex": 1073,
                             "inlineObjectElement": {
-                                "inlineObjectId": "kix.srr15j6ibcu7",
+                                "inlineObjectId": "kix.f4mg7t2ai3p1",
                                 "textStyle": {}
                             },
                             "startIndex": 1072
@@ -5491,6 +5483,55 @@
             },
             "objectId": "kix.4x3387bq18e"
         },
+        "kix.f4mg7t2ai3p1": {
+            "inlineObjectProperties": {
+                "embeddedObject": {
+                    "embeddedObjectBorder": {
+                        "color": {
+                            "color": {
+                                "rgbColor": {}
+                            }
+                        },
+                        "dashStyle": "SOLID",
+                        "propertyState": "NOT_RENDERED",
+                        "width": {
+                            "unit": "PT"
+                        }
+                    },
+                    "imageProperties": {
+                        "cropProperties": {},
+                        "sourceUri": "https://lh3.google.com/u/0/d/1m4v-QQ4AQ_MeyGWCU3qNgQP2uZ-_0kH6=w2048-h1072?auditContext=thumbnail"
+                    },
+                    "marginBottom": {
+                        "magnitude": 9,
+                        "unit": "PT"
+                    },
+                    "marginLeft": {
+                        "magnitude": 9,
+                        "unit": "PT"
+                    },
+                    "marginRight": {
+                        "magnitude": 9,
+                        "unit": "PT"
+                    },
+                    "marginTop": {
+                        "magnitude": 9,
+                        "unit": "PT"
+                    },
+                    "size": {
+                        "height": {
+                            "magnitude": 206.53665865384616,
+                            "unit": "PT"
+                        },
+                        "width": {
+                            "magnitude": 394.125,
+                            "unit": "PT"
+                        }
+                    }
+                }
+            },
+            "objectId": "kix.f4mg7t2ai3p1"
+        },
         "kix.fve2ca21aopn": {
             "inlineObjectProperties": {
                 "embeddedObject": {
@@ -5635,54 +5676,6 @@
                 }
             },
             "objectId": "kix.pjfgxn2htrgc"
-        },
-        "kix.srr15j6ibcu7": {
-            "inlineObjectProperties": {
-                "embeddedObject": {
-                    "embeddedObjectBorder": {
-                        "color": {
-                            "color": {
-                                "rgbColor": {}
-                            }
-                        },
-                        "dashStyle": "SOLID",
-                        "propertyState": "NOT_RENDERED",
-                        "width": {
-                            "unit": "PT"
-                        }
-                    },
-                    "imageProperties": {
-                        "cropProperties": {}
-                    },
-                    "marginBottom": {
-                        "magnitude": 9,
-                        "unit": "PT"
-                    },
-                    "marginLeft": {
-                        "magnitude": 9,
-                        "unit": "PT"
-                    },
-                    "marginRight": {
-                        "magnitude": 9,
-                        "unit": "PT"
-                    },
-                    "marginTop": {
-                        "magnitude": 9,
-                        "unit": "PT"
-                    },
-                    "size": {
-                        "height": {
-                            "magnitude": 206.57300693240902,
-                            "unit": "PT"
-                        },
-                        "width": {
-                            "magnitude": 393.375,
-                            "unit": "PT"
-                        }
-                    }
-                }
-            },
-            "objectId": "kix.srr15j6ibcu7"
         },
         "kix.umnvlawqcsg": {
             "inlineObjectProperties": {
@@ -6898,7 +6891,7 @@
             }
         }
     },
-    "modifiedTime": "2026-12-20T08:43:54.934Z",
+    "modifiedTime": "2026-12-20T10:49:23.571Z",
     "namedRanges": {},
     "namedStyles": {
         "styles": [
