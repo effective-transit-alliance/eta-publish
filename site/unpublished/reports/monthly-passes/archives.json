@@ -1,4 +1,8 @@
 {
+    "https://doi.org/10.3141/1735-13": {
+        "snapshot": "https://web.archive.org/web/20261220103309/https://doi.org/10.3141/1735-13",
+        "timestamp": "20261220103309"
+    },
     "https://hellgatenyc.com/the-mtas-farebeating-crackdown-on-buses-is-a-mess/": {
         "snapshot": "https://web.archive.org/web/20260410095829/https://hellgatenyc.com/the-mtas-farebeating-crackdown-on-buses-is-a-mess/",
         "timestamp": "20260410095829"
@@ -27,8 +31,8 @@
         "snapshot": "https://web.archive.org/web/20260203205100/https://www.etany.org/statements/six-minute-service",
         "timestamp": "20260203205100"
     },
-    "https://www.ironmanturnstile.com/transportation-and-smart-hubs/": {
-        "snapshot": "https://web.archive.org/web/20260429163851/https://www.ironmanturnstile.com/transportation-and-smart-hubs/",
+    "https://www.ironmanturnstile.com/transportation-and-smart-hubs": {
+        "snapshot": "https://web.archive.org/web/20260429163851/https://www.ironmanturnstile.com/transportation-and-smart-hubs",
         "timestamp": "20260429163851"
     },
     "https://www.mta.info/press-release/mta-pilot-major-changes-fare-structures-new-york-city-transit-lirr-and-metro-north": {
@@ -42,9 +46,5 @@
     "https://www.ridersalliance.org/news/its-time-to-expand-fair-fares": {
         "snapshot": "https://web.archive.org/web/20260316022857/https://www.ridersalliance.org/news/its-time-to-expand-fair-fares",
         "timestamp": "20260316022857"
-    },
-    "https://youtu.be/OVq1SRBy3aY?si=JyTyJlIe4zqtKe60": {
-        "snapshot": "https://web.archive.org/web/20261009033532/https://youtu.be/OVq1SRBy3aY?si=JyTyJlIe4zqtKe60",
-        "timestamp": "20261009033532"
     }
 }
