@@ -1,6 +1,6 @@
 """A table drawn as a chart, where the line under it asks for one.
 
-`Chart: bar`, `Chart: column`, or `Chart: line`, underlined as every label is,
+`Chart: bar`, `Chart: stacked bar`, `Chart: column`, or `Chart: line`, underlined as every label is,
 directly under a table.
 Its first column is what the values are for: a bar's label, or a line's x value.
 The header row names the series, one to a column;
@@ -39,7 +39,7 @@ from importlib.metadata import version as distribution_version
 from io import BytesIO
 from itertools import count, groupby, pairwise, product, takewhile
 from json import dumps
-from math import cos, isfinite, nan, radians, sin
+from math import cos, isclose, isfinite, nan, radians, sin
 from pathlib import Path
 from statistics import fmean
 from textwrap import fill
@@ -400,6 +400,18 @@ def plotted(table: Table, kind: ChartKind) -> Plot:
     if not value_title and len(series) == 1:
         value_title = series[0].name
     categories = tuple(row[0] for row in body)
+    unit = replace(next(iter(units), Unit()), grouped=grouped)
+    if kind is ChartKind.STACKED_BAR:
+        for i, category_name in enumerate(categories):
+            shares = [s.values[i] for s in series]
+            if (
+                unit.symbol != "%"
+                or any(v is None or v < 0 for v in shares)
+                or not isclose(sum(v for v in shares if v is not None), 100)
+            ):
+                raise Unplottable(
+                    "write nonnegative percentages totaling 100% for {}", Shown(category_name)
+                )
     xs: tuple[float, ...] | None = None
     if kind is ChartKind.LINE:
         read = [number(category) for category in categories]
@@ -412,7 +424,7 @@ def plotted(table: Table, kind: ChartKind) -> Plot:
         series=tuple(series),
         category_title=next((row[0] for row in header if row[0]), ""),
         value_title=value_title,
-        unit=replace(next(iter(units), Unit()), grouped=grouped),
+        unit=unit,
         title=" ".join(plain_text(table.title).split()),
         groups=in_groups,
         groups_title=groups_title,
@@ -550,6 +562,7 @@ def _chart_code() -> str:
         _leave_room_for_logo,
         _height,
         _bars,
+        _stacked_bars,
         _columns,
         _lines,
         _line,
@@ -685,6 +698,8 @@ def _drawn(plot: Plot, font: Path, *, logo: bool) -> bytes:
                 drawing.suptitle(fill(plot.title, TITLE_WRAP), fontsize=TITLE_SIZE, color=TEXT)
             if plot.kind is ChartKind.BAR:
                 _bars(drawing, plot)
+            elif plot.kind is ChartKind.STACKED_BAR:
+                _stacked_bars(drawing, plot)
             elif plot.kind is ChartKind.COLUMN:
                 _columns(drawing, plot)
             else:
@@ -730,10 +745,40 @@ def _leave_room_for_logo(drawing: Drawing) -> None:
 
 def _height(plot: Plot) -> float:
     """How tall the chart is drawn, in inches: a bar chart by how many bars it has."""
+    if plot.kind is ChartKind.STACKED_BAR:
+        return 1.5 + 1.35 * len(plot.categories)
     if plot.kind is not ChartKind.BAR:
         return 4.0
     rows = len(plot.categories) * (0.35 + 0.25 * len(plot.series))
     return max(2.5, rows + 1.2)
+
+
+def _stacked_bars(drawing: Drawing, plot: Plot) -> None:
+    """One percentage bar per row, divided into each series' share."""
+    axes = drawing.add_subplot()
+    rows = range(len(plot.categories))
+    starts = [0.0 for _ in rows]
+    for index, series in enumerate(plot.series):
+        values = [v or 0.0 for v in series.values]
+        axes.barh(rows, values, left=starts, color=SERIES_COLORS[index], label=series.name)
+        starts = [a + b for a, b in zip(starts, values, strict=True)]
+    labels = [_wrapped(c) for c in plot.categories]
+    if plot.groups:
+        labels = [_wrapped(f"{c} ({g})") for c, g in zip(plot.categories, plot.groups, strict=True)]
+    axes.set_yticks(rows, labels)
+    axes.tick_params(axis="y", length=0)
+    axes.set_ylim(len(rows) - 0.5, -0.5)
+    axes.set_xlim(0, 100)
+    axes.set_xticks([0, 25, 50, 75, 100])
+    axes.xaxis.set_major_formatter(_ticks(plot.unit))
+    axes.grid(axis="x")
+    axes.set_axisbelow(True)
+    if plot.value_title:
+        axes.set_xlabel(fill(plot.value_title, LINE_WRAP))
+    if plot.category_title:
+        axes.set_ylabel(_wrapped(plot.category_title))
+    _references(axes, plot, across=True)
+    _legend(drawing, axes, plot)
 
 
 def _bars(drawing: Drawing, plot: Plot) -> None:

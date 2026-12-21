@@ -11,10 +11,8 @@
   warnings: (
     [dropped a line between the #raw("Header") section and the headline: #raw("In its new brief report, ETA outlines the best practices for transit audio desig")],
     [dropped a line between the #raw("Header") section and the headline: #raw("It's time to stop the cacophony. It's time to let riders travel in peace.")],
-    [the #raw("Chart: stacked bar") line under the table headed #raw("Route | Announcements | Quiet") names no chart this draws, so it is published as a table; write #raw("Chart: bar"), #raw("Chart: column"), or #raw("Chart: line")],
     [2 suggestions still open on this tab; the build publishes the document without them, as it reads today],
     [6 comment threads still open on this tab],
-    [#raw("Credit:") reads as a field and is not one: #raw("Credit: ETA; Gan Khoon Lay, Noun Project (hands over ears icon)")],
     [the #raw("Header") section leaves #raw("Goals:") empty],
     [the #raw("Header") section leaves #raw("Audience:") empty],
     [the #raw("URL:") line puts this under #raw("/briefs/"), which is not a kind of publication; it is built as a report],
@@ -43,8 +41,14 @@ Riders should not be subjected to constant sound for 25% of their ride.
 On the Berlin S-Bahn, a complex branched system that must announce train numbers and destinations, the announcements—all short snippets of information about the train’s identity and destination or the door-closing warning—are 15 seconds per interstation segment, only about 12.5% of the ride, half as long as on New York City Transit.
 
 #figure(
+  link("https://effective-transit-alliance.github.io/eta-publish/briefs/too-damn-loud/#/media/File:Announcements_as_a_Percentage_of_Trip.svg")[#capped_image("print/Announcements_as_a_Percentage_of_Trip.svg", alt: "Announcements as a Percentage of Trip: Stacked bar chart of Announcements and Quiet for each Route.")],
+  caption: [Credit: ETA; Gan Khoon Lay, Noun Project (hands over ears icon)],
+)
+
+#figure(
   table(
     columns: 3,
+    align: start,
     [Route],
     [Announcements],
     [Quiet],
@@ -53,10 +57,10 @@ On the Berlin S-Bahn, a complex branched system that must announce train numbers
     [75%],
   ),
   caption: figure.caption(position: top)[Announcements as a Percentage of Trip],
+  kind: "chart-data",
+  supplement: none,
   numbering: none,
 )
-
-#underline[Credit]: ETA; Gan Khoon Lay, Noun Project (hands over ears icon)
 
 This misuse of public address systems is particularly frustrating because announcements, when done correctly, are a key part of any transit system.
 Announcements are critical for increasing riders’ situational awareness, ensuring that they always know where they are, where they are going, what’s going on around them, and what to do if service is disrupted.

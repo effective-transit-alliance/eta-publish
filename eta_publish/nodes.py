@@ -318,6 +318,9 @@ class ChartKind(Enum):
     BAR = "bar"
     """Bars running sideways."""
 
+    STACKED_BAR = "stacked bar"
+    """One horizontal bar per row, divided into percentages."""
+
     COLUMN = "column"
     """Bars standing upright."""
 
@@ -516,6 +519,8 @@ class Plot:
         marks = {series.mark or self.kind for series in self.series}
         if marks == {ChartKind.COLUMN, ChartKind.LINE}:
             sentence = f"Column and line chart of {plotted} for each {across}."
+        elif self.kind is ChartKind.STACKED_BAR:
+            sentence = f"Stacked bar chart of {plotted} for each {across}."
         elif self.kind is ChartKind.BAR:
             sentence = f"Bar chart of {plotted} for each {across}."
         elif self.kind is ChartKind.COLUMN:

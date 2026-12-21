@@ -1983,11 +1983,8 @@ class Parser:
                 if isinstance(last, Table):
                     last.title = title
                 else:
-                    # Read again, titled: drawn already, it reads the same but for that.
                     last.table.title = title
-                    plot = replace(
-                        plotted(last.table, last.plot.kind), references=last.plot.references
-                    )
+                    plot = replace(last.plot, title=" ".join(plain_text(title).split()))
                     last.figure.image = self._chart(last.table, plot).figure.image
                 continue
             # Under a figure, read with its caption and `Credit:` line, below.
@@ -2240,10 +2237,11 @@ class Parser:
             self.doc.warn(
                 Check.CHART_KIND_UNKNOWN,
                 "the {} line under the table headed {} names no chart this draws, "
-                "so it is published as a table; write {}, {}, or {}",
+                "so it is published as a table; write {}, {}, {}, or {}",
                 Shown(f"Chart: {note.value.strip()}"),
                 first,
                 Shown("Chart: bar"),
+                Shown("Chart: stacked bar"),
                 Shown("Chart: column"),
                 Shown("Chart: line"),
                 marks=[where],

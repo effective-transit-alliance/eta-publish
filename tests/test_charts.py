@@ -154,6 +154,37 @@ def test_a_bar_chart_is_drawn_from_a_bold_headed_table() -> None:
     )
 
 
+def test_a_stacked_bar_chart_keeps_its_kind_under_a_title() -> None:
+    shares = table(["Route", "Announcements", "Quiet"], ["7", "25%", "75%"])
+    doc = charted(
+        shares,
+        field("Chart: stacked bar"),
+        field("Title: Announcements as a Percentage of Trip"),
+    )
+    chart = only_chart(doc)
+    assert not chart_warnings(doc)
+    assert chart.plot.kind is ChartKind.STACKED_BAR
+    assert chart.plot.categories == ("7",)
+    assert chart.plot.series == (Series("Announcements", (25,)), Series("Quiet", (75,)))
+    assert "Stacked bar chart" in chart.figure.image.alt
+
+
+@pytest.mark.parametrize(
+    "row",
+    [
+        ["7", "20%", "75%"],
+        ["7", "-5%", "105%"],
+        ["7", "25", "75"],
+        ["7", "", "100%"],
+    ],
+)
+def test_invalid_stacked_bar_keeps_the_table(row: list[str]) -> None:
+    shares = table(["Route", "Announcements", "Quiet"], row)
+    doc = charted(shares, field("Chart: stacked bar"))
+    assert isinstance(doc.blocks[0], Table)
+    assert "cannot be drawn" in chart_warnings(doc)[0]
+
+
 def test_a_line_chart_places_its_x_values_by_value() -> None:
     """2, 3, 6, and 8 door channels are not evenly spaced,
     and the chart does not pretend they are."""
@@ -287,7 +318,8 @@ def test_a_chart_kind_this_does_not_draw_is_warned_about_and_left_a_table() -> N
     assert warning == (
         "the `Chart: pie` line under the table headed "
         "`Passenger Action | Seconds per Passenger per Channel` names no chart this draws, "
-        "so it is published as a table; write `Chart: bar`, `Chart: column`, or `Chart: line`"
+        "so it is published as a table; write `Chart: bar`, `Chart: stacked bar`, "
+        "`Chart: column`, or `Chart: line`"
     )
 
 

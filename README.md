@@ -703,7 +703,7 @@ so adding a field to a future publication is safe.
 - **Combined cells in a table stay combined,** on the page and in the PDF.
   Markdown has no such cell, so there the text is in the first of them and the rest are empty.
 - **A table can be drawn as a chart.**
-  A `Chart: bar`, `Chart: column`, or `Chart: line` line directly under a table, its `Chart` underlined as every label is,
+  A `Chart: bar`, `Chart: stacked bar`, `Chart: column`, or `Chart: line` line directly under a table, its `Chart` underlined as every label is,
   draws the table as a chart, with the table itself under it, closed under `Data Table` on the page,
   each column as wide as its values and its header wrapped to fit,
   and centered under the chart, its title and `Data Table` with it.
@@ -711,6 +711,10 @@ so adding a field to a future publication is safe.
   placed by value where every one is a number, so 2, 3, 6, and 8 are spaced as they are,
   and labeled evenly, as the values are, so 4, 5, and 7 are labeled too.
   The header row names the series, one to a column.
+  A stacked bar shows one row per bar, with a segment for each series.
+  Write every value as a nonnegative percentage and have each row add up to 100%.
+  For example, under a table headed `Route | Announcements | Quiet` with the row `7 | 25% | 75%`,
+  write `Chart: stacked bar`.
   A second header row with its first cell empty names them instead,
   and what the row above says across them titles the axis the values are read along.
   A cell of that row combined over only some of the series is part of their names,
