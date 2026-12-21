@@ -1,4 +1,4 @@
-"""What a publication's embedded videos and posts look like before anyone plays them.
+"""Files and metadata for a publication's audio, videos, and posts.
 
 A page shows a card for each: who posted it, what it says, and a thumbnail.
 The platform's own player is loaded only when the reader asks for it,
@@ -27,6 +27,7 @@ from .docs_json import JsonObject
 from .json_values import json_str
 from .naming import CAPTIONS_LANGUAGE, IMAGE_DIR, VIDEO_DIR, media_stem, replace_bytes
 from .nodes import (
+    AUDIO_TYPES,
     VIDEO_TYPES,
     Captions,
     Card,
@@ -153,6 +154,9 @@ def check_embeds(doc: Document) -> None:
                 Shown(embed.url),
                 card.error,
             )
+        elif embed.audio:
+            # Audio has no poster or video caption track.
+            continue
         elif embed.platform is Platform.DRIVE and not is_video(card):
             doc.warn(
                 Check.EMBED_NOT_A_VIDEO,
@@ -260,6 +264,9 @@ def _describe(embed: Embed, http: requests.Session) -> Card:
             )
         case Platform.DRIVE:
             return Card(mime=drive_file_type(embed.key))
+        case Platform.AUDIO:
+            # The download itself supplies the media type, including after redirects.
+            return Card()
 
 
 def _bluesky_thumbnail(embed: JsonObject) -> str:
@@ -288,7 +295,7 @@ def is_video(card: Card | None) -> bool:
 def download(
     doc: Document, dest: Path, http: requests.Session | None = None, hosted: str = ""
 ) -> None:
-    """Write each embed's thumbnail, and each Drive or copied video, beside the images.
+    """Write thumbnails, audio, and each Drive or copied video beside the images.
 
     Fetched every build, as the images are, because nothing is committed to
     tell a changed file from an unchanged one. A failure warns and the card
@@ -306,9 +313,15 @@ def download(
         if card is None or card.error:
             continue
         stem = stems[embed.url]
-        folder = VIDEO_DIR if embed.copy or embed.platform is Platform.DRIVE else IMAGE_DIR
+        folder = (
+            VIDEO_DIR
+            if embed.audio or embed.copy or embed.platform is Platform.DRIVE
+            else IMAGE_DIR
+        )
         try:
-            if embed.copy and embed.platform is not Platform.DRIVE:
+            if embed.audio:
+                file = _audio(embed, card, stem, dest / folder, http)
+            elif embed.copy and embed.platform is not Platform.DRIVE:
                 file = _copied(embed, stem, dest / folder, doc)
             elif embed.platform is Platform.DRIVE and is_video(card):
                 file = _video(embed, card, stem, dest / folder, doc)
@@ -332,6 +345,9 @@ def download(
                     )
                 )
                 continue
+            if embed.audio:
+                doc.media_files.pop(embed.url, None)
+                doc.media_hashes.pop(embed.url, None)
             doc.warn(
                 Check.EMBED_DOWNLOAD_FAILED,
                 "could not download what {} shows ({})",
@@ -458,6 +474,39 @@ def _thumbnail(card: Card, stem: str, outdir: Path, http: requests.Session) -> s
     outdir.mkdir(parents=True, exist_ok=True)
     replace_bytes(outdir / f"{stem}{extension}", response.content)
     return f"{stem}{extension}"
+
+
+def _audio(embed: Embed, card: Card, stem: str, outdir: Path, http: requests.Session) -> str:
+    """Keep a complete recording until its replacement has downloaded successfully."""
+    outdir.mkdir(parents=True, exist_ok=True)
+    partial = outdir / f"{stem}.audio.part"
+    try:
+        if embed.platform is Platform.DRIVE:
+            extension = _audio_extension(card.mime)
+            partial.write_bytes(download_drive_file(embed.key))
+        else:
+            with http.get(embed.url, timeout=TIMEOUT, stream=True) as response:
+                response.raise_for_status()
+                extension = _audio_extension(response.headers.get("Content-Type", ""))
+                with partial.open("wb") as recording:
+                    for chunk in response.iter_content(1 << 20):
+                        recording.write(chunk)
+                        if recording.tell() > PAGES_FILE_LIMIT:
+                            raise ValueError("audio exceeds the GitHub Pages file limit")
+        if not 0 < partial.stat().st_size <= PAGES_FILE_LIMIT:
+            raise ValueError("audio is empty or exceeds the GitHub Pages file limit")
+        name = f"{stem}{extension}"
+        partial.replace(outdir / name)
+        return name
+    finally:
+        partial.unlink(missing_ok=True)
+
+
+def _audio_extension(mime: str) -> str:
+    kind = mime.partition(";")[0].strip().lower()
+    if kind not in AUDIO_TYPES:
+        raise ValueError(f"unsupported audio type {kind or 'unknown'}")
+    return AUDIO_TYPES[kind]
 
 
 def _video(embed: Embed, card: Card, stem: str, outdir: Path, doc: Document) -> str:

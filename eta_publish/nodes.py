@@ -791,12 +791,14 @@ class Platform(Enum):
     X = "x"
     BLUESKY = "bluesky"
     DRIVE = "drive"
-    """A video file in Drive, which the build downloads and the site serves itself."""
+    """A media file in Drive, which the build downloads and the site serves itself."""
+    AUDIO = "audio"
+    """A direct audio URL outside Drive."""
 
 
 @dataclass
 class Embed:
-    """A video or a post, from a paragraph that is nothing but a link to one.
+    """A video, audio recording, or post from a paragraph linking to one.
 
     Written that way in the document because that is what pasting a link gives:
     Docs has no way to place a video, and a link on its own line is the one
@@ -812,6 +814,9 @@ class Embed:
     key: str
     start: int = 0
     """Where a YouTube link asks to start, in seconds, from its `t=`."""
+
+    audio: bool = False
+    """An `Audio:` line, including a Drive recording."""
 
     vertical: bool = False
     """Whether it is a YouTube Short, which is taller than it is wide.
@@ -912,6 +917,15 @@ class Card:
     """Why there is no card: a looked-up embed that could not be described
     is not asked about again by every build."""
 
+
+AUDIO_TYPES = {
+    "audio/mpeg": ".mp3",
+    "audio/mp3": ".mp3",
+    "audio/wav": ".wav",
+    "audio/x-wav": ".wav",
+    "audio/ogg": ".ogg",
+    "audio/mp4": ".m4a",
+}
 
 VIDEO_TYPES = {"video/mp4": ".mp4", "video/webm": ".webm", "video/quicktime": ".mov"}
 """What a Drive file has to be to play in a `video` element, and what it is called.
@@ -1860,11 +1874,20 @@ class Document:
         card = self.cards.get(embed.url)
         if card is None or card.error:
             return None
+        if embed.audio:
+            return card if self.served_audio(embed) is not None else None
         if embed.platform is Platform.DRIVE and (
             card.mime not in VIDEO_TYPES or embed.url not in self.media_files
         ):
             return None
         return card
+
+    def served_audio(self, embed: Embed) -> str | None:
+        """The local recording, excluding stale files of another media type."""
+        file = self.media_files.get(embed.url)
+        if not embed.audio or file is None or Path(file).suffix not in AUDIO_TYPES.values():
+            return None
+        return file
 
     def served_video(self, embed: Embed) -> str | None:
         """The video file the site serves for `embed`, if it serves one.
@@ -1872,7 +1895,7 @@ class Document:
         Checked by extension as well, since a copy that failed to download
         leaves the thumbnail an earlier build recorded for the same URL.
         """
-        if embed.platform is not Platform.DRIVE and not embed.copy:
+        if embed.audio or (embed.platform is not Platform.DRIVE and not embed.copy):
             return None
         file = self.media_files.get(embed.url)
         if file is None or Path(file).suffix not in VIDEO_TYPES.values():
@@ -2269,7 +2292,7 @@ def _links_in(block: Block) -> list[str]:
         case Embed():
             # A copied video is served from the publication, so its download URL
             # is not a source the published page points readers to.
-            return [] if block.copy else [block.url]
+            return [] if block.copy or block.audio else [block.url]
     return []
 
 
