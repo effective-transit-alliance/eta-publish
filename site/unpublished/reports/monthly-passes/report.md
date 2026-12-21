@@ -4,16 +4,14 @@ April 29, 2026
 
 **Warnings**
 
-- 1 image is unnamed, so each publishes under a hash; give each a `Source:` line naming its file:
-  - `img-cf3f2056`: Tapping onto the subway with OMNY.
-- 31 comment threads still open on this tab
+- 28 comment threads still open on this tab
 - the `Header` section leaves `Goals:` empty
 - the `Header` section leaves `Audience:` empty
-- the `Social Title Card:` line is missing the link to the card's file; put the file's name after the colon, linked to the file, and the picture itself on the line under it
 
-![Tapping onto the subway with OMNY.](images/img-cf3f2056.jpg)\
+![Tapping onto the subway with OMNY.](images/tapping-onto-the-subway-with-omny.jpg)\
 Tapping onto the subway with OMNY.\
 Credit: ETA (Blair Lorenzo)
+<!-- Source: [tapping-onto-the-subway-with-omny.jpg](<https://drive.google.com/file/d/1lRZiKUa_GXxs8BklGV2hAKj-BD0V2liZ/view?usp=drivesdk>) -->
 
 ## The Death of the Monthly
 
