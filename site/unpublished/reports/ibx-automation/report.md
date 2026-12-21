@@ -2,18 +2,6 @@
 
 October 21, 2026
 
-**Warnings**
-
-- the underline on `Social Title Card:` runs past its name; underline only the name, not the colon or anything after it: `Social Title Card: social_card-ibx_automation.jpg`
-- the image `IBX_NU_Side_Platform_Crop_2026_0825.original` has asset lines after its caption or credit; move them above both
-- the image `ridership` has asset lines after its caption or credit; move them above both
-- the image `automated_share_by_year_2016_to_2026` has asset lines after its caption or credit; move them above both
-- the image `automated_share_by_year_ex_china_2016_to_2026` has asset lines after its caption or credit; move them above both
-- the image `JFK_AirTrain_Front` has asset lines after its caption or credit; move them above both
-- the image `Close_CBTC_operations_at_Jackson_Heights_20250717_204920-d3faa511` has asset lines after its caption or credit; move them above both
-- the image `Skyline_platform_screen_doors` has asset lines after its caption or credit; move them above both
-- the image `Harsimus_Cove_HBLR_4th_St_RR_Crossing-d646232e` has asset lines after its caption or credit; move them above both
-
 ![A new artistic rendering of the IBX at New Utrecht Av. It appears to show a high-level platform on the far-side platform, although this is not yet confirmed. The station still lacks any platform screen doors (PSDs).](images/IBX_NU_Side_Platform_Crop_2026_0825.original.jpg)\
 A new artistic rendering of the IBX at New Utrecht Av. It appears to show a high-level platform on the far-side platform, although this is not yet confirmed. The station still lacks any platform screen doors (PSDs).\
 Credit: MTA, [via Gothamist](<https://gothamist.com/news/new-renderings-of-the-mtas-ibx-project-serving-brooklyn-queens-are-out>)<sup>\[1\]</sup>
@@ -115,9 +103,9 @@ Automation is clearly being considered by the MTA: even two years ago, [consulta
 More recently, agency personnel have visited the [REM in Montreal](<https://bqrail.substack.com/api/v1/file/69603a69-34d1-4d20-b44a-921b6c45714e.pdf#page=9>)<sup>\[35\]</sup> and the under-construction [Ontario Line in Toronto](<https://bqrail.substack.com/api/v1/file/444137f8-68a8-4ab2-92e4-b52053366020.pdf#page=22>)<sup>\[36\]</sup>, both of which are ALMs.
 Now is the time to follow through and commit to automation.
 
-Automation is classified in the following internationally standardized grades, each called _grades of automation_ (GoA) with an associated number:
+Automation is classified in the following internationally standardized grades, each called a _grade of automation_ (GoA) with an associated number:
 
-- GoA0: line of sight manual operation with no signaling protection
+- GoA0: line-of-sight manual operation with no signaling protection
 - GoA1: manual operation with signaling that protects train safety through Automatic Train Protection (ATP)
 - GoA2: automated driving: the train drives automatically under Automatic Train Operation (ATO), but the operator opens the doors, closes the doors, and presses a button to start the automatic driving until the next station
 - GoA3: driverless operation (DTO): the train runs automatically, but there is an on-board attendant to operate the train in emergencies
