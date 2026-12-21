@@ -371,7 +371,7 @@ def player_url(node: Embed, card: Card) -> str:
         case Platform.BLUESKY:
             rkey = node.key.split("/", 1)[1]
             return f"https://embed.bsky.app/embed/{card.did}/app.bsky.feed.post/{rkey}"
-        case Platform.DRIVE:
+        case Platform.DRIVE | Platform.AUDIO:
             return ""
 
 
@@ -1285,6 +1285,9 @@ class HtmlEmitter(Emitter):
         A video in Drive, or one copied from a `Video (Copy):` line, is served
         from here, so it has nobody to keep out and plays where it is.
         """
+        audio = self.doc.served_audio(node)
+        if audio is not None:
+            return self.served_audio(node, audio)
         file = self.doc.media_files.get(node.url)
         served = self.doc.served_video(node)
         if served is not None:
@@ -1354,6 +1357,24 @@ class HtmlEmitter(Emitter):
                 title,
                 credit,
                 ref,
+            ]
+        )
+
+    def served_audio(self, node: Embed, file: str) -> str:
+        """Label each player so adjacent recordings can be compared by ear."""
+        anchor = self.take(Path(file).stem)
+        src = self.media_src(file, VIDEO_DIR)
+        title = node.title or Path(file).stem
+        return markup(
+            tag.figure(id=anchor)[
+                tag.figcaption(class_="figure-caption")[self.mark(anchor, "audio"), title],
+                tag.p(class_="embed-warning", role="note")[self.inlines(node.warning)]
+                if node.warning
+                else None,
+                tag.audio(src=src, aria_label=title, controls=True, preload="none")[
+                    tag.a(href=src)[title]
+                ],
+                tag.p(class_="figure-credit")[self.inlines(node.credit)] if node.credit else None,
             ]
         )
 

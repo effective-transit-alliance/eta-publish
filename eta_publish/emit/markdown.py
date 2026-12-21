@@ -365,6 +365,9 @@ class MarkdownEmitter(Emitter):
     def embed(self, node: Embed, card: Card) -> str:
         # Nothing here plays anything, so the embed is what it says,
         # linked to where it does play.
+        audio = self.doc.served_audio(node)
+        if audio is not None:
+            return self.linked_embed(node, node.title or audio, f"{VIDEO_DIR}/{audio}")
         served = self.doc.served_video(node)
         if served is not None:
             return self.served_video(node, served)

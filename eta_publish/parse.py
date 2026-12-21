@@ -333,8 +333,8 @@ def without_trailing(inlines: list[Inline]) -> list[Inline]:
     return inlines[:end]
 
 
-def embed_of(inlines: list[Inline]) -> Embed | None:
-    """The embed a `Video:` line names, if it names nothing but one link to a video or a post.
+def embed_of(inlines: list[Inline], *, audio: bool = False) -> Embed | None:
+    """The embed a `Video:` or `Audio:` line names, if it names only one link.
 
     Nothing but: every run with text in it carries the same link, and nothing
     else is there.
@@ -346,6 +346,16 @@ def embed_of(inlines: list[Inline]) -> Embed | None:
     href = hrefs.pop()
     if href is None:
         return None
+    if audio:
+        parts = urlsplit(href)
+        if parts.scheme not in {"http", "https"} or parts.hostname is None:
+            return None
+        if parts.hostname == "drive.google.com":
+            key = Parser._drive_id(href)
+            if not key:
+                return None
+            return Embed(url=href, platform=Platform.DRIVE, key=key, audio=True)
+        return Embed(url=href, platform=Platform.AUDIO, key=href, audio=True)
     found = embedded(href)
     if found is None:
         return None
@@ -1885,19 +1895,30 @@ class Parser:
                 caption_slot = 0
                 continue
 
-            if is_video_note(note):
+            audio = note.underlined and note.mark == ":" and note.label.casefold() == "audio"
+            if audio or is_video_note(note):
                 self._check_label(inlines, note)
-                embed = embed_of(after_label(inlines))
+                embed = embed_of(after_label(inlines), audio=audio)
                 if embed is None:
-                    self.doc.warn(
-                        Check.VIDEO_LINE_WITHOUT_VIDEO,
-                        "a {} line has to be followed by one link to a YouTube video, "
-                        "an X or Bluesky post, or a video in Drive; publishing it as text: {}",
-                        Shown("Video:"),
-                        Shown(text[:80]),
-                        marks=[self.location(item)],
-                        about=clipped(text),
-                    )
+                    if audio:
+                        self.doc.warn(
+                            Check.AUDIO_LINE_WITHOUT_AUDIO,
+                            "an {} line needs one link to an audio file, publishing it as text: {}",
+                            Shown("Audio:"),
+                            Shown(text[:80]),
+                            marks=[self.location(item)],
+                            about=clipped(text),
+                        )
+                    else:
+                        self.doc.warn(
+                            Check.VIDEO_LINE_WITHOUT_VIDEO,
+                            "a {} line has to be followed by one link to a YouTube video, "
+                            "an X or Bluesky post, or a video in Drive; publishing it as text: {}",
+                            Shown("Video:"),
+                            Shown(text[:80]),
+                            marks=[self.location(item)],
+                            about=clipped(text),
+                        )
                     out.append(Paragraph(content=unmarked(inlines), location=self.location(item)))
                     continue
                 embed.location = self.location(item)
@@ -1972,7 +1993,12 @@ class Parser:
                     marks=[self.location(item)],
                 )
                 continue
-            if isinstance(last, Embed) and not last.warning and is_warning_note(note):
+            if (
+                isinstance(last, Embed)
+                and not last.audio
+                and not last.warning
+                and is_warning_note(note)
+            ):
                 self._check_label(inlines, note)
                 kind = note.value.partition(":")[0].strip()
                 if not kind:
@@ -1988,7 +2014,7 @@ class Parser:
                 last.warning = unmarked(inlines)
                 last.warning_kind = kind
                 continue
-            if isinstance(last, Embed) and is_captions_note(note):
+            if isinstance(last, Embed) and not last.audio and is_captions_note(note):
                 # On the same line, or indented on the lines after it,
                 # up to the first that is not.
                 self._check_label(inlines, note)

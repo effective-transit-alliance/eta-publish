@@ -299,6 +299,11 @@ class TypstEmitter(Emitter):
     def embed(self, node: Embed, card: Card) -> str:
         # Nothing here plays anything, so the embed is what it says,
         # linked to where it does play.
+        audio = self.doc.served_audio(node)
+        if audio is not None:
+            slug = self.doc.slug.strip("/")
+            href = f"{self.site_url}/{slug}/{VIDEO_DIR}/{audio}" if slug else node.url
+            return self.linked_embed(node, node.title or audio, href)
         served = self.doc.served_video(node)
         if served is not None:
             # Ours, so named as the document names it and linked to our copy.

@@ -37,6 +37,7 @@ class Check(StrEnum):
     IMAGE_STYLED_AS_HEADING = "image-styled-as-heading"
     UNFINISHED_TEXT = "unfinished-text"
     VIDEO_LINE_WITHOUT_VIDEO = "video-line-without-video"
+    AUDIO_LINE_WITHOUT_AUDIO = "audio-line-without-audio"
     WARNING_LINE_WITHOUT_KIND = "warning-line-without-kind"
     CAPTION_STARTS_WITH_LABEL = "caption-starts-with-label"
     IMAGE_SOURCE_LABEL = "image-source-label"

@@ -922,6 +922,18 @@ Chaining them would add a lossy hop
 and would create two sources of truth
 the moment someone hand-edited the `.md`.
 
+### Audio recordings
+
+Put each recording on its own line, for example `Audio: Berlin U-Bahn`.
+Underline only `Audio` and link the name after the colon to the recording.
+Use a Drive file chip, a Drive file link, or a direct HTTP or HTTPS link.
+Share Drive files with `eta-publish-ci@eta-publish.iam.gserviceaccount.com` as a viewer.
+
+The server or Drive must identify the file as MP3, WAV, Ogg, or M4A audio.
+The build saves a copy alongside videos in `videos/`.
+HTML shows a labeled player, and Markdown and PDF link to the recording.
+If no usable copy is available, readers get the original link.
+
 ### Determinism is a feature, not a nicety
 
 Unchanged input must produce byte-identical output.

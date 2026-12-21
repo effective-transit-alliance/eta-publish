@@ -88,6 +88,31 @@ def _x(n: int) -> str:
     return f"https://x.com/someone/status/{n}"
 
 
+def test_audio_lines_accept_file_chips_and_direct_links() -> None:
+    drive = "https://drive.google.com/open?id=1abc"
+    direct = "https://example.org/recording?city=Berlin"
+    chip = linked((": ", None), ("Ottawa", drive), underline="Audio")
+    chip["paragraph"]["elements"][-1] = {
+        "richLink": {"richLinkProperties": {"title": "Ottawa.mp3", "uri": drive}}
+    }
+    doc = build(
+        [
+            para("Headline", "TITLE"),
+            chip,
+            linked((": ", None), ("Berlin", direct), underline="Audio"),
+            linked(("Audio: ", None), ("Berlin", direct)),
+            linked((": no recording", None), underline="Audio"),
+            linked((": ", None), ("A", direct), ("B", drive), underline="Audio"),
+        ]
+    )
+    assert [(e.platform, e.key, e.title, e.audio) for e in doc.embeds] == [
+        (Platform.DRIVE, "1abc", "Ottawa.mp3", True),
+        (Platform.AUDIO, direct, "Berlin", True),
+    ]
+    assert sum("one link to an audio file" in str(w) for w in doc.warnings) == 2
+    assert sum(isinstance(b, Paragraph) for b in doc.blocks) == 3
+
+
 def test_video_lines_parse_the_way_the_writer_meant() -> None:
     drive = "https://drive.google.com/file/d/1abc/view?usp=drive_link"
     credited = "https://www.youtube.com/live/syjWBXSAbyM?t=2940s"
