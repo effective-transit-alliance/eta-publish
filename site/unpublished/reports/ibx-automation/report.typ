@@ -126,9 +126,9 @@ The presentation was done on March 26, 2024 by WSP, the consultant for the envir
 More recently, agency personnel have visited the #link("https://bqrail.substack.com/api/v1/file/69603a69-34d1-4d20-b44a-921b6c45714e.pdf#page=9")[REM in Montreal]#super[#link(<src35>)[\[35\]]] and the under-construction #link("https://bqrail.substack.com/api/v1/file/444137f8-68a8-4ab2-92e4-b52053366020.pdf#page=22")[Ontario Line in Toronto]#super[#link(<src36>)[\[36\]]], both of which are ALMs.
 Now is the time to follow through and commit to automation.
 
-Automation is classified in the following internationally standardized grades, each called #emph[grades of automation] (GoA) with an associated number:
+Automation is classified in the following internationally standardized grades, each called a #emph[grade of automation] (GoA) with an associated number:
 
-- GoA0: line of sight manual operation with no signaling protection
+- GoA0: line-of-sight manual operation with no signaling protection
 - GoA1: manual operation with signaling that protects train safety through Automatic Train Protection (ATP)
 - GoA2: automated driving: the train drives automatically under Automatic Train Operation (ATO), but the operator opens the doors, closes the doors, and presses a button to start the automatic driving until the next station
 - GoA3: driverless operation (DTO): the train runs automatically, but there is an on-board attendant to operate the train in emergencies

@@ -846,13 +846,21 @@
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 1153,
+                            "endIndex": 1152,
                             "startIndex": 1135,
                             "textRun": {
-                                "content": "Social Title Card:",
+                                "content": "Social Title Card",
                                 "textStyle": {
                                     "underline": true
                                 }
+                            }
+                        },
+                        {
+                            "endIndex": 1153,
+                            "startIndex": 1152,
+                            "textRun": {
+                                "content": ":",
+                                "textStyle": {}
                             }
                         },
                         {
@@ -1010,94 +1018,12 @@
                 "startIndex": 1248
             },
             {
-                "endIndex": 1466,
+                "endIndex": 1307,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 1466,
+                            "endIndex": 1256,
                             "startIndex": 1250,
-                            "textRun": {
-                                "content": "A new artistic rendering of the IBX at New Utrecht Av. It appears to show a high-level platform on the far-side platform, although this is not yet confirmed. The station still lacks any platform screen doors (PSDs).\n",
-                                "textStyle": {}
-                            }
-                        }
-                    ],
-                    "paragraphStyle": {
-                        "direction": "LEFT_TO_RIGHT",
-                        "namedStyleType": "NORMAL_TEXT"
-                    }
-                },
-                "startIndex": 1250
-            },
-            {
-                "endIndex": 1493,
-                "paragraph": {
-                    "elements": [
-                        {
-                            "endIndex": 1472,
-                            "startIndex": 1466,
-                            "textRun": {
-                                "content": "Credit",
-                                "textStyle": {
-                                    "underline": true
-                                }
-                            }
-                        },
-                        {
-                            "endIndex": 1479,
-                            "startIndex": 1472,
-                            "textRun": {
-                                "content": ": MTA, ",
-                                "textStyle": {}
-                            }
-                        },
-                        {
-                            "endIndex": 1492,
-                            "startIndex": 1479,
-                            "textRun": {
-                                "content": "via Gothamist",
-                                "textStyle": {
-                                    "foregroundColor": {
-                                        "color": {
-                                            "rgbColor": {
-                                                "blue": 0.8,
-                                                "green": 0.33333334,
-                                                "red": 0.06666667
-                                            }
-                                        }
-                                    },
-                                    "link": {
-                                        "url": "https://gothamist.com/news/new-renderings-of-the-mtas-ibx-project-serving-brooklyn-queens-are-out"
-                                    },
-                                    "underline": true
-                                }
-                            }
-                        },
-                        {
-                            "endIndex": 1493,
-                            "startIndex": 1492,
-                            "textRun": {
-                                "content": "\n",
-                                "textStyle": {
-                                    "underline": true
-                                }
-                            }
-                        }
-                    ],
-                    "paragraphStyle": {
-                        "direction": "LEFT_TO_RIGHT",
-                        "namedStyleType": "NORMAL_TEXT"
-                    }
-                },
-                "startIndex": 1466
-            },
-            {
-                "endIndex": 1550,
-                "paragraph": {
-                    "elements": [
-                        {
-                            "endIndex": 1499,
-                            "startIndex": 1493,
                             "textRun": {
                                 "content": "Source",
                                 "textStyle": {
@@ -1106,16 +1032,16 @@
                             }
                         },
                         {
-                            "endIndex": 1501,
-                            "startIndex": 1499,
+                            "endIndex": 1258,
+                            "startIndex": 1256,
                             "textRun": {
                                 "content": ": ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 1549,
-                            "startIndex": 1501,
+                            "endIndex": 1306,
+                            "startIndex": 1258,
                             "textRun": {
                                 "content": "IBX_NU_Side_Platform_Crop_2026_0825.original.jpg",
                                 "textStyle": {
@@ -1136,8 +1062,8 @@
                             }
                         },
                         {
-                            "endIndex": 1550,
-                            "startIndex": 1549,
+                            "endIndex": 1307,
+                            "startIndex": 1306,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -1149,7 +1075,89 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 1493
+                "startIndex": 1250
+            },
+            {
+                "endIndex": 1523,
+                "paragraph": {
+                    "elements": [
+                        {
+                            "endIndex": 1523,
+                            "startIndex": 1307,
+                            "textRun": {
+                                "content": "A new artistic rendering of the IBX at New Utrecht Av. It appears to show a high-level platform on the far-side platform, although this is not yet confirmed. The station still lacks any platform screen doors (PSDs).\n",
+                                "textStyle": {}
+                            }
+                        }
+                    ],
+                    "paragraphStyle": {
+                        "direction": "LEFT_TO_RIGHT",
+                        "namedStyleType": "NORMAL_TEXT"
+                    }
+                },
+                "startIndex": 1307
+            },
+            {
+                "endIndex": 1550,
+                "paragraph": {
+                    "elements": [
+                        {
+                            "endIndex": 1529,
+                            "startIndex": 1523,
+                            "textRun": {
+                                "content": "Credit",
+                                "textStyle": {
+                                    "underline": true
+                                }
+                            }
+                        },
+                        {
+                            "endIndex": 1536,
+                            "startIndex": 1529,
+                            "textRun": {
+                                "content": ": MTA, ",
+                                "textStyle": {}
+                            }
+                        },
+                        {
+                            "endIndex": 1549,
+                            "startIndex": 1536,
+                            "textRun": {
+                                "content": "via Gothamist",
+                                "textStyle": {
+                                    "foregroundColor": {
+                                        "color": {
+                                            "rgbColor": {
+                                                "blue": 0.8,
+                                                "green": 0.33333334,
+                                                "red": 0.06666667
+                                            }
+                                        }
+                                    },
+                                    "link": {
+                                        "url": "https://gothamist.com/news/new-renderings-of-the-mtas-ibx-project-serving-brooklyn-queens-are-out"
+                                    },
+                                    "underline": true
+                                }
+                            }
+                        },
+                        {
+                            "endIndex": 1550,
+                            "startIndex": 1549,
+                            "textRun": {
+                                "content": "\n",
+                                "textStyle": {
+                                    "underline": true
+                                }
+                            }
+                        }
+                    ],
+                    "paragraphStyle": {
+                        "direction": "LEFT_TO_RIGHT",
+                        "namedStyleType": "NORMAL_TEXT"
+                    }
+                },
+                "startIndex": 1523
             },
             {
                 "endIndex": 1563,
@@ -2480,46 +2488,52 @@
                 "startIndex": 5962
             },
             {
-                "endIndex": 6153,
+                "endIndex": 5983,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 6045,
+                            "endIndex": 5967,
                             "startIndex": 5964,
                             "textRun": {
-                                "content": "The ridership of the various IBX projections, as well as comparable lines in NYC.",
-                                "textStyle": {}
+                                "content": "SVG",
+                                "textStyle": {
+                                    "underline": true
+                                }
                             }
                         },
                         {
-                            "endIndex": 6046,
-                            "footnoteReference": {
-                                "footnoteId": "kix.nwqotsnlov51",
-                                "footnoteNumber": "4",
-                                "textStyle": {}
-                            },
-                            "startIndex": 6045
-                        },
-                        {
-                            "endIndex": 6151,
-                            "startIndex": 6046,
+                            "endIndex": 5969,
+                            "startIndex": 5967,
                             "textRun": {
-                                "content": " Existing lines show recent (post-pandemic), measured numbers. Unopened lines show their projection year.",
+                                "content": ": ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 6152,
-                            "footnoteReference": {
-                                "footnoteId": "kix.eu13lbqbtyes",
-                                "footnoteNumber": "5",
-                                "textStyle": {}
-                            },
-                            "startIndex": 6151
+                            "endIndex": 5982,
+                            "startIndex": 5969,
+                            "textRun": {
+                                "content": "ridership.svg",
+                                "textStyle": {
+                                    "foregroundColor": {
+                                        "color": {
+                                            "rgbColor": {
+                                                "blue": 0.8,
+                                                "green": 0.33333334,
+                                                "red": 0.06666667
+                                            }
+                                        }
+                                    },
+                                    "link": {
+                                        "url": "https://raw.githubusercontent.com/effective-transit-alliance/ibx-ridership-charts/refs/heads/main/ridership.svg"
+                                    },
+                                    "underline": true
+                                }
+                            }
                         },
                         {
-                            "endIndex": 6153,
-                            "startIndex": 6152,
+                            "endIndex": 5983,
+                            "startIndex": 5982,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -2539,12 +2553,71 @@
                 "startIndex": 5964
             },
             {
-                "endIndex": 6178,
+                "endIndex": 6172,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 6177,
-                            "startIndex": 6153,
+                            "endIndex": 6064,
+                            "startIndex": 5983,
+                            "textRun": {
+                                "content": "The ridership of the various IBX projections, as well as comparable lines in NYC.",
+                                "textStyle": {}
+                            }
+                        },
+                        {
+                            "endIndex": 6065,
+                            "footnoteReference": {
+                                "footnoteId": "kix.nwqotsnlov51",
+                                "footnoteNumber": "4",
+                                "textStyle": {}
+                            },
+                            "startIndex": 6064
+                        },
+                        {
+                            "endIndex": 6170,
+                            "startIndex": 6065,
+                            "textRun": {
+                                "content": " Existing lines show recent (post-pandemic), measured numbers. Unopened lines show their projection year.",
+                                "textStyle": {}
+                            }
+                        },
+                        {
+                            "endIndex": 6171,
+                            "footnoteReference": {
+                                "footnoteId": "kix.eu13lbqbtyes",
+                                "footnoteNumber": "5",
+                                "textStyle": {}
+                            },
+                            "startIndex": 6170
+                        },
+                        {
+                            "endIndex": 6172,
+                            "startIndex": 6171,
+                            "textRun": {
+                                "content": "\n",
+                                "textStyle": {}
+                            }
+                        }
+                    ],
+                    "paragraphStyle": {
+                        "direction": "LEFT_TO_RIGHT",
+                        "namedStyleType": "NORMAL_TEXT",
+                        "spaceBelow": {
+                            "magnitude": 10,
+                            "unit": "PT"
+                        },
+                        "spacingMode": "NEVER_COLLAPSE"
+                    }
+                },
+                "startIndex": 5983
+            },
+            {
+                "endIndex": 6197,
+                "paragraph": {
+                    "elements": [
+                        {
+                            "endIndex": 6196,
+                            "startIndex": 6172,
                             "textRun": {
                                 "content": "Credit: ETA (Khyber Sen)",
                                 "textStyle": {
@@ -2565,8 +2638,8 @@
                             }
                         },
                         {
-                            "endIndex": 6178,
-                            "startIndex": 6177,
+                            "endIndex": 6197,
+                            "startIndex": 6196,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {
@@ -2594,72 +2667,7 @@
                         "spacingMode": "NEVER_COLLAPSE"
                     }
                 },
-                "startIndex": 6153
-            },
-            {
-                "endIndex": 6197,
-                "paragraph": {
-                    "elements": [
-                        {
-                            "endIndex": 6181,
-                            "startIndex": 6178,
-                            "textRun": {
-                                "content": "SVG",
-                                "textStyle": {
-                                    "underline": true
-                                }
-                            }
-                        },
-                        {
-                            "endIndex": 6183,
-                            "startIndex": 6181,
-                            "textRun": {
-                                "content": ": ",
-                                "textStyle": {}
-                            }
-                        },
-                        {
-                            "endIndex": 6196,
-                            "startIndex": 6183,
-                            "textRun": {
-                                "content": "ridership.svg",
-                                "textStyle": {
-                                    "foregroundColor": {
-                                        "color": {
-                                            "rgbColor": {
-                                                "blue": 0.21960784,
-                                                "green": 0.5019608,
-                                                "red": 0.09411765
-                                            }
-                                        }
-                                    },
-                                    "link": {
-                                        "url": "https://raw.githubusercontent.com/effective-transit-alliance/ibx-ridership-charts/refs/heads/main/ridership.svg"
-                                    },
-                                    "underline": true
-                                }
-                            }
-                        },
-                        {
-                            "endIndex": 6197,
-                            "startIndex": 6196,
-                            "textRun": {
-                                "content": "\n",
-                                "textStyle": {}
-                            }
-                        }
-                    ],
-                    "paragraphStyle": {
-                        "direction": "LEFT_TO_RIGHT",
-                        "namedStyleType": "NORMAL_TEXT",
-                        "spaceBelow": {
-                            "magnitude": 10,
-                            "unit": "PT"
-                        },
-                        "spacingMode": "NEVER_COLLAPSE"
-                    }
-                },
-                "startIndex": 6178
+                "startIndex": 6172
             },
             {
                 "endIndex": 6669,
@@ -3245,14 +3253,54 @@
                 "startIndex": 9056
             },
             {
-                "endIndex": 9253,
+                "endIndex": 9104,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 9253,
+                            "endIndex": 9061,
                             "startIndex": 9058,
                             "textRun": {
-                                "content": "The automated share of new-build, grade-separated, non-mainline urban rail lines worldwide, from 2016 to Sep 2026. 2026 data is incomplete, and China normally opens most metro lines in December.\n",
+                                "content": "SVG",
+                                "textStyle": {
+                                    "underline": true
+                                }
+                            }
+                        },
+                        {
+                            "endIndex": 9063,
+                            "startIndex": 9061,
+                            "textRun": {
+                                "content": ": ",
+                                "textStyle": {}
+                            }
+                        },
+                        {
+                            "endIndex": 9103,
+                            "startIndex": 9063,
+                            "textRun": {
+                                "content": "automated_share_by_year_2016_to_2026.svg",
+                                "textStyle": {
+                                    "foregroundColor": {
+                                        "color": {
+                                            "rgbColor": {
+                                                "blue": 0.8,
+                                                "green": 0.33333334,
+                                                "red": 0.06666667
+                                            }
+                                        }
+                                    },
+                                    "link": {
+                                        "url": "https://raw.githubusercontent.com/effective-transit-alliance/automated-metro-data/refs/heads/main/charts/automated_share_by_year_2016_to_2026.svg"
+                                    },
+                                    "underline": true
+                                }
+                            }
+                        },
+                        {
+                            "endIndex": 9104,
+                            "startIndex": 9103,
+                            "textRun": {
+                                "content": "\n",
                                 "textStyle": {}
                             }
                         }
@@ -3265,12 +3313,32 @@
                 "startIndex": 9058
             },
             {
-                "endIndex": 9300,
+                "endIndex": 9299,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 9277,
-                            "startIndex": 9253,
+                            "endIndex": 9299,
+                            "startIndex": 9104,
+                            "textRun": {
+                                "content": "The automated share of new-build, grade-separated, non-mainline urban rail lines worldwide, from 2016 to Sep 2026. 2026 data is incomplete, and China normally opens most metro lines in December.\n",
+                                "textStyle": {}
+                            }
+                        }
+                    ],
+                    "paragraphStyle": {
+                        "direction": "LEFT_TO_RIGHT",
+                        "namedStyleType": "NORMAL_TEXT"
+                    }
+                },
+                "startIndex": 9104
+            },
+            {
+                "endIndex": 9346,
+                "paragraph": {
+                    "elements": [
+                        {
+                            "endIndex": 9323,
+                            "startIndex": 9299,
                             "textRun": {
                                 "content": "Credit: ETA (Khyber Sen)",
                                 "textStyle": {
@@ -3291,16 +3359,16 @@
                             }
                         },
                         {
-                            "endIndex": 9279,
-                            "startIndex": 9277,
+                            "endIndex": 9325,
+                            "startIndex": 9323,
                             "textRun": {
                                 "content": ", ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 9292,
-                            "startIndex": 9279,
+                            "endIndex": 9338,
+                            "startIndex": 9325,
                             "textRun": {
                                 "content": "UrbanRail.net",
                                 "textStyle": {
@@ -3321,16 +3389,16 @@
                             }
                         },
                         {
-                            "endIndex": 9294,
-                            "startIndex": 9292,
+                            "endIndex": 9340,
+                            "startIndex": 9338,
                             "textRun": {
                                 "content": ", ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 9299,
-                            "startIndex": 9294,
+                            "endIndex": 9345,
+                            "startIndex": 9340,
                             "textRun": {
                                 "content": "CAMET",
                                 "textStyle": {
@@ -3351,66 +3419,6 @@
                             }
                         },
                         {
-                            "endIndex": 9300,
-                            "startIndex": 9299,
-                            "textRun": {
-                                "content": "\n",
-                                "textStyle": {}
-                            }
-                        }
-                    ],
-                    "paragraphStyle": {
-                        "direction": "LEFT_TO_RIGHT",
-                        "namedStyleType": "NORMAL_TEXT"
-                    }
-                },
-                "startIndex": 9253
-            },
-            {
-                "endIndex": 9346,
-                "paragraph": {
-                    "elements": [
-                        {
-                            "endIndex": 9303,
-                            "startIndex": 9300,
-                            "textRun": {
-                                "content": "SVG",
-                                "textStyle": {
-                                    "underline": true
-                                }
-                            }
-                        },
-                        {
-                            "endIndex": 9305,
-                            "startIndex": 9303,
-                            "textRun": {
-                                "content": ": ",
-                                "textStyle": {}
-                            }
-                        },
-                        {
-                            "endIndex": 9345,
-                            "startIndex": 9305,
-                            "textRun": {
-                                "content": "automated_share_by_year_2016_to_2026.svg",
-                                "textStyle": {
-                                    "foregroundColor": {
-                                        "color": {
-                                            "rgbColor": {
-                                                "blue": 0.21960784,
-                                                "green": 0.5019608,
-                                                "red": 0.09411765
-                                            }
-                                        }
-                                    },
-                                    "link": {
-                                        "url": "https://raw.githubusercontent.com/effective-transit-alliance/automated-metro-data/refs/heads/main/charts/automated_share_by_year_2016_to_2026.svg"
-                                    },
-                                    "underline": true
-                                }
-                            }
-                        },
-                        {
                             "endIndex": 9346,
                             "startIndex": 9345,
                             "textRun": {
@@ -3424,7 +3432,7 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 9300
+                "startIndex": 9299
             },
             {
                 "endIndex": 9348,
@@ -3455,20 +3463,52 @@
                 "startIndex": 9346
             },
             {
-                "endIndex": 9566,
+                "endIndex": 9403,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 9565,
+                            "endIndex": 9351,
                             "startIndex": 9348,
                             "textRun": {
-                                "content": "The automated share of new-build, grade-separated, non-mainline urban rail lines worldwide excluding China, from 2016 to Sep 2026. China has opened the majority of such new lines, and so distorts the trends elsewhere.",
+                                "content": "SVG",
+                                "textStyle": {
+                                    "underline": true
+                                }
+                            }
+                        },
+                        {
+                            "endIndex": 9353,
+                            "startIndex": 9351,
+                            "textRun": {
+                                "content": ": ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 9566,
-                            "startIndex": 9565,
+                            "endIndex": 9402,
+                            "startIndex": 9353,
+                            "textRun": {
+                                "content": "automated_share_by_year_ex_china_2016_to_2026.svg",
+                                "textStyle": {
+                                    "foregroundColor": {
+                                        "color": {
+                                            "rgbColor": {
+                                                "blue": 0.8,
+                                                "green": 0.33333334,
+                                                "red": 0.06666667
+                                            }
+                                        }
+                                    },
+                                    "link": {
+                                        "url": "https://raw.githubusercontent.com/effective-transit-alliance/automated-metro-data/refs/heads/main/charts/automated_share_by_year_ex_china_2016_to_2026.svg"
+                                    },
+                                    "underline": true
+                                }
+                            }
+                        },
+                        {
+                            "endIndex": 9403,
+                            "startIndex": 9402,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -3483,12 +3523,40 @@
                 "startIndex": 9348
             },
             {
-                "endIndex": 9613,
+                "endIndex": 9621,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 9590,
-                            "startIndex": 9566,
+                            "endIndex": 9620,
+                            "startIndex": 9403,
+                            "textRun": {
+                                "content": "The automated share of new-build, grade-separated, non-mainline urban rail lines worldwide excluding China, from 2016 to Sep 2026. China has opened the majority of such new lines, and so distorts the trends elsewhere.",
+                                "textStyle": {}
+                            }
+                        },
+                        {
+                            "endIndex": 9621,
+                            "startIndex": 9620,
+                            "textRun": {
+                                "content": "\n",
+                                "textStyle": {}
+                            }
+                        }
+                    ],
+                    "paragraphStyle": {
+                        "direction": "LEFT_TO_RIGHT",
+                        "namedStyleType": "NORMAL_TEXT"
+                    }
+                },
+                "startIndex": 9403
+            },
+            {
+                "endIndex": 9668,
+                "paragraph": {
+                    "elements": [
+                        {
+                            "endIndex": 9645,
+                            "startIndex": 9621,
                             "textRun": {
                                 "content": "Credit: ETA (Khyber Sen)",
                                 "textStyle": {
@@ -3509,16 +3577,16 @@
                             }
                         },
                         {
-                            "endIndex": 9592,
-                            "startIndex": 9590,
+                            "endIndex": 9647,
+                            "startIndex": 9645,
                             "textRun": {
                                 "content": ", ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 9605,
-                            "startIndex": 9592,
+                            "endIndex": 9660,
+                            "startIndex": 9647,
                             "textRun": {
                                 "content": "UrbanRail.net",
                                 "textStyle": {
@@ -3539,16 +3607,16 @@
                             }
                         },
                         {
-                            "endIndex": 9607,
-                            "startIndex": 9605,
+                            "endIndex": 9662,
+                            "startIndex": 9660,
                             "textRun": {
                                 "content": ", ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 9612,
-                            "startIndex": 9607,
+                            "endIndex": 9667,
+                            "startIndex": 9662,
                             "textRun": {
                                 "content": "CAMET",
                                 "textStyle": {
@@ -3569,66 +3637,6 @@
                             }
                         },
                         {
-                            "endIndex": 9613,
-                            "startIndex": 9612,
-                            "textRun": {
-                                "content": "\n",
-                                "textStyle": {}
-                            }
-                        }
-                    ],
-                    "paragraphStyle": {
-                        "direction": "LEFT_TO_RIGHT",
-                        "namedStyleType": "NORMAL_TEXT"
-                    }
-                },
-                "startIndex": 9566
-            },
-            {
-                "endIndex": 9668,
-                "paragraph": {
-                    "elements": [
-                        {
-                            "endIndex": 9616,
-                            "startIndex": 9613,
-                            "textRun": {
-                                "content": "SVG",
-                                "textStyle": {
-                                    "underline": true
-                                }
-                            }
-                        },
-                        {
-                            "endIndex": 9618,
-                            "startIndex": 9616,
-                            "textRun": {
-                                "content": ": ",
-                                "textStyle": {}
-                            }
-                        },
-                        {
-                            "endIndex": 9667,
-                            "startIndex": 9618,
-                            "textRun": {
-                                "content": "automated_share_by_year_ex_china_2016_to_2026.svg",
-                                "textStyle": {
-                                    "foregroundColor": {
-                                        "color": {
-                                            "rgbColor": {
-                                                "blue": 0.21960784,
-                                                "green": 0.5019608,
-                                                "red": 0.09411765
-                                            }
-                                        }
-                                    },
-                                    "link": {
-                                        "url": "https://raw.githubusercontent.com/effective-transit-alliance/automated-metro-data/refs/heads/main/charts/automated_share_by_year_ex_china_2016_to_2026.svg"
-                                    },
-                                    "underline": true
-                                }
-                            }
-                        },
-                        {
                             "endIndex": 9668,
                             "startIndex": 9667,
                             "textRun": {
@@ -3642,7 +3650,7 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 9613
+                "startIndex": 9621
             },
             {
                 "endIndex": 10242,
@@ -3788,30 +3796,48 @@
                 "startIndex": 9668
             },
             {
-                "endIndex": 10387,
+                "endIndex": 10388,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 10333,
+                            "endIndex": 10332,
                             "startIndex": 10242,
                             "textRun": {
-                                "content": "Automation is classified in the following internationally standardized grades, each called ",
+                                "content": "Automation is classified in the following internationally standardized grades, each called",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 10353,
-                            "startIndex": 10333,
+                            "endIndex": 10335,
+                            "startIndex": 10332,
                             "textRun": {
-                                "content": "grades of automation",
+                                "content": " a ",
+                                "textStyle": {}
+                            }
+                        },
+                        {
+                            "endIndex": 10340,
+                            "startIndex": 10335,
+                            "textRun": {
+                                "content": "grade",
                                 "textStyle": {
                                     "italic": true
                                 }
                             }
                         },
                         {
-                            "endIndex": 10387,
-                            "startIndex": 10353,
+                            "endIndex": 10354,
+                            "startIndex": 10340,
+                            "textRun": {
+                                "content": " of automation",
+                                "textStyle": {
+                                    "italic": true
+                                }
+                            }
+                        },
+                        {
+                            "endIndex": 10388,
+                            "startIndex": 10354,
                             "textRun": {
                                 "content": " (GoA) with an associated number:\n",
                                 "textStyle": {}
@@ -3826,7 +3852,7 @@
                 "startIndex": 10242
             },
             {
-                "endIndex": 10453,
+                "endIndex": 10454,
                 "paragraph": {
                     "bullet": {
                         "listId": "kix.q8rp6m4uxs3o",
@@ -3834,10 +3860,26 @@
                     },
                     "elements": [
                         {
-                            "endIndex": 10453,
-                            "startIndex": 10387,
+                            "endIndex": 10394,
+                            "startIndex": 10388,
                             "textRun": {
-                                "content": "GoA0: line of sight manual operation with no signaling protection\n",
+                                "content": "GoA0: ",
+                                "textStyle": {}
+                            }
+                        },
+                        {
+                            "endIndex": 10407,
+                            "startIndex": 10394,
+                            "textRun": {
+                                "content": "line-of-sight",
+                                "textStyle": {}
+                            }
+                        },
+                        {
+                            "endIndex": 10454,
+                            "startIndex": 10407,
+                            "textRun": {
+                                "content": " manual operation with no signaling protection\n",
                                 "textStyle": {}
                             }
                         }
@@ -3856,10 +3898,10 @@
                         "spacingMode": "COLLAPSE_LISTS"
                     }
                 },
-                "startIndex": 10387
+                "startIndex": 10388
             },
             {
-                "endIndex": 10559,
+                "endIndex": 10560,
                 "paragraph": {
                     "bullet": {
                         "listId": "kix.q8rp6m4uxs3o",
@@ -3867,8 +3909,8 @@
                     },
                     "elements": [
                         {
-                            "endIndex": 10559,
-                            "startIndex": 10453,
+                            "endIndex": 10560,
+                            "startIndex": 10454,
                             "textRun": {
                                 "content": "GoA1: manual operation with signaling that protects train safety through Automatic Train Protection (ATP)\n",
                                 "textStyle": {}
@@ -3889,10 +3931,10 @@
                         "spacingMode": "COLLAPSE_LISTS"
                     }
                 },
-                "startIndex": 10453
+                "startIndex": 10454
             },
             {
-                "endIndex": 10781,
+                "endIndex": 10782,
                 "paragraph": {
                     "bullet": {
                         "listId": "kix.q8rp6m4uxs3o",
@@ -3900,8 +3942,8 @@
                     },
                     "elements": [
                         {
-                            "endIndex": 10781,
-                            "startIndex": 10559,
+                            "endIndex": 10782,
+                            "startIndex": 10560,
                             "textRun": {
                                 "content": "GoA2: automated driving: the train drives automatically under Automatic Train Operation (ATO), but the operator opens the doors, closes the doors, and presses a button to start the automatic driving until the next station\n",
                                 "textStyle": {}
@@ -3922,10 +3964,10 @@
                         "spacingMode": "COLLAPSE_LISTS"
                     }
                 },
-                "startIndex": 10559
+                "startIndex": 10560
             },
             {
-                "endIndex": 10916,
+                "endIndex": 10917,
                 "paragraph": {
                     "bullet": {
                         "listId": "kix.q8rp6m4uxs3o",
@@ -3933,8 +3975,8 @@
                     },
                     "elements": [
                         {
-                            "endIndex": 10916,
-                            "startIndex": 10781,
+                            "endIndex": 10917,
+                            "startIndex": 10782,
                             "textRun": {
                                 "content": "GoA3: driverless operation (DTO): the train runs automatically, but there is an on-board attendant to operate the train in emergencies\n",
                                 "textStyle": {}
@@ -3955,10 +3997,10 @@
                         "spacingMode": "COLLAPSE_LISTS"
                     }
                 },
-                "startIndex": 10781
+                "startIndex": 10782
             },
             {
-                "endIndex": 11030,
+                "endIndex": 11031,
                 "paragraph": {
                     "bullet": {
                         "listId": "kix.q8rp6m4uxs3o",
@@ -3968,8 +4010,8 @@
                     },
                     "elements": [
                         {
-                            "endIndex": 11030,
-                            "startIndex": 10916,
+                            "endIndex": 11031,
+                            "startIndex": 10917,
                             "textRun": {
                                 "content": "GoA4: unattended operation (UTO): the train runs automatically, with no crew on board except perhaps for security\n",
                                 "textStyle": {}
@@ -3990,23 +4032,23 @@
                         "spacingMode": "COLLAPSE_LISTS"
                     }
                 },
-                "startIndex": 10916
+                "startIndex": 10917
             },
             {
-                "endIndex": 11032,
+                "endIndex": 11033,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 11031,
+                            "endIndex": 11032,
                             "inlineObjectElement": {
                                 "inlineObjectId": "kix.dzityh6jxt34",
                                 "textStyle": {}
                             },
-                            "startIndex": 11030
+                            "startIndex": 11031
                         },
                         {
-                            "endIndex": 11032,
-                            "startIndex": 11031,
+                            "endIndex": 11033,
+                            "startIndex": 11032,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -4024,15 +4066,72 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 11030
+                "startIndex": 11031
             },
             {
-                "endIndex": 11132,
+                "endIndex": 11043,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 11132,
-                            "startIndex": 11032,
+                            "endIndex": 11039,
+                            "startIndex": 11033,
+                            "textRun": {
+                                "content": "Source",
+                                "textStyle": {
+                                    "underline": true
+                                }
+                            }
+                        },
+                        {
+                            "endIndex": 11041,
+                            "startIndex": 11039,
+                            "textRun": {
+                                "content": ": ",
+                                "textStyle": {}
+                            }
+                        },
+                        {
+                            "endIndex": 11042,
+                            "richLink": {
+                                "richLinkId": "kix.quj2aj8fh0lk",
+                                "richLinkProperties": {
+                                    "mimeType": "image/jpeg",
+                                    "title": "JFK AirTrain Front.jpg",
+                                    "uri": "https://drive.google.com/file/d/1gi244dADgokC7gb8S9hmHEN9lfA4Rf_v/view"
+                                },
+                                "textStyle": {}
+                            },
+                            "startIndex": 11041
+                        },
+                        {
+                            "endIndex": 11043,
+                            "startIndex": 11042,
+                            "textRun": {
+                                "content": "\n",
+                                "textStyle": {}
+                            }
+                        }
+                    ],
+                    "paragraphStyle": {
+                        "direction": "LEFT_TO_RIGHT",
+                        "indentFirstLine": {
+                            "unit": "PT"
+                        },
+                        "indentStart": {
+                            "unit": "PT"
+                        },
+                        "namedStyleType": "NORMAL_TEXT"
+                    }
+                },
+                "startIndex": 11033
+            },
+            {
+                "endIndex": 11143,
+                "paragraph": {
+                    "elements": [
+                        {
+                            "endIndex": 11143,
+                            "startIndex": 11043,
                             "textRun": {
                                 "content": "The automated JFK AirTrain. The front of the train is a large window with no cab or driver present.\n",
                                 "textStyle": {}
@@ -4050,15 +4149,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 11032
+                "startIndex": 11043
             },
             {
-                "endIndex": 11153,
+                "endIndex": 11164,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 11138,
-                            "startIndex": 11132,
+                            "endIndex": 11149,
+                            "startIndex": 11143,
                             "textRun": {
                                 "content": "Credit",
                                 "textStyle": {
@@ -4067,8 +4166,8 @@
                             }
                         },
                         {
-                            "endIndex": 11153,
-                            "startIndex": 11138,
+                            "endIndex": 11164,
+                            "startIndex": 11149,
                             "textRun": {
                                 "content": ": Seungho Kang\n",
                                 "textStyle": {}
@@ -4086,15 +4185,49 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 11132
+                "startIndex": 11143
             },
             {
-                "endIndex": 11163,
+                "endIndex": 11166,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 11159,
-                            "startIndex": 11153,
+                            "endIndex": 11165,
+                            "inlineObjectElement": {
+                                "inlineObjectId": "kix.3ceb7gpb6okx",
+                                "textStyle": {}
+                            },
+                            "startIndex": 11164
+                        },
+                        {
+                            "endIndex": 11166,
+                            "startIndex": 11165,
+                            "textRun": {
+                                "content": "\n",
+                                "textStyle": {}
+                            }
+                        }
+                    ],
+                    "paragraphStyle": {
+                        "direction": "LEFT_TO_RIGHT",
+                        "indentFirstLine": {
+                            "unit": "PT"
+                        },
+                        "indentStart": {
+                            "unit": "PT"
+                        },
+                        "namedStyleType": "NORMAL_TEXT"
+                    }
+                },
+                "startIndex": 11164
+            },
+            {
+                "endIndex": 11176,
+                "paragraph": {
+                    "elements": [
+                        {
+                            "endIndex": 11172,
+                            "startIndex": 11166,
                             "textRun": {
                                 "content": "Source",
                                 "textStyle": {
@@ -4103,65 +4236,29 @@
                             }
                         },
                         {
-                            "endIndex": 11161,
-                            "startIndex": 11159,
+                            "endIndex": 11174,
+                            "startIndex": 11172,
                             "textRun": {
                                 "content": ": ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 11162,
+                            "endIndex": 11175,
                             "richLink": {
-                                "richLinkId": "kix.zautjpvc7hro",
+                                "richLinkId": "kix.s7dxfbrgl0op",
                                 "richLinkProperties": {
                                     "mimeType": "image/jpeg",
-                                    "title": "JFK AirTrain Front.jpg",
-                                    "uri": "https://drive.google.com/file/d/1gi244dADgokC7gb8S9hmHEN9lfA4Rf_v/view"
+                                    "title": "Close CBTC operations at Jackson Heights 20250717_204920.jpg",
+                                    "uri": "https://drive.google.com/file/d/1wlXP11ep4zFiYwiJ5zn61iwpghmq8eFd/view"
                                 },
                                 "textStyle": {}
                             },
-                            "startIndex": 11161
+                            "startIndex": 11174
                         },
                         {
-                            "endIndex": 11163,
-                            "startIndex": 11162,
-                            "textRun": {
-                                "content": "\n",
-                                "textStyle": {
-                                    "bold": true
-                                }
-                            }
-                        }
-                    ],
-                    "paragraphStyle": {
-                        "direction": "LEFT_TO_RIGHT",
-                        "indentFirstLine": {
-                            "unit": "PT"
-                        },
-                        "indentStart": {
-                            "unit": "PT"
-                        },
-                        "namedStyleType": "NORMAL_TEXT"
-                    }
-                },
-                "startIndex": 11153
-            },
-            {
-                "endIndex": 11165,
-                "paragraph": {
-                    "elements": [
-                        {
-                            "endIndex": 11164,
-                            "inlineObjectElement": {
-                                "inlineObjectId": "kix.3ceb7gpb6okx",
-                                "textStyle": {}
-                            },
-                            "startIndex": 11163
-                        },
-                        {
-                            "endIndex": 11165,
-                            "startIndex": 11164,
+                            "endIndex": 11176,
+                            "startIndex": 11175,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -4179,15 +4276,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 11163
+                "startIndex": 11166
             },
             {
-                "endIndex": 11320,
+                "endIndex": 11331,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 11320,
-                            "startIndex": 11165,
+                            "endIndex": 11331,
+                            "startIndex": 11176,
                             "textRun": {
                                 "content": "An F train waiting to enter the platform at Jackson Heights-Roosevelt Av, just barely behind a departing E train, thanks to CBTC\u2019s moving block signaling.\n",
                                 "textStyle": {}
@@ -4205,15 +4302,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 11165
+                "startIndex": 11176
             },
             {
-                "endIndex": 11345,
+                "endIndex": 11356,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 11326,
-                            "startIndex": 11320,
+                            "endIndex": 11337,
+                            "startIndex": 11331,
                             "textRun": {
                                 "content": "Credit",
                                 "textStyle": {
@@ -4222,8 +4319,8 @@
                             }
                         },
                         {
-                            "endIndex": 11345,
-                            "startIndex": 11326,
+                            "endIndex": 11356,
+                            "startIndex": 11337,
                             "textRun": {
                                 "content": ": ETA (Khyber Sen)\n",
                                 "textStyle": {}
@@ -4241,83 +4338,32 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 11320
+                "startIndex": 11331
             },
             {
-                "endIndex": 11355,
+                "endIndex": 11784,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 11351,
-                            "startIndex": 11345,
-                            "textRun": {
-                                "content": "Source",
-                                "textStyle": {
-                                    "underline": true
-                                }
-                            }
-                        },
-                        {
-                            "endIndex": 11353,
-                            "startIndex": 11351,
-                            "textRun": {
-                                "content": ": ",
-                                "textStyle": {}
-                            }
-                        },
-                        {
-                            "endIndex": 11354,
-                            "richLink": {
-                                "richLinkId": "kix.12e24eugsnyz",
-                                "richLinkProperties": {
-                                    "mimeType": "image/jpeg",
-                                    "title": "Close CBTC operations at Jackson Heights 20250717_204920.jpg",
-                                    "uri": "https://drive.google.com/file/d/1wlXP11ep4zFiYwiJ5zn61iwpghmq8eFd/view"
-                                },
-                                "textStyle": {}
-                            },
-                            "startIndex": 11353
-                        },
-                        {
-                            "endIndex": 11355,
-                            "startIndex": 11354,
-                            "textRun": {
-                                "content": "\n",
-                                "textStyle": {}
-                            }
-                        }
-                    ],
-                    "paragraphStyle": {
-                        "direction": "LEFT_TO_RIGHT",
-                        "namedStyleType": "NORMAL_TEXT"
-                    }
-                },
-                "startIndex": 11345
-            },
-            {
-                "endIndex": 11783,
-                "paragraph": {
-                    "elements": [
-                        {
-                            "endIndex": 11488,
-                            "startIndex": 11355,
+                            "endIndex": 11489,
+                            "startIndex": 11356,
                             "textRun": {
                                 "content": "In NYC, most subway lines are currently GoA1, but those with new communications-based train control (CBTC) signaling like the 7 and L",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 11489,
+                            "endIndex": 11490,
                             "footnoteReference": {
                                 "footnoteId": "kix.5j4e9vri553c",
                                 "footnoteNumber": "11",
                                 "textStyle": {}
                             },
-                            "startIndex": 11488
+                            "startIndex": 11489
                         },
                         {
-                            "endIndex": 11783,
-                            "startIndex": 11489,
+                            "endIndex": 11784,
+                            "startIndex": 11490,
                             "textRun": {
                                 "content": " are GoA2. The JFK AirTrain is GoA4, operating unattended trains. MTA IBX staff have indicated to ETA that the IBX will very likely use CBTC and thus be at least GoA2, but there is no reason to stop there. Only GoA4 provides the operational efficiency that unlocks the frequency the IBX needs.\n",
                                 "textStyle": {}
@@ -4329,23 +4375,23 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 11355
+                "startIndex": 11356
             },
             {
-                "endIndex": 12825,
+                "endIndex": 12826,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 12072,
-                            "startIndex": 11783,
+                            "endIndex": 12073,
+                            "startIndex": 11784,
                             "textRun": {
                                 "content": "Moreover, because automation allows trains to run at higher frequencies relative to manual operation, trains and stations can be smaller, enabling agencies to reduce capital costs while retaining overall capacity. For example, Italian cities have delivered incredibly cheap metro systems (",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 12093,
-                            "startIndex": 12072,
+                            "endIndex": 12094,
+                            "startIndex": 12073,
                             "textRun": {
                                 "content": "$200\u2013400 million/mile",
                                 "textStyle": {
@@ -4366,25 +4412,25 @@
                             }
                         },
                         {
-                            "endIndex": 12094,
+                            "endIndex": 12095,
                             "footnoteReference": {
                                 "footnoteId": "kix.ocqdsyjon88x",
                                 "footnoteNumber": "12",
                                 "textStyle": {}
                             },
-                            "startIndex": 12093
+                            "startIndex": 12094
                         },
                         {
-                            "endIndex": 12306,
-                            "startIndex": 12094,
+                            "endIndex": 12307,
+                            "startIndex": 12095,
                             "textRun": {
                                 "content": ") that run trains less than 330 ft long with stations barely any longer than the trains that serve them. Despite the short lengths, ALM capacity can be very high: Paris\u2019s upcoming M15 ring line, projected to run ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 12324,
-                            "startIndex": 12306,
+                            "endIndex": 12325,
+                            "startIndex": 12307,
                             "textRun": {
                                 "content": "354 ft long trains",
                                 "textStyle": {
@@ -4405,16 +4451,16 @@
                             }
                         },
                         {
-                            "endIndex": 12346,
-                            "startIndex": 12324,
+                            "endIndex": 12347,
+                            "startIndex": 12325,
                             "textRun": {
                                 "content": ", is projected to see ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 12357,
-                            "startIndex": 12346,
+                            "endIndex": 12358,
+                            "startIndex": 12347,
                             "textRun": {
                                 "content": "1.5 million",
                                 "textStyle": {
@@ -4435,33 +4481,33 @@
                             }
                         },
                         {
-                            "endIndex": 12458,
-                            "startIndex": 12357,
+                            "endIndex": 12459,
+                            "startIndex": 12358,
                             "textRun": {
                                 "content": " riders a day over a length of 47 miles, which is roughly the same ridership per route-mile as the 1.",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 12459,
+                            "endIndex": 12460,
                             "footnoteReference": {
                                 "footnoteId": "kix.10ysqwfkv4le",
                                 "footnoteNumber": "13",
                                 "textStyle": {}
                             },
-                            "startIndex": 12458
+                            "startIndex": 12459
                         },
                         {
-                            "endIndex": 12477,
-                            "startIndex": 12459,
+                            "endIndex": 12478,
+                            "startIndex": 12460,
                             "textRun": {
                                 "content": " For the IBX, the ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 12516,
-                            "startIndex": 12477,
+                            "endIndex": 12517,
+                            "startIndex": 12478,
                             "textRun": {
                                 "content": "Draft Scoping planned for 325 ft trains",
                                 "textStyle": {
@@ -4482,33 +4528,33 @@
                             }
                         },
                         {
-                            "endIndex": 12628,
-                            "startIndex": 12516,
+                            "endIndex": 12629,
+                            "startIndex": 12517,
                             "textRun": {
                                 "content": ". A standard ALM with 325 ft long trains that fits in the East NY Tunnel would hold about 1000 people per train,",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 12629,
+                            "endIndex": 12630,
                             "footnoteReference": {
                                 "footnoteId": "kix.xlksitbpkyju",
                                 "footnoteNumber": "14",
                                 "textStyle": {}
                             },
-                            "startIndex": 12628
+                            "startIndex": 12629
                         },
                         {
-                            "endIndex": 12731,
-                            "startIndex": 12629,
+                            "endIndex": 12732,
+                            "startIndex": 12630,
                             "textRun": {
                                 "content": " and thus have a peak capacity of 40,000 people per hour per direction (pphpd). This is more than any ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 12774,
-                            "startIndex": 12731,
+                            "endIndex": 12775,
+                            "startIndex": 12732,
                             "textRun": {
                                 "content": "rail crossing into Manhattan south of 60 St",
                                 "textStyle": {
@@ -4529,42 +4575,42 @@
                             }
                         },
                         {
-                            "endIndex": 12783,
-                            "startIndex": 12774,
+                            "endIndex": 12784,
+                            "startIndex": 12775,
                             "textRun": {
                                 "content": " in 2024,",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 12784,
+                            "endIndex": 12785,
                             "footnoteReference": {
                                 "footnoteId": "kix.6hzmidfz3wrp",
                                 "footnoteNumber": "15",
                                 "textStyle": {}
                             },
-                            "startIndex": 12783
+                            "startIndex": 12784
                         },
                         {
-                            "endIndex": 12823,
-                            "startIndex": 12784,
+                            "endIndex": 12824,
+                            "startIndex": 12785,
                             "textRun": {
                                 "content": " and more than double the 14 St tunnel.",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 12824,
+                            "endIndex": 12825,
                             "footnoteReference": {
                                 "footnoteId": "kix.7vnkbyay89pp",
                                 "footnoteNumber": "16",
                                 "textStyle": {}
                             },
-                            "startIndex": 12823
+                            "startIndex": 12824
                         },
                         {
-                            "endIndex": 12825,
-                            "startIndex": 12824,
+                            "endIndex": 12826,
+                            "startIndex": 12825,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -4576,23 +4622,23 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 11783
+                "startIndex": 11784
             },
             {
-                "endIndex": 13425,
+                "endIndex": 13426,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 13063,
-                            "startIndex": 12825,
+                            "endIndex": 13064,
+                            "startIndex": 12826,
                             "textRun": {
                                 "content": "For a circumferential line like the IBX, the ALM paradigm is especially well-suited, given those lines\u2019 extreme need for frequency. Circumferential lines support and enable rides that are far more likely to involve transfers. Indeed, the ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 13144,
-                            "startIndex": 13063,
+                            "endIndex": 13145,
+                            "startIndex": 13064,
                             "textRun": {
                                 "content": "largest share of new jobs made accessible to commuters by the IBX is in Manhattan",
                                 "textStyle": {
@@ -4613,8 +4659,8 @@
                             }
                         },
                         {
-                            "endIndex": 13425,
-                            "startIndex": 13144,
+                            "endIndex": 13426,
+                            "startIndex": 13145,
                             "textRun": {
                                 "content": ", where the IBX will not run, purely through better transfers between the IBX and lines that do run into Manhattan. High frequency and reliability are especially important for facilitating transfers, since the wait between trains can make or break riders\u2019 willingness to transfer.\n",
                                 "textStyle": {}
@@ -4626,32 +4672,32 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 12825
+                "startIndex": 12826
             },
             {
-                "endIndex": 14176,
+                "endIndex": 14177,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 14014,
-                            "startIndex": 13425,
+                            "endIndex": 14015,
+                            "startIndex": 13426,
                             "textRun": {
                                 "content": "Driverless operation has the unique benefit of permitting high off-peak frequency without incurring a commensurate increase in operating cost. This is one reason they have proven successful, even in smaller cities with lower possible ridership or lines with lower ridership. Vancouver\u2019s SkyTrain runs every 6\u20138 minutes off-peak on each of two branches, and the Copenhagen Metro runs every 4\u20136 minutes off-peak on each of two branches. In both cases, the branches separate quite far from the city center, so 3 minute headways are offered on a lengthy trunk. The systems using driverless VAL",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 14015,
+                            "endIndex": 14016,
                             "footnoteReference": {
                                 "footnoteId": "kix.yzpcm4fm9eog",
                                 "footnoteNumber": "17",
                                 "textStyle": {}
                             },
-                            "startIndex": 14014
+                            "startIndex": 14015
                         },
                         {
-                            "endIndex": 14176,
-                            "startIndex": 14015,
+                            "endIndex": 14177,
+                            "startIndex": 14016,
                             "textRun": {
                                 "content": " technology run every 3\u20136 minutes off-peak in Lille, Rennes, Toulouse, and Turin. In contrast, the non-driverless Marseille Metro only runs every 10\u201315 minutes.\n",
                                 "textStyle": {}
@@ -4663,23 +4709,23 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 13425
+                "startIndex": 13426
             },
             {
-                "endIndex": 14841,
+                "endIndex": 14842,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 14316,
-                            "startIndex": 14176,
+                            "endIndex": 14317,
+                            "startIndex": 14177,
                             "textRun": {
                                 "content": "The costs of operating ALM technology in these cities are impressively low: the Expo and Millennium Lines of SkyTrain in Vancouver averaged ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 14340,
-                            "startIndex": 14316,
+                            "endIndex": 14341,
+                            "startIndex": 14317,
                             "textRun": {
                                 "content": "US$8.11/car-mile in 2025",
                                 "textStyle": {
@@ -4700,49 +4746,49 @@
                             }
                         },
                         {
-                            "endIndex": 14341,
-                            "startIndex": 14340,
+                            "endIndex": 14342,
+                            "startIndex": 14341,
                             "textRun": {
                                 "content": ",",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 14342,
+                            "endIndex": 14343,
                             "footnoteReference": {
                                 "footnoteId": "kix.2ep7udfbb16g",
                                 "footnoteNumber": "18",
                                 "textStyle": {}
                             },
-                            "startIndex": 14341
+                            "startIndex": 14342
                         },
                         {
-                            "endIndex": 14369,
-                            "startIndex": 14342,
+                            "endIndex": 14370,
+                            "startIndex": 14343,
                             "textRun": {
                                 "content": " less than half as much as ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 14399,
-                            "startIndex": 14369,
+                            "endIndex": 14400,
+                            "startIndex": 14370,
                             "textRun": {
                                 "content": "New York City Transit (NYCT), ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 14414,
-                            "startIndex": 14399,
+                            "endIndex": 14415,
+                            "startIndex": 14400,
                             "textRun": {
                                 "content": "which averaged ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 14420,
-                            "startIndex": 14414,
+                            "endIndex": 14421,
+                            "startIndex": 14415,
                             "textRun": {
                                 "content": "$18.63",
                                 "textStyle": {
@@ -4763,16 +4809,16 @@
                             }
                         },
                         {
-                            "endIndex": 14470,
-                            "startIndex": 14420,
+                            "endIndex": 14471,
+                            "startIndex": 14421,
                             "textRun": {
                                 "content": "/car-mile in 2024. This is important, as 72.5% of ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 14490,
-                            "startIndex": 14470,
+                            "endIndex": 14491,
+                            "startIndex": 14471,
                             "textRun": {
                                 "content": "NYCT operating costs",
                                 "textStyle": {
@@ -4793,33 +4839,33 @@
                             }
                         },
                         {
-                            "endIndex": 14588,
-                            "startIndex": 14490,
+                            "endIndex": 14589,
+                            "startIndex": 14491,
                             "textRun": {
                                 "content": " today are labor expenditures, and about 23% of subway workers are train operators and conductors.",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 14589,
+                            "endIndex": 14590,
                             "footnoteReference": {
                                 "footnoteId": "kix.mkcy93wmn75l",
                                 "footnoteNumber": "19",
                                 "textStyle": {}
                             },
-                            "startIndex": 14588
+                            "startIndex": 14589
                         },
                         {
-                            "endIndex": 14603,
-                            "startIndex": 14589,
+                            "endIndex": 14604,
+                            "startIndex": 14590,
                             "textRun": {
                                 "content": " In contrast, ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 14737,
-                            "startIndex": 14603,
+                            "endIndex": 14738,
+                            "startIndex": 14604,
                             "textRun": {
                                 "content": "SkyTrain is very light on employees, and expanded service dramatically in the late 2000s with little increase in the number of workers",
                                 "textStyle": {
@@ -4840,16 +4886,16 @@
                             }
                         },
                         {
-                            "endIndex": 14801,
-                            "startIndex": 14737,
+                            "endIndex": 14802,
+                            "startIndex": 14738,
                             "textRun": {
                                 "content": ". Similarly, WMATA estimates that automating the Red Line would ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 14839,
-                            "startIndex": 14801,
+                            "endIndex": 14840,
+                            "startIndex": 14802,
                             "textRun": {
                                 "content": "reduce marginal operating costs by 41%",
                                 "textStyle": {
@@ -4870,8 +4916,8 @@
                             }
                         },
                         {
-                            "endIndex": 14841,
-                            "startIndex": 14839,
+                            "endIndex": 14842,
+                            "startIndex": 14840,
                             "textRun": {
                                 "content": ".\n",
                                 "textStyle": {}
@@ -4883,23 +4929,23 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 14176
+                "startIndex": 14177
             },
             {
-                "endIndex": 15586,
+                "endIndex": 15587,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 15321,
-                            "startIndex": 14841,
+                            "endIndex": 15322,
+                            "startIndex": 14842,
                             "textRun": {
                                 "content": "This also insulates the system from fiscal pressure to cut service in order to save small amounts of money during a funding crisis. The MTA currently plans only 5 minute peak headways for the IBX and even lower frequencies off-peak. ALM can not only do better at the peak, but is more resilient to off-peak cuts that would degrade service to the point of unusability, a problem that has plagued many recently built American light rail networks coping with budget cuts. The MTA is ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 15364,
-                            "startIndex": 15321,
+                            "endIndex": 15365,
+                            "startIndex": 15322,
                             "textRun": {
                                 "content": "studying shorter peak headways of 3 minutes",
                                 "textStyle": {
@@ -4920,8 +4966,8 @@
                             }
                         },
                         {
-                            "endIndex": 15365,
-                            "startIndex": 15364,
+                            "endIndex": 15366,
+                            "startIndex": 15365,
                             "textRun": {
                                 "content": " ",
                                 "textStyle": {
@@ -4930,8 +4976,8 @@
                             }
                         },
                         {
-                            "endIndex": 15586,
-                            "startIndex": 15365,
+                            "endIndex": 15587,
+                            "startIndex": 15366,
                             "textRun": {
                                 "content": "as well, which ALM would make substantially cheaper and easier. But more importantly, it would allow the MTA to affordably maintain those 3 minute headways throughout the day instead of collapsing to 10 minutes off-peak.\n",
                                 "textStyle": {}
@@ -4943,15 +4989,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 14841
+                "startIndex": 14842
             },
             {
-                "endIndex": 15619,
+                "endIndex": 15620,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 15619,
-                            "startIndex": 15586,
+                            "endIndex": 15620,
+                            "startIndex": 15587,
                             "textRun": {
                                 "content": "Safety and Platform Screen Doors\n",
                                 "textStyle": {}
@@ -4964,23 +5010,23 @@
                         "namedStyleType": "HEADING_1"
                     }
                 },
-                "startIndex": 15586
+                "startIndex": 15587
             },
             {
-                "endIndex": 16583,
+                "endIndex": 16584,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 15658,
-                            "startIndex": 15619,
+                            "endIndex": 15659,
+                            "startIndex": 15620,
                             "textRun": {
                                 "content": "On metros globally, including NYC, the ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 15709,
-                            "startIndex": 15658,
+                            "endIndex": 15710,
+                            "startIndex": 15659,
                             "textRun": {
                                 "content": "largest risk to passenger safety is track intrusion",
                                 "textStyle": {
@@ -5001,16 +5047,16 @@
                             }
                         },
                         {
-                            "endIndex": 15958,
-                            "startIndex": 15709,
+                            "endIndex": 15959,
+                            "startIndex": 15710,
                             "textRun": {
                                 "content": ": intentional and unintentional falls onto the tracks, getting pushed in front of a train, climbing on top of the train, and trash and other items falling on the tracks, which can start fires. New Yorkers know this all too well. In 2021, there were ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 16014,
-                            "startIndex": 15958,
+                            "endIndex": 16015,
+                            "startIndex": 15959,
                             "textRun": {
                                 "content": "1267 track intrusions, 200 collisions, and 68 fatalities",
                                 "textStyle": {
@@ -5031,16 +5077,16 @@
                             }
                         },
                         {
-                            "endIndex": 16310,
-                            "startIndex": 16014,
+                            "endIndex": 16311,
+                            "startIndex": 16015,
                             "textRun": {
                                 "content": ". The proven solution is to physically prevent passengers from accessing the track with platform screen doors. NYC has played around with blue lighting for suicide prevention, lasers, and most recently, platform edge fences. These do not stop people from falling and dying; PSDs do. In fact, the ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 16370,
-                            "startIndex": 16310,
+                            "endIndex": 16371,
+                            "startIndex": 16311,
                             "textRun": {
                                 "content": "MTA has now even been held liable for their failure to do so",
                                 "textStyle": {
@@ -5061,8 +5107,8 @@
                             }
                         },
                         {
-                            "endIndex": 16583,
-                            "startIndex": 16370,
+                            "endIndex": 16584,
+                            "startIndex": 16371,
                             "textRun": {
                                 "content": ". Automation and PSDs are generally considered together as PSDs make it simpler for trains to operate unattended, but the safety benefits of PSDs are so strong that they should be installed on the IBX regardless.\n",
                                 "textStyle": {}
@@ -5074,15 +5120,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 15619
+                "startIndex": 15620
             },
             {
-                "endIndex": 16641,
+                "endIndex": 16642,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 16595,
-                            "startIndex": 16583,
+                            "endIndex": 16596,
+                            "startIndex": 16584,
                             "textRun": {
                                 "content": "Video (Copy)",
                                 "textStyle": {
@@ -5091,16 +5137,16 @@
                             }
                         },
                         {
-                            "endIndex": 16597,
-                            "startIndex": 16595,
+                            "endIndex": 16598,
+                            "startIndex": 16596,
                             "textRun": {
                                 "content": ": ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 16639,
-                            "startIndex": 16597,
+                            "endIndex": 16640,
+                            "startIndex": 16598,
                             "textRun": {
                                 "content": "Joseph Lynskey hit by the 1 train at 18 St",
                                 "textStyle": {
@@ -5121,8 +5167,8 @@
                             }
                         },
                         {
-                            "endIndex": 16641,
-                            "startIndex": 16639,
+                            "endIndex": 16642,
+                            "startIndex": 16640,
                             "textRun": {
                                 "content": ".\n",
                                 "textStyle": {}
@@ -5134,15 +5180,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 16583
+                "startIndex": 16584
             },
             {
-                "endIndex": 16710,
+                "endIndex": 16711,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 16648,
-                            "startIndex": 16641,
+                            "endIndex": 16649,
+                            "startIndex": 16642,
                             "textRun": {
                                 "content": "Warning",
                                 "textStyle": {
@@ -5151,8 +5197,8 @@
                             }
                         },
                         {
-                            "endIndex": 16710,
-                            "startIndex": 16648,
+                            "endIndex": 16711,
+                            "startIndex": 16649,
                             "textRun": {
                                 "content": ": Graphic Content: Someone pushed in front of a moving train.\n",
                                 "textStyle": {}
@@ -5164,15 +5210,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 16641
+                "startIndex": 16642
             },
             {
-                "endIndex": 16720,
+                "endIndex": 16721,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 16718,
-                            "startIndex": 16710,
+                            "endIndex": 16719,
+                            "startIndex": 16711,
                             "textRun": {
                                 "content": "Captions",
                                 "textStyle": {
@@ -5181,8 +5227,8 @@
                             }
                         },
                         {
-                            "endIndex": 16720,
-                            "startIndex": 16718,
+                            "endIndex": 16721,
+                            "startIndex": 16719,
                             "textRun": {
                                 "content": ":\n",
                                 "textStyle": {}
@@ -5194,15 +5240,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 16710
+                "startIndex": 16711
             },
             {
-                "endIndex": 16756,
+                "endIndex": 16757,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 16726,
-                            "startIndex": 16720,
+                            "endIndex": 16727,
+                            "startIndex": 16721,
                             "textRun": {
                                 "content": "Credit",
                                 "textStyle": {
@@ -5211,8 +5257,8 @@
                             }
                         },
                         {
-                            "endIndex": 16756,
-                            "startIndex": 16726,
+                            "endIndex": 16757,
+                            "startIndex": 16727,
                             "textRun": {
                                 "content": ": MTA security camera footage\n",
                                 "textStyle": {}
@@ -5224,48 +5270,48 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 16720
+                "startIndex": 16721
             },
             {
-                "endIndex": 17367,
+                "endIndex": 17368,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 16803,
-                            "startIndex": 16756,
+                            "endIndex": 16804,
+                            "startIndex": 16757,
                             "textRun": {
                                 "content": "Honolulu provides virtually the only US example",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 16804,
+                            "endIndex": 16805,
                             "footnoteReference": {
                                 "footnoteId": "kix.za9q9ezfnisk",
                                 "footnoteNumber": "20",
                                 "textStyle": {}
                             },
-                            "startIndex": 16803
+                            "startIndex": 16804
                         },
                         {
-                            "endIndex": 16849,
-                            "startIndex": 16804,
+                            "endIndex": 16850,
+                            "startIndex": 16805,
                             "textRun": {
                                 "content": " pertinent to IBX. Safety was at the core of ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 16930,
-                            "startIndex": 16849,
+                            "endIndex": 16931,
+                            "startIndex": 16850,
                             "textRun": {
                                 "content": "the decision to install PSDs: Honolulu Authority for Rapid Transit board members ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 16963,
-                            "startIndex": 16930,
+                            "endIndex": 16964,
+                            "startIndex": 16931,
                             "textRun": {
                                 "content": "swiftly approved the change order",
                                 "textStyle": {
@@ -5286,16 +5332,16 @@
                             }
                         },
                         {
-                            "endIndex": 17027,
-                            "startIndex": 16963,
+                            "endIndex": 17028,
+                            "startIndex": 16964,
                             "textRun": {
                                 "content": " after seeing a video of babies falling in front of trains. The ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 17051,
-                            "startIndex": 17027,
+                            "endIndex": 17052,
+                            "startIndex": 17028,
                             "textRun": {
                                 "content": "PSDs for all 21 stations",
                                 "textStyle": {
@@ -5316,50 +5362,50 @@
                             }
                         },
                         {
-                            "endIndex": 17153,
-                            "startIndex": 17051,
+                            "endIndex": 17154,
+                            "startIndex": 17052,
                             "textRun": {
                                 "content": " cost about $27 million in 2013 USD. Adjusted for inflation and the number and length of IBX stations,",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 17154,
+                            "endIndex": 17155,
                             "footnoteReference": {
                                 "footnoteId": "kix.1lrumktil480",
                                 "footnoteNumber": "21",
                                 "textStyle": {}
                             },
-                            "startIndex": 17153
+                            "startIndex": 17154
                         },
                         {
-                            "endIndex": 17222,
-                            "startIndex": 17154,
+                            "endIndex": 17223,
+                            "startIndex": 17155,
                             "textRun": {
                                 "content": " equipping all IBX platforms with PSDs would cost about $41 million,",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 17223,
+                            "endIndex": 17224,
                             "footnoteReference": {
                                 "footnoteId": "kix.h4j2twh0eamt",
                                 "footnoteNumber": "22",
                                 "textStyle": {}
                             },
-                            "startIndex": 17222
+                            "startIndex": 17223
                         },
                         {
-                            "endIndex": 17251,
-                            "startIndex": 17223,
+                            "endIndex": 17252,
+                            "startIndex": 17224,
                             "textRun": {
                                 "content": " equal to only 0.75% of its ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 17281,
-                            "startIndex": 17251,
+                            "endIndex": 17282,
+                            "startIndex": 17252,
                             "textRun": {
                                 "content": "projected cost of $5.5 billion",
                                 "textStyle": {
@@ -5380,8 +5426,8 @@
                             }
                         },
                         {
-                            "endIndex": 17367,
-                            "startIndex": 17281,
+                            "endIndex": 17368,
+                            "startIndex": 17282,
                             "textRun": {
                                 "content": ". The cost is only a small part of the larger project, and yet adds incredible value.\n",
                                 "textStyle": {}
@@ -5393,25 +5439,25 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 16756
+                "startIndex": 16757
             },
             {
-                "endIndex": 17369,
+                "endIndex": 17370,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 17368,
+                            "endIndex": 17369,
                             "inlineObjectElement": {
                                 "inlineObjectId": "kix.981yqm2a5a03",
                                 "textStyle": {
                                     "bold": true
                                 }
                             },
-                            "startIndex": 17367
+                            "startIndex": 17368
                         },
                         {
-                            "endIndex": 17369,
-                            "startIndex": 17368,
+                            "endIndex": 17370,
+                            "startIndex": 17369,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {
@@ -5425,77 +5471,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 17367
+                "startIndex": 17368
             },
             {
-                "endIndex": 17482,
+                "endIndex": 17412,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 17482,
-                            "startIndex": 17369,
-                            "textRun": {
-                                "content": "Half-height PSDs at H\u0101lawa station of the Honolulu Skyline, an ALM using Hitachi Driverless Metro rolling stock.\n",
-                                "textStyle": {}
-                            }
-                        }
-                    ],
-                    "paragraphStyle": {
-                        "direction": "LEFT_TO_RIGHT",
-                        "namedStyleType": "NORMAL_TEXT"
-                    }
-                },
-                "startIndex": 17369
-            },
-            {
-                "endIndex": 17502,
-                "paragraph": {
-                    "elements": [
-                        {
-                            "endIndex": 17501,
-                            "startIndex": 17482,
-                            "textRun": {
-                                "content": "Credit: Eli Fessler",
-                                "textStyle": {
-                                    "foregroundColor": {
-                                        "color": {
-                                            "rgbColor": {
-                                                "blue": 0.8,
-                                                "green": 0.33333334,
-                                                "red": 0.06666667
-                                            }
-                                        }
-                                    },
-                                    "link": {
-                                        "url": "https://commons.wikimedia.org/wiki/File:Skyline_platform_screen_doors.jpg"
-                                    },
-                                    "underline": true
-                                }
-                            }
-                        },
-                        {
-                            "endIndex": 17502,
-                            "startIndex": 17501,
-                            "textRun": {
-                                "content": "\n",
-                                "textStyle": {}
-                            }
-                        }
-                    ],
-                    "paragraphStyle": {
-                        "direction": "LEFT_TO_RIGHT",
-                        "namedStyleType": "NORMAL_TEXT"
-                    }
-                },
-                "startIndex": 17482
-            },
-            {
-                "endIndex": 17544,
-                "paragraph": {
-                    "elements": [
-                        {
-                            "endIndex": 17508,
-                            "startIndex": 17502,
+                            "endIndex": 17376,
+                            "startIndex": 17370,
                             "textRun": {
                                 "content": "Source",
                                 "textStyle": {
@@ -5504,16 +5488,16 @@
                             }
                         },
                         {
-                            "endIndex": 17510,
-                            "startIndex": 17508,
+                            "endIndex": 17378,
+                            "startIndex": 17376,
                             "textRun": {
                                 "content": ": ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 17543,
-                            "startIndex": 17510,
+                            "endIndex": 17411,
+                            "startIndex": 17378,
                             "textRun": {
                                 "content": "Skyline_platform_screen_doors.jpg",
                                 "textStyle": {
@@ -5534,8 +5518,8 @@
                             }
                         },
                         {
-                            "endIndex": 17544,
-                            "startIndex": 17543,
+                            "endIndex": 17412,
+                            "startIndex": 17411,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -5547,91 +5531,153 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 17502
+                "startIndex": 17370
             },
             {
-                "endIndex": 18010,
+                "endIndex": 17525,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 17813,
+                            "endIndex": 17525,
+                            "startIndex": 17412,
+                            "textRun": {
+                                "content": "Half-height PSDs at H\u0101lawa station of the Honolulu Skyline, an ALM using Hitachi Driverless Metro rolling stock.\n",
+                                "textStyle": {}
+                            }
+                        }
+                    ],
+                    "paragraphStyle": {
+                        "direction": "LEFT_TO_RIGHT",
+                        "namedStyleType": "NORMAL_TEXT"
+                    }
+                },
+                "startIndex": 17412
+            },
+            {
+                "endIndex": 17545,
+                "paragraph": {
+                    "elements": [
+                        {
+                            "endIndex": 17544,
+                            "startIndex": 17525,
+                            "textRun": {
+                                "content": "Credit: Eli Fessler",
+                                "textStyle": {
+                                    "foregroundColor": {
+                                        "color": {
+                                            "rgbColor": {
+                                                "blue": 0.8,
+                                                "green": 0.33333334,
+                                                "red": 0.06666667
+                                            }
+                                        }
+                                    },
+                                    "link": {
+                                        "url": "https://commons.wikimedia.org/wiki/File:Skyline_platform_screen_doors.jpg"
+                                    },
+                                    "underline": true
+                                }
+                            }
+                        },
+                        {
+                            "endIndex": 17545,
                             "startIndex": 17544,
+                            "textRun": {
+                                "content": "\n",
+                                "textStyle": {}
+                            }
+                        }
+                    ],
+                    "paragraphStyle": {
+                        "direction": "LEFT_TO_RIGHT",
+                        "namedStyleType": "NORMAL_TEXT"
+                    }
+                },
+                "startIndex": 17525
+            },
+            {
+                "endIndex": 18011,
+                "paragraph": {
+                    "elements": [
+                        {
+                            "endIndex": 17814,
+                            "startIndex": 17545,
                             "textRun": {
                                 "content": "If the MTA waits until after IBX opens, however, then retrofitting PSDs will grow far more expensive. Indeed, while the cost of a new PSD in Honolulu is $1.8 million per station in 2026 USD, the cost of a retrofit is an order of magnitude higher. Installations in Paris",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 17814,
+                            "endIndex": 17815,
                             "footnoteReference": {
                                 "footnoteId": "kix.yidh58u3640m",
                                 "footnoteNumber": "23",
                                 "textStyle": {}
                             },
-                            "startIndex": 17813
+                            "startIndex": 17814
                         },
                         {
-                            "endIndex": 17828,
-                            "startIndex": 17814,
+                            "endIndex": 17829,
+                            "startIndex": 17815,
                             "textRun": {
                                 "content": " and Hong Kong",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 17829,
+                            "endIndex": 17830,
                             "footnoteReference": {
                                 "footnoteId": "kix.9wrstg3c7xpo",
                                 "footnoteNumber": "24",
                                 "textStyle": {}
                             },
-                            "startIndex": 17828
+                            "startIndex": 17829
                         },
                         {
-                            "endIndex": 17830,
-                            "startIndex": 17829,
+                            "endIndex": 17831,
+                            "startIndex": 17830,
                             "textRun": {
                                 "content": " ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 17968,
-                            "startIndex": 17830,
+                            "endIndex": 17969,
+                            "startIndex": 17831,
                             "textRun": {
                                 "content": "have run to $14\u201317 million per station, scaled to the length of an NYC Subway train. In 2020, the MTA suggested that a systemwide retrofit",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 17969,
+                            "endIndex": 17970,
                             "footnoteReference": {
                                 "footnoteId": "kix.28acukidogpb",
                                 "footnoteNumber": "25",
                                 "textStyle": {}
                             },
-                            "startIndex": 17968
+                            "startIndex": 17969
                         },
                         {
-                            "endIndex": 18008,
-                            "startIndex": 17969,
+                            "endIndex": 18009,
+                            "startIndex": 17970,
                             "textRun": {
                                 "content": " would cost $67\u201372 million per station.",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 18009,
+                            "endIndex": 18010,
                             "footnoteReference": {
                                 "footnoteId": "kix.h756suhrejiq",
                                 "footnoteNumber": "26",
                                 "textStyle": {}
                             },
-                            "startIndex": 18008
+                            "startIndex": 18009
                         },
                         {
-                            "endIndex": 18010,
-                            "startIndex": 18009,
+                            "endIndex": 18011,
+                            "startIndex": 18010,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -5643,23 +5689,23 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 17544
+                "startIndex": 17545
             },
             {
-                "endIndex": 19150,
+                "endIndex": 19151,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 18171,
-                            "startIndex": 18010,
+                            "endIndex": 18172,
+                            "startIndex": 18011,
                             "textRun": {
                                 "content": "While safety is of course critical, PSDs also bring numerous other benefits. Track incursions are not just a safety risk; they are also abysmal for reliability. ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 18211,
-                            "startIndex": 18171,
+                            "endIndex": 18212,
+                            "startIndex": 18172,
                             "textRun": {
                                 "content": "PSDs do often add slightly to dwell time",
                                 "textStyle": {
@@ -5680,16 +5726,16 @@
                             }
                         },
                         {
-                            "endIndex": 18621,
-                            "startIndex": 18211,
+                            "endIndex": 18622,
+                            "startIndex": 18212,
                             "textRun": {
                                 "content": ", as they are another door to close, but they pay it back in extreme reliability. In combination with automation, running time variability becomes extremely low, allowing more runtime padding to be cut. This often raises on-time performance (OTP) from the mid 90s to over 99%. What\u2019s more, because high reliability reduces the need for schedule padding, average speed rises substantially. For example, Paris\u2019s ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 18641,
-                            "startIndex": 18621,
+                            "endIndex": 18642,
+                            "startIndex": 18622,
                             "textRun": {
                                 "content": "M1 became 23% faster",
                                 "textStyle": {
@@ -5710,16 +5756,16 @@
                             }
                         },
                         {
-                            "endIndex": 18717,
-                            "startIndex": 18641,
+                            "endIndex": 18718,
+                            "startIndex": 18642,
                             "textRun": {
                                 "content": " after CBTC, PSDs, and automation. WMATA estimates PSDs and automation will ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 18746,
-                            "startIndex": 18717,
+                            "endIndex": 18747,
+                            "startIndex": 18718,
                             "textRun": {
                                 "content": "cut round trip runtimes by 7%",
                                 "textStyle": {
@@ -5740,24 +5786,24 @@
                             }
                         },
                         {
-                            "endIndex": 18835,
-                            "startIndex": 18746,
+                            "endIndex": 18836,
+                            "startIndex": 18747,
                             "textRun": {
                                 "content": ". This will be key to achieving the MTA\u2019s commendable 32 minute runtime target. Finally, ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 19149,
-                            "startIndex": 18835,
+                            "endIndex": 19150,
+                            "startIndex": 18836,
                             "textRun": {
                                 "content": "PSDs also increase the effective platform width, as passengers can safely stand closer to the platform edge. This matters for the IBX, as using PSDs to shave a few feet of platform width might mean another overpass doesn\u2019t have to be rebuilt and widened, saving tens of millions, enough to pay for all of the PSDs.",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 19150,
-                            "startIndex": 19149,
+                            "endIndex": 19151,
+                            "startIndex": 19150,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -5777,86 +5823,24 @@
                         }
                     }
                 },
-                "startIndex": 18010
+                "startIndex": 18011
             },
             {
-                "endIndex": 19152,
+                "endIndex": 19153,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 19151,
+                            "endIndex": 19152,
                             "inlineObjectElement": {
                                 "inlineObjectId": "kix.wy9tafmqauu3",
                                 "textStyle": {}
                             },
-                            "startIndex": 19150
+                            "startIndex": 19151
                         },
                         {
-                            "endIndex": 19152,
-                            "startIndex": 19151,
-                            "textRun": {
-                                "content": "\n",
-                                "textStyle": {}
-                            }
-                        }
-                    ],
-                    "paragraphStyle": {
-                        "direction": "LEFT_TO_RIGHT",
-                        "namedStyleType": "NORMAL_TEXT"
-                    }
-                },
-                "startIndex": 19150
-            },
-            {
-                "endIndex": 19288,
-                "paragraph": {
-                    "elements": [
-                        {
-                            "endIndex": 19288,
+                            "endIndex": 19153,
                             "startIndex": 19152,
                             "textRun": {
-                                "content": "The at-grade station crossing at Harsimus Cove on HBLR, where passengers must cross in front of the train to access the other platform.\n",
-                                "textStyle": {}
-                            }
-                        }
-                    ],
-                    "paragraphStyle": {
-                        "direction": "LEFT_TO_RIGHT",
-                        "namedStyleType": "NORMAL_TEXT"
-                    }
-                },
-                "startIndex": 19152
-            },
-            {
-                "endIndex": 19317,
-                "paragraph": {
-                    "elements": [
-                        {
-                            "endIndex": 19316,
-                            "startIndex": 19288,
-                            "textRun": {
-                                "content": "Credit: Sebastian Sinisterra",
-                                "textStyle": {
-                                    "foregroundColor": {
-                                        "color": {
-                                            "rgbColor": {
-                                                "blue": 0.8,
-                                                "green": 0.33333334,
-                                                "red": 0.06666667
-                                            }
-                                        }
-                                    },
-                                    "link": {
-                                        "url": "https://commons.wikimedia.org/wiki/File:Harsimus_Cove_HBLR_4th_St_RR_Crossing.jpg"
-                                    },
-                                    "underline": true
-                                }
-                            }
-                        },
-                        {
-                            "endIndex": 19317,
-                            "startIndex": 19316,
-                            "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
                             }
@@ -5867,15 +5851,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 19288
+                "startIndex": 19151
             },
             {
-                "endIndex": 19367,
+                "endIndex": 19203,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 19323,
-                            "startIndex": 19317,
+                            "endIndex": 19159,
+                            "startIndex": 19153,
                             "textRun": {
                                 "content": "Source",
                                 "textStyle": {
@@ -5884,16 +5868,16 @@
                             }
                         },
                         {
-                            "endIndex": 19325,
-                            "startIndex": 19323,
+                            "endIndex": 19161,
+                            "startIndex": 19159,
                             "textRun": {
                                 "content": ": ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 19366,
-                            "startIndex": 19325,
+                            "endIndex": 19202,
+                            "startIndex": 19161,
                             "textRun": {
                                 "content": "Harsimus_Cove_HBLR_4th_St_RR_Crossing.jpg",
                                 "textStyle": {
@@ -5914,8 +5898,8 @@
                             }
                         },
                         {
-                            "endIndex": 19367,
-                            "startIndex": 19366,
+                            "endIndex": 19203,
+                            "startIndex": 19202,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -5927,23 +5911,85 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 19317
+                "startIndex": 19153
             },
             {
-                "endIndex": 20335,
+                "endIndex": 19339,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 19377,
+                            "endIndex": 19339,
+                            "startIndex": 19203,
+                            "textRun": {
+                                "content": "The at-grade station crossing at Harsimus Cove on HBLR, where passengers must cross in front of the train to access the other platform.\n",
+                                "textStyle": {}
+                            }
+                        }
+                    ],
+                    "paragraphStyle": {
+                        "direction": "LEFT_TO_RIGHT",
+                        "namedStyleType": "NORMAL_TEXT"
+                    }
+                },
+                "startIndex": 19203
+            },
+            {
+                "endIndex": 19368,
+                "paragraph": {
+                    "elements": [
+                        {
+                            "endIndex": 19367,
+                            "startIndex": 19339,
+                            "textRun": {
+                                "content": "Credit: Sebastian Sinisterra",
+                                "textStyle": {
+                                    "foregroundColor": {
+                                        "color": {
+                                            "rgbColor": {
+                                                "blue": 0.8,
+                                                "green": 0.33333334,
+                                                "red": 0.06666667
+                                            }
+                                        }
+                                    },
+                                    "link": {
+                                        "url": "https://commons.wikimedia.org/wiki/File:Harsimus_Cove_HBLR_4th_St_RR_Crossing.jpg"
+                                    },
+                                    "underline": true
+                                }
+                            }
+                        },
+                        {
+                            "endIndex": 19368,
                             "startIndex": 19367,
+                            "textRun": {
+                                "content": "\n",
+                                "textStyle": {}
+                            }
+                        }
+                    ],
+                    "paragraphStyle": {
+                        "direction": "LEFT_TO_RIGHT",
+                        "namedStyleType": "NORMAL_TEXT"
+                    }
+                },
+                "startIndex": 19339
+            },
+            {
+                "endIndex": 20336,
+                "paragraph": {
+                    "elements": [
+                        {
+                            "endIndex": 19378,
+                            "startIndex": 19368,
                             "textRun": {
                                 "content": "Finally, i",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 20335,
-                            "startIndex": 19377,
+                            "endIndex": 20336,
+                            "startIndex": 19378,
                             "textRun": {
                                 "content": "n contrast to ALMs or heavy rail systems like the subway, light rail systems in the US often force passengers to cross the tracks to get to the opposite-side platform, even when they run in private rights-of-way and not on the street. For example, Boston\u2019s Green Line Extension designed Ball Square and East Somerville to require crossing the live tracks at-grade, as a last-minute cost-saving measure. Similarly, Jersey City\u2019s Hudson-Bergen Light Rail (HBLR) requires passengers to cross the tracks at many stations such as Newport, Harsimus Cove, and Jersey Avenue. This is not acceptable for an ALM system, which requires higher levels of safety as a driver cannot operate the train by sight. Even without automation, pedestrian grade crossings at stations force trains to enter those stations at reduced speed, driving up runtimes. The MTA\u2019s 32 minute runtime target, for example, would be difficult to meet if grade crossings for passengers were built.\n",
                                 "textStyle": {}
@@ -5963,15 +6009,15 @@
                         }
                     }
                 },
-                "startIndex": 19367
+                "startIndex": 19368
             },
             {
-                "endIndex": 20349,
+                "endIndex": 20350,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 20349,
-                            "startIndex": 20335,
+                            "endIndex": 20350,
+                            "startIndex": 20336,
                             "textRun": {
                                 "content": "Rolling Stock\n",
                                 "textStyle": {}
@@ -5992,32 +6038,32 @@
                         }
                     }
                 },
-                "startIndex": 20335
+                "startIndex": 20336
             },
             {
-                "endIndex": 21039,
+                "endIndex": 21040,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 20418,
-                            "startIndex": 20349,
+                            "endIndex": 20419,
+                            "startIndex": 20350,
                             "textRun": {
                                 "content": "Almost four years after first selecting the IBX\u2019s mode as light rail,",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 20419,
+                            "endIndex": 20420,
                             "footnoteReference": {
                                 "footnoteId": "kix.151bwmahkalk",
                                 "footnoteNumber": "27",
                                 "textStyle": {}
                             },
-                            "startIndex": 20418
+                            "startIndex": 20419
                         },
                         {
-                            "endIndex": 21039,
-                            "startIndex": 20419,
+                            "endIndex": 21040,
+                            "startIndex": 20420,
                             "textRun": {
                                 "content": " the MTA has still yet to officially make a decision on what type of rolling stock to procure. As they have reiterated many times, they have been designing everything to be maximally flexible so that no choice is prematurely locked in. This can potentially be valuable for projects very early in the design phase, but it comes at a cost as the project evolves: the design has to constantly consider a multitude of alternatives, and cannot optimize around the best alternative. At this point in the project, it is time for the IBX to settle on a technology, and abandon the no-longer relevant options considered earlier.\n",
                                 "textStyle": {}
@@ -6029,23 +6075,23 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 20349
+                "startIndex": 20350
             },
             {
-                "endIndex": 21971,
+                "endIndex": 21972,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 21415,
-                            "startIndex": 21039,
+                            "endIndex": 21416,
+                            "startIndex": 21040,
                             "textRun": {
                                 "content": "Prior to the complete grade separation of the corridor, trains would have needed to run on city streets, and would thus have necessitated very sharp curves. These factors might have justified light rail vehicles (LRVs) designed for this purpose. The All Faiths Tunnel removes the need for street running. However, the MTA is still claiming that LRVs are required in order to \u201c",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 21442,
-                            "startIndex": 21415,
+                            "endIndex": 21443,
+                            "startIndex": 21416,
                             "textRun": {
                                 "content": "travel through tight curves",
                                 "textStyle": {
@@ -6066,16 +6112,16 @@
                             }
                         },
                         {
-                            "endIndex": 21491,
-                            "startIndex": 21442,
+                            "endIndex": 21492,
+                            "startIndex": 21443,
                             "textRun": {
                                 "content": ".\u201d Yet the tightest curve on the IBX route has a ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 21507,
-                            "startIndex": 21491,
+                            "endIndex": 21508,
+                            "startIndex": 21492,
                             "textRun": {
                                 "content": "radius of 465 ft",
                                 "textStyle": {
@@ -6096,25 +6142,25 @@
                             }
                         },
                         {
-                            "endIndex": 21508,
+                            "endIndex": 21509,
                             "footnoteReference": {
                                 "footnoteId": "kix.bwpo1bsvin6",
                                 "footnoteNumber": "28",
                                 "textStyle": {}
                             },
-                            "startIndex": 21507
+                            "startIndex": 21508
                         },
                         {
-                            "endIndex": 21599,
-                            "startIndex": 21508,
+                            "endIndex": 21600,
+                            "startIndex": 21509,
                             "textRun": {
                                 "content": ", so generous that any train can fit. The tightest curve on the NYC subway has a radius of ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 21608,
-                            "startIndex": 21599,
+                            "endIndex": 21609,
+                            "startIndex": 21600,
                             "textRun": {
                                 "content": "100\u00b110 ft",
                                 "textStyle": {
@@ -6135,25 +6181,25 @@
                             }
                         },
                         {
-                            "endIndex": 21609,
+                            "endIndex": 21610,
                             "footnoteReference": {
                                 "footnoteId": "kix.b1sj653aos0j",
                                 "footnoteNumber": "29",
                                 "textStyle": {}
                             },
-                            "startIndex": 21608
+                            "startIndex": 21609
                         },
                         {
-                            "endIndex": 21620,
-                            "startIndex": 21609,
+                            "endIndex": 21621,
+                            "startIndex": 21610,
                             "textRun": {
                                 "content": ", with the ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 21653,
-                            "startIndex": 21620,
+                            "endIndex": 21654,
+                            "startIndex": 21621,
                             "textRun": {
                                 "content": "old South Ferry loop being 111 ft",
                                 "textStyle": {
@@ -6174,16 +6220,16 @@
                             }
                         },
                         {
-                            "endIndex": 21786,
-                            "startIndex": 21653,
+                            "endIndex": 21787,
+                            "startIndex": 21654,
                             "textRun": {
                                 "content": ". Even the Metro in Washington, DC, designed to avoid the squeal of the tight curves of the oldest sections of the NYC Subway, has a ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 21816,
-                            "startIndex": 21786,
+                            "endIndex": 21817,
+                            "startIndex": 21787,
                             "textRun": {
                                 "content": "minimum curve radius of 225 ft",
                                 "textStyle": {
@@ -6204,16 +6250,16 @@
                             }
                         },
                         {
-                            "endIndex": 21884,
-                            "startIndex": 21816,
+                            "endIndex": 21885,
+                            "startIndex": 21817,
                             "textRun": {
                                 "content": ", less than half of that of the IBX. The only tight curves were the ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 21912,
-                            "startIndex": 21884,
+                            "endIndex": 21913,
+                            "startIndex": 21885,
                             "textRun": {
                                 "content": "100 ft street-running curves",
                                 "textStyle": {
@@ -6234,17 +6280,17 @@
                             }
                         },
                         {
-                            "endIndex": 21913,
+                            "endIndex": 21914,
                             "footnoteReference": {
                                 "footnoteId": "kix.sb0nrro14lcc",
                                 "footnoteNumber": "30",
                                 "textStyle": {}
                             },
-                            "startIndex": 21912
+                            "startIndex": 21913
                         },
                         {
-                            "endIndex": 21971,
-                            "startIndex": 21913,
+                            "endIndex": 21972,
+                            "startIndex": 21914,
                             "textRun": {
                                 "content": " that have since been removed with the All Faiths tunnel.\n",
                                 "textStyle": {}
@@ -6256,56 +6302,56 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 21039
+                "startIndex": 21040
             },
             {
-                "endIndex": 22383,
+                "endIndex": 22384,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 22297,
-                            "startIndex": 21971,
+                            "endIndex": 22298,
+                            "startIndex": 21972,
                             "textRun": {
                                 "content": "LRVs are optimized for street-running lines, or lines that are at least partly street-running. On fully grade-separated corridors, they are weaker: for example, the vehicles are short, and at the scale expected for IBX several would need to be coupled, wasting space on cabs that on an ALM train would be carrying passengers. ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 22301,
-                            "startIndex": 22297,
+                            "endIndex": 22302,
+                            "startIndex": 22298,
                             "textRun": {
                                 "content": "LRVs",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 22327,
-                            "startIndex": 22301,
+                            "endIndex": 22328,
+                            "startIndex": 22302,
                             "textRun": {
                                 "content": " are also normally narrow,",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 22328,
+                            "endIndex": 22329,
                             "footnoteReference": {
                                 "footnoteId": "kix.r3r96gfsimw",
                                 "footnoteNumber": "31",
                                 "textStyle": {}
                             },
-                            "startIndex": 22327
+                            "startIndex": 22328
                         },
                         {
-                            "endIndex": 22345,
-                            "startIndex": 22328,
+                            "endIndex": 22346,
+                            "startIndex": 22329,
                             "textRun": {
                                 "content": " even though the ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 22381,
-                            "startIndex": 22345,
+                            "endIndex": 22382,
+                            "startIndex": 22346,
                             "textRun": {
                                 "content": "existing tunnels permit wider trains",
                                 "textStyle": {
@@ -6326,8 +6372,8 @@
                             }
                         },
                         {
-                            "endIndex": 22383,
-                            "startIndex": 22381,
+                            "endIndex": 22384,
+                            "startIndex": 22382,
                             "textRun": {
                                 "content": ".\n",
                                 "textStyle": {}
@@ -6339,23 +6385,23 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 21971
+                "startIndex": 21972
             },
             {
-                "endIndex": 22741,
+                "endIndex": 22742,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 22692,
-                            "startIndex": 22383,
+                            "endIndex": 22693,
+                            "startIndex": 22384,
                             "textRun": {
                                 "content": "Hopefully this is a case where the public-facing website was not updated with the latest planning. The alternatives are far worse: either good right-of-way decisions are not percolating over to rolling stock procurement, or the MTA is simply making the right decision without understanding the deeper reasons ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 22695,
-                            "startIndex": 22692,
+                            "endIndex": 22696,
+                            "startIndex": 22693,
                             "textRun": {
                                 "content": "why",
                                 "textStyle": {
@@ -6364,8 +6410,8 @@
                             }
                         },
                         {
-                            "endIndex": 22741,
-                            "startIndex": 22695,
+                            "endIndex": 22742,
+                            "startIndex": 22696,
                             "textRun": {
                                 "content": " full grade separation is the right decision.\n",
                                 "textStyle": {}
@@ -6377,15 +6423,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 22383
+                "startIndex": 22384
             },
             {
-                "endIndex": 22752,
+                "endIndex": 22753,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 22752,
-                            "startIndex": 22741,
+                            "endIndex": 22753,
+                            "startIndex": 22742,
                             "textRun": {
                                 "content": "Conclusion\n",
                                 "textStyle": {}
@@ -6406,15 +6452,15 @@
                         }
                     }
                 },
-                "startIndex": 22741
+                "startIndex": 22742
             },
             {
-                "endIndex": 23657,
+                "endIndex": 23658,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 23657,
-                            "startIndex": 22752,
+                            "endIndex": 23658,
+                            "startIndex": 22753,
                             "textRun": {
                                 "content": "The MTA should be careful to avoid letting legacy technology and standards hold back the IBX. It\u2019s a new, isolated line, which gives it a chance to start fresh for once and make better choices without the legacy constraints. Unlike with the subway, there isn\u2019t a century of physical and operational constraints holding it back. The IBX can start from Day One with automation, PSDs, and high-floor light metro trains. It doesn\u2019t have to worry about expensive PSD retrofits, as it can build them cheaply before it even opens. It doesn\u2019t have to worry about interoperability with a huge existing network, so it can freely automate and not worry about expensive rolling stock customization. Accordingly, the MTA needs to be careful to not allow legacy standards from either the subway, the American practice of street-running light rail, or even their pre-All Faiths Tunnel planning to seep into the project.\n",
                                 "textStyle": {}
@@ -6426,23 +6472,23 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 22752
+                "startIndex": 22753
             },
             {
-                "endIndex": 24351,
+                "endIndex": 24352,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 23958,
-                            "startIndex": 23657,
+                            "endIndex": 23959,
+                            "startIndex": 23658,
                             "textRun": {
                                 "content": "The IBX need not be designed around the subway\u2019s A or B division standards nor the narrow LRVs designed for street-running. Their width should only be dictated by physical constraints like the width of the existing East NY Tunnel, but should otherwise be maximized for it. Its signaling should not be ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 23989,
-                            "startIndex": 23958,
+                            "endIndex": 23990,
+                            "startIndex": 23959,
                             "textRun": {
                                 "content": "constrained by the I2S standard",
                                 "textStyle": {
@@ -6463,8 +6509,8 @@
                             }
                         },
                         {
-                            "endIndex": 24351,
-                            "startIndex": 23989,
+                            "endIndex": 24352,
+                            "startIndex": 23990,
                             "textRun": {
                                 "content": " developed for interoperable CBTC on the subway. Its floor height need not be dictated by the existing subway or LRVs meant to stop at on-street stations; it should be dictated by whatever height allows for the most open interior, mechanical reliability, and the smoothest suspension that enables the train to be as close to level with the platform as possible.\n",
                                 "textStyle": {}
@@ -6476,32 +6522,32 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 23657
+                "startIndex": 23658
             },
             {
-                "endIndex": 25256,
+                "endIndex": 25257,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 25023,
-                            "startIndex": 24351,
+                            "endIndex": 25024,
+                            "startIndex": 24352,
                             "textRun": {
                                 "content": "The IBX provides a golden opportunity for the MTA to start from a blank slate and make the right decisions by embracing the automated light metro. ALM would multiply the benefits to Queens and Brooklyn that the IBX project stands to deliver. Moreover, beyond the immense benefits for the IBX itself, it would serve as a proof-of-concept for and a new standard for potential future ALM systems on other corridors, such as in outer Queens and Brooklyn, across the Bronx, or potentially New Jersey. They can follow in the footsteps of projects like Montreal\u2019s REM, which the IBX team has toured, and which similarly eschewed the existing constraints of the rubber-tired metro",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 25024,
+                            "endIndex": 25025,
                             "footnoteReference": {
                                 "footnoteId": "kix.psucohojhjeu",
                                 "footnoteNumber": "32",
                                 "textStyle": {}
                             },
-                            "startIndex": 25023
+                            "startIndex": 25024
                         },
                         {
-                            "endIndex": 25256,
-                            "startIndex": 25024,
+                            "endIndex": 25257,
+                            "startIndex": 25025,
                             "textRun": {
                                 "content": " and the struggling commuter rail to create a new network of rapid, frequent ALM. Or they can follow Paris, which is building the Grand Paris Express, a new network of much faster and steel-wheeled ALMs, starting with the M15 ring.\n",
                                 "textStyle": {}
@@ -6521,23 +6567,23 @@
                         }
                     }
                 },
-                "startIndex": 24351
+                "startIndex": 24352
             },
             {
-                "endIndex": 26170,
+                "endIndex": 26171,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 25356,
-                            "startIndex": 25256,
+                            "endIndex": 25357,
+                            "startIndex": 25257,
                             "textRun": {
                                 "content": "It\u2019s clear that the MTA has listened to ETA before about the IBX. After ETA discovered that, in the ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 25371,
-                            "startIndex": 25356,
+                            "endIndex": 25372,
+                            "startIndex": 25357,
                             "textRun": {
                                 "content": "IBX\u2019s PEL study",
                                 "textStyle": {
@@ -6558,16 +6604,16 @@
                             }
                         },
                         {
-                            "endIndex": 25392,
-                            "startIndex": 25371,
+                            "endIndex": 25393,
+                            "startIndex": 25372,
                             "textRun": {
                                 "content": ", peak ridership was ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 25426,
-                            "startIndex": 25392,
+                            "endIndex": 25427,
+                            "startIndex": 25393,
                             "textRun": {
                                 "content": "already above the maximum capacity",
                                 "textStyle": {
@@ -6588,16 +6634,16 @@
                             }
                         },
                         {
-                            "endIndex": 25500,
-                            "startIndex": 25426,
+                            "endIndex": 25501,
+                            "startIndex": 25427,
                             "textRun": {
                                 "content": " of street-running LRT, rendering street-running LRT infeasible, and then ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 25531,
-                            "startIndex": 25500,
+                            "endIndex": 25532,
+                            "startIndex": 25501,
                             "textRun": {
                                 "content": "pushed for an All Faiths tunnel",
                                 "textStyle": {
@@ -6618,16 +6664,16 @@
                             }
                         },
                         {
-                            "endIndex": 25537,
-                            "startIndex": 25531,
+                            "endIndex": 25538,
+                            "startIndex": 25532,
                             "textRun": {
                                 "content": ", the ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 25561,
-                            "startIndex": 25537,
+                            "endIndex": 25562,
+                            "startIndex": 25538,
                             "textRun": {
                                 "content": "MTA announced the tunnel",
                                 "textStyle": {
@@ -6648,33 +6694,33 @@
                             }
                         },
                         {
-                            "endIndex": 25780,
-                            "startIndex": 25561,
+                            "endIndex": 25781,
+                            "startIndex": 25562,
                             "textRun": {
                                 "content": ". After ETA members suggested in the Draft Scoping Public Comment that the IBX should consider 1500 V DC catenary, not just 750 V, in order to reduce the number of substations and thus takings needed, the MTA studied it",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 25781,
+                            "endIndex": 25782,
                             "footnoteReference": {
                                 "footnoteId": "kix.xlv315vp2fsl",
                                 "footnoteNumber": "33",
                                 "textStyle": {}
                             },
-                            "startIndex": 25780
+                            "startIndex": 25781
                         },
                         {
-                            "endIndex": 25790,
-                            "startIndex": 25781,
+                            "endIndex": 25791,
+                            "startIndex": 25782,
                             "textRun": {
                                 "content": " and has ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 25823,
-                            "startIndex": 25790,
+                            "endIndex": 25824,
+                            "startIndex": 25791,
                             "textRun": {
                                 "content": "shifted to planning for 1500 V DC",
                                 "textStyle": {
@@ -6695,16 +6741,16 @@
                             }
                         },
                         {
-                            "endIndex": 25825,
-                            "startIndex": 25823,
+                            "endIndex": 25826,
+                            "startIndex": 25824,
                             "textRun": {
                                 "content": ", ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 25873,
-                            "startIndex": 25825,
+                            "endIndex": 25874,
+                            "startIndex": 25826,
                             "textRun": {
                                 "content": "reducing the number of substations from 16 to 10",
                                 "textStyle": {
@@ -6725,8 +6771,8 @@
                             }
                         },
                         {
-                            "endIndex": 26170,
-                            "startIndex": 25873,
+                            "endIndex": 26171,
+                            "startIndex": 25874,
                             "textRun": {
                                 "content": ". This shows the MTA choosing the more optimal technology without being beholden to existing constraints or outdated assumptions. We hope the MTA will continue to recognize the merits of our suggestions and build the IBX as ALM: fully automated with PSDs and high-floor light metro rolling stock.\n",
                                 "textStyle": {}
@@ -6746,7 +6792,7 @@
                         }
                     }
                 },
-                "startIndex": 25256
+                "startIndex": 25257
             }
         ]
     },
@@ -11598,7 +11644,7 @@
             }
         }
     },
-    "modifiedTime": "2026-10-21T07:31:14.703Z",
+    "modifiedTime": "2026-12-20T10:30:57.171Z",
     "namedRanges": {},
     "namedStyles": {
         "styles": [
