@@ -12,7 +12,9 @@ September 9, 2026
 - 2 images are unnamed, so each publishes under a hash; give each a `Source:` line naming its file:
   - `img-831248b1`
   - `img-b17aa21a`: PNG SVG
-- 16 comment threads still open on this tab
+- 4 suggestions still open on this tab; the build publishes the document without them, as it reads today
+- 17 comment threads still open on this tab
+- `Credit:` reads as a field and is not one: `Credit: ETA`
 - the `Header` section leaves `Goals:` empty
 - the `Header` section leaves `Audience:` empty
 - the `Social Title Card:` line is missing the link to the card's file; put the file's name after the colon, linked to the file, and the picture itself on the line under it
@@ -48,6 +50,8 @@ On the Berlin S-Bahn, a complex branched system that must announce train numbers
 [PNG](<https://drive.google.com/file/d/1ceFr--thicXMKXMuKG87Rhxs7oY2xWgC/view?usp=drive_link>)<sup>\[3\]</sup> [SVG](<https://drive.google.com/file/d/18pQbx_DJ_n_OHNDaQlfHOvRSZqJPd88V/view?usp=drive_link>)<sup>\[4\]</sup>
 
 Hands over ears icon created by Gan Khoon Lay from the Noun Project, used with permission.
+
+Credit: ETA
 
 This misuse of public address systems is particularly frustrating because announcements, when done correctly, are a key part of any transit system.
 Announcements are critical for increasing riders’ situational awareness, ensuring that they always know where they are, where they are going, what’s going on around them, and what to do if service is disrupted.
@@ -118,7 +122,11 @@ In contrast, New York’s “Stand clear of the closing doors, please” sentenc
 It’s even longer than Ottawa’s bilingual announcements.
 Bernie Wagenblast’s announcements have become iconic in New York, and it would be ideal for the MTA to bring her back to record new, shorter versions of her original work.
 
-\[audio files of NYC, Berlin, and Ottawa door closings\]
+[New York City Subway](<videos/New_York_City_Subway.mp3>)
+
+[Berlin U-Bahn](<videos/Berlin_U-Bahn.mp3>)
+
+[Ottawa O-Train](<videos/Ottawa_O-Train.mp3>)
 
 The audio announcements on today’s subway trains are far too verbose.
 Compare the normal announcements used on these trains with the [shortened versions](<https://www.youtube.com/watch?v=KDaRRmUWUZI>)<sup>\[6\]</sup> that the MTA created around 2015 but never put into service.
@@ -267,6 +275,7 @@ It’s time to let riders travel in peace.
 
 We wish to acknowledge the following ETA members who contributed to this report, and without whose hard work it would not be possible:
 
+- Ilan Cardenas-Silverstein
 - [Madison Feinberg](<https://www.etany.org/about-us#:~:text=Madison%20Feinberg>)
 - Elijah Fischer
 - [Robert Hale](<https://www.etany.org/about-us#:~:text=Robert%20Hale>)

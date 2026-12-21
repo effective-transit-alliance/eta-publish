@@ -6,7 +6,7 @@
   subtitle: none,
   phase: "",
   dateline: "September 9, 2026",
-  contributors: ([#link("https://www.etany.org/about-us#:~:text=Madison%20Feinberg")[Madison Feinberg]], "Elijah Fischer", [#link("https://www.etany.org/about-us#:~:text=Robert%20Hale")[Robert Hale]], "Darius Jankauskas", "Tim Lazaroff", [#link("https://www.etany.org/about-us#:~:text=Alon%20Levy")[Alon Levy]], [#link("https://www.etany.org/about-us#:~:text=Blair%20Lorenzo")[Blair Lorenzo]], [#link("https://www.etany.org/about-us#:~:text=Khyber%20Sen")[Khyber Sen]], ),
+  contributors: ("Ilan Cardenas-Silverstein", [#link("https://www.etany.org/about-us#:~:text=Madison%20Feinberg")[Madison Feinberg]], "Elijah Fischer", [#link("https://www.etany.org/about-us#:~:text=Robert%20Hale")[Robert Hale]], "Darius Jankauskas", "Tim Lazaroff", [#link("https://www.etany.org/about-us#:~:text=Alon%20Levy")[Alon Levy]], [#link("https://www.etany.org/about-us#:~:text=Blair%20Lorenzo")[Blair Lorenzo]], [#link("https://www.etany.org/about-us#:~:text=Khyber%20Sen")[Khyber Sen]], ),
   contributors_note: "We wish to acknowledge the following ETA members who contributed to this report, and without whose hard work it would not be possible:",
   warnings: (
     [dropped a line between the #raw("Header") section and the headline: #raw("In its new brief report, ETA outlines the best practices for transit audio desig")],
@@ -15,7 +15,9 @@
     [the image #raw("img-831248b1") has no #raw("Credit:") line],
     [the image #raw("img-b17aa21a") has no #raw("Credit:") line],
     [2 images are unnamed, so each publishes under a hash; give each a #raw("Source:") line naming its file:#list([#raw("img-831248b1")], [#raw("img-b17aa21a"): PNG SVG], )],
-    [16 comment threads still open on this tab],
+    [4 suggestions still open on this tab; the build publishes the document without them, as it reads today],
+    [17 comment threads still open on this tab],
+    [#raw("Credit:") reads as a field and is not one: #raw("Credit: ETA")],
     [the #raw("Header") section leaves #raw("Goals:") empty],
     [the #raw("Header") section leaves #raw("Audience:") empty],
     [the #raw("Social Title Card:") line is missing the link to the card's file; put the file's name after the colon, linked to the file, and the picture itself on the line under it],
@@ -57,6 +59,8 @@ On the Berlin S-Bahn, a complex branched system that must announce train numbers
 )
 
 Hands over ears icon created by Gan Khoon Lay from the Noun Project, used with permission.
+
+#underline[Credit]: ETA
 
 This misuse of public address systems is particularly frustrating because announcements, when done correctly, are a key part of any transit system.
 Announcements are critical for increasing riders’ situational awareness, ensuring that they always know where they are, where they are going, what’s going on around them, and what to do if service is disrupted.
@@ -127,7 +131,11 @@ In contrast, New York’s “Stand clear of the closing doors, please” sentenc
 It’s even longer than Ottawa’s bilingual announcements.
 Bernie Wagenblast’s announcements have become iconic in New York, and it would be ideal for the MTA to bring her back to record new, shorter versions of her original work.
 
-\[audio files of NYC, Berlin, and Ottawa door closings\]
+#link("https://effective-transit-alliance.github.io/eta-publish/briefs/too-damn-loud/videos/New_York_City_Subway.mp3")[New York City Subway]
+
+#link("https://effective-transit-alliance.github.io/eta-publish/briefs/too-damn-loud/videos/Berlin_U-Bahn.mp3")[Berlin U-Bahn]
+
+#link("https://effective-transit-alliance.github.io/eta-publish/briefs/too-damn-loud/videos/Ottawa_O-Train.mp3")[Ottawa O-Train]
 
 The audio announcements on today’s subway trains are far too verbose.
 Compare the normal announcements used on these trains with the #link("https://www.youtube.com/watch?v=KDaRRmUWUZI")[shortened versions]#super[#link(<src6>)[\[6\]]] that the MTA created around 2015 but never put into service.
