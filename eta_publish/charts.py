@@ -6,7 +6,8 @@ Its first column is what the values are for: a bar's label, or a line's x value.
 The header row names the series, one to a column;
 a second header row, with its first cell empty, names them instead,
 and what the row above it says across them is what the values are.
-The cell that names a series gives it its color, if it is shaded.
+The cell that names a series gives it its color, if it is shaded,
+and the picture drawn on each of its bars, if it holds one, in a stacked bar chart.
 Every other cell is a number, written with its unit if it has one,
 like `60%`, `2.36 s`, or `$1,500`,
 which is taken off to plot it and put back on the axis, its commas included.
@@ -31,7 +32,7 @@ and the ids `matplotlib` makes up are salted with a constant.
 """
 
 from base64 import b64encode
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 from decimal import ROUND_HALF_UP, Decimal
 from hashlib import sha256
@@ -40,7 +41,7 @@ from importlib.metadata import version as distribution_version
 from io import BytesIO
 from itertools import count, groupby, pairwise, product, takewhile
 from json import dumps
-from math import cos, isclose, isfinite, nan, radians, sin
+from math import cos, hypot, isclose, isfinite, nan, pow, radians, sin
 from pathlib import Path
 from statistics import fmean
 from textwrap import fill
@@ -59,13 +60,21 @@ lazy from matplotlib.axes import Axes
 lazy from matplotlib.container import BarContainer
 lazy from matplotlib.figure import Figure as Drawing
 lazy from matplotlib.lines import Line2D
-lazy from matplotlib.offsetbox import AnchoredOffsetbox, DrawingArea, HPacker, TextArea, VPacker
+lazy from matplotlib.offsetbox import (
+    AnchoredOffsetbox,
+    DrawingArea,
+    HPacker,
+    TextArea,
+    VPacker,
+)
 lazy from matplotlib.path import Path as Outline
 lazy from matplotlib.text import Annotation, Text
 lazy from matplotlib.textpath import TextPath
 lazy from matplotlib.ticker import FuncFormatter, MaxNLocator
 lazy from matplotlib.transforms import ScaledTranslation, Transform
 lazy from matplotlib.typing import LineStyleType, RcKeyType
+lazy from PIL import Image as Pillow
+lazy from PIL import ImageStat
 
 from .build_cache import CacheKind, cache_bytes, cached_path, code_hash, read_cached
 from .nodes import (
@@ -85,7 +94,8 @@ from .nodes import (
 
 # Lazy, so reading a document's tables as charts, which the parser does,
 # imports nothing that only drawing them needs.
-lazy from .branding import CORNER_HEIGHT_SHARE
+lazy from .branding import CORNER_HEIGHT_SHARE, draw_svg
+lazy from .dark import SPREAD
 lazy from .fonts import YALDEVI, fonts
 lazy from .images import svg_size
 
@@ -381,13 +391,17 @@ def plotted(table: Table, kind: ChartKind) -> Plot:
         if name and name not in groups:
             group = groups[0] if len(groups) == 1 else ""
             groups.append(name)
+        at = named, column + first
+        held = table.pictures.get(at, []) if kind is ChartKind.STACKED_BAR else []
+        icon = next((image.vector.uri for image in held if image.vector is not None), "")
         if groups or any(value is not None for value in values):
             series.append(
                 Series(
                     name=": ".join(groups),
                     values=tuple(values),
                     group=group,
-                    color=table.shades.get((named, column + first), ""),
+                    color=table.shades.get(at, ""),
+                    icon=icon,
                 )
             )
     if len(units) > 1:
@@ -531,15 +545,29 @@ def reference(text: str, plot: Plot) -> Reference:
 # ---- drawing ------------------------------------------------------
 
 
-def chart_svg(plot: Plot, *, logo: bool = False, offline: bool = False) -> bytes:
+def chart_svg(
+    plot: Plot,
+    *,
+    logo: bool = False,
+    offline: bool = False,
+    pictures: Mapping[str, bytes] | None = None,
+) -> bytes:
     """The chart of `plot`, as an SVG titled with its description,
     with room for the ETA logo beside its title where `logo` says it will get one.
+    `pictures` is each SVG its series' `icon`s name, by its address;
+    one that is not there is left off.
 
     Kept in `build_cache_dir` by everything it is drawn from:
-    the plot, `matplotlib` and `fontTools`, the font, how it is styled, and the code.
+    the plot, its pictures, `matplotlib` and `fontTools`, the font, how it is styled,
+    and the code.
     So a build that has drawn it once never imports `matplotlib` for it again.
     """
-    colors = [SERIES_COLORS, MARKERS, SURFACE, TEXT, MUTED, GRID]
+    icons = {
+        series.icon: pictures[series.icon]
+        for series in plot.series
+        if pictures is not None and series.icon in pictures
+    }
+    colors = [SERIES_COLORS, MARKERS, SURFACE, TEXT, MUTED, GRID, *BACKINGS]
     sizes = [WIDTH, FONT_SIZE, TITLE_SIZE, TITLE_WRAP, WEIGHT, SHARED_DASH]
     versions = [distribution_version(name) for name in ("matplotlib", "fonttools")]
     corner = CORNER_HEIGHT_SHARE if logo else 0
@@ -552,6 +580,7 @@ def chart_svg(plot: Plot, *, logo: bool = False, offline: bool = False) -> bytes
             colors,
             sizes,
             LABEL_WRAP,
+            [sha256(icons[s.icon]).hexdigest() if s.icon in icons else None for s in plot.series],
             _chart_code(),
         ]
     )
@@ -559,7 +588,7 @@ def chart_svg(plot: Plot, *, logo: bool = False, offline: bool = False) -> bytes
     data = read_cached(kept)
     if data is None:
         font = _regular(offline)
-        data = _titled(_drawn(plot, font, logo=logo), plot.description, font)
+        data = _titled(_drawn(plot, font, icons, logo=logo), plot.description, font)
         cache_bytes(kept, data)
     return data
 
@@ -572,6 +601,10 @@ def _chart_code() -> str:
         _height,
         _bars,
         _stacked_bars,
+        _placed_icons,
+        _backing,
+        _contrast,
+        _luminance,
         _columns,
         _lines,
         _line,
@@ -677,8 +710,10 @@ def _instanced(path: Path) -> bytes:
     return out.getvalue()
 
 
-def _drawn(plot: Plot, font: Path, *, logo: bool) -> bytes:
-    """The chart `matplotlib` draws of `plot`, measuring its text by `font`."""
+def _drawn(plot: Plot, font: Path, icons: Mapping[str, bytes], *, logo: bool) -> bytes:
+    """The chart `matplotlib` draws of `plot`, measuring its text by `font`,
+    with `icons` each SVG on its bars, by its address."""
+    placed: list[str] = []
     settings: dict[RcKeyType, str | float | bool] = {
         "svg.fonttype": "none",
         "svg.hashsalt": "eta-publish",
@@ -710,6 +745,7 @@ def _drawn(plot: Plot, font: Path, *, logo: bool) -> bytes:
                 _bars(drawing, plot)
             elif plot.kind is ChartKind.STACKED_BAR:
                 _stacked_bars(drawing, plot)
+                placed = _placed_icons(drawing, plot, icons)
             elif plot.kind is ChartKind.COLUMN:
                 _columns(drawing, plot)
             else:
@@ -719,7 +755,8 @@ def _drawn(plot: Plot, font: Path, *, logo: bool) -> bytes:
                 _leave_room_for_logo(drawing)
             out = BytesIO()
             drawing.savefig(out, format="svg", metadata={"Date": None})
-    return out.getvalue()
+    chart, end, after = out.getvalue().rpartition(b"</svg>")
+    return chart + "".join(placed).encode() + end + after
 
 
 LOGO_CLEARANCE = 2
@@ -775,6 +812,10 @@ def _series_color(plot: Plot, index: int, place: int | None = None) -> str:
     return shade or SERIES_COLORS[index if place is None else place]
 
 
+BAR_SHARE = 0.8
+"""How much of its row a stacked bar is as thick as; the rest is between it and the next."""
+
+
 def _stacked_bars(drawing: Drawing, plot: Plot) -> None:
     """One percentage bar per row, divided into each series' share."""
     axes = drawing.add_subplot()
@@ -782,7 +823,14 @@ def _stacked_bars(drawing: Drawing, plot: Plot) -> None:
     starts = [0.0 for _ in rows]
     for index, series in enumerate(plot.series):
         values = [v or 0.0 for v in series.values]
-        axes.barh(rows, values, left=starts, color=_series_color(plot, index), label=series.name)
+        axes.barh(
+            rows,
+            values,
+            height=BAR_SHARE,
+            left=starts,
+            color=_series_color(plot, index),
+            label=series.name,
+        )
         starts = [a + b for a, b in zip(starts, values, strict=True)]
     labels = [_wrapped(c) for c in plot.categories]
     if plot.groups:
@@ -801,6 +849,105 @@ def _stacked_bars(drawing: Drawing, plot: Plot) -> None:
         axes.set_ylabel(_wrapped(plot.category_title))
     _references(axes, plot, across=True)
     _legend(drawing, axes, plot)
+
+
+BACKINGS = ("#fffff0", "#14141f")
+"""What a picture that would not show on its bar is drawn on, whichever it shows on better.
+
+A little yellow and a little blue, further from grey than `dark.SPREAD`,
+so a dark page leaves them as they are, as it leaves the picture."""
+
+LEAST_CONTRAST = 3.0
+"""The least contrast a picture may have with its bar,
+which is what WCAG asks of a graphic: https://www.w3.org/TR/WCAG22/#non-text-contrast."""
+
+
+def _luminance(color: Sequence[float]) -> float:
+    """How light a color of three channels up to 255 looks, from 0 to 1, as WCAG says."""
+    red, green, blue = (
+        c / 12.92 if c <= 0.04045 else pow((c + 0.055) / 1.055, 2.4)
+        for c in (channel / 255 for channel in color)
+    )
+    return 0.2126 * red + 0.7152 * green + 0.0722 * blue
+
+
+def _contrast(one: Sequence[float], other: Sequence[float]) -> float:
+    """How far apart two colors look, from 1 to 21, as WCAG says."""
+    dark, light = sorted((_luminance(one), _luminance(other)))
+    return (light + 0.05) / (dark + 0.05)
+
+
+def _backing(picture: Pillow.Image, bar: str) -> str | None:
+    """Which of `BACKINGS` to draw `picture` on, to be seen on a bar of the color `bar`,
+    or `None` where it shows on the bar itself, or has a background of its own.
+
+    By the mean of what of it is not transparent.
+    Always on a grey bar, which a dark page draws in another grey,
+    so a picture that shows on it in one may not in the other."""
+    alpha = picture.getchannel("A")
+    if alpha.histogram()[255] == picture.width * picture.height:
+        return None
+    mean = ImageStat.Stat(picture.convert("RGB"), alpha.point([0] * 128 + [255] * 128)).mean
+    behind = bytes.fromhex(bar[1:])
+    if max(behind) - min(behind) > SPREAD and _contrast(mean, behind) >= LEAST_CONTRAST:
+        return None
+    return max(BACKINGS, key=lambda backing: _contrast(mean, bytes.fromhex(backing[1:])))
+
+
+def _placed_icons(drawing: Drawing, plot: Plot, icons: Mapping[str, bytes]) -> list[str]:
+    """Each series' SVG, as it is, centered on each of its bars, as large as fits there,
+    on a circle of its `_backing` where it needs one, which is drawn on `drawing`.
+
+    Each is an `image` for the chart's own SVG, which `matplotlib` cannot put an SVG in.
+    An `image` keeps its ids and styles apart from the chart's and from each other's,
+    and out of reach of the dark page's rules, since a bar is one color on both."""
+    placed: list[str] = []
+    if not icons:
+        return placed
+    (axes,) = drawing.axes
+    # What an SVG is drawn at, a unit to a point.
+    drawing.set_dpi(72)
+    # Measured once everything else is laid out, which is what decides how large the bars are.
+    drawing.draw_without_rendering()
+    box = axes.get_window_extent()
+    thickness = box.height * BAR_SHARE / len(plot.categories)
+    starts = [0.0 for _ in plot.categories]
+    for index, series in enumerate(plot.series):
+        values = [value or 0.0 for value in series.values]
+        middles = [start + value / 2 for start, value in zip(starts, values, strict=True)]
+        starts = [start + value for start, value in zip(starts, values, strict=True)]
+        if series.icon not in icons:
+            continue
+        icon = icons[series.icon]
+        _, width, height = svg_size(icon, "draw it on a bar")
+        backing = _backing(draw_svg(icon.decode()), _series_color(plot, index))
+        source = f"data:image/svg+xml;base64,{b64encode(icon).decode()}"
+        for row, (middle, value) in enumerate(zip(middles, values, strict=True)):
+            if not value:
+                continue
+            across = box.width * value / 100
+            if backing is None:
+                scale = 0.7 * min(across / width, thickness / height)
+            else:
+                circle = 0.9 * min(across, thickness)
+                scale = 0.85 * circle / hypot(width, height)
+                axes.plot(
+                    middle,
+                    row,
+                    marker="o",
+                    markersize=circle,
+                    markeredgewidth=0,
+                    color=backing,
+                    zorder=4,
+                )
+            x, up = axes.transData.transform((middle, row))
+            wide, tall = scale * width, scale * height
+            left, top = x - wide / 2, drawing.bbox.height - up - tall / 2
+            placed.append(
+                f'<image x="{left:.6g}" y="{top:.6g}" width="{wide:.6g}" height="{tall:.6g}"'
+                f' href="{source}"/>'
+            )
+    return placed
 
 
 def _bars(drawing: Drawing, plot: Plot) -> None:

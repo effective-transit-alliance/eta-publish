@@ -8,10 +8,11 @@ from dataclasses import replace
 from io import BytesIO
 from math import radians, sin
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal, override
 from xml.etree import ElementTree
 
 import pytest
+import requests
 from docs_json import cites, drafted, field, footnote, para, rich
 from paths import HOST, HOSTS
 from PIL import Image as Pillow
@@ -20,7 +21,7 @@ from playwright.sync_api import Route, sync_playwright
 from eta_publish import branding
 from eta_publish.assets import read
 from eta_publish.branding import draw_svg
-from eta_publish.build import BuildOptions
+from eta_publish.build import IMAGES_JSON, BuildOptions, build_one
 from eta_publish.charts import (
     CHARTS_KIND,
     FONT_SIZE,
@@ -35,7 +36,8 @@ from eta_publish.emit.base import Emitter
 from eta_publish.emit.html import HtmlEmitter, publication_page
 from eta_publish.emit.markdown import MarkdownEmitter
 from eta_publish.emit.typst import TypstEmitter
-from eta_publish.images import draw_charts, svg_description
+from eta_publish.fetch import FetchFailed
+from eta_publish.images import download, draw_charts, original_name, svg_description
 from eta_publish.nodes import (
     Chart,
     ChartKind,
@@ -231,6 +233,276 @@ def test_the_cell_that_names_a_series_is_the_one_whose_shading_counts() -> None:
     shaded(rows, BLUE, BLUE, row=2)
     plot = only_chart(charted(rows, field("Chart: column"))).plot
     assert [series.color for series in plot.series] == ["#cc0000", ""]
+
+
+def icon(color: str) -> bytes:
+    """An SVG of a disk of `color` on a transparent background, wider than it is tall."""
+    return (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200">'
+        f'<circle cx="150" cy="100" r="100" fill="{color}"/></svg>'
+    ).encode()
+
+
+def png() -> bytes:
+    """What Docs has of any picture."""
+    out = BytesIO()
+    Pillow.new("RGBA", (3, 2), "green").save(out, "PNG")
+    return out.getvalue()
+
+
+def pictured(table: JsonObject, *object_ids: str) -> JsonObject:
+    """`table` with a picture before the name in each of the last cells of its first row,
+    one for each of `object_ids`, or none where it is empty, each linking its SVG."""
+    cells = table["table"]["tableRows"][0]["tableCells"]
+    for each, object_id in zip(cells[-len(object_ids) :], object_ids, strict=True):
+        if object_id:
+            elements = each["content"][0]["paragraph"]["elements"]
+            link = {"link": {"url": f"https://svgs.invalid/{object_id}.svg"}}
+            elements.insert(
+                0, {"inlineObjectElement": {"inlineObjectId": object_id, "textStyle": link}}
+            )
+    return table
+
+
+class Pictures(requests.Session):
+    """Serves each linked SVG what it is given for it, or else a white icon,
+    and a PNG for each inline object."""
+
+    def __init__(self, **pictures: bytes) -> None:
+        super().__init__()
+        self.pictures = pictures
+
+    @override
+    def get(self, url: str | bytes, **kwargs: Any) -> requests.Response:
+        response = requests.Response()
+        response.status_code = 200
+        name = str(url).rpartition("/")[2]
+        if name.endswith(".svg"):
+            response._content = self.pictures.get(name.removesuffix(".svg"), icon("white"))
+            response.headers["content-type"] = "image/svg+xml"
+        else:
+            response._content = png()
+            response.headers["content-type"] = "image/png"
+        return response
+
+
+def with_pictures(*content: JsonObject, objects: tuple[str, ...], uris: bool = True) -> JsonObject:
+    """The response for `content` with `objects` in it, none with alt text,
+    each picture with somewhere to download it from if `uris`."""
+    response = drafted(list(content), objects=dict.fromkeys(objects, ""))
+    if uris:
+        for object_id, inline in response["inlineObjects"].items():
+            embedded = inline["inlineObjectProperties"]["embeddedObject"]
+            embedded["imageProperties"]["contentUri"] = f"https://pictures.invalid/{object_id}"
+    return response
+
+
+def announcements(*, uris: bool = True, kind: str = "stacked bar") -> JsonObject:
+    """The 7's announcements, red and blue, with a picture beside each name."""
+    shares = table(["Route", "Announcements", "Quiet"], ["7", "25%", "75%"])
+    return with_pictures(
+        pictured(shaded(shares, RED, BLUE), "ear", "mute"),
+        field(f"Chart: {kind}"),
+        field("Title: Announcements on the 7"),
+        objects=("ear", "mute"),
+        uris=uris,
+    )
+
+
+def across(root: ElementTree.Element, color: str) -> tuple[float, float]:
+    """Where the first shape filled in `color` starts and ends across the chart."""
+    path = next(e for e in root.iter() if (e.get("style") or "") == f"fill: {color}")
+    xs = [float(part) for part in path.attrib["d"].split() if part not in "MLzQC"][::2]
+    return min(xs), max(xs)
+
+
+def picture_middles(root: ElementTree.Element) -> list[float]:
+    """The middle of each picture across the chart, in order, each of which is an SVG."""
+    images = list(root.iter(f"{{{SVG_NAMESPACE}}}image"))
+    assert all(image.attrib["href"].startswith("data:image/svg+xml;") for image in images)
+    return [float(i.attrib["x"]) + float(i.attrib["width"]) / 2 for i in images]
+
+
+@pytest.mark.usefixtures("empty_build_cache")
+def test_a_picture_in_a_header_cell_is_drawn_on_its_series_bars(tmp_path: Path) -> None:
+    doc = parse(announcements())
+    chart = only_chart(doc)
+    assert [s.name for s in chart.plot.series] == ["Announcements", "Quiet"]
+    session = Pictures(ear=icon("white"), mute=icon("white"))
+    drawn = download(doc, tmp_path, session=session)[chart.figure.image.object_id]
+    # The chart is the one figure: neither picture is one, or is warned about as one.
+    assert [figure.image for figure in doc.figures] == [chart.figure.image]
+    assert not [w for w in doc.warnings if "ear" in str(w) or "mute" in str(w)]
+    root = ElementTree.fromstring(drawn.read_bytes())
+    middles = picture_middles(root)
+    bars = [across(root, "#cc0000"), across(root, "#3d85c6")]
+    assert middles == pytest.approx([(start + end) / 2 for start, end in bars], abs=0.5)
+
+    # A saved response has no URIs, and draws the same chart from the files.
+    offline = parse(announcements(uris=False))
+    again = download(offline, tmp_path, offline=True)[chart.figure.image.object_id]
+    assert again.read_bytes() == drawn.read_bytes()
+
+
+def in_drive(document: JsonObject) -> JsonObject:
+    """`document` with each picture in a header cell linking an SVG in Drive."""
+    [shares] = [item for item in document["body"]["content"] if "table" in item]
+    for each in shares["table"]["tableRows"][0]["tableCells"][1:]:
+        picture = each["content"][0]["paragraph"]["elements"][0]["inlineObjectElement"]
+        url = f"https://drive.google.com/file/d/{picture['inlineObjectId']}/view?usp=drivesdk"
+        picture["textStyle"]["link"]["url"] = url
+    return document
+
+
+@pytest.mark.usefixtures("empty_build_cache")
+@pytest.mark.parametrize(
+    "names", [{"ear": "ears.svg", "mute": "mute.svg"}, {"ear": "icon.svg", "mute": "icon.svg"}, {}]
+)
+def test_a_picture_in_drive_is_named_as_drive_names_it_in_every_build(
+    names: dict[str, str], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Its link ends in `view`, as every Drive file's does, so does not say.
+
+    Two with one name, or that Drive does not answer for, are still two files.
+    """
+
+    def name(file_id: str) -> str:
+        if file_id not in names:
+            raise FetchFailed("Drive is down")
+        return names[file_id]
+
+    def unasked(file_id: str) -> str:
+        raise AssertionError(f"asked Drive about {file_id}")
+
+    files = {"ear": icon("white"), "mute": icon("yellow")}
+    monkeypatch.setattr("eta_publish.images.download_drive_file", files.__getitem__)
+    monkeypatch.setattr("eta_publish.images._session", Pictures)
+    monkeypatch.setattr("eta_publish.build.drive_file_name", name)
+    saved = tmp_path / "doc.json"
+    saved.write_text(json.dumps(in_drive(announcements())))
+    options = BuildOptions(
+        archive=False, unpublished_url=HOSTS.unpublished, published_url=HOSTS.published
+    )
+    out = tmp_path / "site"
+    _, path = build_one(str(saved), out, options)
+    index = (out / path / IMAGES_JSON).read_bytes()
+    recorded = json.loads(index)
+    published = {each: recorded[each]["file"] for each in files}
+    if len(set(names.values())) == len(files):
+        assert published == names
+    assert len(set(published.values())) == len(files)
+    for each, color in {"ear": "white", "mute": "yellow"}.items():
+        assert color in (out / path / "images" / published[each]).read_text()
+
+    monkeypatch.setattr("eta_publish.build.drive_file_name", unasked)
+    doc, _ = build_one(str(out / path / "doc.json"), out, replace(options, offline=True))
+    assert (out / path / IMAGES_JSON).read_bytes() == index
+    assert {each: doc.image_files[each] for each in files} == published
+
+
+@pytest.mark.usefixtures("empty_build_cache")
+def test_a_replaced_picture_draws_the_chart_again(tmp_path: Path) -> None:
+    """Its address stays the same, so only the file says it is another."""
+
+    def drawn(ear: bytes) -> bytes:
+        doc = parse(announcements())
+        session = Pictures(ear=ear, mute=icon("white"))
+        written = download(doc, tmp_path, session=session)
+        return written[only_chart(doc).figure.image.object_id].read_bytes()
+
+    assert drawn(icon("white")) != drawn(icon("yellow"))
+
+
+def test_a_picture_that_links_no_svg_is_not_drawn_with_a_warning(tmp_path: Path) -> None:
+    document = announcements()
+    [shares] = [item for item in document["body"]["content"] if "table" in item]
+    ear = shares["table"]["tableRows"][0]["tableCells"][1]["content"][0]["paragraph"]["elements"][0]
+    del ear["inlineObjectElement"]["textStyle"]
+    doc = parse(document)
+    chart = only_chart(doc).figure.image.object_id
+    drawn = download(doc, tmp_path, session=Pictures())[chart]
+    assert len(picture_middles(ElementTree.fromstring(drawn.read_bytes()))) == 1
+    assert [str(w) for w in doc.warnings if "in the header of" in str(w)] == [
+        "a picture in the header of the table headed `Route | Announcements | Quiet` is not drawn "
+        "on its chart, since it links no SVG; link the picture to the SVG it is a copy of"
+    ]
+
+
+@pytest.mark.usefixtures("empty_build_cache")
+def test_a_picture_too_close_to_its_bars_color_is_drawn_on_a_circle(tmp_path: Path) -> None:
+    def backed(ear: str) -> int:
+        doc = parse(announcements())
+        session = Pictures(ear=icon(ear), mute=icon("white"))
+        written = download(doc, tmp_path, session=session)
+        return written[only_chart(doc).figure.image.object_id].read_text().count("fill: #fffff0")
+
+    assert backed("white") == 0
+    assert backed("#aa0000") == 1
+
+
+@pytest.mark.parametrize("kind", ["bar", "column", "line"])
+def test_a_picture_on_another_kind_of_chart_is_not_drawn_with_a_warning(kind: str) -> None:
+    doc = parse(announcements(kind=kind))
+    chart = only_chart(doc)
+    assert [s.name for s in chart.plot.series] == ["Announcements", "Quiet"]
+    assert {image.object_id for image in doc.images} == {"io.card", chart.figure.image.object_id}
+    warning = (
+        "a picture in the header of the table headed `Route | Announcements | Quiet` is not drawn; "
+        "only a `Chart: stacked bar` draws them, one for each series, "
+        "from the cell that names the series"
+    )
+    assert [str(w) for w in doc.warnings if "in the header of" in str(w)] == [warning, warning]
+
+
+def test_a_picture_in_a_table_with_no_chart_line_is_a_figure() -> None:
+    shares = pictured(table(["Route", "Quiet"], ["7", "75%"]), "mute")
+    doc = parse(with_pictures(shares, para("Prose."), objects=("mute",)))
+    assert [figure.image.object_id for figure in doc.figures] == ["mute"]
+
+
+def test_a_picture_on_a_chart_is_not_published_as_a_figure(tmp_path: Path) -> None:
+    """Built offline, from the picture the last download wrote and recorded."""
+    publication = Publication(
+        url="https://docs.google.com/document/d/abc/edit?tab=t.1",
+        name="A Draft About Tunnels",
+        tab="",
+    )
+    written = tmp_path / "site" / "reports" / "a-draft"
+    (written / "images").mkdir(parents=True)
+    saved = announcements(uris=False)
+    (written / "doc.json").write_text(
+        json.dumps({**saved, "documentId": "abc", "tabId": "t.1", "suggestions": "rejected"})
+    )
+    index: dict[str, dict[str, str]] = {}
+    for image in parse(saved).images:
+        if image.plot is None:
+            name = image.vector.filename if image.vector else f"{image.filename}.png"
+            index[image.object_id] = {"file": name}
+            file = written / "images" / (original_name(image) or name)
+            file.parent.mkdir(exist_ok=True)
+            file.write_bytes(icon("white") if image.vector else png())
+    assert sorted(index) == ["ear", "io.card", "mute"]
+    (written / "images.json").write_text(json.dumps(index))
+    site = build_site(
+        [publication],
+        tmp_path / "site",
+        BuildOptions(
+            images=False,
+            offline=True,
+            comments=False,
+            archive=False,
+            unpublished_url=HOSTS.unpublished,
+            published_url=HOSTS.published,
+        ),
+    )
+    assert [failed.error for failed in site.failed] == []
+    [chart] = (tmp_path / "site").rglob("Announcements_on_the_7.svg")
+    assert chart.read_text().count("<image") == 2
+    pages = [
+        page.read_text() for end in ("html", "md", "typ") for page in written.rglob(f"*.{end}")
+    ]
+    assert any("Announcements_on_the_7.svg" in page for page in pages)
+    assert not [page for page in pages for name in ("ear", "mute") if index[name]["file"] in page]
 
 
 @pytest.mark.parametrize(

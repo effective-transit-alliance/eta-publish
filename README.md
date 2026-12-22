@@ -714,7 +714,7 @@ so adding a field to a future publication is safe.
   A stacked bar shows one row per bar, with a segment for each series.
   Write every value as a nonnegative percentage and have each row add up to 100%.
   For example, under a table headed `Route | Announcements | Quiet` with the row `7 | 25% | 75%`,
-  write `Chart: stacked bar`.
+  shade `Announcements` red and `Quiet` blue, put a picture beside each, and write `Chart: stacked bar`.
   A second header row with its first cell empty names them instead,
   and what the row above says across them titles the axis the values are read along.
   A cell of that row combined over only some of the series is part of their names,
@@ -722,6 +722,14 @@ so adding a field to a future publication is safe.
   Shade the header cell that names a series to draw the series in that color,
   its bars, its columns, or its line and points, and its sample in the legend, on every kind of chart.
   A cell with no shading, or a white one, leaves the series the color it has by its place in the table.
+  A picture in that cell, beside the name, is drawn centered on each of the series' bars in a stacked bar chart:
+  link the picture to its SVG, which is what is drawn, since Docs itself takes no SVG.
+  One in Drive goes by its name there, which `images.json` records for the builds that do not ask Drive.
+  The picture is only a copy of it for the document's editors, so a small PNG will do.
+  One that would not show on the color of its bar is drawn on a light or dark circle.
+  It is part of the chart rather than a figure, so it needs no `Source:` line, caption, or alt text.
+  One that links no SVG is not drawn, with a warning,
+  nor is one on any other kind of chart, or in a header cell that names no series.
   Every other cell is a number, written with its unit if it has one, like `60%`, `2.36 s`, or `$1,500`;
   the unit labels the axis, a currency before the number and commas between its thousands as the cells have them.
   Bars run sideways, since what they are for is often a phrase,

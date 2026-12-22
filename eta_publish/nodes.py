@@ -368,6 +368,10 @@ class Series:
     """The color it is drawn in, as `#cc0000`: the shading of the header cell that names it.
     Empty draws it in the next of the chart's own colors."""
 
+    icon: str = ""
+    """The address of the SVG drawn on each of its bars,
+    which the picture in the same header cell links, or empty for none: see `Chart.pictures`."""
+
     @property
     def own_name(self) -> str:
         """What tells it from the others of its group: `Same stops` of the same."""
@@ -375,7 +379,7 @@ class Series:
 
     @override
     def __repr__(self) -> str:
-        """As a dataclass writes it, but for `labels`, `group`, and `color`,
+        """As a dataclass writes it, but for `labels`, `group`, `color`, and `icon`,
         left out where there is none,
         so a chart that has none is named and cached as it was before they were drawn."""
         fields = f"name={self.name!r}, values={self.values!r}, mark={self.mark!r}, "
@@ -386,6 +390,8 @@ class Series:
             fields += f", group={self.group!r}"
         if self.color:
             fields += f", color={self.color!r}"
+        if self.icon:
+            fields += f", icon={self.icon!r}"
         return f"Series({fields})"
 
 
@@ -774,6 +780,11 @@ class Table:
     A table is published unshaded; in the header of a charted one,
     it is the color of the series the cell names."""
 
+    pictures: dict[tuple[int, int], list[Image]] = field(default_factory=dict)
+    """The pictures in each header cell of a table with a `Chart:` line under it,
+    by its row and column: to draw on the bars of the series the cell names,
+    so they are not among the cell's blocks, and the table is published without them."""
+
     header_rows: int = 0
     """How many rows at the top are its header, where that is known:
     a chart's table, which is read to draw it."""
@@ -820,6 +831,18 @@ class Chart:
 
     figure: Figure
     table: Table
+
+    @property
+    def pictures(self) -> list[Image]:
+        """The pictures drawn on its bars, which it needs the files of to be drawn,
+        though none is a figure."""
+        drawn = {series.icon for series in self.plot.series}
+        return [
+            image
+            for images in self.table.pictures.values()
+            for image in images
+            if image.vector is not None and image.vector.uri in drawn
+        ]
 
     @property
     def plot(self) -> Plot:
@@ -1791,6 +1814,7 @@ class Document:
 
         The share card is among them even though it is not in `blocks`:
         `og:image` is a URL like any other and needs the file to be there.
+        So are the pictures drawn on a chart's bars, for the same reason.
         """
         seen: dict[str, Image] = {}
         if self.card is not None:
@@ -2369,7 +2393,7 @@ def _images_in(block: Block) -> list[Image]:
         case Figure():
             return [block.image]
         case Chart():
-            return [block.figure.image]
+            return [block.figure.image, *block.pictures]
         case Paragraph() | Heading():
             return [i for i in block.content if isinstance(i, Image)]
         case List():

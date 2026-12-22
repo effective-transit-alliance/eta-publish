@@ -42,7 +42,7 @@ lazy from googleapiclient.errors import HttpError
 
 from . import console
 from .archive import check_pending, check_unreadable, read_archive_index
-from .build import DOC_JSON, read_image_index, recorded_pixels
+from .build import DOC_JSON, read_image_index, recorded_drive_names, recorded_pixels
 from .checks import check, check_charts, check_described, check_pages
 from .docs_json import JsonObject
 from .embeds import check_embeds, read_embed_index
@@ -1071,7 +1071,11 @@ def warnings_of(document: JsonObject, records: Path | None) -> tuple[Document, l
     """
     # Named as a build that does not download the pictures names them,
     # so a picture placed twice is called what the page calls it.
-    doc = parse(document, None if records is None else recorded_pixels(records))
+    doc = (
+        parse(document)
+        if records is None
+        else parse(document, recorded_pixels(records), recorded_drive_names(records))
+    )
     check(doc, suggest_header_fields=True)
     said: list[str] = []
     try:

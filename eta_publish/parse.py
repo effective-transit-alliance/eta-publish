@@ -46,6 +46,7 @@ from .nodes import (
     Block,
     CellSpan,
     Chart,
+    ChartKind,
     Crop,
     Cue,
     Document,
@@ -1159,6 +1160,24 @@ def has_image(para: JsonObject) -> bool:
     return any("inlineObjectElement" in el for el in para.get("elements", []))
 
 
+def _charted_below(content: list[JsonObject]) -> bool:
+    """Whether `content`, what follows a table, says to draw the table as a chart:
+    whether it starts with a `Chart:` line, but for the blank ones
+    and the `Title:` and `Reference:` ones that may come before it."""
+    for item in content:
+        para = item.get("paragraph")
+        if para is None or has_image(para):
+            return False
+        text = plain(para)
+        # Not `inlines`, which warns about what it reads, and is read once.
+        note = labelled([Text(text, underline=underlines(para))])
+        if is_chart_note(note):
+            return True
+        if text and not is_title_note(note) and not is_reference_note(note):
+            return False
+    return False
+
+
 def underlines(para: JsonObject) -> bool:
     """Whether any run of `para` is underlined, which a field's name has to be."""
     return any(
@@ -1182,8 +1201,15 @@ class _ChartWarning:
 
 
 class Parser:
-    def __init__(self, doc_json: JsonObject, pixels: Mapping[str, str] | None = None) -> None:
+    def __init__(
+        self,
+        doc_json: JsonObject,
+        pixels: Mapping[str, str] | None = None,
+        drive_names: Mapping[str, str] | None = None,
+    ) -> None:
         self.json = doc_json
+        self.drive_names: Mapping[str, str] = drive_names or {}
+        """What each linked Drive file is called, by its id, where it is known: see `parse`."""
         self.pixels: Mapping[str, str] = pixels or {}
         """The hash of each picture's pixels, by object id, where it is known: see `parse`."""
         self.tab_id = str(doc_json.get("tabId", ""))
@@ -1698,21 +1724,34 @@ class Parser:
                 title = run.get("content", "").strip()
             if not uri:
                 continue
-            if not title or title == uri:
-                # Still percent-encoded, as `url_filename` leaves a name,
-                # for `image_filename` to keep what the URL encoded.
-                title = urlsplit(uri).path.rpartition("/")[2]
-            file_id = self._drive_id(uri)
-            return Vector(
-                file_id=file_id,
-                # The linked file's name names the picture,
-                # the same as a `Source:` line does.
-                # No crop key: the crop is applied to pixels.
-                filename=image_filename(file_id or uri, extension=".svg", name=title),
-                title=title,
-                uri=uri,
-            )
+            return self._linked_vector(uri, title)
         return None
+
+    def _linked_vector(self, uri: str, title: str = "") -> Vector:
+        """The vector original at `uri`, called `title`, or by its address where it has none."""
+        file_id = self._drive_id(uri)
+        # What tells two Drive files with one name apart.
+        apart = ""
+        if not title or title == uri:
+            # Still percent-encoded, as `url_filename` leaves a name,
+            # for `image_filename` to keep what the URL encoded.
+            # A Drive link names no file, since every one ends in `view`: Drive does.
+            split = urlsplit(uri)
+            if split.hostname == DRIVE_HOST:
+                title = self.drive_names.get(file_id, "")
+                if list(self.drive_names.values()).count(title) > 1:
+                    apart = file_id
+            else:
+                title = split.path.rpartition("/")[2]
+        return Vector(
+            file_id=file_id,
+            # The linked file's name names the picture,
+            # the same as a `Source:` line does.
+            # No crop's key: the crop is applied to pixels.
+            filename=image_filename(file_id or uri, extension=".svg", crop_key=apart, name=title),
+            title=title,
+            uri=uri,
+        )
 
     def _crop(self, object_id: str, props: JsonObject, where: Location | None = None) -> Crop:
         """How much of the image the document trims from each side.
@@ -1799,8 +1838,9 @@ class Parser:
 
             if "table" in item:
                 caption_slot = 0
-                out.append(self.table(item["table"], self.location(item)))
                 i += 1
+                charted = _charted_below(content[i:])
+                out.append(self.table(item["table"], self.location(item), charted=charted))
                 continue
 
             para = item.get("paragraph")
@@ -2243,6 +2283,36 @@ class Parser:
         return images[0]
 
     def _charted(self, table: Table, note: Labelled, where: Location | None) -> Table | Chart:
+        """`_drawn_as` its `Chart:` line asks,
+        warning about each picture in its header that is not drawn."""
+        charted = self._drawn_as(table, note, where)
+        drawn = charted.pictures if isinstance(charted, Chart) else []
+        stacked = isinstance(charted, Chart) and charted.plot.kind is ChartKind.STACKED_BAR
+        for images in table.pictures.values():
+            for image in images:
+                if stacked and image.vector is None:
+                    self.doc.warn(
+                        Check.CHART_PICTURE_WITHOUT_SVG,
+                        "a picture in the header of the table headed {} is not drawn on its chart, "
+                        "since it links no SVG; link the picture to the SVG it is a copy of",
+                        _headed(table),
+                        marks=[image.location],
+                        about=image.object_id,
+                    )
+                elif not any(image is each for each in drawn):
+                    self.doc.warn(
+                        Check.CHART_PICTURE_NOT_DRAWN,
+                        "a picture in the header of the table headed {} is not drawn; "
+                        "only a {} draws them, one for each series, "
+                        "from the cell that names the series",
+                        _headed(table),
+                        Shown("Chart: stacked bar"),
+                        marks=[image.location],
+                        about=image.object_id,
+                    )
+        return charted
+
+    def _drawn_as(self, table: Table, note: Labelled, where: Location | None) -> Table | Chart:
         """`table` as the chart its `Chart:` line asks for, or as itself, warning why,
         where it cannot be drawn as one."""
         kind = chart_kind(note.value)
@@ -2334,7 +2404,14 @@ class Parser:
         table.header_rows = header_rows(table)
         return Chart(figure=Figure(image=image), table=table)
 
-    def table(self, table: JsonObject, where: Location | None = None) -> Table:
+    def table(
+        self, table: JsonObject, where: Location | None = None, *, charted: bool = False
+    ) -> Table:
+        """The table, with the pictures in its header taken out of its cells
+        if it is `charted`, since they are its chart's to draw rather than figures."""
+        pictures: dict[tuple[int, int], list[Image]] = {}
+        if charted:
+            table, pictures = self._header_pictures(table)
         spans: dict[tuple[int, int], CellSpan] = {}
         shades: dict[tuple[int, int], str] = {}
         for r, row in enumerate(table.get("tableRows", [])):
@@ -2353,8 +2430,52 @@ class Parser:
             ],
             spans=spans,
             shades=shades,
+            pictures=pictures,
             location=where,
         )
+
+    def _header_pictures(
+        self, table: JsonObject
+    ) -> tuple[JsonObject, dict[tuple[int, int], list[Image]]]:
+        """`table` without the pictures in its header's cells, and those pictures.
+
+        The header is the first row and each one under it with nothing in its first cell,
+        as `header_rows` reads it, but for a row of values, which no chart is drawn from."""
+        pictures: dict[tuple[int, int], list[Image]] = {}
+        rows: list[JsonObject] = []
+        in_header = True
+        for r, row in enumerate(table.get("tableRows", [])):
+            cells: list[JsonObject] = row.get("tableCells", [])
+            label = cells[0].get("content", []) if cells else []
+            in_header = in_header and (
+                not r or not any(plain(item.get("paragraph", {})) for item in label)
+            )
+            if not in_header:
+                rows.append(row)
+                continue
+            bare: list[JsonObject] = []
+            for c, cell in enumerate(cells):
+                content: list[JsonObject] = []
+                for item in cell.get("content", []):
+                    elements: list[JsonObject] = item.get("paragraph", {}).get("elements", [])
+                    kept = [el for el in elements if "inlineObjectElement" not in el]
+                    if len(kept) == len(elements):
+                        content.append(item)
+                        continue
+                    content.append({**item, "paragraph": {**item["paragraph"], "elements": kept}})
+                    for el in elements:
+                        if "inlineObjectElement" not in el:
+                            continue
+                        placed: JsonObject = el["inlineObjectElement"]
+                        image = self._image(placed, self.location(el))
+                        uri = placed.get("textStyle", {}).get("link", {}).get("url", "")
+                        if image is not None and uri:
+                            image = replace(image, vector=self._linked_vector(uri))
+                        if image is not None:
+                            pictures.setdefault((r, c), []).append(image)
+                bare.append({**cell, "content": content})
+            rows.append({**row, "tableCells": bare})
+        return {**table, "tableRows": rows}, pictures
 
     # ---- document ----------------------------------------------------
 
@@ -3158,15 +3279,23 @@ def read_review(doc: Document, document: JsonObject) -> None:
     doc.open_comments = int(document.get("openComments", 0))
 
 
-def parse(doc_json: JsonObject, pixels: Mapping[str, str] | None = None) -> Document:
+def parse(
+    doc_json: JsonObject,
+    pixels: Mapping[str, str] | None = None,
+    drive_names: Mapping[str, str] | None = None,
+) -> Document:
     """The document `doc_json` is.
 
     `pixels` is the hash of each picture's pixels, by object id, as `images.json` records it:
     pictures with one `Source:` name, one crop, and one hash are one picture placed twice,
     published as one file under its plain name (see `image_filenames`).
     Without it, every placement is its own file.
+
+    `drive_names` is what each SVG in Drive is called there, by its file id,
+    for those linked by nothing but their address, which does not say.
+    Without it, such an SVG is named for its id.
     """
-    return Parser(doc_json, pixels).parse()
+    return Parser(doc_json, pixels, drive_names).parse()
 
 
 # A screen reader already says it is reading an image,

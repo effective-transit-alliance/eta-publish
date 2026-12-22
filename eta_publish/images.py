@@ -182,16 +182,29 @@ def draw_charts(doc: Document, outdir: Path, *, offline: bool = False) -> dict[s
 
     Drawn from the table, offline or not, with images or without,
     since there is nothing to fetch and the `.svg` extension is known without fetching.
+    The SVGs drawn on a chart's bars are read from `outdir` as they were downloaded,
+    with no dark mode of their own, since a bar is one color in both.
+    One with no file there is left off.
     A build that skips the download still needs each chart's file name.
     """
     outdir.mkdir(parents=True, exist_ok=True)
     written: dict[str, Path] = {}
+    pictures: dict[str, bytes] = {}
+    for chart in doc.charts:
+        for picture in chart.pictures:
+            file = outdir / original_name(picture)
+            if (
+                picture.vector is not None
+                and picture.object_id not in doc.unpublished
+                and file.exists()
+            ):
+                pictures[picture.vector.uri] = file.read_bytes()
     for image in doc.images:
         if image.plot is None:
             continue
         dest = outdir / f"{image.filename}.svg"
         is_eta = drawn_chart_is_eta(doc, image)
-        drawn = chart_svg(image.plot, logo=is_eta, offline=offline)
+        drawn = chart_svg(image.plot, logo=is_eta, offline=offline, pictures=pictures)
         data = drawn
         if is_eta:
             try:
@@ -373,7 +386,6 @@ def download(
     # them. A file on disk is used only where there is no URI to check it
     # against, which is a build from a saved response, because a `contentUri`
     # is never saved.
-    written.update(draw_charts(doc, outdir, offline=offline))
     wanted: list[Image] = []
     written_as: dict[str, Path] = {}
     for image in doc.images:
@@ -424,6 +436,9 @@ def download(
             written_as[image.filename] = dest
         written[image.object_id] = dest
         doc.image_files[image.object_id] = dest.name
+
+    # After the pictures are written, since a chart may draw some of them on its bars.
+    written.update(draw_charts(doc, outdir, offline=offline))
 
     if missing:
         if no_uris:
