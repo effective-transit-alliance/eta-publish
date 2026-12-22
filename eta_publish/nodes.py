@@ -222,6 +222,13 @@ class Text:
     smart_chip: bool = field(default=False, compare=False, repr=False)
     """Whether the text stands in for a Docs smart chip."""
 
+    bullet: str = ""
+    """The subway route, one of `routes.BULLETS`, that this is the bullet of, or empty for text.
+
+    `text` is then what the bullet says, `7` for the `[7]` in the document,
+    so whatever reads only text reads that,
+    and `location` is the brackets too, longer than the text, as a chip's is shorter."""
+
 
 @dataclass(frozen=True)
 class LineBreak:
@@ -627,6 +634,30 @@ def plain_text(content: list[Inline]) -> str:
     so each contributes nothing.
     """
     return "".join(i.text for i in content if isinstance(i, Text))
+
+
+def bullet_runs(content: list[Inline]) -> list[Inline | tuple[Text, ...]]:
+    """`content` with each route bullet put together with the text around it of the same style.
+
+    Together they are one run of the document, so a link with a bullet in it stays one link.
+    A run with no bullet is left by itself.
+    """
+    out: list[Inline | tuple[Text, ...]] = []
+    for node in content:
+        last = out[-1] if out else None
+        before = last if isinstance(last, tuple) else (last,) if isinstance(last, Text) else ()
+        if (
+            isinstance(node, Text)
+            and before
+            and (node.bullet or before[-1].bullet)
+            and replace(before[-1], text=node.text, bullet=node.bullet) == node
+        ):
+            out[-1] = (*before, node)
+        elif isinstance(node, Text) and node.bullet:
+            out.append((node,))
+        else:
+            out.append(node)
+    return out
 
 
 def sliced(run: Text, start: int, end: int | None = None) -> Text:

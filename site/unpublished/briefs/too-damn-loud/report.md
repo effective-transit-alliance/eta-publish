@@ -39,7 +39,7 @@ Announcements as a Percentage of Trip
 
 | Route | Announcements | Quiet |
 | ----- | ------------- | ----- |
-| \[7\] | 25%           | 75%   |
+| 7     | 25%           | 75%   |
 
 This misuse of public address systems is particularly frustrating because announcements, when done correctly, are a key part of any transit system.
 Announcements are critical for increasing riders’ situational awareness, ensuring that they always know where they are, where they are going, what’s going on around them, and what to do if service is disrupted.

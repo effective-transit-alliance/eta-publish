@@ -18,6 +18,7 @@ import re
 from collections.abc import Iterable, Iterator, Mapping
 from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime
+from itertools import groupby
 from urllib.parse import parse_qs, quote, unquote, urlsplit
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
@@ -88,6 +89,7 @@ from .nodes import (
     unwrap_snapshot,
     utf16_length,
 )
+from .routes import BULLETS, bracketed_routes
 
 NEAR_BLACK = 0.1
 """How dark every channel of a color can be and it still be black: the page's own text color.
@@ -1133,6 +1135,65 @@ def joined(first: Text, second: Text) -> Text | None:
     return replace(first, text=first.text + second.text, location=location)
 
 
+def with_bullets(content: list[Inline]) -> list[Inline]:
+    """`content` with each subway route in brackets as its bullet, however Docs splits it up,
+    in the style of the route's own first letter,
+    and a space between two with none in the document, so they read `N Q R W`.
+
+    None in a `Source:` line or another naming a file, which is an address rather than prose,
+    or in a smart chip, whose text is not the document's.
+    """
+    out: list[Inline] = []
+    for number, line in enumerate(split_lines(content)):
+        if number:
+            out.append(LineBreak())
+        note = labelled(line)
+        if is_source_note(note) or is_asset_note(note):
+            out.extend(line)
+            continue
+        for typed, nodes in groupby(line, lambda n: isinstance(n, Text) and not n.smart_chip):
+            run = list(nodes)
+            out.extend(_bulleted([n for n in run if isinstance(n, Text)]) if typed else run)
+    return out
+
+
+def _bulleted(runs: list[Text]) -> list[Text]:
+    """`with_bullets` for a stretch of text."""
+    text = "".join(run.text for run in runs)
+    found = list(bracketed_routes(text))
+    if not found:
+        return runs
+    out: list[Text] = []
+    done = 0
+    for start, end, route in found:
+        out += _between(runs, done, start)
+        (first,) = _between(runs, start + 1, start + 2)
+        if out and out[-1].bullet and done == start:
+            out.append(replace(first, text=" ", location=locate([*runs], start, start)))
+        where = locate([*runs], start, end)
+        out.append(replace(first, text=BULLETS[route].spoken, bullet=route, location=where))
+        done = end
+    return out + _between(runs, done, len(text))
+
+
+def _between(runs: list[Text], start: int, end: int) -> list[Text]:
+    """The pieces of `runs` that write `start:end` of their joined text."""
+    out: list[Text] = []
+    offset = 0
+    for run in runs:
+        first = max(start - offset, 0)
+        last = min(end - offset, len(run.text))
+        if first < last:
+            out.append(sliced(run, first, last))
+        offset += len(run.text)
+    return out
+
+
+def plain_with_bullets(para: JsonObject) -> str:
+    """`plain`, with each subway route in brackets as its bullet says it."""
+    return plain_text(with_bullets([Text(plain(para))]))
+
+
 def plain(para: JsonObject) -> str:
     """The paragraph's text with styling dropped, for matching conventions."""
     return "".join(element_text(el) for el in para.get("elements", [])).strip()
@@ -1272,6 +1333,11 @@ class Parser:
     # ---- inline ------------------------------------------------------
 
     def inlines(self, para: JsonObject) -> list[Inline]:
+        """What `para` says, with each subway route in brackets as its bullet."""
+        return cross_references(with_bullets(self._typed(para)), self._heading_anchors)
+
+    def _typed(self, para: JsonObject) -> list[Inline]:
+        """What `para` says as it is typed, which is how a header field is read."""
         out: list[Inline] = []
         after_run = False
         """Whether the last element was a `textRun`: a smart chip is one unit of the document,
@@ -1319,7 +1385,7 @@ class Parser:
             out.pop(0)
         while out and isinstance(out[-1], LineBreak):
             out.pop()
-        return cross_references(out, self._heading_anchors)
+        return out
 
     def _soft_breaks(self, para: JsonObject) -> None:
         """Warn about a paragraph broken with Shift+Enter rather than Enter.
@@ -1896,7 +1962,7 @@ class Parser:
                 out.append(
                     Heading(
                         level=HEADING_LEVELS[style],
-                        anchor=self.anchors.allocate(text),
+                        anchor=self.anchors.allocate(plain_with_bullets(para)),
                         content=self.inlines(para),
                         location=self.location(item),
                     )
@@ -2630,7 +2696,7 @@ class Parser:
             # with a Shift+Enter between them rather than a paragraph break.
             # The two read alike in the document and are not alike here,
             # so every line of the paragraph is considered, not just the first.
-            lines = split_lines(self.inlines(para)) if underlines(para) else []
+            lines = split_lines(self._typed(para)) if underlines(para) else []
             notes = [labelled(line) for line in lines]
             first = next((note for note in notes if key_line(note) is not None), None)
             if first is None:
@@ -2715,12 +2781,12 @@ class Parser:
         """
         if para is None:
             return False
-        note = labelled(split_lines(self.inlines(para))[0])
+        note = labelled(split_lines(self._typed(para))[0])
         return note.mark == ":" and bool(note.label) and not note.underlined
 
     def _names_social_card(self, para: JsonObject) -> bool:
         """Whether `para` opens with the `Social Title Card:` field."""
-        field = key_line(labelled(split_lines(self.inlines(para))[0]))
+        field = key_line(labelled(split_lines(self._typed(para))[0]))
         return field is not None and field[0] == SOCIAL_CARD
 
     def _social_card(self, para: JsonObject) -> None:
@@ -2940,7 +3006,7 @@ class Parser:
             para = item.get("paragraph")
             if para is not None and style_of(para) == "TITLE" and plain(para):
                 self.doc.headline = self.inlines(para)
-                return plain(para)
+                return plain_with_bullets(para)
 
         filename = json_str(self.json.get("title", ""))
         self.doc.warn(
@@ -3029,7 +3095,7 @@ class Parser:
         # Allocated knowing every heading up front,
         # so two headings that slugify alike keep their anchors when the document reorders.
         heading_texts = [
-            plain(item["paragraph"])
+            plain_with_bullets(item["paragraph"])
             for item in content
             if "paragraph" in item and style_of(item["paragraph"]) in HEADING_LEVELS
         ]

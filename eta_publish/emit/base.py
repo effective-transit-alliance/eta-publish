@@ -34,6 +34,7 @@ from ..nodes import (
     Span,
     Table,
     Text,
+    bullet_runs,
     is_source,
 )
 
@@ -267,7 +268,10 @@ class Emitter(ABC):
         )
 
     def inlines(self, content: list[Inline]) -> str:
-        return "".join(self.inline(i) for i in content)
+        return "".join(
+            self.text(*node) if isinstance(node, tuple) else self.inline(node)
+            for node in bullet_runs(content)
+        )
 
     def inline(self, node: Inline) -> str:
         match node:
@@ -320,7 +324,9 @@ class Emitter(ABC):
         """A video or post its platform described, which `playable` vouches for."""
 
     @abstractmethod
-    def text(self, node: Text) -> str: ...
+    def text(self, node: Text, *more: Text) -> str:
+        """`node`, and `more` of the same style and link around its route bullets,
+        as `bullet_runs` puts them together."""
 
     @abstractmethod
     def line_break(self, node: LineBreak) -> str: ...

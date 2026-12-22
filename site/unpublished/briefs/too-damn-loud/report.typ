@@ -1,4 +1,4 @@
-#import "template.typ": capped_image, publication, video_warning
+#import "template.typ": capped_image, publication, route_bullet, video_warning
 
 #show: publication.with(
   title: "Too Damn Loud: Announcements on NYC Transit are Out of Control",
@@ -52,7 +52,7 @@ On the Berlin S-Bahn, a complex branched system that must announce train numbers
     [Route],
     [Announcements],
     [Quiet],
-    [\[7\]],
+    [#route_bullet("7", rgb("#9a38a1"), rgb("#ffffff"), express: false);],
     [25%],
     [75%],
   ),

@@ -665,6 +665,15 @@ so adding a field to a future publication is safe.
   and `Credit:` appears 26 times.
   When an image has no alt text in Docs, its caption is used,
   which is what the live page does by hand.
+- **A subway route in brackets is its bullet.**
+  `[7]` is drawn as a round bullet, `[7X]` as the express diamond, and `[SIR]` as the Staten Island Railway's,
+  in the MTA's own colors, and `[N][Q][R][W]` as four in a row.
+  Only a real route in capitals is one: `1` to `7`, `A` to `G`, `J`, `L`, `M`, `N`, `Q`, `R`, `S`, `W`, `Z`, `SIR`,
+  and the express `6X`, `7X`, and `FX`.
+  Anything else in brackets, like `reminder[s]` or `[8]`, is the text it is.
+  It works in any of the publication's text: the headline, headings, paragraphs, lists, captions, footnotes, and tables,
+  in a link or in bold too, but not in a URL, a `Source:` line, or the `Header` section's fields.
+  Markdown, alt text, page titles, and links to headings say `7`, `7 express`, or `N Q R W` instead.
 - **A chart credited to ETA carries the ETA logo.**
   An SVG whose `Credit:` line starts with `ETA` gets the logo, with `etany.org` under it,
   in its top right corner,

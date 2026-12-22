@@ -92,6 +92,52 @@
 .eta-report {
     overflow-wrap: break-word;
 }
+/* A subway route's bullet: a circle, or a diamond for an express route,
+   with the route in it as text, in the colors it is written with.
+   It is taller than the text beside it, and the margins above and below
+   take that back, so a line with one in it is no taller than the others.
+   Printed with its colors, or white letters would be left on white paper. */
+.eta-report .route {
+    display: inline-block;
+    width: 1.5em;
+    height: 1.5em;
+    margin: -0.5em 0;
+    border-radius: 50%;
+    font-size: 0.8em;
+    font-style: normal;
+    font-weight: 700;
+    line-height: 1.5em;
+    text-align: center;
+    text-indent: 0;
+    vertical-align: 0.08em;
+    white-space: nowrap;
+    print-color-adjust: exact;
+}
+.eta-report .route-diamond {
+    width: 1.75em;
+    height: 1.75em;
+    border-radius: 0;
+    line-height: 1.75em;
+    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+.eta-report .route-long {
+    width: 2.5em;
+    height: 2.5em;
+    margin: -1em 0;
+    font-size: 0.48em;
+    line-height: 2.5em;
+    vertical-align: 0.4em;
+}
+/* Heard, copied, and searched for, and not seen. */
+.eta-report .route-said {
+    display: inline-block;
+    width: 0;
+    height: 1em;
+    overflow: hidden;
+    opacity: 0;
+    vertical-align: top;
+    white-space: pre;
+}
 /* Everything with an id carries a link to itself. The `#` is written by the
    stylesheet rather than by the emitter, so that it is not part of the text:
    selecting a heading to quote it should not pick up a stray character.

@@ -50,6 +50,7 @@ from ..nodes import (
     Table,
     Text,
 )
+from ..routes import BULLETS
 from ..sentences import split
 from .base import (
     Emitter,
@@ -64,6 +65,16 @@ from .base import (
 # `#` and `@` start code and references, and the rest delimit markup,
 # so any of them in prose has to be escaped.
 ESCAPE = re.compile(r"([\\#$*_`<>@\[\]])")
+
+
+def bullet(route: str) -> str:
+    """The bullet of `route`, as `template.typ` draws it,
+    ended with a `;` so that no `(` or `.` after it is read as part of the call."""
+    drawn = BULLETS[route]
+    colors = f"rgb({string(drawn.color)}), rgb({string(drawn.text_color)})"
+    return (
+        f"#route_bullet({string(drawn.letters)}, {colors}, express: {json.dumps(drawn.express)});"
+    )
 
 
 def escape(text: str) -> str:
@@ -139,7 +150,6 @@ class TypstEmitter(Emitter):
         """
         self._footnotes.clear()
         header = (
-            f"#import {string(self.template)}: capped_image, publication, video_warning\n\n"
             f"#show: publication.with(\n"
             f"  title: {string(doc.title)},\n"
             f"  headline: [{self.inlines(doc.headline) if doc.headline else escape(doc.title)}],\n"
@@ -152,7 +162,11 @@ class TypstEmitter(Emitter):
             f"{self.hero(doc)}"
             f")\n"
         )
-        return header + "\n" + self.join([self.blocks(doc.body), self.sources(doc)]) + "\n"
+        body = header + "\n" + self.join([self.blocks(doc.body), self.sources(doc)]) + "\n"
+        names = "capped_image, publication, video_warning"
+        if "#route_bullet(" in body:
+            names = "capped_image, publication, route_bullet, video_warning"
+        return f"#import {string(self.template)}: {names}\n\n{body}"
 
     def hero(self, doc: Document) -> str:
         """The opening figure, passed to the template rather than emitted.
@@ -402,8 +416,8 @@ class TypstEmitter(Emitter):
     # ---- inline -----------------------------------------------------
 
     @override
-    def text(self, node: Text) -> str:
-        out = escape(node.text)
+    def text(self, node: Text, *more: Text) -> str:
+        out = "".join(bullet(n.bullet) if n.bullet else escape(n.text) for n in (node, *more))
         if node.sup:
             out = f"#super[{out}]"
         elif node.sub:

@@ -19,6 +19,7 @@ and `doc.json` beside this file keeps every field verbatim.
 """
 
 import re
+from dataclasses import replace
 from html import escape as html_escape
 from pathlib import PurePosixPath
 from typing import override
@@ -50,6 +51,7 @@ from ..nodes import (
     Paragraph,
     Table,
     Text,
+    bullet_runs,
 )
 from ..sentences import split
 from .base import (
@@ -433,6 +435,13 @@ class MarkdownEmitter(Emitter):
         so they are written first: a neighbor's own markers are never letters,
         so which a neighbor takes does not change what touches this one.
         """
+        # A route bullet is plain text here, so it is part of the run around it.
+        content = [
+            replace(node[0], text="".join(n.text for n in node), bullet="")
+            if isinstance(node, tuple)
+            else node
+            for node in bullet_runs(content)
+        ]
         first = [self.inline(i) for i in content]
         out = ""
         for n, node in enumerate(content):
@@ -444,7 +453,7 @@ class MarkdownEmitter(Emitter):
         return collapse_spaces(out)
 
     @override
-    def text(self, node: Text, before: str = " ", after: str = " ") -> str:
+    def text(self, node: Text, *more: Text, before: str = " ", after: str = " ") -> str:
         # The run's own edge whitespace goes outside its markers.
         # `**done: **` is not bold: a `**` after a space cannot close,
         # so the asterisks are printed, as SAS West's August 21 note was.
