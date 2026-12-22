@@ -11,7 +11,6 @@
   warnings: (
     [dropped a line between the #raw("Header") section and the headline: #raw("In its new brief report, ETA outlines the best practices for transit audio desig")],
     [dropped a line between the #raw("Header") section and the headline: #raw("It's time to stop the cacophony. It's time to let riders travel in peace.")],
-    [2 suggestions still open on this tab; the build publishes the document without them, as it reads today],
     [5 comment threads still open on this tab],
     [the #raw("Header") section leaves #raw("Goals:") empty],
     [the #raw("Header") section leaves #raw("Audience:") empty],

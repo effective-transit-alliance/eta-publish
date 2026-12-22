@@ -1,8 +1,24 @@
 {
-    "chart-2bda4509": {
+    "chart-b57cee31": {
         "alt": "Announcements as a Percentage of Trip: Stacked bar chart of Announcements and Quiet for each Route.",
         "file": "Announcements_as_a_Percentage_of_Trip.svg",
-        "sha256": "f1c6f56e5d51ecd35123e9419ac1a40ccf3be7b5825963ebc1c9fc077b6497e2"
+        "sha256": "9c28445af1a3e38798219b1604f3cbbc67a8eb93a32c15b31c24c218272ead71"
+    },
+    "kix.t7afh5mwyeym": {
+        "drive_file": {
+            "id": "1L7vCSdSqT0QuScCvOKJtfkA16eNcnGDJ",
+            "name": "hands-over-ears.svg"
+        },
+        "file": "hands-over-ears.svg",
+        "sha256": "4de5acc1302f49c8128d21ecf9c02e4fdfca9be7adeeef9b37f05724cab299a1"
+    },
+    "kix.u6awda23fyk0": {
+        "drive_file": {
+            "id": "12QpCmosGSFYDNw-ea8QiZUGOFzxw37b6",
+            "name": "mute.svg"
+        },
+        "file": "mute.svg",
+        "sha256": "46a902aee572630390551f36e8dc8359db5040eec6af2d22ac646c9306df6efa"
     },
     "kix.vihuf36h6wzd": {
         "file": "social_card-too-damn-loud.jpg",

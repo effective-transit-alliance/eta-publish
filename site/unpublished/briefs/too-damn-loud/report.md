@@ -6,7 +6,6 @@ September 9, 2026
 
 - dropped a line between the `Header` section and the headline: `In its new brief report, ETA outlines the best practices for transit audio desig`
 - dropped a line between the `Header` section and the headline: `It's time to stop the cacophony. It's time to let riders travel in peace.`
-- 2 suggestions still open on this tab; the build publishes the document without them, as it reads today
 - 5 comment threads still open on this tab
 - the `Header` section leaves `Goals:` empty
 - the `Header` section leaves `Audience:` empty

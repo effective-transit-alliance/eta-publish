@@ -1238,14 +1238,14 @@
                 "startIndex": 3259
             },
             {
-                "endIndex": 3308,
+                "endIndex": 3310,
                 "startIndex": 3260,
                 "table": {
                     "columns": 3,
                     "rows": 2,
                     "tableRows": [
                         {
-                            "endIndex": 3291,
+                            "endIndex": 3293,
                             "startIndex": 3261,
                             "tableCells": [
                                 {
@@ -1374,14 +1374,44 @@
                                 {
                                     "content": [
                                         {
-                                            "endIndex": 3284,
+                                            "endIndex": 3285,
                                             "paragraph": {
                                                 "elements": [
                                                     {
-                                                        "endIndex": 3284,
+                                                        "endIndex": 3283,
                                                         "startIndex": 3270,
                                                         "textRun": {
-                                                            "content": "Announcements\n",
+                                                            "content": "Announcements",
+                                                            "textStyle": {}
+                                                        }
+                                                    },
+                                                    {
+                                                        "endIndex": 3284,
+                                                        "inlineObjectElement": {
+                                                            "inlineObjectId": "kix.t7afh5mwyeym",
+                                                            "textStyle": {
+                                                                "foregroundColor": {
+                                                                    "color": {
+                                                                        "rgbColor": {
+                                                                            "blue": 0.8,
+                                                                            "green": 0.33333334,
+                                                                            "red": 0.06666667
+                                                                        }
+                                                                    }
+                                                                },
+                                                                "link": {
+                                                                    "url": "https://drive.google.com/file/d/1L7vCSdSqT0QuScCvOKJtfkA16eNcnGDJ/view?usp=drivesdk"
+                                                                },
+                                                                "underline": true
+                                                            }
+                                                        },
+                                                        "startIndex": 3283
+                                                    },
+                                                    {
+                                                        "endIndex": 3285,
+                                                        "startIndex": 3284,
+                                                        "textRun": {
+                                                            "content": "\n",
                                                             "textStyle": {}
                                                         }
                                                     }
@@ -1469,7 +1499,7 @@
                                             "startIndex": 3270
                                         }
                                     ],
-                                    "endIndex": 3284,
+                                    "endIndex": 3285,
                                     "startIndex": 3269,
                                     "tableCellStyle": {
                                         "backgroundColor": {
@@ -1505,14 +1535,44 @@
                                 {
                                     "content": [
                                         {
-                                            "endIndex": 3291,
+                                            "endIndex": 3293,
                                             "paragraph": {
                                                 "elements": [
                                                     {
                                                         "endIndex": 3291,
-                                                        "startIndex": 3285,
+                                                        "startIndex": 3286,
                                                         "textRun": {
-                                                            "content": "Quiet\n",
+                                                            "content": "Quiet",
+                                                            "textStyle": {}
+                                                        }
+                                                    },
+                                                    {
+                                                        "endIndex": 3292,
+                                                        "inlineObjectElement": {
+                                                            "inlineObjectId": "kix.u6awda23fyk0",
+                                                            "textStyle": {
+                                                                "foregroundColor": {
+                                                                    "color": {
+                                                                        "rgbColor": {
+                                                                            "blue": 0.8,
+                                                                            "green": 0.33333334,
+                                                                            "red": 0.06666667
+                                                                        }
+                                                                    }
+                                                                },
+                                                                "link": {
+                                                                    "url": "https://drive.google.com/file/d/12QpCmosGSFYDNw-ea8QiZUGOFzxw37b6/view?usp=drivesdk"
+                                                                },
+                                                                "underline": true
+                                                            }
+                                                        },
+                                                        "startIndex": 3291
+                                                    },
+                                                    {
+                                                        "endIndex": 3293,
+                                                        "startIndex": 3292,
+                                                        "textRun": {
+                                                            "content": "\n",
                                                             "textStyle": {}
                                                         }
                                                     }
@@ -1597,11 +1657,11 @@
                                                     "spacingMode": "COLLAPSE_LISTS"
                                                 }
                                             },
-                                            "startIndex": 3285
+                                            "startIndex": 3286
                                         }
                                     ],
-                                    "endIndex": 3291,
-                                    "startIndex": 3284,
+                                    "endIndex": 3293,
+                                    "startIndex": 3285,
                                     "tableCellStyle": {
                                         "backgroundColor": {
                                             "color": {
@@ -1641,18 +1701,18 @@
                             }
                         },
                         {
-                            "endIndex": 3307,
-                            "startIndex": 3291,
+                            "endIndex": 3309,
+                            "startIndex": 3293,
                             "tableCells": [
                                 {
                                     "content": [
                                         {
-                                            "endIndex": 3297,
+                                            "endIndex": 3299,
                                             "paragraph": {
                                                 "elements": [
                                                     {
-                                                        "endIndex": 3297,
-                                                        "startIndex": 3293,
+                                                        "endIndex": 3299,
+                                                        "startIndex": 3295,
                                                         "textRun": {
                                                             "content": "[7]\n",
                                                             "textStyle": {}
@@ -1739,11 +1799,11 @@
                                                     "spacingMode": "COLLAPSE_LISTS"
                                                 }
                                             },
-                                            "startIndex": 3293
+                                            "startIndex": 3295
                                         }
                                     ],
-                                    "endIndex": 3297,
-                                    "startIndex": 3292,
+                                    "endIndex": 3299,
+                                    "startIndex": 3294,
                                     "tableCellStyle": {
                                         "backgroundColor": {},
                                         "columnSpan": 1,
@@ -1770,12 +1830,12 @@
                                 {
                                     "content": [
                                         {
-                                            "endIndex": 3302,
+                                            "endIndex": 3304,
                                             "paragraph": {
                                                 "elements": [
                                                     {
-                                                        "endIndex": 3302,
-                                                        "startIndex": 3298,
+                                                        "endIndex": 3304,
+                                                        "startIndex": 3300,
                                                         "textRun": {
                                                             "content": "25%\n",
                                                             "textStyle": {}
@@ -1862,11 +1922,11 @@
                                                     "spacingMode": "COLLAPSE_LISTS"
                                                 }
                                             },
-                                            "startIndex": 3298
+                                            "startIndex": 3300
                                         }
                                     ],
-                                    "endIndex": 3302,
-                                    "startIndex": 3297,
+                                    "endIndex": 3304,
+                                    "startIndex": 3299,
                                     "tableCellStyle": {
                                         "backgroundColor": {},
                                         "columnSpan": 1,
@@ -1893,12 +1953,12 @@
                                 {
                                     "content": [
                                         {
-                                            "endIndex": 3307,
+                                            "endIndex": 3309,
                                             "paragraph": {
                                                 "elements": [
                                                     {
-                                                        "endIndex": 3307,
-                                                        "startIndex": 3303,
+                                                        "endIndex": 3309,
+                                                        "startIndex": 3305,
                                                         "textRun": {
                                                             "content": "75%\n",
                                                             "textStyle": {}
@@ -1985,11 +2045,11 @@
                                                     "spacingMode": "COLLAPSE_LISTS"
                                                 }
                                             },
-                                            "startIndex": 3303
+                                            "startIndex": 3305
                                         }
                                     ],
-                                    "endIndex": 3307,
-                                    "startIndex": 3302,
+                                    "endIndex": 3309,
+                                    "startIndex": 3304,
                                     "tableCellStyle": {
                                         "backgroundColor": {},
                                         "columnSpan": 1,
@@ -2037,12 +2097,12 @@
                 }
             },
             {
-                "endIndex": 3327,
+                "endIndex": 3329,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 3313,
-                            "startIndex": 3308,
+                            "endIndex": 3315,
+                            "startIndex": 3310,
                             "textRun": {
                                 "content": "Chart",
                                 "textStyle": {
@@ -2051,8 +2111,8 @@
                             }
                         },
                         {
-                            "endIndex": 3327,
-                            "startIndex": 3313,
+                            "endIndex": 3329,
+                            "startIndex": 3315,
                             "textRun": {
                                 "content": ": stacked bar\n",
                                 "textStyle": {}
@@ -2064,15 +2124,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 3308
+                "startIndex": 3310
             },
             {
-                "endIndex": 3372,
+                "endIndex": 3374,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 3332,
-                            "startIndex": 3327,
+                            "endIndex": 3334,
+                            "startIndex": 3329,
                             "textRun": {
                                 "content": "Title",
                                 "textStyle": {
@@ -2081,8 +2141,8 @@
                             }
                         },
                         {
-                            "endIndex": 3372,
-                            "startIndex": 3332,
+                            "endIndex": 3374,
+                            "startIndex": 3334,
                             "textRun": {
                                 "content": ": Announcements as a Percentage of Trip\n",
                                 "textStyle": {}
@@ -2094,15 +2154,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 3327
+                "startIndex": 3329
             },
             {
-                "endIndex": 3436,
+                "endIndex": 3438,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 3378,
-                            "startIndex": 3372,
+                            "endIndex": 3380,
+                            "startIndex": 3374,
                             "textRun": {
                                 "content": "Credit",
                                 "textStyle": {
@@ -2111,88 +2171,88 @@
                             }
                         },
                         {
-                            "endIndex": 3435,
-                            "startIndex": 3378,
+                            "endIndex": 3437,
+                            "startIndex": 3380,
                             "textRun": {
                                 "content": ": ETA; Gan Khoon Lay, Noun Project (hands over ears icon)",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 3436,
-                            "startIndex": 3435,
-                            "textRun": {
-                                "content": "\n",
-                                "textStyle": {}
-                            }
-                        }
-                    ],
-                    "paragraphStyle": {
-                        "direction": "LEFT_TO_RIGHT",
-                        "namedStyleType": "NORMAL_TEXT"
-                    }
-                },
-                "startIndex": 3372
-            },
-            {
-                "endIndex": 3437,
-                "paragraph": {
-                    "elements": [
-                        {
-                            "endIndex": 3437,
-                            "startIndex": 3436,
-                            "textRun": {
-                                "content": "\n",
-                                "textStyle": {}
-                            }
-                        }
-                    ],
-                    "paragraphStyle": {
-                        "direction": "LEFT_TO_RIGHT",
-                        "namedStyleType": "NORMAL_TEXT"
-                    }
-                },
-                "startIndex": 3436
-            },
-            {
-                "endIndex": 3971,
-                "paragraph": {
-                    "elements": [
-                        {
-                            "endIndex": 3526,
+                            "endIndex": 3438,
                             "startIndex": 3437,
+                            "textRun": {
+                                "content": "\n",
+                                "textStyle": {}
+                            }
+                        }
+                    ],
+                    "paragraphStyle": {
+                        "direction": "LEFT_TO_RIGHT",
+                        "namedStyleType": "NORMAL_TEXT"
+                    }
+                },
+                "startIndex": 3374
+            },
+            {
+                "endIndex": 3439,
+                "paragraph": {
+                    "elements": [
+                        {
+                            "endIndex": 3439,
+                            "startIndex": 3438,
+                            "textRun": {
+                                "content": "\n",
+                                "textStyle": {}
+                            }
+                        }
+                    ],
+                    "paragraphStyle": {
+                        "direction": "LEFT_TO_RIGHT",
+                        "namedStyleType": "NORMAL_TEXT"
+                    }
+                },
+                "startIndex": 3438
+            },
+            {
+                "endIndex": 3973,
+                "paragraph": {
+                    "elements": [
+                        {
+                            "endIndex": 3528,
+                            "startIndex": 3439,
                             "textRun": {
                                 "content": "This misuse of public address systems is particularly frustrating because announcements, ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 3545,
-                            "startIndex": 3526,
+                            "endIndex": 3547,
+                            "startIndex": 3528,
                             "textRun": {
                                 "content": "when done correctly",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 3756,
-                            "startIndex": 3545,
+                            "endIndex": 3758,
+                            "startIndex": 3547,
                             "textRun": {
                                 "content": ", are a key part of any transit system. Announcements are critical for increasing riders\u2019 situational awareness, ensuring that they always know where they are, where they are going, what\u2019s going on around them, ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 3794,
-                            "startIndex": 3756,
+                            "endIndex": 3796,
+                            "startIndex": 3758,
                             "textRun": {
                                 "content": "and what to do if service is disrupted",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 3971,
-                            "startIndex": 3794,
+                            "endIndex": 3973,
+                            "startIndex": 3796,
                             "textRun": {
                                 "content": ". Audio announcements are especially vital for visually impaired riders, who rely on their presence and their clarity to navigate the transit system with minimal visual input. \n",
                                 "textStyle": {}
@@ -2204,15 +2264,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 3437
+                "startIndex": 3439
             },
             {
-                "endIndex": 3972,
+                "endIndex": 3974,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 3972,
-                            "startIndex": 3971,
+                            "endIndex": 3974,
+                            "startIndex": 3973,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -2224,39 +2284,39 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 3971
+                "startIndex": 3973
             },
             {
-                "endIndex": 4615,
+                "endIndex": 4617,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 4257,
-                            "startIndex": 3972,
+                            "endIndex": 4259,
+                            "startIndex": 3974,
                             "textRun": {
                                 "content": "This noise pollution has proliferated gradually, often one message at a time. Slowly, by following the path of least resistance, best practices were eroded. What began as relatively clear announcements designed around riders' needs has slowly accreted more and more unnecessary pieces.",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 4388,
-                            "startIndex": 4257,
+                            "endIndex": 4390,
+                            "startIndex": 4259,
                             "textRun": {
                                 "content": " One manager may have wanted to push a safety campaign. Another may have seen an opportunity for ad revenue. Another organization, ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 4400,
-                            "startIndex": 4388,
+                            "endIndex": 4402,
+                            "startIndex": 4390,
                             "textRun": {
                                 "content": "for instance",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 4615,
-                            "startIndex": 4400,
+                            "endIndex": 4617,
+                            "startIndex": 4402,
                             "textRun": {
                                 "content": ", the NYPD, asks to have safety announcements. Each ask is minor\u2014after all, who would complain about just one more brief message? However, over time, announcements have snowballed, burying riders in a sea of noise.\n",
                                 "textStyle": {}
@@ -2268,15 +2328,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 3972
+                "startIndex": 3974
             },
             {
-                "endIndex": 4616,
+                "endIndex": 4618,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 4616,
-                            "startIndex": 4615,
+                            "endIndex": 4618,
+                            "startIndex": 4617,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -2288,31 +2348,31 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 4615
+                "startIndex": 4617
             },
             {
-                "endIndex": 5003,
+                "endIndex": 5005,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 4953,
-                            "startIndex": 4616,
+                            "endIndex": 4955,
+                            "startIndex": 4618,
                             "textRun": {
                                 "content": "Restoring clarity and concision in announcements is not difficult. Less important communication, like public service announcements, should be moved to posters and digital information boards, and even necessary announcements can be shortened. It is time for the region to create a travel environment that is not only more accessible, but ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 4958,
-                            "startIndex": 4953,
+                            "endIndex": 4960,
+                            "startIndex": 4955,
                             "textRun": {
                                 "content": "also ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 5003,
-                            "startIndex": 4958,
+                            "endIndex": 5005,
+                            "startIndex": 4960,
                             "textRun": {
                                 "content": "respects the public\u2019s wish to ride in peace.\n",
                                 "textStyle": {}
@@ -2324,15 +2384,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 4616
+                "startIndex": 4618
             },
             {
-                "endIndex": 5036,
+                "endIndex": 5038,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 5036,
-                            "startIndex": 5003,
+                            "endIndex": 5038,
+                            "startIndex": 5005,
                             "textRun": {
                                 "content": "The Proper Role of Announcements\n",
                                 "textStyle": {}
@@ -2345,15 +2405,15 @@
                         "namedStyleType": "HEADING_1"
                     }
                 },
-                "startIndex": 5003
+                "startIndex": 5005
             },
             {
-                "endIndex": 5261,
+                "endIndex": 5263,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 5261,
-                            "startIndex": 5036,
+                            "endIndex": 5263,
+                            "startIndex": 5038,
                             "textRun": {
                                 "content": "Transit announcements are a balancing act. On the one hand, they must convey the vital information that riders need. On the other hand, if they are too frequent or too verbose, they can bring a host of negative consequences:\n",
                                 "textStyle": {}
@@ -2365,15 +2425,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 5036
+                "startIndex": 5038
             },
             {
-                "endIndex": 5262,
+                "endIndex": 5264,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 5262,
-                            "startIndex": 5261,
+                            "endIndex": 5264,
+                            "startIndex": 5263,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -2385,10 +2445,10 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 5261
+                "startIndex": 5263
             },
             {
-                "endIndex": 5427,
+                "endIndex": 5429,
                 "paragraph": {
                     "bullet": {
                         "listId": "kix.hh43iqfg82el",
@@ -2398,8 +2458,8 @@
                     },
                     "elements": [
                         {
-                            "endIndex": 5427,
-                            "startIndex": 5262,
+                            "endIndex": 5429,
+                            "startIndex": 5264,
                             "textRun": {
                                 "content": "Incessant announcements cause riders to tune out as much as possible. This means they are primed to miss critical information during service changes or emergencies.\n",
                                 "textStyle": {}
@@ -2419,10 +2479,10 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 5262
+                "startIndex": 5264
             },
             {
-                "endIndex": 5527,
+                "endIndex": 5529,
                 "paragraph": {
                     "bullet": {
                         "listId": "kix.hh43iqfg82el",
@@ -2432,16 +2492,16 @@
                     },
                     "elements": [
                         {
-                            "endIndex": 5526,
-                            "startIndex": 5427,
+                            "endIndex": 5528,
+                            "startIndex": 5429,
                             "textRun": {
                                 "content": "They make it much more difficult for non-English speakers to pick out key destinations and phrases.",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 5527,
-                            "startIndex": 5526,
+                            "endIndex": 5529,
+                            "startIndex": 5528,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -2461,10 +2521,10 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 5427
+                "startIndex": 5429
             },
             {
-                "endIndex": 5636,
+                "endIndex": 5638,
                 "paragraph": {
                     "bullet": {
                         "listId": "kix.hh43iqfg82el",
@@ -2474,8 +2534,8 @@
                     },
                     "elements": [
                         {
-                            "endIndex": 5636,
-                            "startIndex": 5527,
+                            "endIndex": 5638,
+                            "startIndex": 5529,
                             "textRun": {
                                 "content": "They increase the cognitive load on riders with vision impairment who are relying on audio cues to navigate.\n",
                                 "textStyle": {}
@@ -2495,10 +2555,10 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 5527
+                "startIndex": 5529
             },
             {
-                "endIndex": 5725,
+                "endIndex": 5727,
                 "paragraph": {
                     "bullet": {
                         "listId": "kix.hh43iqfg82el",
@@ -2508,8 +2568,8 @@
                     },
                     "elements": [
                         {
-                            "endIndex": 5725,
-                            "startIndex": 5636,
+                            "endIndex": 5727,
+                            "startIndex": 5638,
                             "textRun": {
                                 "content": "Constant noise simply makes transit a louder and more unpleasant place for riders to be.\n",
                                 "textStyle": {}
@@ -2529,15 +2589,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 5636
+                "startIndex": 5638
             },
             {
-                "endIndex": 5726,
+                "endIndex": 5728,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 5726,
-                            "startIndex": 5725,
+                            "endIndex": 5728,
+                            "startIndex": 5727,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -2555,15 +2615,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 5725
+                "startIndex": 5727
             },
             {
-                "endIndex": 6018,
+                "endIndex": 6020,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 6018,
-                            "startIndex": 5726,
+                            "endIndex": 6020,
+                            "startIndex": 5728,
                             "textRun": {
                                 "content": "Announcement design must keep in mind that passengers can\u2019t just choose what to listen to the way they can choose where to cast their eyes. The best they can do is try to tune out the entire environment, which means if there is too much noise, they will not listen even for important things.\n",
                                 "textStyle": {}
@@ -2575,15 +2635,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 5726
+                "startIndex": 5728
             },
             {
-                "endIndex": 6019,
+                "endIndex": 6021,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 6019,
-                            "startIndex": 6018,
+                            "endIndex": 6021,
+                            "startIndex": 6020,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -2595,15 +2655,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 6018
+                "startIndex": 6020
             },
             {
-                "endIndex": 6637,
+                "endIndex": 6639,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 6637,
-                            "startIndex": 6019,
+                            "endIndex": 6639,
+                            "startIndex": 6021,
                             "textRun": {
                                 "content": "This is made worse by the fact that transit stations and vehicles are already loud places, so understanding announcements can often be difficult even in the best of times. The automatic announcements used on most modern MTA trains and buses have improved clarity, but the fundamental problem of distractions remains. Announcements that are either verbose or, worse, irrelevant only make the situation harder. This is especially difficult for passengers who don\u2019t speak fluent English, as they need to be listening carefully to extract information, which is far more difficult to do with too much auditory distraction.\n",
                                 "textStyle": {}
@@ -2615,15 +2675,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 6019
+                "startIndex": 6021
             },
             {
-                "endIndex": 6638,
+                "endIndex": 6640,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 6638,
-                            "startIndex": 6637,
+                            "endIndex": 6640,
+                            "startIndex": 6639,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -2635,31 +2695,31 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 6637
+                "startIndex": 6639
             },
             {
-                "endIndex": 7253,
+                "endIndex": 7255,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 6849,
-                            "startIndex": 6638,
+                            "endIndex": 6851,
+                            "startIndex": 6640,
                             "textRun": {
                                 "content": "A similar problem exists in a very different context for industries that use radio communication, such as air traffic control, emergency services, and even transit dispatching. Analog radios are often noisy and ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 6861,
-                            "startIndex": 6849,
+                            "endIndex": 6863,
+                            "startIndex": 6851,
                             "textRun": {
                                 "content": "low-fidelity",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 7253,
-                            "startIndex": 6861,
+                            "endIndex": 7255,
+                            "startIndex": 6863,
                             "textRun": {
                                 "content": ", not unlike announcements in a noisy transit environment, making communication difficult. As clear understanding can often be a matter of life or death in these industries, they have developed systems to ensure messages are understood: radio discipline. The key is that listeners know what to expect: communication sticks to simple, key phrases and unnecessary chatter is kept to a minimum.\n",
                                 "textStyle": {}
@@ -2671,15 +2731,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 6638
+                "startIndex": 6640
             },
             {
-                "endIndex": 7254,
+                "endIndex": 7256,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 7254,
-                            "startIndex": 7253,
+                            "endIndex": 7256,
+                            "startIndex": 7255,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -2691,15 +2751,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 7253
+                "startIndex": 7255
             },
             {
-                "endIndex": 7652,
+                "endIndex": 7654,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 7652,
-                            "startIndex": 7254,
+                            "endIndex": 7654,
+                            "startIndex": 7256,
                             "textRun": {
                                 "content": "The MTA and other transit operators can take a page from radio discipline and reconcile all these issues by emphasizing focus and concision. Clear and concentrated announcements serve all riders best: they are simpler for non-English speakers to understand, create a less cluttered aural environment for visually impaired travelers, and are less likely to grate on regular riders and be tuned out.\n",
                                 "textStyle": {}
@@ -2711,15 +2771,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 7254
+                "startIndex": 7256
             },
             {
-                "endIndex": 7653,
+                "endIndex": 7655,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 7653,
-                            "startIndex": 7652,
+                            "endIndex": 7655,
+                            "startIndex": 7654,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -2731,15 +2791,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 7652
+                "startIndex": 7654
             },
             {
-                "endIndex": 7720,
+                "endIndex": 7722,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 7720,
-                            "startIndex": 7653,
+                            "endIndex": 7722,
+                            "startIndex": 7655,
                             "textRun": {
                                 "content": "To that end, audio messages should focus on a small set of topics:\n",
                                 "textStyle": {}
@@ -2751,15 +2811,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 7653
+                "startIndex": 7655
             },
             {
-                "endIndex": 7721,
+                "endIndex": 7723,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 7721,
-                            "startIndex": 7720,
+                            "endIndex": 7723,
+                            "startIndex": 7722,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -2771,10 +2831,10 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 7720
+                "startIndex": 7722
             },
             {
-                "endIndex": 7747,
+                "endIndex": 7749,
                 "paragraph": {
                     "bullet": {
                         "listId": "kix.cu4atbypp1s8",
@@ -2784,8 +2844,8 @@
                     },
                     "elements": [
                         {
-                            "endIndex": 7747,
-                            "startIndex": 7721,
+                            "endIndex": 7749,
+                            "startIndex": 7723,
                             "textRun": {
                                 "content": "The current and next stop\n",
                                 "textStyle": {}
@@ -2805,10 +2865,10 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 7721
+                "startIndex": 7723
             },
             {
-                "endIndex": 7769,
+                "endIndex": 7771,
                 "paragraph": {
                     "bullet": {
                         "listId": "kix.cu4atbypp1s8",
@@ -2818,8 +2878,8 @@
                     },
                     "elements": [
                         {
-                            "endIndex": 7769,
-                            "startIndex": 7747,
+                            "endIndex": 7771,
+                            "startIndex": 7749,
                             "textRun": {
                                 "content": "Available connections\n",
                                 "textStyle": {}
@@ -2839,10 +2899,10 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 7747
+                "startIndex": 7749
             },
             {
-                "endIndex": 7785,
+                "endIndex": 7787,
                 "paragraph": {
                     "bullet": {
                         "listId": "kix.cu4atbypp1s8",
@@ -2852,8 +2912,8 @@
                     },
                     "elements": [
                         {
-                            "endIndex": 7785,
-                            "startIndex": 7769,
+                            "endIndex": 7787,
+                            "startIndex": 7771,
                             "textRun": {
                                 "content": "Service changes\n",
                                 "textStyle": {}
@@ -2873,10 +2933,10 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 7769
+                "startIndex": 7771
             },
             {
-                "endIndex": 7824,
+                "endIndex": 7826,
                 "paragraph": {
                     "bullet": {
                         "listId": "kix.cu4atbypp1s8",
@@ -2886,8 +2946,8 @@
                     },
                     "elements": [
                         {
-                            "endIndex": 7824,
-                            "startIndex": 7785,
+                            "endIndex": 7826,
+                            "startIndex": 7787,
                             "textRun": {
                                 "content": "Real-time updates on unexpected delays\n",
                                 "textStyle": {}
@@ -2907,10 +2967,10 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 7785
+                "startIndex": 7787
             },
             {
-                "endIndex": 7903,
+                "endIndex": 7905,
                 "paragraph": {
                     "bullet": {
                         "listId": "kix.cu4atbypp1s8",
@@ -2920,8 +2980,8 @@
                     },
                     "elements": [
                         {
-                            "endIndex": 7903,
-                            "startIndex": 7824,
+                            "endIndex": 7905,
+                            "startIndex": 7826,
                             "textRun": {
                                 "content": "Elevator location, on vehicles that cannot display such information on screens\n",
                                 "textStyle": {}
@@ -2941,15 +3001,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 7824
+                "startIndex": 7826
             },
             {
-                "endIndex": 7904,
+                "endIndex": 7906,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 7904,
-                            "startIndex": 7903,
+                            "endIndex": 7906,
+                            "startIndex": 7905,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -2961,15 +3021,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 7903
+                "startIndex": 7905
             },
             {
-                "endIndex": 8085,
+                "endIndex": 8087,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 8085,
-                            "startIndex": 7904,
+                            "endIndex": 8087,
+                            "startIndex": 7906,
                             "textRun": {
                                 "content": "Greater New York\u2019s transit network is already one of the most complicated in the world; its announcements should do everything they can to simplify the experience of navigating it.\n",
                                 "textStyle": {}
@@ -2981,15 +3041,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 7904
+                "startIndex": 7906
             },
             {
-                "endIndex": 8119,
+                "endIndex": 8121,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 8119,
-                            "startIndex": 8085,
+                            "endIndex": 8121,
+                            "startIndex": 8087,
                             "textRun": {
                                 "content": "Constructing Better Announcements\n",
                                 "textStyle": {}
@@ -3002,15 +3062,15 @@
                         "namedStyleType": "HEADING_1"
                     }
                 },
-                "startIndex": 8085
+                "startIndex": 8087
             },
             {
-                "endIndex": 8136,
+                "endIndex": 8138,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 8136,
-                            "startIndex": 8119,
+                            "endIndex": 8138,
+                            "startIndex": 8121,
                             "textRun": {
                                 "content": "Basic Principles\n",
                                 "textStyle": {}
@@ -3023,15 +3083,15 @@
                         "namedStyleType": "HEADING_2"
                     }
                 },
-                "startIndex": 8119
+                "startIndex": 8121
             },
             {
-                "endIndex": 8137,
+                "endIndex": 8139,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 8137,
-                            "startIndex": 8136,
+                            "endIndex": 8139,
+                            "startIndex": 8138,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -3043,15 +3103,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 8136
+                "startIndex": 8138
             },
             {
-                "endIndex": 8644,
+                "endIndex": 8646,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 8644,
-                            "startIndex": 8137,
+                            "endIndex": 8646,
+                            "startIndex": 8139,
                             "textRun": {
                                 "content": "For the same reason that announcements should only include the most critical information, they should also be made with the minimum number of words necessary. Short, simple messages allow non-fluent English speakers to pick out vital words more easily. The same holds true for the visually impaired: shorter messages mean less time and less mental energy expended on parsing information. Finally, short announcements minimize annoyance for frequent transit riders, who will hear them dozens of times daily.\n",
                                 "textStyle": {}
@@ -3063,15 +3123,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 8137
+                "startIndex": 8139
             },
             {
-                "endIndex": 8645,
+                "endIndex": 8647,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 8645,
-                            "startIndex": 8644,
+                            "endIndex": 8647,
+                            "startIndex": 8646,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -3083,23 +3143,23 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 8644
+                "startIndex": 8646
             },
             {
-                "endIndex": 9333,
+                "endIndex": 9335,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 8670,
-                            "startIndex": 8645,
+                            "endIndex": 8672,
+                            "startIndex": 8647,
                             "textRun": {
                                 "content": "This is why in the 1960s ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 8748,
-                            "startIndex": 8670,
+                            "endIndex": 8750,
+                            "startIndex": 8672,
                             "textRun": {
                                 "content": "London Transport spent so long developing the now-iconic phrase \u201cMind the Gap\u201d",
                                 "textStyle": {
@@ -3120,8 +3180,8 @@
                             }
                         },
                         {
-                            "endIndex": 9333,
-                            "startIndex": 8748,
+                            "endIndex": 9335,
+                            "startIndex": 8750,
                             "textRun": {
                                 "content": ": it was short, clear, and to the point. Similarly, in Berlin, the phrase \u201cZur\u00fcckbleiben bitte\u201d\u2014\u201cplease stay back\u201d\u2014is very short and understandable even by people with middling German. In contrast, New York\u2019s \u201cStand clear of the closing doors, please\u201d sentence, while iconic to many, is so long that conductors often interrupt it to close the doors faster. It\u2019s even longer than Ottawa\u2019s bilingual announcements. Bernie Wagenblast\u2019s announcements have become iconic in New York, and it would be ideal for the MTA to bring her back to record new, shorter versions of her original work.\n",
                                 "textStyle": {}
@@ -3133,15 +3193,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 8645
+                "startIndex": 8647
             },
             {
-                "endIndex": 9334,
+                "endIndex": 9336,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 9334,
-                            "startIndex": 9333,
+                            "endIndex": 9336,
+                            "startIndex": 9335,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -3153,15 +3213,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 9333
+                "startIndex": 9335
             },
             {
-                "endIndex": 9362,
+                "endIndex": 9364,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 9339,
-                            "startIndex": 9334,
+                            "endIndex": 9341,
+                            "startIndex": 9336,
                             "textRun": {
                                 "content": "Audio",
                                 "textStyle": {
@@ -3170,16 +3230,16 @@
                             }
                         },
                         {
-                            "endIndex": 9341,
-                            "startIndex": 9339,
+                            "endIndex": 9343,
+                            "startIndex": 9341,
                             "textRun": {
                                 "content": ": ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 9361,
-                            "startIndex": 9341,
+                            "endIndex": 9363,
+                            "startIndex": 9343,
                             "textRun": {
                                 "content": "New York City Subway",
                                 "textStyle": {
@@ -3200,8 +3260,8 @@
                             }
                         },
                         {
-                            "endIndex": 9362,
-                            "startIndex": 9361,
+                            "endIndex": 9364,
+                            "startIndex": 9363,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {
@@ -3215,15 +3275,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 9334
+                "startIndex": 9336
             },
             {
-                "endIndex": 9383,
+                "endIndex": 9385,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 9367,
-                            "startIndex": 9362,
+                            "endIndex": 9369,
+                            "startIndex": 9364,
                             "textRun": {
                                 "content": "Audio",
                                 "textStyle": {
@@ -3232,16 +3292,16 @@
                             }
                         },
                         {
-                            "endIndex": 9369,
-                            "startIndex": 9367,
+                            "endIndex": 9371,
+                            "startIndex": 9369,
                             "textRun": {
                                 "content": ": ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 9382,
-                            "startIndex": 9369,
+                            "endIndex": 9384,
+                            "startIndex": 9371,
                             "textRun": {
                                 "content": "Berlin U-Bahn",
                                 "textStyle": {
@@ -3262,8 +3322,8 @@
                             }
                         },
                         {
-                            "endIndex": 9383,
-                            "startIndex": 9382,
+                            "endIndex": 9385,
+                            "startIndex": 9384,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {
@@ -3277,15 +3337,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 9362
+                "startIndex": 9364
             },
             {
-                "endIndex": 9405,
+                "endIndex": 9407,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 9388,
-                            "startIndex": 9383,
+                            "endIndex": 9390,
+                            "startIndex": 9385,
                             "textRun": {
                                 "content": "Audio",
                                 "textStyle": {
@@ -3294,16 +3354,16 @@
                             }
                         },
                         {
-                            "endIndex": 9390,
-                            "startIndex": 9388,
+                            "endIndex": 9392,
+                            "startIndex": 9390,
                             "textRun": {
                                 "content": ": ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 9404,
-                            "startIndex": 9390,
+                            "endIndex": 9406,
+                            "startIndex": 9392,
                             "textRun": {
                                 "content": "Ottawa O-Train",
                                 "textStyle": {
@@ -3324,56 +3384,56 @@
                             }
                         },
                         {
-                            "endIndex": 9405,
-                            "startIndex": 9404,
-                            "textRun": {
-                                "content": "\n",
-                                "textStyle": {}
-                            }
-                        }
-                    ],
-                    "paragraphStyle": {
-                        "direction": "LEFT_TO_RIGHT",
-                        "namedStyleType": "NORMAL_TEXT"
-                    }
-                },
-                "startIndex": 9383
-            },
-            {
-                "endIndex": 9406,
-                "paragraph": {
-                    "elements": [
-                        {
-                            "endIndex": 9406,
-                            "startIndex": 9405,
-                            "textRun": {
-                                "content": "\n",
-                                "textStyle": {}
-                            }
-                        }
-                    ],
-                    "paragraphStyle": {
-                        "direction": "LEFT_TO_RIGHT",
-                        "namedStyleType": "NORMAL_TEXT"
-                    }
-                },
-                "startIndex": 9405
-            },
-            {
-                "endIndex": 9619,
-                "paragraph": {
-                    "elements": [
-                        {
-                            "endIndex": 9539,
+                            "endIndex": 9407,
                             "startIndex": 9406,
+                            "textRun": {
+                                "content": "\n",
+                                "textStyle": {}
+                            }
+                        }
+                    ],
+                    "paragraphStyle": {
+                        "direction": "LEFT_TO_RIGHT",
+                        "namedStyleType": "NORMAL_TEXT"
+                    }
+                },
+                "startIndex": 9385
+            },
+            {
+                "endIndex": 9408,
+                "paragraph": {
+                    "elements": [
+                        {
+                            "endIndex": 9408,
+                            "startIndex": 9407,
+                            "textRun": {
+                                "content": "\n",
+                                "textStyle": {}
+                            }
+                        }
+                    ],
+                    "paragraphStyle": {
+                        "direction": "LEFT_TO_RIGHT",
+                        "namedStyleType": "NORMAL_TEXT"
+                    }
+                },
+                "startIndex": 9407
+            },
+            {
+                "endIndex": 9621,
+                "paragraph": {
+                    "elements": [
+                        {
+                            "endIndex": 9541,
+                            "startIndex": 9408,
                             "textRun": {
                                 "content": "The audio announcements on today\u2019s subway trains are far too verbose. Compare the normal announcements used on these trains with the ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 9557,
-                            "startIndex": 9539,
+                            "endIndex": 9559,
+                            "startIndex": 9541,
                             "textRun": {
                                 "content": "shortened versions",
                                 "textStyle": {
@@ -3394,8 +3454,8 @@
                             }
                         },
                         {
-                            "endIndex": 9619,
-                            "startIndex": 9557,
+                            "endIndex": 9621,
+                            "startIndex": 9559,
                             "textRun": {
                                 "content": " that the MTA created around 2015 but never put into service.\n",
                                 "textStyle": {}
@@ -3407,15 +3467,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 9406
+                "startIndex": 9408
             },
             {
-                "endIndex": 9620,
+                "endIndex": 9622,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 9620,
-                            "startIndex": 9619,
+                            "endIndex": 9622,
+                            "startIndex": 9621,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -3427,47 +3487,47 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 9619
+                "startIndex": 9621
             },
             {
-                "endIndex": 10173,
+                "endIndex": 10175,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 9777,
-                            "startIndex": 9620,
+                            "endIndex": 9779,
+                            "startIndex": 9622,
                             "textRun": {
                                 "content": "Beyond verbosity, automated announcements should also be designed to communicate common reroutes and changes. This is especially true in New York, where the ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 9788,
-                            "startIndex": 9777,
+                            "endIndex": 9790,
+                            "startIndex": 9779,
                             "textRun": {
                                 "content": "complicated",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 9980,
-                            "startIndex": 9788,
+                            "endIndex": 9982,
+                            "startIndex": 9790,
                             "textRun": {
                                 "content": " subway system enables many potential reroutes. Right now, conductors must manually announce changes, often leading to garbled, unclear messages that confuse riders. While some more intensive ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 9991,
-                            "startIndex": 9980,
+                            "endIndex": 9993,
+                            "startIndex": 9982,
                             "textRun": {
                                 "content": "maintenance",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 10173,
-                            "startIndex": 9991,
+                            "endIndex": 10175,
+                            "startIndex": 9993,
                             "textRun": {
                                 "content": " regimes might call for reroutes that are difficult to communicate, systems should be designed to inform riders of common changes, like trains running local or express unexpectedly.\n",
                                 "textStyle": {}
@@ -3479,15 +3539,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 9620
+                "startIndex": 9622
             },
             {
-                "endIndex": 10174,
+                "endIndex": 10176,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 10174,
-                            "startIndex": 10173,
+                            "endIndex": 10176,
+                            "startIndex": 10175,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -3499,15 +3559,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 10173
+                "startIndex": 10175
             },
             {
-                "endIndex": 10735,
+                "endIndex": 10737,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 10735,
-                            "startIndex": 10174,
+                            "endIndex": 10737,
+                            "startIndex": 10176,
                             "textRun": {
                                 "content": "The announcements on both Metro-North and the Long Island Rail Road\u2019s recent rolling stock are even worse, both in length and design. This is especially true of the announcements made at terminals before trains depart, where the system must inform riders of complex stopping patterns that often change. Conductors often feel the need to provide their own supplementary descriptions, a clear sign that the announcements need further attention and design. Significant information, such as informing riders of short platforms, must be made manually by conductors.\n",
                                 "textStyle": {}
@@ -3519,15 +3579,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 10174
+                "startIndex": 10176
             },
             {
-                "endIndex": 10736,
+                "endIndex": 10738,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 10736,
-                            "startIndex": 10735,
+                            "endIndex": 10738,
+                            "startIndex": 10737,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -3539,15 +3599,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 10735
+                "startIndex": 10737
             },
             {
-                "endIndex": 11196,
+                "endIndex": 11198,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 11196,
-                            "startIndex": 10736,
+                            "endIndex": 11198,
+                            "startIndex": 10738,
                             "textRun": {
                                 "content": "Of course, transit systems obviously need and want to communicate things other than destinations, connections, and immediate service disruptions. Thankfully, LCD screens across the region\u2019s transit network and increasingly on trains give operators the perfect place to present such information. Using screens for PSAs, announcements about future service changes, and other less-critical pieces of information would keep the transit soundscape free of clutter.\n",
                                 "textStyle": {}
@@ -3559,15 +3619,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 10736
+                "startIndex": 10738
             },
             {
-                "endIndex": 11197,
+                "endIndex": 11199,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 11197,
-                            "startIndex": 11196,
+                            "endIndex": 11199,
+                            "startIndex": 11198,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -3579,47 +3639,47 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 11196
+                "startIndex": 11198
             },
             {
-                "endIndex": 11948,
+                "endIndex": 11950,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 11314,
-                            "startIndex": 11197,
+                            "endIndex": 11316,
+                            "startIndex": 11199,
                             "textRun": {
                                 "content": "Once transit operators have established a system of high-quality, clear, concise announcements, it is then important ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 11319,
-                            "startIndex": 11314,
+                            "endIndex": 11321,
+                            "startIndex": 11316,
                             "textRun": {
                                 "content": "that ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 11578,
-                            "startIndex": 11319,
+                            "endIndex": 11580,
+                            "startIndex": 11321,
                             "textRun": {
                                 "content": "they remain consistent. There will always be pressure to add just one more announcement, be it for a new PSA, from an outside agency, or a message from a politician. Allowing one could quickly open the floodgates, recreating the loud, chaotic audio situation ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 11590,
-                            "startIndex": 11578,
+                            "endIndex": 11592,
+                            "startIndex": 11580,
                             "textRun": {
                                 "content": "that Greater",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 11948,
-                            "startIndex": 11590,
+                            "endIndex": 11950,
+                            "startIndex": 11592,
                             "textRun": {
                                 "content": " New York faces today. Transit operators should make clear guidelines akin to those presented here, and stick to them as much as possible. Ensuring accessible and pleasant trips for all users means constantly being on guard against erosion of announcement principles. Audio announcements should remain solely the domain of important, actionable information.\n",
                                 "textStyle": {}
@@ -3631,15 +3691,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 11197
+                "startIndex": 11199
             },
             {
-                "endIndex": 11949,
+                "endIndex": 11951,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 11949,
-                            "startIndex": 11948,
+                            "endIndex": 11951,
+                            "startIndex": 11950,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -3651,15 +3711,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 11948
+                "startIndex": 11950
             },
             {
-                "endIndex": 11963,
+                "endIndex": 11965,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 11963,
-                            "startIndex": 11949,
+                            "endIndex": 11965,
+                            "startIndex": 11951,
                             "textRun": {
                                 "content": "Accessibility\n",
                                 "textStyle": {}
@@ -3672,15 +3732,15 @@
                         "namedStyleType": "HEADING_3"
                     }
                 },
-                "startIndex": 11949
+                "startIndex": 11951
             },
             {
-                "endIndex": 11964,
+                "endIndex": 11966,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 11964,
-                            "startIndex": 11963,
+                            "endIndex": 11966,
+                            "startIndex": 11965,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -3692,31 +3752,31 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 11963
+                "startIndex": 11965
             },
             {
-                "endIndex": 12400,
+                "endIndex": 12402,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 12070,
-                            "startIndex": 11964,
+                            "endIndex": 12072,
+                            "startIndex": 11966,
                             "textRun": {
                                 "content": "Audio announcements are a vital tool for creating transit systems that are accessible and usable for all. ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 12155,
-                            "startIndex": 12070,
+                            "endIndex": 12157,
+                            "startIndex": 12072,
                             "textRun": {
                                 "content": "Indeed, the Americans with Disabilities Act (ADA) requires public address systems on ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 12162,
-                            "startIndex": 12155,
+                            "endIndex": 12164,
+                            "startIndex": 12157,
                             "textRun": {
                                 "content": "subways",
                                 "textStyle": {
@@ -3737,16 +3797,16 @@
                             }
                         },
                         {
-                            "endIndex": 12167,
-                            "startIndex": 12162,
+                            "endIndex": 12169,
+                            "startIndex": 12164,
                             "textRun": {
                                 "content": " and ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 12172,
-                            "startIndex": 12167,
+                            "endIndex": 12174,
+                            "startIndex": 12169,
                             "textRun": {
                                 "content": "buses",
                                 "textStyle": {
@@ -3767,24 +3827,24 @@
                             }
                         },
                         {
-                            "endIndex": 12173,
-                            "startIndex": 12172,
+                            "endIndex": 12175,
+                            "startIndex": 12174,
                             "textRun": {
                                 "content": ",",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 12187,
-                            "startIndex": 12173,
+                            "endIndex": 12189,
+                            "startIndex": 12175,
                             "textRun": {
                                 "content": " and requires ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 12208,
-                            "startIndex": 12187,
+                            "endIndex": 12210,
+                            "startIndex": 12189,
                             "textRun": {
                                 "content": "stops to be announced",
                                 "textStyle": {
@@ -3805,32 +3865,32 @@
                             }
                         },
                         {
-                            "endIndex": 12209,
-                            "startIndex": 12208,
+                            "endIndex": 12211,
+                            "startIndex": 12210,
                             "textRun": {
                                 "content": ".",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 12365,
-                            "startIndex": 12209,
+                            "endIndex": 12367,
+                            "startIndex": 12211,
                             "textRun": {
                                 "content": " The ADA is neutral about whether the announcements are automated, but in practice, automated announcements are enunciated more clearly for riders and with ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 12367,
-                            "startIndex": 12365,
+                            "endIndex": 12369,
+                            "startIndex": 12367,
                             "textRun": {
                                 "content": "a ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 12400,
-                            "startIndex": 12367,
+                            "endIndex": 12402,
+                            "startIndex": 12369,
                             "textRun": {
                                 "content": "more neutral accent and diction.\n",
                                 "textStyle": {}
@@ -3842,15 +3902,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 11964
+                "startIndex": 11966
             },
             {
-                "endIndex": 12401,
+                "endIndex": 12403,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 12401,
-                            "startIndex": 12400,
+                            "endIndex": 12403,
+                            "startIndex": 12402,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -3862,15 +3922,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 12400
+                "startIndex": 12402
             },
             {
-                "endIndex": 12783,
+                "endIndex": 12785,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 12783,
-                            "startIndex": 12401,
+                            "endIndex": 12785,
+                            "startIndex": 12403,
                             "textRun": {
                                 "content": "Proper design is critical for announcements to serve as an effective accessibility aid. The key is to keep the needs of various different groups in mind when designing announcements. Thankfully, the needs of most disabled riders line up with the general principles presented above: announcements should be clear, concise, and limited to the most important information about travel.\n",
                                 "textStyle": {}
@@ -3882,15 +3942,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 12401
+                "startIndex": 12403
             },
             {
-                "endIndex": 12784,
+                "endIndex": 12786,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 12784,
-                            "startIndex": 12783,
+                            "endIndex": 12786,
+                            "startIndex": 12785,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -3902,15 +3962,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 12783
+                "startIndex": 12785
             },
             {
-                "endIndex": 12814,
+                "endIndex": 12816,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 12814,
-                            "startIndex": 12784,
+                            "endIndex": 12816,
+                            "startIndex": 12786,
                             "textRun": {
                                 "content": "The blind and vision-impaired\n",
                                 "textStyle": {}
@@ -3923,15 +3983,15 @@
                         "namedStyleType": "HEADING_4"
                     }
                 },
-                "startIndex": 12784
+                "startIndex": 12786
             },
             {
-                "endIndex": 12815,
+                "endIndex": 12817,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 12815,
-                            "startIndex": 12814,
+                            "endIndex": 12817,
+                            "startIndex": 12816,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -3943,15 +4003,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 12814
+                "startIndex": 12816
             },
             {
-                "endIndex": 13302,
+                "endIndex": 13304,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 13302,
-                            "startIndex": 12815,
+                            "endIndex": 13304,
+                            "startIndex": 12817,
                             "textRun": {
                                 "content": "Traditionally, it has been difficult for those with significant vision impairments to navigate transit systems without outside aid. Most transit systems have been designed for people to navigate primarily by sight, using either signs or landmarks. The advent of audio announcements\u2014and especially of pre-recorded announcements\u2014has significantly improved the situation for travelers with impaired vision. Announcement design, however, is required to maximize the benefit to these riders.\n",
                                 "textStyle": {}
@@ -3963,15 +4023,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 12815
+                "startIndex": 12817
             },
             {
-                "endIndex": 13303,
+                "endIndex": 13305,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 13303,
-                            "startIndex": 13302,
+                            "endIndex": 13305,
+                            "startIndex": 13304,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -3983,15 +4043,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 13302
+                "startIndex": 13304
             },
             {
-                "endIndex": 14101,
+                "endIndex": 14103,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 14101,
-                            "startIndex": 13303,
+                            "endIndex": 14103,
+                            "startIndex": 13305,
                             "textRun": {
                                 "content": "A subway system is a loud and complex place. Keeping audio announcements clear and concise helps declutter the auditory environment. Unnecessary announcements like PSAs, general safety or rules information, and advertisements force blind and vision-impaired riders to pay attention to a near-endless list of comparatively unimportant information to pick out the vital information that they need to navigate. It also takes a fair amount of concentration to separate announcements from loud background noises such as moving trains and large crowds of people. Similar to how radio discipline makes noisy communications understandable, a clear, concise system of announcements with a minimum of unnecessary noise reduces the amount of information that blind and vision-impaired riders need to process.\n",
                                 "textStyle": {}
@@ -4003,15 +4063,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 13303
+                "startIndex": 13305
             },
             {
-                "endIndex": 14102,
+                "endIndex": 14104,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 14102,
-                            "startIndex": 14101,
+                            "endIndex": 14104,
+                            "startIndex": 14103,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -4023,15 +4083,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 14101
+                "startIndex": 14103
             },
             {
-                "endIndex": 14153,
+                "endIndex": 14155,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 14153,
-                            "startIndex": 14102,
+                            "endIndex": 14155,
+                            "startIndex": 14104,
                             "textRun": {
                                 "content": "Riders who don\u2019t speak English as a first language\n",
                                 "textStyle": {}
@@ -4044,15 +4104,15 @@
                         "namedStyleType": "HEADING_4"
                     }
                 },
-                "startIndex": 14102
+                "startIndex": 14104
             },
             {
-                "endIndex": 14154,
+                "endIndex": 14156,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 14154,
-                            "startIndex": 14153,
+                            "endIndex": 14156,
+                            "startIndex": 14155,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -4064,31 +4124,31 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 14153
+                "startIndex": 14155
             },
             {
-                "endIndex": 14579,
+                "endIndex": 14581,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 14517,
-                            "startIndex": 14154,
+                            "endIndex": 14519,
+                            "startIndex": 14156,
                             "textRun": {
                                 "content": "It is a similar story for passengers who do not speak English as their first language, and especially those who don\u2019t speak it fluently. New York is a world city of the highest order, welcoming untold numbers of visitors and immigrants from around the world, speaking every language on the planet. As such, the needs of non-native and non-fluent English speakers ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 14521,
-                            "startIndex": 14517,
+                            "endIndex": 14523,
+                            "startIndex": 14519,
                             "textRun": {
                                 "content": "need",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 14579,
-                            "startIndex": 14521,
+                            "endIndex": 14581,
+                            "startIndex": 14523,
                             "textRun": {
                                 "content": " to be taken into account in any system of announcements.\n",
                                 "textStyle": {}
@@ -4100,15 +4160,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 14154
+                "startIndex": 14156
             },
             {
-                "endIndex": 14580,
+                "endIndex": 14582,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 14580,
-                            "startIndex": 14579,
+                            "endIndex": 14582,
+                            "startIndex": 14581,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -4120,23 +4180,23 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 14579
+                "startIndex": 14581
             },
             {
-                "endIndex": 15152,
+                "endIndex": 15154,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 14871,
-                            "startIndex": 14580,
+                            "endIndex": 14873,
+                            "startIndex": 14582,
                             "textRun": {
                                 "content": "Unfortunately, the subway\u2019s current user interface is not at all legible to passengers who speak poor English, especially if they only speak languages that don\u2019t use the Latin alphabet, like Mandarin. They can\u2019t parse the verbal announcements and often can\u2019t even read the station names; an ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 14882,
-                            "startIndex": 14871,
+                            "endIndex": 14884,
+                            "startIndex": 14873,
                             "textRun": {
                                 "content": "ethnography",
                                 "textStyle": {
@@ -4157,8 +4217,8 @@
                             }
                         },
                         {
-                            "endIndex": 15152,
-                            "startIndex": 14882,
+                            "endIndex": 15154,
+                            "startIndex": 14884,
                             "textRun": {
                                 "content": " found that one Chinese rider navigated by the first letters of the station names on the Flushing Line. In countries used to either illiteracy or tourism by people who can\u2019t read the alphabet, such as Japan or China, stations are numbered sequentially within each line.\n",
                                 "textStyle": {}
@@ -4170,15 +4230,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 14580
+                "startIndex": 14582
             },
             {
-                "endIndex": 15153,
+                "endIndex": 15155,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 15153,
-                            "startIndex": 15152,
+                            "endIndex": 15155,
+                            "startIndex": 15154,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -4190,15 +4250,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 15152
+                "startIndex": 15154
             },
             {
-                "endIndex": 15196,
+                "endIndex": 15198,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 15196,
-                            "startIndex": 15153,
+                            "endIndex": 15198,
+                            "startIndex": 15155,
                             "textRun": {
                                 "content": "Things that should be Avoided or Minimized\n",
                                 "textStyle": {}
@@ -4211,15 +4271,15 @@
                         "namedStyleType": "HEADING_3"
                     }
                 },
-                "startIndex": 15153
+                "startIndex": 15155
             },
             {
-                "endIndex": 15197,
+                "endIndex": 15199,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 15197,
-                            "startIndex": 15196,
+                            "endIndex": 15199,
+                            "startIndex": 15198,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {
@@ -4239,15 +4299,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 15196
+                "startIndex": 15198
             },
             {
-                "endIndex": 15212,
+                "endIndex": 15214,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 15212,
-                            "startIndex": 15197,
+                            "endIndex": 15214,
+                            "startIndex": 15199,
                             "textRun": {
                                 "content": "Advertisements\n",
                                 "textStyle": {}
@@ -4260,15 +4320,15 @@
                         "namedStyleType": "HEADING_4"
                     }
                 },
-                "startIndex": 15197
+                "startIndex": 15199
             },
             {
-                "endIndex": 15213,
+                "endIndex": 15215,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 15213,
-                            "startIndex": 15212,
+                            "endIndex": 15215,
+                            "startIndex": 15214,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {
@@ -4288,47 +4348,47 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 15212
+                "startIndex": 15214
             },
             {
-                "endIndex": 15814,
+                "endIndex": 15816,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 15445,
-                            "startIndex": 15213,
+                            "endIndex": 15447,
+                            "startIndex": 15215,
                             "textRun": {
                                 "content": "In a disturbing precedent, the MTA recently experimented with playing commercial advertisements over subway station PA systems. For all the reasons listed above, this is an inappropriate use of passenger information systems. Unlike ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 15450,
-                            "startIndex": 15445,
+                            "endIndex": 15452,
+                            "startIndex": 15447,
                             "textRun": {
                                 "content": "with ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 15490,
-                            "startIndex": 15450,
+                            "endIndex": 15492,
+                            "startIndex": 15452,
                             "textRun": {
                                 "content": "normal visual advertisements, riders can",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 15491,
-                            "startIndex": 15490,
+                            "endIndex": 15493,
+                            "startIndex": 15492,
                             "textRun": {
                                 "content": "\u2019",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 15814,
-                            "startIndex": 15491,
+                            "endIndex": 15816,
+                            "startIndex": 15493,
                             "textRun": {
                                 "content": "t simply choose to look away from the sound surrounding them. Commercials further incentivize passengers to tune out as much as possible, make life harder for the visually impaired, who have no choice but to listen for critical information, and make the system harder to navigate for those who do not speak fluent English.\n",
                                 "textStyle": {}
@@ -4346,15 +4406,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 15213
+                "startIndex": 15215
             },
             {
-                "endIndex": 15815,
+                "endIndex": 15817,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 15815,
-                            "startIndex": 15814,
+                            "endIndex": 15817,
+                            "startIndex": 15816,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -4372,23 +4432,23 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 15814
+                "startIndex": 15816
             },
             {
-                "endIndex": 16282,
+                "endIndex": 16284,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 15847,
-                            "startIndex": 15815,
+                            "endIndex": 15849,
+                            "startIndex": 15817,
                             "textRun": {
                                 "content": "More fundamentally, while these ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 15898,
-                            "startIndex": 15847,
+                            "endIndex": 15900,
+                            "startIndex": 15849,
                             "textRun": {
                                 "content": "advertisements have brought in a modicum of revenue",
                                 "textStyle": {
@@ -4409,8 +4469,8 @@
                             }
                         },
                         {
-                            "endIndex": 16282,
-                            "startIndex": 15898,
+                            "endIndex": 16284,
+                            "startIndex": 15900,
                             "textRun": {
                                 "content": ", they have arguably cost the system more in riders and long-term reputation. They cheapen transit, treating riders not as customers or as citizens, but as the product. It screams that the MTA doesn\u2019t care about the experience of its riders. In the long run, such maneuvers could well push riders away from transit towards other modes of travel that respect their time and attention.\n",
                                 "textStyle": {}
@@ -4428,15 +4488,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 15815
+                "startIndex": 15817
             },
             {
-                "endIndex": 16283,
+                "endIndex": 16285,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 16283,
-                            "startIndex": 16282,
+                            "endIndex": 16285,
+                            "startIndex": 16284,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -4454,15 +4514,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 16282
+                "startIndex": 16284
             },
             {
-                "endIndex": 16356,
+                "endIndex": 16358,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 16356,
-                            "startIndex": 16283,
+                            "endIndex": 16358,
+                            "startIndex": 16285,
                             "textRun": {
                                 "content": "Announcements exist to inform passengers, not to take advantage of them.\n",
                                 "textStyle": {}
@@ -4480,15 +4540,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 16283
+                "startIndex": 16285
             },
             {
-                "endIndex": 16357,
+                "endIndex": 16359,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 16357,
-                            "startIndex": 16356,
+                            "endIndex": 16359,
+                            "startIndex": 16358,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -4506,15 +4566,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 16356
+                "startIndex": 16358
             },
             {
-                "endIndex": 16378,
+                "endIndex": 16380,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 16378,
-                            "startIndex": 16357,
+                            "endIndex": 16380,
+                            "startIndex": 16359,
                             "textRun": {
                                 "content": "Hiring Announcements\n",
                                 "textStyle": {}
@@ -4527,15 +4587,15 @@
                         "namedStyleType": "HEADING_4"
                     }
                 },
-                "startIndex": 16357
+                "startIndex": 16359
             },
             {
-                "endIndex": 16379,
+                "endIndex": 16381,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 16379,
-                            "startIndex": 16378,
+                            "endIndex": 16381,
+                            "startIndex": 16380,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -4553,47 +4613,47 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 16378
+                "startIndex": 16380
             },
             {
-                "endIndex": 16735,
+                "endIndex": 16737,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 16462,
-                            "startIndex": 16379,
+                            "endIndex": 16464,
+                            "startIndex": 16381,
                             "textRun": {
                                 "content": "Hiring announcements have recently become common on the MTA. Staff who spoke to ETA",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 16463,
-                            "startIndex": 16462,
+                            "endIndex": 16465,
+                            "startIndex": 16464,
                             "textRun": {
                                 "content": ",",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 16483,
-                            "startIndex": 16463,
+                            "endIndex": 16485,
+                            "startIndex": 16465,
                             "textRun": {
                                 "content": " not for attribution",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 16484,
-                            "startIndex": 16483,
+                            "endIndex": 16486,
+                            "startIndex": 16485,
                             "textRun": {
                                 "content": ",",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 16735,
-                            "startIndex": 16484,
+                            "endIndex": 16737,
+                            "startIndex": 16486,
                             "textRun": {
                                 "content": " indicated that it generated a raft of consumer complaints. These announcements are essentially a hiring advertisement for the MTA itself, and should be treated as such. Riders should not be subjected to such messages simply in order to ride transit.\n",
                                 "textStyle": {}
@@ -4611,15 +4671,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 16379
+                "startIndex": 16381
             },
             {
-                "endIndex": 16736,
+                "endIndex": 16738,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 16736,
-                            "startIndex": 16735,
+                            "endIndex": 16738,
+                            "startIndex": 16737,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -4637,15 +4697,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 16735
+                "startIndex": 16737
             },
             {
-                "endIndex": 16765,
+                "endIndex": 16767,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 16765,
-                            "startIndex": 16736,
+                            "endIndex": 16767,
+                            "startIndex": 16738,
                             "textRun": {
                                 "content": "Public Service Announcements\n",
                                 "textStyle": {}
@@ -4658,15 +4718,15 @@
                         "namedStyleType": "HEADING_4"
                     }
                 },
-                "startIndex": 16736
+                "startIndex": 16738
             },
             {
-                "endIndex": 16766,
+                "endIndex": 16768,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 16766,
-                            "startIndex": 16765,
+                            "endIndex": 16768,
+                            "startIndex": 16767,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -4684,15 +4744,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 16765
+                "startIndex": 16767
             },
             {
-                "endIndex": 17070,
+                "endIndex": 17072,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 17070,
-                            "startIndex": 16766,
+                            "endIndex": 17072,
+                            "startIndex": 16768,
                             "textRun": {
                                 "content": "New York straphangers have been subjected to more and more dubiously effective public service announcements (PSAs). These began with the now ubiquitous important messages from the NYPD, and in recent years have expanded to include things like continual announcements about the dangers of subway surfing.\n",
                                 "textStyle": {}
@@ -4710,15 +4770,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 16766
+                "startIndex": 16768
             },
             {
-                "endIndex": 17071,
+                "endIndex": 17073,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 17071,
-                            "startIndex": 17070,
+                            "endIndex": 17073,
+                            "startIndex": 17072,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -4736,15 +4796,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 17070
+                "startIndex": 17072
             },
             {
-                "endIndex": 17663,
+                "endIndex": 17665,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 17663,
-                            "startIndex": 17071,
+                            "endIndex": 17665,
+                            "startIndex": 17073,
                             "textRun": {
                                 "content": "Just as with advertising, these PSAs assume that passengers are simply blank slates with no interest in reading, talking to traveling companions, or simply riding in peace. They affect usability and make transit simply a far less pleasant place than it ought to be. Constant NYPD reminders about pickpockets reinforce false stereotypes about the dangers of transit that have no basis in reality. Such announcements only hurt the perception of transit over the long term. A private automobile never forces its driver to listen to such messages, or even messages about the risk of car crashes.\n",
                                 "textStyle": {}
@@ -4762,15 +4822,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 17071
+                "startIndex": 17073
             },
             {
-                "endIndex": 17664,
+                "endIndex": 17666,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 17664,
-                            "startIndex": 17663,
+                            "endIndex": 17666,
+                            "startIndex": 17665,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -4788,31 +4848,31 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 17663
+                "startIndex": 17665
             },
             {
-                "endIndex": 18027,
+                "endIndex": 18029,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 17780,
-                            "startIndex": 17664,
+                            "endIndex": 17782,
+                            "startIndex": 17666,
                             "textRun": {
                                 "content": "If PSAs are to be a part of the subway experience, they should be limited to the digital screens, as with all other ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 17793,
-                            "startIndex": 17780,
+                            "endIndex": 17795,
+                            "startIndex": 17782,
                             "textRun": {
                                 "content": "non-essential",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 18027,
-                            "startIndex": 17793,
+                            "endIndex": 18029,
+                            "startIndex": 17795,
                             "textRun": {
                                 "content": " pieces of travel information. Indeed, the MTA already has a successful history of both print and digital PSAs about such courtesy norms as using headphones, taking one\u2019s bag off, not taking up multiple seats, and not blocking doors.\n",
                                 "textStyle": {}
@@ -4830,15 +4890,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 17664
+                "startIndex": 17666
             },
             {
-                "endIndex": 18028,
+                "endIndex": 18030,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 18028,
-                            "startIndex": 18027,
+                            "endIndex": 18030,
+                            "startIndex": 18029,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -4856,15 +4916,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 18027
+                "startIndex": 18029
             },
             {
-                "endIndex": 18043,
+                "endIndex": 18045,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 18043,
-                            "startIndex": 18028,
+                            "endIndex": 18045,
+                            "startIndex": 18030,
                             "textRun": {
                                 "content": "Long-Term Work\n",
                                 "textStyle": {}
@@ -4877,15 +4937,15 @@
                         "namedStyleType": "HEADING_4"
                     }
                 },
-                "startIndex": 18028
+                "startIndex": 18030
             },
             {
-                "endIndex": 18044,
+                "endIndex": 18046,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 18044,
-                            "startIndex": 18043,
+                            "endIndex": 18046,
+                            "startIndex": 18045,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -4903,23 +4963,23 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 18043
+                "startIndex": 18045
             },
             {
-                "endIndex": 18524,
+                "endIndex": 18526,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 18471,
-                            "startIndex": 18044,
+                            "endIndex": 18473,
+                            "startIndex": 18046,
                             "textRun": {
                                 "content": "One of the key things that audio announcements may be appropriate for is to communicate reroutes and/or delays caused by temporary work. When work is scheduled to take around two weeks or more, however, it can generally be assumed that riders are aware of service changes. Indeed, Berlin, which sometimes shuts down segments of the subway for long-term renewal work and regularly shuts down commuter rail segments on weekends, ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 18494,
-                            "startIndex": 18471,
+                            "endIndex": 18496,
+                            "startIndex": 18473,
                             "textRun": {
                                 "content": "announces those changes",
                                 "textStyle": {
@@ -4940,8 +5000,8 @@
                             }
                         },
                         {
-                            "endIndex": 18524,
-                            "startIndex": 18494,
+                            "endIndex": 18526,
+                            "startIndex": 18496,
                             "textRun": {
                                 "content": " purely visually and on maps.\n",
                                 "textStyle": {}
@@ -4959,15 +5019,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 18044
+                "startIndex": 18046
             },
             {
-                "endIndex": 18525,
+                "endIndex": 18527,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 18525,
-                            "startIndex": 18524,
+                            "endIndex": 18527,
+                            "startIndex": 18526,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -4985,48 +5045,48 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 18524
+                "startIndex": 18526
             },
             {
-                "endIndex": 18922,
+                "endIndex": 18924,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 18612,
-                            "startIndex": 18525,
+                            "endIndex": 18614,
+                            "startIndex": 18527,
                             "textRun": {
                                 "content": "It is good practice to announce major changes for the week before they happen and then ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 18619,
-                            "startIndex": 18612,
+                            "endIndex": 18621,
+                            "startIndex": 18614,
                             "textRun": {
                                 "content": "during ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 18920,
-                            "startIndex": 18619,
+                            "endIndex": 18922,
+                            "startIndex": 18621,
                             "textRun": {
                                 "content": "the first week they occur. After that point, LCD screens and other information systems are a far better way to keep riders informed than the constant repetition of announcements. For example, riders do not need constant audio announcements about elevator replacements scheduled to take months or more.",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 18921,
+                            "endIndex": 18923,
                             "footnoteReference": {
                                 "footnoteId": "kix.pb5ckggpleeh",
                                 "footnoteNumber": "1",
                                 "textStyle": {}
                             },
-                            "startIndex": 18920
+                            "startIndex": 18922
                         },
                         {
-                            "endIndex": 18922,
-                            "startIndex": 18921,
+                            "endIndex": 18924,
+                            "startIndex": 18923,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -5044,15 +5104,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 18525
+                "startIndex": 18527
             },
             {
-                "endIndex": 18923,
+                "endIndex": 18925,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 18923,
-                            "startIndex": 18922,
+                            "endIndex": 18925,
+                            "startIndex": 18924,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -5064,15 +5124,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 18922
+                "startIndex": 18924
             },
             {
-                "endIndex": 18948,
+                "endIndex": 18950,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 18948,
-                            "startIndex": 18923,
+                            "endIndex": 18950,
+                            "startIndex": 18925,
                             "textRun": {
                                 "content": "In Short, Respect Riders\n",
                                 "textStyle": {}
@@ -5085,15 +5145,15 @@
                         "namedStyleType": "HEADING_3"
                     }
                 },
-                "startIndex": 18923
+                "startIndex": 18925
             },
             {
-                "endIndex": 18949,
+                "endIndex": 18951,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 18949,
-                            "startIndex": 18948,
+                            "endIndex": 18951,
+                            "startIndex": 18950,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -5105,31 +5165,31 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 18948
+                "startIndex": 18950
             },
             {
-                "endIndex": 19343,
+                "endIndex": 19345,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 19317,
-                            "startIndex": 18949,
+                            "endIndex": 19319,
+                            "startIndex": 18951,
                             "textRun": {
                                 "content": "Announcement design is a balancing act. Getting it right will require an ongoing process of trial, evolution, and improvement. However, the current state of announcements is very far from any reasonable optimum. The constant barrage of PSAs and lengthy messages about the system disrespects the riders\u2019 attention. Transit should strive to be a positive part of a rider",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 19318,
-                            "startIndex": 19317,
+                            "endIndex": 19320,
+                            "startIndex": 19319,
                             "textRun": {
                                 "content": "\u2019",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 19343,
-                            "startIndex": 19318,
+                            "endIndex": 19345,
+                            "startIndex": 19320,
                             "textRun": {
                                 "content": "s day, not an annoyance.\n",
                                 "textStyle": {}
@@ -5141,15 +5201,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 18949
+                "startIndex": 18951
             },
             {
-                "endIndex": 19344,
+                "endIndex": 19346,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 19344,
-                            "startIndex": 19343,
+                            "endIndex": 19346,
+                            "startIndex": 19345,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -5161,23 +5221,23 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 19343
+                "startIndex": 19345
             },
             {
-                "endIndex": 19698,
+                "endIndex": 19700,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 19425,
-                            "startIndex": 19344,
+                            "endIndex": 19427,
+                            "startIndex": 19346,
                             "textRun": {
                                 "content": "Announcements that treat riders with respect are almost a reverse version of the ",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 19440,
-                            "startIndex": 19425,
+                            "endIndex": 19442,
+                            "startIndex": 19427,
                             "textRun": {
                                 "content": "curb cut effect",
                                 "textStyle": {
@@ -5198,24 +5258,24 @@
                             }
                         },
                         {
-                            "endIndex": 19660,
-                            "startIndex": 19440,
+                            "endIndex": 19662,
+                            "startIndex": 19442,
                             "textRun": {
                                 "content": ". In this case, designing announcements that do not grate and do not waste straphangers\u2019 time also winds up creating announcements that are less taxing for the visually impaired and easier to understand for those who don",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 19661,
-                            "startIndex": 19660,
+                            "endIndex": 19663,
+                            "startIndex": 19662,
                             "textRun": {
                                 "content": "\u2019",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 19698,
-                            "startIndex": 19661,
+                            "endIndex": 19700,
+                            "startIndex": 19663,
                             "textRun": {
                                 "content": "t speak English as a first language.\n",
                                 "textStyle": {}
@@ -5227,15 +5287,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 19344
+                "startIndex": 19346
             },
             {
-                "endIndex": 19699,
+                "endIndex": 19701,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 19699,
-                            "startIndex": 19698,
+                            "endIndex": 19701,
+                            "startIndex": 19700,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -5247,31 +5307,31 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 19698
+                "startIndex": 19700
             },
             {
-                "endIndex": 20343,
+                "endIndex": 20345,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 20139,
-                            "startIndex": 19699,
+                            "endIndex": 20141,
+                            "startIndex": 19701,
                             "textRun": {
                                 "content": "There is much more about announcements beyond the scope of this piece. This includes equipment design, ensuring that ongoing improvement is easy to implement, operator training, both on automated equipment and on improved techniques for manual announcements, and on the design of the passenger experience, in general. Solving these problems will take time and effort. Regardless, the situation in New York has become intolerable. The region",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 20140,
-                            "startIndex": 20139,
+                            "endIndex": 20142,
+                            "startIndex": 20141,
                             "textRun": {
                                 "content": "\u2019",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 20343,
-                            "startIndex": 20140,
+                            "endIndex": 20345,
+                            "startIndex": 20142,
                             "textRun": {
                                 "content": "s transit agencies, and the MTA in particular, can no longer assume it is okay to fill every quiet second with unimportant noise. It hurts usability, and it damages the reputation of transit in general.\n",
                                 "textStyle": {}
@@ -5283,15 +5343,15 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 19699
+                "startIndex": 19701
             },
             {
-                "endIndex": 20344,
+                "endIndex": 20346,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 20344,
-                            "startIndex": 20343,
+                            "endIndex": 20346,
+                            "startIndex": 20345,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {}
@@ -5303,39 +5363,39 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 20343
+                "startIndex": 20345
             },
             {
-                "endIndex": 20423,
+                "endIndex": 20425,
                 "paragraph": {
                     "elements": [
                         {
-                            "endIndex": 20384,
-                            "startIndex": 20344,
+                            "endIndex": 20386,
+                            "startIndex": 20346,
                             "textRun": {
                                 "content": "Transit in New York is too damn loud. It",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 20385,
-                            "startIndex": 20384,
+                            "endIndex": 20387,
+                            "startIndex": 20386,
                             "textRun": {
                                 "content": "\u2019",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 20422,
-                            "startIndex": 20385,
+                            "endIndex": 20424,
+                            "startIndex": 20387,
                             "textRun": {
                                 "content": "s time to let riders travel in peace.",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 20423,
-                            "startIndex": 20422,
+                            "endIndex": 20425,
+                            "startIndex": 20424,
                             "textRun": {
                                 "content": "\n",
                                 "textStyle": {
@@ -5352,7 +5412,7 @@
                         "namedStyleType": "NORMAL_TEXT"
                     }
                 },
-                "startIndex": 20344
+                "startIndex": 20346
             }
         ]
     },
@@ -5436,6 +5496,104 @@
     "format": "e6cf8ee6",
     "headers": {},
     "inlineObjects": {
+        "kix.t7afh5mwyeym": {
+            "inlineObjectProperties": {
+                "embeddedObject": {
+                    "embeddedObjectBorder": {
+                        "color": {
+                            "color": {
+                                "rgbColor": {}
+                            }
+                        },
+                        "dashStyle": "SOLID",
+                        "propertyState": "NOT_RENDERED",
+                        "width": {
+                            "unit": "PT"
+                        }
+                    },
+                    "imageProperties": {
+                        "cropProperties": {},
+                        "sourceUri": "https://raw.githubusercontent.com/effective-transit-alliance/eta-publish/stacked-percentage-bars/icons/hands-over-ears.png"
+                    },
+                    "marginBottom": {
+                        "magnitude": 9,
+                        "unit": "PT"
+                    },
+                    "marginLeft": {
+                        "magnitude": 9,
+                        "unit": "PT"
+                    },
+                    "marginRight": {
+                        "magnitude": 9,
+                        "unit": "PT"
+                    },
+                    "marginTop": {
+                        "magnitude": 9,
+                        "unit": "PT"
+                    },
+                    "size": {
+                        "height": {
+                            "magnitude": 24,
+                            "unit": "PT"
+                        },
+                        "width": {
+                            "magnitude": 22.69260700389105,
+                            "unit": "PT"
+                        }
+                    }
+                }
+            },
+            "objectId": "kix.t7afh5mwyeym"
+        },
+        "kix.u6awda23fyk0": {
+            "inlineObjectProperties": {
+                "embeddedObject": {
+                    "embeddedObjectBorder": {
+                        "color": {
+                            "color": {
+                                "rgbColor": {}
+                            }
+                        },
+                        "dashStyle": "SOLID",
+                        "propertyState": "NOT_RENDERED",
+                        "width": {
+                            "unit": "PT"
+                        }
+                    },
+                    "imageProperties": {
+                        "cropProperties": {},
+                        "sourceUri": "https://raw.githubusercontent.com/effective-transit-alliance/eta-publish/stacked-percentage-bars/icons/mute.png"
+                    },
+                    "marginBottom": {
+                        "magnitude": 9,
+                        "unit": "PT"
+                    },
+                    "marginLeft": {
+                        "magnitude": 9,
+                        "unit": "PT"
+                    },
+                    "marginRight": {
+                        "magnitude": 9,
+                        "unit": "PT"
+                    },
+                    "marginTop": {
+                        "magnitude": 9,
+                        "unit": "PT"
+                    },
+                    "size": {
+                        "height": {
+                            "magnitude": 24,
+                            "unit": "PT"
+                        },
+                        "width": {
+                            "magnitude": 28.6993006993007,
+                            "unit": "PT"
+                        }
+                    }
+                }
+            },
+            "objectId": "kix.u6awda23fyk0"
+        },
         "kix.vihuf36h6wzd": {
             "inlineObjectProperties": {
                 "embeddedObject": {
@@ -6769,7 +6927,7 @@
             }
         }
     },
-    "modifiedTime": "2026-12-22T07:39:29.090Z",
+    "modifiedTime": "2026-12-22T08:47:49.602Z",
     "namedRanges": {},
     "namedStyles": {
         "styles": [
@@ -7123,7 +7281,7 @@
         ]
     },
     "openComments": 5,
-    "openSuggestions": 2,
+    "openSuggestions": 0,
     "positionedObjects": {},
     "suggestions": "rejected",
     "tabId": "t.wnvaanbw75s",
