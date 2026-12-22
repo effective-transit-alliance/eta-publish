@@ -1324,9 +1324,15 @@ class HtmlEmitter(Emitter):
             else None
         )
         where = PLATFORM_NAMES[node.platform]
+        hero = self.doc.hero is node
         picture = None
         if file is not None and Path(file).suffix not in VIDEO_TYPES.values():
-            picture = htpy.img(src=self.media_src(file, IMAGE_DIR), alt="", loading="lazy")
+            picture = htpy.img(
+                src=self.media_src(file, IMAGE_DIR),
+                alt="",
+                loading=None if hero else "lazy",
+                fetchpriority="high" if hero else None,
+            )
         verb = "Play on" if node.platform is Platform.YOUTUBE else "View on"
         card_contents = [
             picture,
@@ -1656,7 +1662,7 @@ class HtmlEmitter(Emitter):
         src = self.image_src(href)
         shape = self.doc.image_shapes.get(node.object_id)
         width, height = shape if shape else (None, None)
-        hero = not lightbox and self.doc.hero is not None and self.doc.hero.image is node
+        hero = not lightbox and isinstance(self.doc.hero, Figure) and self.doc.hero.image is node
         if width is None or height is None or not has_web_copies(href):
             return markup(
                 htpy.img(

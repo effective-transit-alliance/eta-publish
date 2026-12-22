@@ -774,3 +774,59 @@ def test_a_youtube_card_gets_the_sharp_thumbnail_where_there_is_one(
     [file] = (tmp_path / IMAGE_DIR).iterdir()
     assert file.read_bytes() == written
     assert not [w for w in map(str, doc.warnings) if "could not download" in w]
+
+
+def _opening_with(url: str, card: Card, files: dict[str, str]) -> Document:
+    doc = build([para("Headline", "TITLE"), video(url), para("The first paragraph.")])
+    doc.meta["URL"] = "/reports/someone"
+    doc.cards[url] = card
+    doc.media_files.update(files)
+    return doc
+
+
+def test_a_youtube_video_opening_the_document_is_its_hero_in_every_format() -> None:
+    url = "https://www.youtube.com/watch?v=abc"
+    doc = _opening_with(url, Card(author="Someone", text="A title"), {url: "embed-1.jpg"})
+    assert doc.hero is doc.blocks[0]
+    assert doc.body == doc.blocks[1:]
+
+    html = HtmlEmitter(image_base="images", site_url=HOST).emit(doc)
+    masthead = _between(html, '<div class="masthead">', "The first paragraph.")
+    assert 'class="embed embed-youtube"' in masthead
+    assert html.count('class="embed embed-youtube"') == 1
+    # The one picture certain to be in view is asked for at once, as a hero figure's is.
+    assert 'loading="lazy"' not in masthead
+    assert 'fetchpriority="high"' in masthead
+
+    markdown = MarkdownEmitter().emit(doc)
+    assert markdown.index("A title") < markdown.index("The first paragraph.")
+    assert markdown.count("A title") == 1
+
+    typst = TypstEmitter(site_url=HOST).emit(doc)
+    assert typst.index("hero: [") < typst.index("A title") < typst.index("The first paragraph.")
+    assert typst.count("A title") == 1
+
+
+def test_a_video_in_drive_opening_the_document_is_its_hero() -> None:
+    url = "https://drive.google.com/file/d/1abc/view"
+    doc = _opening_with(url, Card(mime="video/mp4"), {url: "embed-1.mp4"})
+    assert doc.hero is doc.blocks[0]
+    html = HtmlEmitter(image_base="images", site_url=HOST).emit(doc)
+    assert _between(html, '<div class="masthead">', "The first paragraph.").count("<video") == 1
+    assert "hero: [" in TypstEmitter(site_url=HOST).emit(doc)
+
+
+@pytest.mark.parametrize(
+    ("url", "card"),
+    [
+        (_x(101), Card(author="Someone", text="Hi")),
+        ("https://www.youtube.com/watch?v=abc", Card(error="404")),
+        ("https://www.youtube.com/watch?v=abc", None),
+    ],
+)
+def test_a_post_or_a_video_that_will_not_play_is_not_a_hero(url: str, card: Card | None) -> None:
+    doc = build([para("Headline", "TITLE"), video(url), para("The first paragraph.")])
+    if card is not None:
+        doc.cards[url] = card
+    assert doc.hero is None
+    assert doc.body == doc.blocks

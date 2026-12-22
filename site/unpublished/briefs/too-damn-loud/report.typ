@@ -43,9 +43,10 @@
     [the image #raw("img-831248b1") has no alt text and no caption; add a description to it in the doc],
     [the image #raw("img-b17aa21a") has no credit, so is taken to be ETA's, and looks like a chart, but has no #raw("SVG:") line; link the chart's SVG on one under it, so the SVG publishes instead of the raster],
   ),
-)
-
+  hero: [
 #link("https://youtube.com/shorts/o90JQBWdgTI?is=I4sZ3txy37d2RiGU")[Video: Too Damn Loud: Announcements on NYC Transit are Out of Control (Effective Transit Alliance on YouTube)]#super[#link(<src1>)[\[1\]]]
+  ],
+)
 
 #figure(
   link("https://effective-transit-alliance.github.io/eta-publish/briefs/too-damn-loud/#/media/File:img-831248b1.jpg")[#capped_image("print/img-831248b1.jpg")],
