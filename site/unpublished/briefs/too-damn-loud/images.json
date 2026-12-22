@@ -1,4 +1,9 @@
 {
+    "chart-2bda4509": {
+        "alt": "Announcements as a Percentage of Trip: Stacked bar chart of Announcements and Quiet for each Route.",
+        "file": "Announcements_as_a_Percentage_of_Trip.svg",
+        "sha256": "f1c6f56e5d51ecd35123e9419ac1a40ccf3be7b5825963ebc1c9fc077b6497e2"
+    },
     "kix.vihuf36h6wzd": {
         "file": "social_card-too-damn-loud.jpg",
         "flatness": 0.13,
