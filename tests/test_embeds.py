@@ -729,3 +729,48 @@ def test_a_video_with_no_warning_gets_its_first_frame(tmp_path: Path) -> None:
     )
     write_frames(doc, tmp_path)
     assert (tmp_path / IMAGE_DIR / "embed-1.frame.jpg").stat().st_size > 0
+
+
+class _Thumbnails(requests.Session):
+    """Serves JPEGs by URL, and answers 404 for anything else."""
+
+    def __init__(self, files: dict[str, bytes]) -> None:
+        super().__init__()
+        self.files = files
+
+    @override
+    def get(self, url: str | bytes, **kwargs: object) -> requests.Response:  # type: ignore[override]
+        response = requests.Response()
+        response.url = str(url)
+        response.status_code = 200 if url in self.files else 404
+        response.headers["content-type"] = "image/jpeg"
+        response._content = self.files.get(str(url), b"")
+        return response
+
+
+@pytest.mark.parametrize(
+    ("served", "written"),
+    [
+        (
+            {
+                "https://i.ytimg.com/vi/abc/maxresdefault.jpg": b"sharp",
+                "https://i.ytimg.com/vi/abc/hqdefault.jpg": b"blurry",
+            },
+            b"sharp",
+        ),
+        ({"https://i.ytimg.com/vi/abc/hqdefault.jpg": b"blurry"}, b"blurry"),
+    ],
+)
+def test_a_youtube_card_gets_the_sharp_thumbnail_where_there_is_one(
+    tmp_path: Path, served: dict[str, bytes], written: bytes
+) -> None:
+    """A card recorded with `hqdefault.jpg` is still drawn from `maxresdefault.jpg`."""
+    url = "https://www.youtube.com/watch?v=abc"
+    doc = build([para("Headline", "TITLE"), video(url)])
+    doc.cards[url] = Card(
+        author="someone", text="a video", thumbnail="https://i.ytimg.com/vi/abc/hqdefault.jpg"
+    )
+    download(doc, tmp_path, _Thumbnails(served))
+    [file] = (tmp_path / IMAGE_DIR).iterdir()
+    assert file.read_bytes() == written
+    assert not [w for w in map(str, doc.warnings) if "could not download" in w]

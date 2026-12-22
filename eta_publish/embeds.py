@@ -326,7 +326,7 @@ def download(
             elif embed.platform is Platform.DRIVE and is_video(card):
                 file = _video(embed, card, stem, dest / folder, doc)
             elif embed.platform is not Platform.DRIVE and card.thumbnail:
-                file = _thumbnail(card, stem, dest / folder, http)
+                file = _thumbnail(embed, card, stem, dest / folder, http)
             else:
                 continue
         except Exception as e:
@@ -464,8 +464,23 @@ def _stems(embeds: list[Embed]) -> dict[str, str]:
     return stems
 
 
-def _thumbnail(card: Card, stem: str, outdir: Path, http: requests.Session) -> str:
-    response = http.get(card.thumbnail, timeout=TIMEOUT)
+def _thumbnail(embed: Embed, card: Card, stem: str, outdir: Path, http: requests.Session) -> str:
+    """The card's picture; for YouTube the sharper `maxresdefault.jpg` where there is one.
+
+    oEmbed names `hqdefault.jpg`, 480 by 360, which is blurry shown wide.
+    The same thumbnail at 1280 by 720 is at a URL made from the video's key,
+    and a video without one answers 404, which leaves oEmbed's.
+    Chosen here and not recorded, so a card made before this still gets it.
+    """
+    response = None
+    if embed.platform is Platform.YOUTUBE:
+        response = http.get(
+            f"https://i.ytimg.com/vi/{embed.key}/maxresdefault.jpg", timeout=TIMEOUT
+        )
+        if response.status_code == 404:
+            response = None
+    if response is None:
+        response = http.get(card.thumbnail, timeout=TIMEOUT)
     response.raise_for_status()
     kind = response.headers.get("content-type", "").split(";")[0].strip()
     extension = THUMBNAIL_TYPES.get(kind)
