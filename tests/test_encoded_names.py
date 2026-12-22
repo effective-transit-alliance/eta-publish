@@ -3,7 +3,8 @@
 import json
 from pathlib import Path
 
-from docs_json import drafted, field, image, para
+import pytest
+from docs_json import drafted, field, image, para, serve_card
 from paths import HOSTS
 from PIL import Image as Pillow
 
@@ -11,7 +12,9 @@ from eta_publish.build import IMAGES_JSON, BuildOptions, build_one
 from eta_publish.published import referenced
 
 
-def test_a_character_a_source_name_percent_encoded_is_kept(tmp_path: Path) -> None:
+def test_a_character_a_source_name_percent_encoded_is_kept(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     """`%2C` is a comma to its author: the file and the figure's id have the comma,
     and every link to either has `%2C`, as the URL the name was copied out of does.
     What a file name or an id cannot hold is still `_`, encoded or not,
@@ -42,6 +45,7 @@ def test_a_character_a_source_name_percent_encoded_is_kept(tmp_path: Path) -> No
     (images.parent / IMAGES_JSON).write_text(
         json.dumps({f"io.{n}": {"file": f"{n}.jpg"} for n in ("card", "witt", "platform")})
     )
+    serve_card(monkeypatch)
     options = BuildOptions(
         archive=False, unpublished_url=HOSTS.unpublished, published_url=HOSTS.published
     )

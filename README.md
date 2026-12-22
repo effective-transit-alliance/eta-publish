@@ -586,9 +586,11 @@ in the reader's own time zone where the chip has a time zone,
 and as the chip shows it where it has none.
 `Social Title Card:` names the share card, the picture a link to the publication unfurls as,
 which is what Squarespace calls the page's social image:
-the value is the file's name, linked to the file,
+the value is the file's name, linked to the file, or the file's Drive chip,
 and the picture itself goes on the line under it.
-A header without one warns, and a picture above the headline stands in as the card.
+The card is published from that file, as a figure is from its `Source:`,
+and a line that links none warns.
+A header without the line warns, and a picture above the headline stands in as the card.
 `Private Contributors:` is never read for the byline,
 which is the point of the two fields being separate.
 `SME/Liaison:`, `Goals:`, and `Audience:` are for the editors and never published,

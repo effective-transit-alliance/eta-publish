@@ -52,6 +52,7 @@ from .parse import (
     REQUIRED_FIELDS,
     SOCIAL_CARD,
     Labelled,
+    card_source,
     check_eta_credit,
     is_asset_note,
     is_credit_note,
@@ -104,8 +105,9 @@ def check(doc: Document, *, suggest_header_fields: bool = False) -> None:
             if not suggest_header_fields:
                 _warn_missing_header_fields(doc, [field], doc.header)
             continue
-        if field == SOCIAL_CARD and not doc.meta[field].strip():
-            # "Empty" would read as wrong to a writer who pasted the picture there.
+        if field == SOCIAL_CARD and not card_source(doc):
+            # "Empty" would read as wrong to a writer who pasted the picture there,
+            # and a name with no link is not where the card is published from.
             doc.warn(
                 Check.SOCIAL_CARD_WITHOUT_FILE,
                 "the {} line is missing the link to the card's file; "

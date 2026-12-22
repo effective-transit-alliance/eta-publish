@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 import requests
-from docs_json import drafted, image, linked_field, para, rich
+from docs_json import CARD_FILE, drafted, image, linked_field, para, rich
 from paths import HOSTS
 from PIL import Image as Pillow
 from PIL.PngImagePlugin import PngInfo
@@ -81,6 +81,7 @@ class Live:
         self.document = response(COMMITTED, {"io.card": CARD_URI, "io.map": MAP_URI})
         self.pictures = {
             CARD_URI: png((200, 30, 30)),
+            CARD_FILE: png((200, 30, 30)),
             MAP_URI: png((20, 90, 160)),
         }
 

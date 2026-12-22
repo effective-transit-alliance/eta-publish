@@ -1023,6 +1023,29 @@ def test_a_source_that_is_no_picture_is_its_archived_copy_then_the_documents(
     assert f"{said} is published instead" in str(notice)
 
 
+@pytest.mark.parametrize("chip", [True, False])
+def test_the_card_is_published_from_the_file_its_line_links(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, chip: bool
+) -> None:
+    drive = "https://drive.google.com/file/d/abc123/view"
+    name: JsonObject = (
+        {"richLink": {"richLinkProperties": {"title": "card.png", "uri": drive}}}
+        if chip
+        else {"textRun": {"content": "card.png", "textStyle": {"link": {"url": drive}}}}
+    )
+    line = field("Social Title Card: ")
+    line["paragraph"]["elements"].append(name)
+    doc = build(
+        [para("Header", "HEADING_2"), field("URL: /reports/x"), line, image(), para("X", "TITLE")]
+    )
+    files = {"abc123": _png(20, 20)}
+    monkeypatch.setattr("eta_publish.images.download_drive_file", files.__getitem__)
+    download(doc, tmp_path, session=Hosts({DOC_COPY: _png(10, 10)}))
+    assert doc.image_files["io.1"] == "card.png"
+    assert (tmp_path / "card.png").read_bytes() == _png(20, 20)
+    assert not [w for w in map(str, doc.warnings) if "source" in w]
+
+
 def test_checking_the_pictures_says_one_differs_from_its_source_as_the_download_does() -> None:
     doc = _live_doc(LIVE_BLOB)
     session = Live(_png(20, 10))

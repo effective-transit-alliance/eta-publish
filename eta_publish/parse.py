@@ -913,6 +913,14 @@ def source_href(source: list[Inline]) -> str:
     return ""
 
 
+def card_source(doc: Document) -> str:
+    """The file the `Social Title Card:` line links, as text or as a Drive chip, if it links one."""
+    written = doc.header_lines.get(SOCIAL_CARD)
+    if written is None:
+        return ""
+    return next((href for line in written.lines if (href := source_href(list(line)))), "")
+
+
 DRIVE_HOST = "drive.google.com"
 
 LIVE_OWNERS = frozenset({"effective-transit-alliance", "kkysen"})
@@ -2546,7 +2554,7 @@ class Parser:
             if "inlineObjectElement" in el:
                 image = self._image(el["inlineObjectElement"], self.location(el))
                 if image is not None:
-                    self.doc.card = image
+                    self.doc.card = self._sourced(image, card_source(self.doc))
                     self._has_social_card = True
                     # Named for the file the field links, as a figure is for its `Source:`.
                     name = self.doc.meta.get(SOCIAL_CARD, "")

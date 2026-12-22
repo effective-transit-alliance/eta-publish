@@ -553,7 +553,8 @@ class Image:
     """Where the image is in the document: the one unit an inline object is."""
 
     live_uri: str = ""
-    """Where the picture's own file is: what its `Source:` line links.
+    """Where the picture's own file is: what its `Source:` line links,
+    or the `Social Title Card:` line for the card.
     A file in one of our GitHub repos is its raw URL.
 
     Downloaded in place of the copy pasted into the document,

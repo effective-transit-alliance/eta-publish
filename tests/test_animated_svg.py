@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import cast
 
 import pytest
-from docs_json import drafted, field, image, para
+from docs_json import drafted, field, image, para, serve_card
 from paths import FIXTURE, HOSTS
 from PIL import Image as Pillow
 from PIL import ImageSequence
@@ -59,7 +59,7 @@ def animated_document() -> JsonObject:
 def build_animated(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[Document, Path]:
     """Build `animated_document` online, with Drive serving `ANIMATED` as the linked SVG.
 
-    The social card is the one a last build left on disk, since it has no address to fetch.
+    The social card is the file its line links.
     """
     asked: list[str] = []
 
@@ -68,12 +68,12 @@ def build_animated(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[Doc
         return ANIMATED
 
     monkeypatch.setattr("eta_publish.images.download_drive_file", drive)
+    serve_card(monkeypatch)
     saved = tmp_path / "doc.json"
     saved.write_text(json.dumps(animated_document()))
     out = tmp_path / "site"
     dest = out / "reports" / "a-draft"
     (dest / "images").mkdir(parents=True)
-    Pillow.new("RGB", (1200, 628), "white").save(dest / "images" / "card.png")
     (dest / IMAGES_JSON).write_text(json.dumps({"io.card": {"file": "card.png"}}))
     options = BuildOptions(
         archive=False, unpublished_url=HOSTS.unpublished, published_url=HOSTS.published
