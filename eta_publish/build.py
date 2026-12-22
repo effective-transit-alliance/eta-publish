@@ -738,7 +738,7 @@ def require_image_index(dest: Path, doc: Document) -> None:
     """
     if not (dest / IMAGES_JSON).exists():
         raise ValueError(
-            f"no {IMAGES_JSON} here, so nothing says what this publication's "
+            f"no `{IMAGES_JSON}` here, so nothing says what this publication's "
             f"{len(doc.images)} images were written as; "
             "build it once with the download before building it without"
         )

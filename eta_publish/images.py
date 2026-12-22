@@ -378,9 +378,10 @@ def download(
             # and `typst` will not open one at all,
             # so the alternative is a page that looks built and has holes in it.
             raise ValueError(
-                f"image {image.object_id} came back as {content_type or 'nothing'}, "
+                f"image `{image.object_id}` came back as "
+                f"{f'`{content_type}`' if content_type else 'nothing'}, "
                 f"which is not an image type this knows how to name; "
-                f"expected one of {', '.join(sorted(EXTENSIONS))}"
+                f"expected one of {', '.join(f'`{known}`' for known in sorted(EXTENSIONS))}"
             )
         data = as_published(image, got, doc)
         if got.source_sha256:

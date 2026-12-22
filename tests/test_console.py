@@ -118,10 +118,38 @@ def test_the_cut_part_keeps_its_marks_on_a_terminal_too() -> None:
 
 
 def test_a_failure_says_its_reason_where_it_says_the_name() -> None:
-    """One failure named twice, once with the reason and once without,
-    is the same failure read twice."""
+    """A name without its reason is a failure to go and look for."""
     written = rendered(log.failed("A publication", "the tab is named ``"), plain())
     assert written.splitlines() == ["✗ A publication", "  the tab is named ``"]
+
+
+def test_a_value_in_a_failures_reason_is_shown_as_a_warnings_is() -> None:
+    """Off a terminal the backticks are all that marks it, and on one the color is."""
+    reason = "`site/` differs, the tab is named ``"
+    assert rendered(log.failed("A", reason, plain()), plain()) == f"✗ A\n  {reason}\n"
+    console = terminal(200)
+    written = rendered(log.failed("A", reason, console), console)
+    assert "\x1b[36msite/\x1b[0m" in written
+    assert "the tab is named ``" in _visible(written)
+
+
+def test_failures_are_annotations_in_github_actions(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A command is one line, so a reason of several is escaped onto it."""
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    said = [("A publication", "100% wrong:\nno picture"), ("Another", "gone")]
+    written = rendered(log.failures(said, plain()), plain())
+    assert [line.rstrip() for line in written.splitlines()] == [
+        log.RULE,
+        "FAILED: 2 errors. Nothing else above failed the run.",
+        log.RULE,
+        "✗ A publication",
+        "  100% wrong:",
+        "  no picture",
+        "✗ Another",
+        "  gone",
+        "::error::A publication: 100%25 wrong:%0Ano picture",
+        "::error::Another: gone",
+    ]
 
 
 @pytest.mark.parametrize(

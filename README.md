@@ -245,6 +245,9 @@ Outputs land in `out/<the publication's path>/`,
 each publication's images in an `images/` directory beside its pages.
 One publication failing to build does not stop the rest;
 the run exits non-zero and the index names what failed.
+Each failure is said again with its reason at the very end of the log, under `FAILED:`,
+below every warning.
+In GitHub Actions each is an error annotation as well, so it is on the run's own page.
 
 Flags worth knowing:
 

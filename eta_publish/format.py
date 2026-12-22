@@ -166,7 +166,7 @@ def tree(root: Path) -> None:
         check=False,
     )
     if result.returncode != 0:
-        raise RuntimeError(f"biome format failed:\n{result.stderr.strip()}")
+        raise RuntimeError(f"`biome format` failed:\n{result.stderr.strip()}")
     result = subprocess.run(
         [biome(), "lint", "--error-on-warnings", root],
         cwd=ROOT,

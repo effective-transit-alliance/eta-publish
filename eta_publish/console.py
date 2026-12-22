@@ -27,7 +27,7 @@ holds no escape sequences to search past and no line broken mid-sentence.
 import os
 import sys
 import time
-from collections.abc import Callable, Generator
+from collections.abc import Callable, Generator, Sequence
 from contextlib import contextmanager, suppress
 from contextvars import ContextVar
 from dataclasses import dataclass
@@ -394,22 +394,77 @@ def built(
     return Group(heading, *fields, *(notice(warning, console) for warning in warnings))
 
 
-def failed(name: str, error: str) -> RenderableType:
+def failed(name: str, error: str, console: Console | None = None) -> RenderableType:
     """One publication that was not built, and the reason, which is the message.
 
-    Said here rather than counted here and explained elsewhere: a failure
-    named twice, once with its reason and once without, is one failure read
-    twice.
+    Said as it happens, and again by `failures` once the run is over.
+    With its reason both times: a name without one is a failure to go and look for.
 
     The reason is the text of whatever was raised, from anywhere in a build,
-    and it arrives as one string with nothing saying which part of it is a
-    value. So it is written as it came, backticks and all, which is what a log
-    holds anyway.
+    and it arrives as one string, in which a value is what has backticks around it.
+    It is shown as a warning's is: in color on a terminal, in its backticks off one.
     """
+    console = console or for_stream()
     heading = Text()
     heading.append("✗ ", style="bold red")
     heading.append(name, style="bold")
-    return Group(heading, _hanging(Text("  "), Text(error, style="red")))
+    return Group(heading, _hanging(Text("  "), _spans(_values(error), console, "red")))
+
+
+def _values(error: str) -> tuple[Span, ...]:
+    """`error` with each value in backticks as the `Shown` it would be in a warning.
+
+    An empty value keeps its backticks, which are all there is to see of it,
+    and an odd backtick is one that marks nothing.
+    """
+    parts = error.split("`")
+    if len(parts) % 2 == 0:
+        return (error,)
+    return tuple(
+        part if n % 2 == 0 else Shown(part) if part else "``" for n, part in enumerate(parts)
+    )
+
+
+RULE = "=" * 80
+"""The lines above and below the heading of the failures a run ends with."""
+
+
+def failures(
+    failed_ones: Sequence[tuple[str, str]], console: Console | None = None
+) -> RenderableType:
+    """Every failure of a run and its reason, which is the last thing the run says.
+
+    Each was said as it happened, by `failed`, but among the warnings of everything
+    else the run built, which can be hundreds of lines and fail nothing.
+
+    In GitHub Actions each is an `::error::` as well, which the log shows in red
+    and the run's own page lists, so neither has to be searched.
+    """
+    count = len(failed_ones)
+    heading = (
+        f"FAILED: {count} error{'' if count == 1 else 's'}. Nothing else above failed the run."
+    )
+    said = [failed(name, error, console) for name, error in failed_ones]
+    if _in_actions():
+        said += [Text(_annotation(name, error)) for name, error in failed_ones]
+    return Group(
+        Text(RULE, style="bold red"),
+        Text(heading, style="bold red"),
+        Text(RULE, style="bold red"),
+        *said,
+    )
+
+
+def _in_actions() -> bool:
+    return os.environ.get("GITHUB_ACTIONS") == "true"
+
+
+def _annotation(name: str, error: str) -> str:
+    """The workflow command for one failure, on the one line a command has to be."""
+    message = f"{name}: {error}"
+    for character, escaped in (("%", "%25"), ("\r", "%0D"), ("\n", "%0A")):
+        message = message.replace(character, escaped)
+    return f"::error::{message}"
 
 
 def note(template: str, *values: Span | Linked, console: Console | None = None) -> Text:

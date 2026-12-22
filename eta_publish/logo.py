@@ -54,7 +54,7 @@ def minify(source: Path) -> str:
         check=False,
     )
     if result.returncode != 0:
-        raise RuntimeError(f"svgo failed on {source}:\n{result.stderr.strip()}")
+        raise RuntimeError(f"`svgo` failed on `{source}`:\n{result.stderr.strip()}")
     return result.stdout
 
 

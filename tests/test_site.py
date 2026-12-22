@@ -1900,9 +1900,13 @@ def test_capturing_without_keys_is_said_once_and_again_after_the_summary(
     "check",
     [Check.IMAGE_WITHOUT_URI, Check.EMBED_LOOKUP_FAILED, Check.EMBED_DOWNLOAD_FAILED],
 )
-def test_missing_media_in_either_list_blocks_only_deployment(check: Check) -> None:
+def test_missing_media_in_either_list_blocks_only_deployment(
+    check: Check, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """And a run says what blocked it last, leaving out the warnings that did not."""
     from eta_publish.publish import publication_outcome
 
+    monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
     doc = Document()
     site = Site(built=[Built(Publication(url="example"), doc, SLUG)])
     doc.warn(Check.IMAGE_SOURCE_DOWNLOAD_FAILED, "using the document's copy")
@@ -1911,6 +1915,18 @@ def test_missing_media_in_either_list_blocks_only_deployment(check: Check) -> No
 
     doc.warn(check, "missing media")
     publication_outcome(site)
+    assert "FAILED" not in capsys.readouterr().err
+    unbuilt = Site(failed=[Failed(Publication(url="u2", name="Next"), "not found")])
+    with pytest.raises(Exit):
+        publication_outcome(site, unbuilt, deploying=True)
+    _, _, last = capsys.readouterr().err.partition("FAILED: 2 errors")
+    assert [line.rstrip() for line in last.splitlines()[2:]] == [
+        "✗ Next",
+        "  not found",
+        "✗ example",
+        "  cannot deploy with missing media:",
+        "  missing media",
+    ]
     for sites in [(site, Site()), (Site(), site)]:
         with pytest.raises(Exit) as caught:
             publication_outcome(*sites, deploying=True)
