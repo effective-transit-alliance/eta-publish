@@ -98,6 +98,7 @@ class Check(StrEnum):
     PDF_PAGE_OUT_OF_RANGE = "pdf-page-out-of-range"
     URL_NOT_LINKED = "url-not-linked"
     LINK_TEXT_IS_URL = "link-text-is-url"
+    LINK_TO_NO_SECTION = "link-to-no-section"
     OPEN_SUGGESTIONS = "open-suggestions"
     OPEN_COMMENTS = "open-comments"
 
