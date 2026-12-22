@@ -9,23 +9,7 @@
   contributors: ([#link("https://www.etany.org/about-us#:~:text=Madison%20Feinberg")[Madison Feinberg]], [#link("https://www.etany.org/about-us#:~:text=Robert%20Hale")[Robert Hale]], "Darius Jankauskas", "Tim Lazaroff", [#link("https://www.etany.org/about-us#:~:text=Alon%20Levy")[Alon Levy]], [#link("https://www.etany.org/about-us#:~:text=Blair%20Lorenzo")[Blair Lorenzo]], [#link("https://www.etany.org/about-us#:~:text=William%20Meehan")[William Meehan]], [#link("https://www.etany.org/about-us#:~:text=Khyber%20Sen")[Khyber Sen]], "Franklin Tang", ),
   contributors_note: "We wish to acknowledge the following ETA members who contributed to this report, and without whose hard work it would not be possible:",
   warnings: (
-    [the #raw("Credit:") line credits #raw("ETA, Blair Lorenzo"); write #raw("ETA (Blair Lorenzo)")],
-    [the image #raw("grand-central-madison-cavern") has asset lines after its caption or credit; move them above both],
-    [the image #raw("zhongsheng-station-cross-section-f5b8dae7") has asset lines after its caption or credit; move them above both],
-    [the image #raw("jingan-temple-pipe-jacking-cross-section-6a139fa2") has asset lines after its caption or credit; move them above both],
-    [the image #raw("W125irtjeh-6c3ad309") has asset lines after its caption or credit; move them above both],
-    [the image #raw("72nd_Street_IRT_Broadway_013-a5e93aab") has asset lines after its caption or credit; move them above both],
-    [the image #raw("heping-south-street-station-pipe-roof") has asset lines after its caption or credit; move them above both],
-    [the image #raw("nyc-mta-116th-station-design-a718beb8") has asset lines after its caption or credit; move them above both],
-    [the image #raw("alaska-junction-station-single-box") has asset lines after its caption or credit; move them above both],
-    [the image #raw("galleria-tratta-centrale") has asset lines after its caption or credit; move them above both],
-    [the image #raw("port-authority-1957-path-6-connection-schematic") has asset lines after its caption or credit; move them above both],
-    [the image #raw("steinway04") has asset lines after its caption or credit; move them above both],
-    [the image #raw("freedom-tunnel-four-tracks") has asset lines after its caption or credit; move them above both],
-    [the image #raw("SAS_Phase_2_NEPA_Re-evaluation_3_-_116_St_Entrance_1_Cutaway_-_p30-2cf0e732") has asset lines after its caption or credit; move them above both],
-    [the image #raw("diagram-station-edouard-montpetit-REM-ed748d24") has asset lines after its caption or credit; move them above both],
-    [1 comment thread still open on this tab],
-    [the #raw("Header") fields are out of order; put them in this order: #raw("Project Manager:, SME/Liaison:, Phase:, URL:, Discussion Channel:, Draft Due Date:, Press Due Date:, Publish Due Date:, Goals:, Audience:, Public Contributors:, Private Contributors:, Short:, SEO Description:, Social Title Card:")],
+    [3 comment threads still open on this tab],
     [#raw("SEO Description:") is 398 characters, over the 300 a search result shows:#quote(block: true)[A 125 St subway should be a slam dunk. But at \$7.7B and with stations more than 100 ft underground, it would be the most expensive subway in the world, and cost riders more than 5 minutes every trip before ever stepping on a train. By using international best practices & building more shallowly, how#strike[ever, NY would not only be able to build more for less, but would also save riders time every day.]]],
   ),
   hero: [
@@ -432,7 +416,7 @@ Other metro systems around the world, such as Milan Line 4, build ventilation sy
 #figure(
   link("https://effective-transit-alliance.github.io/eta-publish/reports/digging-out-deep-hole-sas-west/#/media/File:69-st-ventilation-structure.jpg")[#capped_image("print/69-st-ventilation-structure.jpg", alt: "The nearly 10-story ventilation structure at 69 St and 2 Av on SAS Phase 1.")],
   caption: [The nearly 10-story ventilation structure at 69 St and 2 Av on SAS Phase 1. \
-  Credit: ETA, Blair Lorenzo],
+  Credit: ETA (Blair Lorenzo)],
 )
 
 Indeed, a key element for Seattle’s recent value engineering has been reducing headhouse and ventilation structures.
