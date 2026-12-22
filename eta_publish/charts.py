@@ -6,6 +6,7 @@ Its first column is what the values are for: a bar's label, or a line's x value.
 The header row names the series, one to a column;
 a second header row, with its first cell empty, names them instead,
 and what the row above it says across them is what the values are.
+The cell that names a series gives it its color, if it is shaded.
 Every other cell is a number, written with its unit if it has one,
 like `60%`, `2.36 s`, or `$1,500`,
 which is taken off to plot it and put back on the axis, its commas included.
@@ -371,7 +372,8 @@ def plotted(table: Table, kind: ChartKind) -> Plot:
             units.add(replace(read[1], grouped=False))
             grouped = grouped or read[1].grouped
         # The name nearest the values: the second header row's, if it has one.
-        name = next((row[column] for row in reversed(header) if row[column]), "")
+        named = next((r for r in reversed(range(headers)) if header[r][column]), 0)
+        name = header[named][column]
         # `Separate stops` is under each of three ways to pay, so it is told apart by which.
         groups = _groups(table, rows, headers, column, first)
         names.update(groups, [name])
@@ -380,7 +382,14 @@ def plotted(table: Table, kind: ChartKind) -> Plot:
             group = groups[0] if len(groups) == 1 else ""
             groups.append(name)
         if groups or any(value is not None for value in values):
-            series.append(Series(name=": ".join(groups), values=tuple(values), group=group))
+            series.append(
+                Series(
+                    name=": ".join(groups),
+                    values=tuple(values),
+                    group=group,
+                    color=table.shades.get((named, column + first), ""),
+                )
+            )
     if len(units) > 1:
         raise Unplottable(
             "the table's numbers are written with different units, {}, "
@@ -573,6 +582,7 @@ def _chart_code() -> str:
         _grid_legend,
         _set_apart,
         _references,
+        _series_color,
         _from_zero,
         _fit_categories,
         _runs,
@@ -753,6 +763,18 @@ def _height(plot: Plot) -> float:
     return max(2.5, rows + 1.2)
 
 
+def _series_color(plot: Plot, index: int, place: int | None = None) -> str:
+    """The color series `index` is drawn in: the one its header cell is shaded,
+    or else the one at `place` in `SERIES_COLORS`, its own place if not given.
+
+    Black is written a shade lighter: `matplotlib` leaves black unwritten,
+    so a dark page would have nothing to swap, as for `TEXT`."""
+    shade = plot.series[index].color
+    if shade == "#000000":
+        return "#010101"
+    return shade or SERIES_COLORS[index if place is None else place]
+
+
 def _stacked_bars(drawing: Drawing, plot: Plot) -> None:
     """One percentage bar per row, divided into each series' share."""
     axes = drawing.add_subplot()
@@ -760,7 +782,7 @@ def _stacked_bars(drawing: Drawing, plot: Plot) -> None:
     starts = [0.0 for _ in rows]
     for index, series in enumerate(plot.series):
         values = [v or 0.0 for v in series.values]
-        axes.barh(rows, values, left=starts, color=SERIES_COLORS[index], label=series.name)
+        axes.barh(rows, values, left=starts, color=_series_color(plot, index), label=series.name)
         starts = [a + b for a, b in zip(starts, values, strict=True)]
     labels = [_wrapped(c) for c in plot.categories]
     if plot.groups:
@@ -795,7 +817,7 @@ def _bars(drawing: Drawing, plot: Plot) -> None:
             positions,
             values,
             height=thickness * 0.9,
-            color=SERIES_COLORS[index],
+            color=_series_color(plot, index),
             label=series.name,
         )
         _set_apart(bars, series)
@@ -850,7 +872,7 @@ def _columns(drawing: Drawing, plot: Plot) -> None:
             [column + offset for column in columns],
             [nan if value is None else value for value in series.values],
             width=thickness * 0.9,
-            color=SERIES_COLORS[index],
+            color=_series_color(plot, index),
             label=series.name,
         )
         _set_apart(bars, series)
@@ -935,7 +957,8 @@ def _reference_colors(plot: Plot) -> list[str]:
     Past the last of them, `MUTED`, a grey, which a dark page swaps with the others."""
     grid = _grid(plot)
     used = len(grid[0]) if grid is not None else len(plot.series)
-    left = SERIES_COLORS[used:]
+    shades = {series.color for series in plot.series}
+    left = [color for color in SERIES_COLORS[used:] if color not in shades]
     return [left[at] if at < len(left) else MUTED for at in range(len(plot.references))]
 
 
@@ -990,14 +1013,16 @@ def _grid(plot: Plot) -> tuple[list[str], list[str]] | None:
 
 def _look(plot: Plot, index: int) -> Look:
     """How the line of series `index` looks: with a color and a marker of its own,
-    or in a grid, with its group's color, and the marker and the dashes of its name in each."""
+    or in a grid, with its group's color, and the marker and the dashes of its name in each.
+    Either way, in the color its header cell is shaded, if it is."""
     grid = _grid(plot)
     if grid is None:
-        return Look(SERIES_COLORS[index], MARKERS[index])
+        return Look(_series_color(plot, index), MARKERS[index])
     groups, names = grid
     series = plot.series[index]
     name = names.index(series.own_name)
-    return Look(SERIES_COLORS[groups.index(series.group)], MARKERS[name], DASHES[name])
+    color = _series_color(plot, index, groups.index(series.group))
+    return Look(color, MARKERS[name], DASHES[name])
 
 
 def _shared(plot: Plot, index: int) -> list[tuple[int, int]]:
@@ -1157,7 +1182,7 @@ def _label_columns(axes: Axes, bars: BarContainer, plot: Plot, series: Series, i
         fontweight="bold" if series.labels is not None and series.labels.bold else "normal",
     )
     for at, label in enumerate(labels):
-        label.set_color(colors.get(at, SERIES_COLORS[index]))
+        label.set_color(colors.get(at, _series_color(plot, index)))
 
 
 def _label_points(

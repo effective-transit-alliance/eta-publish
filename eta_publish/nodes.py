@@ -364,6 +364,10 @@ class Series:
     """What the one header cell combined over it and the series beside it says,
     which `name` starts with: `Off-board fares` of `Off-board fares: Same stops`."""
 
+    color: str = ""
+    """The color it is drawn in, as `#cc0000`: the shading of the header cell that names it.
+    Empty draws it in the next of the chart's own colors."""
+
     @property
     def own_name(self) -> str:
         """What tells it from the others of its group: `Same stops` of the same."""
@@ -371,7 +375,8 @@ class Series:
 
     @override
     def __repr__(self) -> str:
-        """As a dataclass writes it, but for `labels` and `group`, left out where there is none,
+        """As a dataclass writes it, but for `labels`, `group`, and `color`,
+        left out where there is none,
         so a chart that has none is named and cached as it was before they were drawn."""
         fields = f"name={self.name!r}, values={self.values!r}, mark={self.mark!r}, "
         fields += f"colors={self.colors!r}"
@@ -379,6 +384,8 @@ class Series:
             fields += f", labels={self.labels!r}"
         if self.group:
             fields += f", group={self.group!r}"
+        if self.color:
+            fields += f", color={self.color!r}"
         return f"Series({fields})"
 
 
@@ -761,6 +768,11 @@ class Table:
 
     spans: dict[tuple[int, int], CellSpan] = field(default_factory=dict)
     """How far each combined cell reaches, by its row and column; the rest take one of each."""
+
+    shades: dict[tuple[int, int], str] = field(default_factory=dict)
+    """The color each shaded cell is shaded, as `#cc0000`, by its row and column.
+    A table is published unshaded; in the header of a charted one,
+    it is the color of the series the cell names."""
 
     header_rows: int = 0
     """How many rows at the top are its header, where that is known:

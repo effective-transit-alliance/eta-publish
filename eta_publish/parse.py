@@ -1137,6 +1137,20 @@ def plain(para: JsonObject) -> str:
     return "".join(element_text(el) for el in para.get("elements", [])).strip()
 
 
+def _shade(cell_style: JsonObject) -> str:
+    """The color a table cell is shaded, as `#cc0000`,
+    or nothing for one that is transparent or white, which look the same on the page.
+
+    Docs writes a transparent background with no color in it,
+    and leaves out each channel of a color that is 0, as it leaves out every zero."""
+    color: JsonObject = cell_style.get("backgroundColor", {}).get("color", {})
+    if "rgbColor" not in color:
+        return ""
+    channels = [color["rgbColor"].get(name, 0) for name in ("red", "green", "blue")]
+    shade = "#" + "".join(f"{round(channel * 255):02x}" for channel in channels)
+    return "" if shade == "#ffffff" else shade
+
+
 def style_of(para: JsonObject) -> str:
     return json_str(para.get("paragraphStyle", {}).get("namedStyleType", "NORMAL_TEXT"))
 
@@ -2322,18 +2336,23 @@ class Parser:
 
     def table(self, table: JsonObject, where: Location | None = None) -> Table:
         spans: dict[tuple[int, int], CellSpan] = {}
+        shades: dict[tuple[int, int], str] = {}
         for r, row in enumerate(table.get("tableRows", [])):
             for c, cell in enumerate(row.get("tableCells", [])):
                 style = cell.get("tableCellStyle", {})
                 span = CellSpan(columns=style.get("columnSpan", 1), rows=style.get("rowSpan", 1))
                 if span != CellSpan():
                     spans[r, c] = span
+                shade = _shade(style)
+                if shade:
+                    shades[r, c] = shade
         return Table(
             rows=[
                 [self.blocks(cell.get("content", [])) for cell in row.get("tableCells", [])]
                 for row in table.get("tableRows", [])
             ],
             spans=spans,
+            shades=shades,
             location=where,
         )
 

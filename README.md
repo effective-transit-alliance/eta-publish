@@ -719,6 +719,9 @@ so adding a field to a future publication is safe.
   and what the row above says across them titles the axis the values are read along.
   A cell of that row combined over only some of the series is part of their names,
   so `Separate stops` under `Off-board fares` is `Off-board fares: Separate stops`.
+  Shade the header cell that names a series to draw the series in that color,
+  its bars, its columns, or its line and points, and its sample in the legend, on every kind of chart.
+  A cell with no shading, or a white one, leaves the series the color it has by its place in the table.
   Every other cell is a number, written with its unit if it has one, like `60%`, `2.36 s`, or `$1,500`;
   the unit labels the axis, a currency before the number and commas between its thousands as the cells have them.
   Bars run sideways, since what they are for is often a phrase,

@@ -169,6 +169,70 @@ def test_a_stacked_bar_chart_keeps_its_kind_under_a_title() -> None:
     assert "Stacked bar chart" in chart.figure.image.alt
 
 
+RED = {"red": 0.8}
+BLUE = {"red": 0.23921569, "green": 0.52156866, "blue": 0.7764706}
+
+
+def shaded(table: JsonObject, *shades: JsonObject | None, row: int = 0) -> JsonObject:
+    """`table` with the cells of a header row shaded, as Docs has them:
+    the last ones, an `rgbColor` for each, or `None` for one with no shading."""
+    cells = table["table"]["tableRows"][row]["tableCells"]
+    for each, shade in zip(cells[-len(shades) :], shades, strict=True):
+        background: JsonObject = {} if shade is None else {"color": {"rgbColor": shade}}
+        each.setdefault("tableCellStyle", {})["backgroundColor"] = background
+    return table
+
+
+def painted(plot: Plot, *colors: str) -> list[int]:
+    """How many shapes of the chart of `plot` are filled or stroked in each of `colors`."""
+    root = ElementTree.fromstring(chart_svg(plot))
+    styles = [element.get("style") or "" for element in root.iter()]
+    return [sum(color in style for style in styles) for color in colors]
+
+
+@pytest.mark.usefixtures("empty_build_cache")
+@pytest.mark.parametrize("kind", ["bar", "stacked bar", "column", "line"])
+def test_a_shaded_header_cell_colors_its_series_and_its_legend(kind: str) -> None:
+    def shares(*shades: JsonObject | None) -> Plot:
+        rows = [["Route", "Announcements", "Quiet"], ["7", "25%", "75%"], ["A", "10%", "90%"]]
+        return only_chart(charted(shaded(table(*rows), *shades), field(f"Chart: {kind}"))).plot
+
+    first, second = SERIES_COLORS[:2]
+    unshaded = painted(shares(None, None), first, second)
+    # Each value's mark, and the legend's sample.
+    assert min(unshaded) >= 2
+    assert painted(shares(RED, BLUE), "#cc0000", "#3d85c6", first, second) == [*unshaded, 0, 0]
+    # The one with no shading keeps its color.
+    assert painted(shares(None, BLUE), first, "#3d85c6", second) == [*unshaded, 0]
+
+
+def test_a_header_with_no_shading_or_a_white_one_draws_the_same_chart() -> None:
+    def named(*shades: JsonObject | None) -> str:
+        rows = table(["Route", "Announcements", "Quiet"], ["7", "25%", "75%"])
+        doc = charted(shaded(rows, *shades), field("Chart: stacked bar"))
+        return only_chart(doc).figure.image.filename
+
+    plain = only_chart(
+        charted(
+            table(["Route", "Announcements", "Quiet"], ["7", "25%", "75%"]),
+            field("Chart: stacked bar"),
+        )
+    )
+    white = {"red": 1, "green": 1, "blue": 1}
+    assert named(None, white) == plain.figure.image.filename
+    assert named(None, RED) != plain.figure.image.filename
+
+
+def test_the_cell_that_names_a_series_is_the_one_whose_shading_counts() -> None:
+    """Not the cell spanning every series above it, nor a cell of values."""
+    rows = table(["Channels", "Share", ""], ["", "Boarding", "Alighting"], ["2", "60%", "75%"])
+    shaded(rows, BLUE, BLUE, BLUE)
+    shaded(rows, RED, None, row=1)
+    shaded(rows, BLUE, BLUE, row=2)
+    plot = only_chart(charted(rows, field("Chart: column"))).plot
+    assert [series.color for series in plot.series] == ["#cc0000", ""]
+
+
 @pytest.mark.parametrize(
     "row",
     [
