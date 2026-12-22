@@ -142,6 +142,13 @@
         "flatness": 0.02,
         "height": 1278,
         "pixels_sha256": "4addea2e440ea20b4565633c17d797f8bbe5db214d22b63d53f55b3fc0908d2c",
+        "source_finding": {
+            "failure": "",
+            "published": "document",
+            "smaller": true,
+            "stale": false,
+            "url": "https://live.staticflickr.com/8371/8475914281_d41f5811db_b.jpg"
+        },
         "width": 1920
     },
     "kix.s464mz2b27us": {

@@ -64,6 +64,7 @@ from .nodes import (
     Document,
     Image,
     Shown,
+    SourceFinding,
     document_url,
     snapshot_of,
     wayback_url,
@@ -387,6 +388,7 @@ def download(
     # against, which is a build from a saved response, because a `contentUri`
     # is never saved.
     wanted: list[Image] = []
+    reused: list[Image] = []
     written_as: dict[str, Path] = {}
     for image in doc.images:
         if image.plot is not None:
@@ -402,6 +404,7 @@ def download(
         if bool(image.source_uri):
             wanted.append(image)
             continue
+        reused.append(image)
         existing = next(iter(outdir.glob(f"{escape(image.filename)}.*")), None)
         if existing is None:
             existing = _renamed(image, outdir)
@@ -436,6 +439,8 @@ def download(
             written_as[image.filename] = dest
         written[image.object_id] = dest
         doc.image_files[image.object_id] = dest.name
+
+    warn_of_recorded_sources(doc, reused)
 
     # After the pictures are written, since a chart may draw some of them on its bars.
     written.update(draw_charts(doc, outdir, offline=offline))
@@ -486,8 +491,36 @@ INSTEAD = {
 
 
 def _said_of_source(image: Image, got: Fetched, doc: Document) -> None:
-    """What `_fetch_image` found about an image's source, as warnings."""
-    if got.stale and got.origin is Origin.DOCUMENT:
+    """What `_fetch_image` found about an image's source, as warnings,
+    and in `doc.image_findings` for `images.json` to record."""
+    failure = got.live_failure if got.origin in INSTEAD else ""
+    if not (got.stale or got.source_smaller or failure):
+        return
+    finding = SourceFinding(
+        url=image.live_uri,
+        published=got.origin.value,
+        failure=failure,
+        stale=got.stale,
+        smaller=got.source_smaller,
+    )
+    doc.image_findings[image.object_id] = finding
+    _warn_of_source(image, finding, doc)
+
+
+def warn_of_recorded_sources(doc: Document, images: list[Image]) -> None:
+    """Warn of what `doc.image_findings` says of the sources of `images`, which were not downloaded.
+
+    Without this, the warnings would come and go between builds that download and ones that do not.
+    """
+    for image in images:
+        finding = doc.image_findings.get(image.object_id)
+        if finding is not None and finding["url"] == image.live_uri:
+            _warn_of_source(image, finding, doc)
+
+
+def _warn_of_source(image: Image, finding: SourceFinding, doc: Document) -> None:
+    origin = Origin(finding["published"])
+    if finding["stale"] and origin is Origin.DOCUMENT:
         doc.warn(
             Check.IMAGE_SOURCE_UNLIKE,
             "image {} differs from its source {}, so the copy in the document is published; "
@@ -497,7 +530,7 @@ def _said_of_source(image: Image, got: Fetched, doc: Document) -> None:
             marks=[image.location],
             about=image.filename,
         )
-    elif got.stale:
+    elif finding["stale"]:
         doc.warn(
             Check.IMAGE_DIFFERS_FROM_SOURCE,
             "image {} differs from its source {}, which is what publishes; "
@@ -507,7 +540,7 @@ def _said_of_source(image: Image, got: Fetched, doc: Document) -> None:
             marks=[image.location],
             about=image.filename,
         )
-    if got.source_smaller:
+    if finding["smaller"]:
         doc.warn(
             Check.IMAGE_SOURCE_SMALLER,
             "image {} is larger in the document than its source {}, "
@@ -517,11 +550,11 @@ def _said_of_source(image: Image, got: Fetched, doc: Document) -> None:
             marks=[image.location],
             about=image.filename,
         )
-    if got.live_failure and got.origin in INSTEAD:
+    if finding["failure"]:
         doc.warn(
             Check.IMAGE_SOURCE_DOWNLOAD_FAILED,
-            f"could not publish image {{}} from its source {{}} ({got.live_failure}); "
-            f"{INSTEAD[got.origin]} is published instead",
+            f"could not publish image {{}} from its source {{}} ({finding['failure']}); "
+            f"{INSTEAD[origin]} is published instead",
             Shown(image.filename),
             Shown(image.live_uri),
         )

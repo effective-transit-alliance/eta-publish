@@ -83,7 +83,7 @@ from .naming import (
     video_frame_name,
     warning_poster_name,
 )
-from .nodes import Document, Shown, Span
+from .nodes import Document, Shown, SourceFinding, Span
 from .parse import parse, read_review
 from .style import style
 lazy from .assets import read
@@ -101,6 +101,7 @@ lazy from .images import (
     is_animated,
     original_name,
     svg_description,
+    warn_of_recorded_sources,
     write_print_copies,
     write_web_copies,
 )
@@ -371,6 +372,7 @@ def write_image_index(
     unpublished: dict[str, str] | None = None,
     sources: Mapping[str, str] | None = None,
     drive_files: Mapping[str, JsonObject] | None = None,
+    findings: Mapping[str, SourceFinding] | None = None,
 ) -> None:
     """Record what each image was written as, and what is in it.
 
@@ -391,6 +393,8 @@ def write_image_index(
     for those published from one: see `Document.image_sources`.
 
     `drive_files` is the Drive file each SVG was named for, as `drive_files` gives them.
+
+    `findings` is what is wrong with the pictures' sources: see `Document.image_findings`.
 
     Only written when images were downloaded:
     a `--no-images` build knows nothing about them
@@ -414,6 +418,8 @@ def write_image_index(
             index[object_id]["source_sha256"] = sources[object_id]
         if drive_files is not None and object_id in drive_files:
             index[object_id]["drive_file"] = drive_files[object_id]
+        if findings is not None and object_id in findings:
+            index[object_id]["source_finding"] = findings[object_id]
     for object_id, why in (unpublished or {}).items():
         index[object_id] = {"unpublished": why}
     index = dict(sorted(index.items()))
@@ -882,6 +888,19 @@ def recorded_pictures(directory: Path) -> dict[str, Recorded]:
             cached_path(PICTURE_KIND, pixels, suffix),
         )
     return recorded
+
+
+def recorded_findings(directory: Path) -> dict[str, SourceFinding]:
+    """What `images.json` in `directory` says is wrong with each picture's source, by object id."""
+    index = directory / IMAGES_JSON
+    if not index.exists():
+        return {}
+    recorded: dict[str, JsonObject] = json.loads(index.read_text())
+    return {
+        object_id: entry["source_finding"]
+        for object_id, entry in recorded.items()
+        if "source_finding" in entry
+    }
 
 
 def recorded_drive_names(directory: Path) -> dict[str, str]:
@@ -1586,6 +1605,7 @@ def build_one(
                     for object_id, was in recorded_pictures(dest).items()
                     if was.source_sha256
                 )
+                doc.image_findings.update(recorded_findings(dest))
                 restore_pictures(doc, dest)
             written_images = download(
                 doc,
@@ -1600,6 +1620,7 @@ def build_one(
                 doc.unpublished,
                 doc.image_sources,
                 drive_files(doc, names),
+                doc.image_findings,
             )
             if images_from is not None:
                 warn_of_changed(doc, digests, recorded_digests(dest))
@@ -1614,6 +1635,10 @@ def build_one(
             moving = write_motion_copies(written_images, dest / IMAGE_DIR)
             write_web_copies(written_images, dest / IMAGE_DIR, moving)
         else:
+            doc.image_findings.update(recorded_findings(dest))
+            warn_of_recorded_sources(
+                doc, [image for image in doc.images if image.plot is None and image.vector is None]
+            )
             # A chart is drawn from the document itself, so it needs no index to be named.
             draw_charts(doc, dest / IMAGE_DIR, offline=options.offline)
             if any(image.plot is None for image in doc.images):

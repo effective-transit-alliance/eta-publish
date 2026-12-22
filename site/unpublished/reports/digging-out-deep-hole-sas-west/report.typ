@@ -11,6 +11,7 @@
   warnings: (
     [3 comment threads still open on this tab],
     [#raw("SEO Description:") is 398 characters, over the 300 a search result shows:#quote(block: true)[A 125 St subway should be a slam dunk. But at \$7.7B and with stations more than 100 ft underground, it would be the most expensive subway in the world, and cost riders more than 5 minutes every trip before ever stepping on a train. By using international best practices & building more shallowly, how#strike[ever, NY would not only be able to build more for less, but would also save riders time every day.]]],
+    [image #raw("grand-central-madison-cavern") is larger in the document than its source #link("https://live.staticflickr.com/8371/8475914281_d41f5811db_b.jpg")[#raw("https://live.staticflickr.com/8371/8475914281_d41f5811db_b.jpg")], so the copy in the document is published; link the full-size file],
   ),
   hero: [
 #figure(

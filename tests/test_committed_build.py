@@ -15,7 +15,6 @@ from docs_json import CARD_FILE, drafted, image, linked_field, para, rich
 from paths import HOSTS
 from PIL import Image as Pillow
 from PIL.PngImagePlugin import PngInfo
-from test_committed_site import differ_only_in_picture_warnings
 
 from eta_publish.build import IMAGES_JSON
 from eta_publish.docs_json import JsonObject
@@ -110,13 +109,13 @@ class Live:
         monkeypatch.setattr("requests.Session.get", get)
 
 
-def deploy(root: Path, *, offline: bool = False) -> Site:
+def deploy(root: Path, *, offline: bool = False, images: bool = True) -> Site:
     return publish(
         [Publication(url=URL)],
         root,
         Suggestions.REJECTED,
         False,
-        True,
+        images,
         False,
         offline,
         archive=False,
@@ -161,6 +160,16 @@ def test_the_committed_text_is_built_with_the_same_pictures_encoded_differently(
     assert LIVE not in page
     assert (dest / "doc.json").read_bytes() == saved
     assert (dest / IMAGES_JSON).read_bytes() == recorded
+
+
+def _pictures(dest: Path) -> dict[str, JsonObject]:
+    """What `images.json` records of each picture, without what was wrong with its source,
+    which is of the build that wrote it, as the warnings on its pages are."""
+    entries: dict[str, JsonObject] = json.loads((dest / IMAGES_JSON).read_bytes())
+    return {
+        object_id: {key: value for key, value in entry.items() if key != "source_finding"}
+        for object_id, entry in entries.items()
+    }
 
 
 def _said(site: Site, about: str) -> list[str]:
@@ -343,7 +352,7 @@ def test_a_picture_gone_from_the_document_is_published_as_it_was_reviewed(
     """From the first of its file, the file's archived copy, and the build's own,
     that is the picture that was reviewed."""
     dest, live, cache = sourced
-    recorded = (dest / IMAGES_JSON).read_bytes()
+    recorded = _pictures(dest)
     file = dest / "images" / "map.png"
     assert file.read_bytes() == ORIGINAL
     file.unlink()
@@ -359,7 +368,7 @@ def test_a_picture_gone_from_the_document_is_published_as_it_was_reviewed(
 
     assert site.failed == []
     assert file.read_bytes() == ORIGINAL
-    assert (dest / IMAGES_JSON).read_bytes() == recorded
+    assert _pictures(dest) == recorded
     (built,) = site.built
     said = [str(w) for w in built.doc.warnings if "from its source" in str(w)]
     assert len(said) == bool(instead)
@@ -457,7 +466,7 @@ def test_a_jpeg_source_recorded_as_the_documents_png_is_still_published_as_one(
     (dest / "doc.json").write_text(json.dumps(response(COMMITTED, {}, source=SOURCE)))
     (dest / IMAGES_JSON).unlink()
     assert deploy(dest.parents[2]).failed == []
-    recorded = json.loads((dest / IMAGES_JSON).read_bytes())
+    recorded = _pictures(dest)
     assert recorded["io.map"]["file"] == "map.png"
 
     live.pictures[SOURCE] = source
@@ -467,7 +476,7 @@ def test_a_jpeg_source_recorded_as_the_documents_png_is_still_published_as_one(
     assert deploy(dest.parents[2]).failed == []
     with Pillow.open(dest / "images" / "map.png") as written:
         assert written.format == "PNG"
-    assert json.loads((dest / IMAGES_JSON).read_bytes()) == recorded
+    assert _pictures(dest) == recorded
 
 
 def test_a_picture_recorded_from_the_document_stays_the_documents(
@@ -510,22 +519,40 @@ def test_a_larger_copy_in_the_document_is_published_over_the_same_picture_at_its
     assert pages[0] == pages[1]
 
 
-@pytest.mark.parametrize("suffix", ["html", "partial.html", "md", "typ"])
-def test_a_page_may_differ_from_an_offline_builds_in_a_warning_about_a_picture_and_no_more(
-    committed: tuple[Path, Live], suffix: str
+def _halved(picture: bytes) -> bytes:
+    """The JPEG `picture` at half its width and height."""
+    out = io.BytesIO()
+    with Pillow.open(io.BytesIO(picture)) as opened:
+        opened.resize((opened.width // 2, opened.height // 2)).save(out, "JPEG")
+    return out.getvalue()
+
+
+@pytest.mark.parametrize("images", [True, False])
+@pytest.mark.parametrize(
+    ("source", "warning"),
+    [
+        (_halved(photo()), "is larger in the document than its source"),
+        (REPLACED, "differs from its source"),
+        (None, "could not publish image"),
+    ],
+)
+def test_an_offline_build_warns_of_a_pictures_source_as_the_last_download_did(
+    committed: tuple[Path, Live], source: bytes | None, warning: str, images: bool
 ) -> None:
+    """Or the warning would come and go between the daily pull and the builds committed after it."""
     dest, live = committed
     live.document = response(COMMITTED, {"io.card": CARD_URI, "io.map": MAP_URI}, source=SOURCE)
     (dest / "doc.json").write_text(json.dumps(response(COMMITTED, {}, source=SOURCE)))
     (dest / IMAGES_JSON).unlink()
-    live.pictures[SOURCE] = REPLACED
-    page = dest / f"report.{suffix}"
-    assert deploy(dest.parents[2]).failed == []
-    online = page.read_text()
-    assert deploy(dest.parents[2], offline=True).failed == []
-    offline = page.read_text()
+    live.pictures[MAP_URI] = photo(photo())
+    if source is not None:
+        live.pictures[SOURCE] = source
+    written = [dest / f"report.{suffix}" for suffix in ("html", "partial.html", "md", "typ")]
+    written.append(dest / IMAGES_JSON)
 
-    assert online != offline
-    assert differ_only_in_picture_warnings(online, offline)
-    assert not differ_only_in_picture_warnings(online.replace(COMMITTED, LIVE), offline)
-    assert not differ_only_in_picture_warnings(offline.replace(COMMITTED, LIVE), offline)
+    assert len(_said(deploy(dest.parents[2]), warning)) == 1
+    online = [path.read_text() for path in written]
+
+    for _ in range(2):
+        assert len(_said(deploy(dest.parents[2], offline=True, images=images), warning)) == 1
+        assert [path.read_text() for path in written] == online
