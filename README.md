@@ -674,6 +674,12 @@ so adding a field to a future publication is safe.
   It works in any of the publication's text: the headline, headings, paragraphs, lists, captions, footnotes, and tables,
   in a link or in bold too, but not in a URL, a `Source:` line, or the `Header` section's fields.
   Markdown, alt text, page titles, and links to headings say `7`, `7 express`, or `N Q R W` instead.
+- **A link to a heading is a link to its section.**
+  Docs makes one with Insert > Link, under `Headings and bookmarks`.
+  Its text can be anything, and it still works after the heading is reworded.
+  One to a heading since deleted, to a bookmark, or to another tab
+  is warned about and published without the link.
+  A section's name in italics, written just as its heading is, becomes a link to it too.
 - **A chart credited to ETA carries the ETA logo.**
   An SVG whose `Credit:` line starts with `ETA` gets the logo, with `etany.org` under it,
   in its top right corner,
@@ -791,7 +797,7 @@ so adding a field to a future publication is safe.
   and two charts with one title each carry a hash of what they are drawn from as well.
   An untitled one is named for that hash alone, so a changed number names a new file.
   Its title in italics anywhere in the text becomes a link to it, as a section's name does,
-  since Docs can link neither.
+  since Docs can't link to a chart.
 - **A chart linked from Sheets is drawn from the sheet.**
   A chart pasted from Google Sheets with its link kept is drawn the same way,
   from the values the sheet shows, its currency and commas included,

@@ -100,7 +100,7 @@ Figures and tables are still named by what they hold rather than where they sit.
 ### Section references are links (intended)
 
 Hand assembly.
-Google Docs cannot write a link to a heading in the same document,
+The document links no section itself,
 so the publication italicizes the section's name and means a link by it.
 Live publishes the italics as italics:
 `See SAS Phase 2 Tail Tracks`, `as suggested in Station Depth`,

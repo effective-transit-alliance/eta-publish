@@ -1079,8 +1079,8 @@ def _normalized(text: str) -> str:
 def cross_references(content: list[Inline], anchors: dict[str, str]) -> list[Inline]:
     """Turn italicized names of `anchors` into links to them.
 
-    Google Docs cannot write a link to a heading in the same document, nor to a chart,
-    so ETA writes the section's name, or the chart's title, in italics and means a link by it.
+    The way ETA has linked a section, before Docs' own links to a heading were read,
+    and still the only way to link a chart, which Docs cannot.
 
     Matching is on the whole italic run, not on each styled piece of one,
     so a section name with a bold word in it still resolves.
@@ -1285,6 +1285,10 @@ class Parser:
         self.doc = Document()
         self.anchors = AnchorAllocator()
         self._heading_anchors: dict[str, str] = {}
+        self._heading_ids: dict[str, str] = {}
+        """The anchor of each heading, by the id Docs links to it with."""
+        self._broken_links: list[tuple[JsonObject, str, Location | None]] = []
+        """Each link to a place in the document that is not a published heading, with its text."""
         self._references: dict[str, list[FootnoteRef]] = {}
         # Warning positions whose image names are settled after the last source line.
         self._label_images: dict[int, Figure] = {}
@@ -1570,6 +1574,36 @@ class Parser:
             smart_chip=True,
         )
 
+    def _heading_href(self, link: JsonObject) -> str | None:
+        """Where a link Docs made to a heading in this tab goes, if the heading is published."""
+        heading = link.get("heading", {})
+        if heading.get("tabId", self.tab_id) != self.tab_id:
+            return None
+        # `headingId` is how Docs says it of a document with a single tab.
+        anchor = self._heading_ids.get(heading.get("id") or link.get("headingId", ""))
+        return None if anchor is None else f"#{quote(anchor)}"
+
+    def _warn_of_broken_links(self) -> None:
+        """Warn of each link into the document that goes nowhere, published as plain text."""
+        whole: list[tuple[JsonObject, str, Location | None]] = []
+        for link, text, where in self._broken_links:
+            if whole and where is not None:
+                before, start, last = whole[-1]
+                # Docs splits one link into several runs at the edges of past edits.
+                if before == link and last is not None and last.end == where.start:
+                    whole[-1] = (link, start + text, last.through(where))
+                    continue
+            whole.append((link, text, where))
+        for _, text, where in whole:
+            self.doc.warn(
+                Check.LINK_TO_NO_SECTION,
+                "{} links to a place in the document that is not a heading of this publication, "
+                "so it is published without the link; link it to a heading again",
+                Shown(clipped(text)),
+                marks=[where],
+                about=clipped(text),
+            )
+
     def _text_run(self, run: JsonObject, where: Location | None = None) -> list[Inline]:
         """One run, split at any soft line breaks it contains."""
         content = run.get("content", "")
@@ -1582,11 +1616,15 @@ class Parser:
         style = run.get("textStyle", {})
         offset = style.get("baselineOffset")
 
-        written = style.get("link", {}).get("url")
+        link: JsonObject = style.get("link", {})
+        written = link.get("url")
+        section = self._heading_href(link) if link and written is None else None
+        if link and written is None and section is None and text.strip():
+            self._broken_links.append((link, text, where))
 
         def styled(part: str, at: int) -> Text:
             located = None if where is None else where.part(content, at, at + len(part))
-            href = self._href(written, located)
+            href = section or self._href(written, located)
             return Text(
                 text=part,
                 bold=bool(style.get("bold")),
@@ -3098,20 +3136,24 @@ class Parser:
 
         # Allocated knowing every heading up front,
         # so two headings that slugify alike keep their anchors when the document reorders.
-        heading_texts = [
-            plain_with_bullets(item["paragraph"])
+        headings: list[JsonObject] = [
+            item["paragraph"]
             for item in content
             if "paragraph" in item and style_of(item["paragraph"]) in HEADING_LEVELS
         ]
+        heading_texts = [plain_with_bullets(heading) for heading in headings]
         self.anchors = AnchorAllocator(heading_texts, reserved=RESERVED_ANCHORS)
         # Built before the body is walked,
         # because a section can be referred to from above itself:
         # the publication links to `Station Depth` long before reaching it.
         self._heading_anchors = {}
-        for text in heading_texts:
+        for heading, text in zip(headings, heading_texts, strict=True):
             if not text:
                 continue
             anchor = self.anchors.allocate(text)
+            heading_id = heading.get("paragraphStyle", {}).get("headingId")
+            if heading_id:
+                self._heading_ids[heading_id] = anchor
             self._heading_anchors.setdefault(_normalized(text), anchor)
             # The part before the colon names the section and the part after
             # describes it, so `Appendix A: Freedom Tunnel` is referred to as
@@ -3119,6 +3161,8 @@ class Parser:
             name, colon, _ = text.partition(":")
             if colon and name.strip():
                 self._heading_anchors.setdefault(_normalized(name), anchor)
+        # Finding the front matter read some of the body before the headings were known.
+        self._broken_links.clear()
 
         above, below = self._split_at_title(content)
         # A `Social Title Card:` names the card outright; a picture above the
@@ -3165,6 +3209,7 @@ class Parser:
                 warning, parts=(*warning.parts, " (image ", Shown(figure.image.filename), ")")
             )
         self._link_chart_titles()
+        self._warn_of_broken_links()
         for figure in self.doc.figures:
             figure.data = self._chart_tables.get(figure.image.object_id)
         names = {image.object_id: image.filename for image in self.doc.images}

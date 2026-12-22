@@ -546,8 +546,7 @@ def linked(doc: Document) -> list[tuple[str, str | None]]:
 
 
 def test_an_italicized_section_name_becomes_a_link() -> None:
-    """Docs cannot link to a heading in the same document,
-    so the publication italicizes the section's name and means a link by it,
+    """The publication italicizes the section's name and means a link by it,
     and the italics come off once it is one."""
     italic_link = {
         "paragraph": {
