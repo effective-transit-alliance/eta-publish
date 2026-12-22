@@ -687,6 +687,12 @@ so adding a field to a future publication is safe.
   since ETA draws those from its own tables and sheets.
   If it has a title, its plot starts under that corner, so the logo is beside the title.
   A `Credit:` line directly under a `Chart:` table is its figure's, and decides it the same way.
+- **A picture whose file is gone falls back to another copy of it.**
+  A live page links the files of the build it was pasted from, and a later build can rename them.
+  When a resized copy does not load, `publication.js` shows the original instead,
+  and when the original is a `404`, the lightbox's picture links the largest resized copy instead.
+  Live pages load `publication.js` from GitHub Pages, so this reaches them without a paste.
+  An SVG has no resized copy, and a picture with both files gone stays broken until the page is pasted again.
 - **An SVG is offered in other formats too.**
   A figure's lightbox links its SVG to download, the one to pass on since it is sharp at any size,
   and after it a PNG, 2048 pixels along its longer side, for whatever an SVG will not go into.

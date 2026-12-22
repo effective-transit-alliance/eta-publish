@@ -1391,6 +1391,54 @@ html:has(.eta-report .lightbox[open]) {
         document.getElementById(
             decodeURIComponent(box.querySelector(".lightbox-close").hash.slice(1)),
         );
+    // A live page is pasted by hand, so it can go on linking a picture's file after
+    // a build has renamed it. The picture's copies and its original are renamed
+    // separately, so when one is gone the other is used instead.
+    const linkOf = (img) => {
+        const link = img.closest(".lightbox-media, .full-size");
+        return link?.classList.contains("full-size")
+            ? boxAt(link.hash)?.querySelector(".lightbox-media")
+            : link;
+    };
+    const showOriginal = (img) => {
+        const original = linkOf(img)?.href;
+        // Already the original, as an SVG always is: there is nothing else to show.
+        if (!original || img.src === original) {
+            return;
+        }
+        // The browser would go on choosing from these over `src`.
+        for (const source of img.parentElement.querySelectorAll(":scope > source")) {
+            source.remove();
+        }
+        img.src = original;
+    };
+    // Asked when the lightbox opens rather than when the link is clicked:
+    // a click that waited for the answer could not open a new tab.
+    const checkOriginal = async (box) => {
+        const link = box.querySelector("a.lightbox-media");
+        const img = link?.querySelector("img");
+        if (!img || img.src === link.href) {
+            return;
+        }
+        try {
+            const { status } = await fetch(link.href, { method: "HEAD" });
+            if (status === 404) {
+                link.href = img.src;
+            }
+        } catch {
+            // Offline, or a page opened as a file: nothing says the original is gone.
+        }
+    };
+    // Captured, since a picture's `error` does not bubble.
+    document.addEventListener(
+        "error",
+        (event) => {
+            if (event.target.matches?.(".eta-report img")) {
+                showOriginal(event.target);
+            }
+        },
+        true,
+    );
     let shown = null;
     const go = (box, replace) => {
         const url = box ? `#${encodeURI(box.id)}` : location.pathname + location.search;
@@ -1452,12 +1500,19 @@ html:has(.eta-report .lightbox[open]) {
             }
         }
         box.showModal();
+        checkOriginal(box);
     };
     const ready = () => {
         for (const root of document.querySelectorAll(".eta-report")) {
             root.classList.add("scripted");
         }
         swooshAll();
+        // Those that failed before this script was listening.
+        for (const img of document.querySelectorAll(".eta-report img")) {
+            if (img.complete && !img.naturalWidth) {
+                showOriginal(img);
+            }
+        }
         for (const box of boxes()) {
             // The backdrop and the space around the picture close it, as a click
             // outside a box does.
