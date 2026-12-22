@@ -4,6 +4,7 @@
         "flatness": 0.04,
         "height": 2047,
         "pixels_sha256": "8667ba6d85fca7d75cc78525aa24645e4c74996c9058957147d8047552ee1231",
+        "source_sha256": "54bc93ff59ae93865bf25a621e1cc71f16cd9eb33b7306aa16abf80632f1e3ba",
         "width": 2048
     },
     "kix.6iv6rxu0joqi": {
@@ -13,9 +14,10 @@
     },
     "kix.a8pybogzdcax": {
         "file": "social_card-monthly-passes-ae6ddd33.jpg",
-        "flatness": 0.11,
+        "flatness": 0.12,
         "height": 628,
-        "pixels_sha256": "c32f12f69e2a924a0f2e5c86de547d18855402d3a27552e45cbb9794bf559b85",
+        "pixels_sha256": "dc6e307e69328fd639efc6801531716ba2407b48233d18bc21ec7627321356c9",
+        "source_sha256": "11ba686a0fe41594197dbb219250dcd0635efb8bdff165ff212217da28d9acba",
         "width": 1198
     }
 }

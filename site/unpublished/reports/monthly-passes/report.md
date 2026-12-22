@@ -4,6 +4,7 @@ April 29, 2026
 
 **Warnings**
 
+- 2 suggestions still open on this tab; the build publishes the document without them, as it reads today
 - 28 comment threads still open on this tab
 - the `Header` section leaves `Goals:` empty
 - the `Header` section leaves `Audience:` empty
@@ -75,7 +76,7 @@ That means that a full-time worker commuting to and from their job every day wou
 Things are even worse under the current weekly fare capping scheme: at $35 per week, the equivalent of an unlimited pass now breaks even at **50 rides per month, the highest ratio in the world**.
 
 ![Worldwide Monthly Pass Ratios: Column and line chart of Pass Ratio and Average for each City.](images/Worldwide_Monthly_Pass_Ratios.svg)\
-A comparison of monthly fare pass ratios. Note: for cities with multiple zones, only an inner zone pass is used.\
+A comparison of monthly fare pass ratios. Note: for cities with multiple zones, only an inner zone pass is used. Dark red indicates New York’s discontinued MetroCard monthly pass.\
 Credit: ETA
 
 Worldwide Monthly Pass Ratios
