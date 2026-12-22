@@ -6,27 +6,15 @@ September 9, 2026
 
 - dropped a line between the `Header` section and the headline: `In its new brief report, ETA outlines the best practices for transit audio desig`
 - dropped a line between the `Header` section and the headline: `It's time to stop the cacophony. It's time to let riders travel in peace.`
-- the image `img-831248b1` has no caption
-- the image `img-831248b1` has no `Credit:` line
-- the image `img-b17aa21a` has no `Credit:` line
-- 2 images are unnamed, so each publishes under a hash; give each a `Source:` line naming its file:
-  - `img-831248b1`
-  - `img-b17aa21a`: PNG SVG
-- 4 suggestions still open on this tab; the build publishes the document without them, as it reads today
-- 17 comment threads still open on this tab
-- `Credit:` reads as a field and is not one: `Credit: ETA`
+- the `Chart: stacked bar` line under the table headed `Route | Announcements | Quiet` names no chart this draws, so it is published as a table; write `Chart: bar`, `Chart: column`, or `Chart: line`
+- 2 suggestions still open on this tab; the build publishes the document without them, as it reads today
+- 6 comment threads still open on this tab
+- `Credit:` reads as a field and is not one: `Credit: ETA; Gan Khoon Lay, Noun Project (hands over ears icon)`
 - the `Header` section leaves `Goals:` empty
 - the `Header` section leaves `Audience:` empty
-- the `Social Title Card:` line is missing the link to the card's file; put the file's name after the colon, linked to the file, and the picture itself on the line under it
-- `SEO Description:` is 361 characters, over the 300 a search result shows:
-  > The seemingly endless onslaught of announcements on NY transit not only annoys riders but impairs accessibility, making navigating transit far more difficult than it needs to be. ETA outlines the best practices for transit audio design: clear, concise messages reserved for actionable information. It~~’s time to stop the cacophony and let riders travel in peace.~~
 - the `URL:` line puts this under `/briefs/`, which is not a kind of publication; it is built as a report
-- the image `img-831248b1` has no alt text and no caption; add a description to it in the doc
-- the image `img-b17aa21a` has no credit, so is taken to be ETA's, and looks like a chart, but has no `SVG:` line; link the chart's SVG on one under it, so the SVG publishes instead of the raster
 
 [Video: Too Damn Loud: Announcements on NYC Transit are Out of Control (Effective Transit Alliance on YouTube)](<https://youtube.com/shorts/o90JQBWdgTI?is=I4sZ3txy37d2RiGU>)<sup>\[1\]</sup>
-
-![](images/img-831248b1.jpg)
 
 ## Too Damn Loud
 
@@ -46,12 +34,13 @@ Indeed, ETA recorded a one-way ride from 34 St-Hudson Yards to Flushing-Main St,
 Riders should not be subjected to constant sound for 25% of their ride.
 On the Berlin S-Bahn, a complex branched system that must announce train numbers and destinations, the announcements—all short snippets of information about the train’s identity and destination or the door-closing warning—are 15 seconds per interstation segment, only about 12.5% of the ride, half as long as on New York City Transit.
 
-![PNG SVG](images/img-b17aa21a.png)\
-[PNG](<https://drive.google.com/file/d/1ceFr--thicXMKXMuKG87Rhxs7oY2xWgC/view?usp=drive_link>)<sup>\[3\]</sup> [SVG](<https://drive.google.com/file/d/18pQbx_DJ_n_OHNDaQlfHOvRSZqJPd88V/view?usp=drive_link>)<sup>\[4\]</sup>
+Announcements as a Percentage of Trip
 
-Hands over ears icon created by Gan Khoon Lay from the Noun Project, used with permission.
+| Route | Announcements | Quiet |
+| ----- | ------------- | ----- |
+| \[7\] | 25%           | 75%   |
 
-Credit: ETA
+Credit: ETA; Gan Khoon Lay, Noun Project (hands over ears icon)
 
 This misuse of public address systems is particularly frustrating because announcements, when done correctly, are a key part of any transit system.
 Announcements are critical for increasing riders’ situational awareness, ensuring that they always know where they are, where they are going, what’s going on around them, and what to do if service is disrupted.
@@ -116,7 +105,7 @@ Short, simple messages allow non-fluent English speakers to pick out vital words
 The same holds true for the visually impaired: shorter messages mean less time and less mental energy expended on parsing information.
 Finally, short announcements minimize annoyance for frequent transit riders, who will hear them dozens of times daily.
 
-This is why in the 1960s [London Transport spent so long developing the now-iconic phrase “Mind the Gap”](<https://www.ltmuseum.co.uk/blog/mind-gap-story-embankment-stations-announcement>)<sup>\[5\]</sup>: it was short, clear, and to the point.
+This is why in the 1960s [London Transport spent so long developing the now-iconic phrase “Mind the Gap”](<https://www.ltmuseum.co.uk/blog/mind-gap-story-embankment-stations-announcement>)<sup>\[3\]</sup>: it was short, clear, and to the point.
 Similarly, in Berlin, the phrase “Zurückbleiben bitte”—“please stay back”—is very short and understandable even by people with middling German.
 In contrast, New York’s “Stand clear of the closing doors, please” sentence, while iconic to many, is so long that conductors often interrupt it to close the doors faster.
 It’s even longer than Ottawa’s bilingual announcements.
@@ -129,7 +118,7 @@ Bernie Wagenblast’s announcements have become iconic in New York, and it would
 [Ottawa O-Train](<videos/Ottawa_O-Train.mp3>)
 
 The audio announcements on today’s subway trains are far too verbose.
-Compare the normal announcements used on these trains with the [shortened versions](<https://www.youtube.com/watch?v=KDaRRmUWUZI>)<sup>\[6\]</sup> that the MTA created around 2015 but never put into service.
+Compare the normal announcements used on these trains with the [shortened versions](<https://www.youtube.com/watch?v=KDaRRmUWUZI>)<sup>\[4\]</sup> that the MTA created around 2015 but never put into service.
 
 Beyond verbosity, automated announcements should also be designed to communicate common reroutes and changes.
 This is especially true in New York, where the complicated subway system enables many potential reroutes.
@@ -155,7 +144,7 @@ Audio announcements should remain solely the domain of important, actionable inf
 #### Accessibility
 
 Audio announcements are a vital tool for creating transit systems that are accessible and usable for all.
-Indeed, the Americans with Disabilities Act (ADA) requires public address systems on [subways](<https://www.ecfr.gov/current/title-49/subtitle-A/part-38/subpart-C/section-38.61>)<sup>\[7\]</sup> and [buses](<https://www.ecfr.gov/current/title-49/subtitle-A/part-38/subpart-B/section-38.35>)<sup>\[8\]</sup>, and requires [stops to be announced](<https://www.ecfr.gov/current/title-49/subtitle-A/part-37/subpart-G/section-37.167>)<sup>\[9\]</sup>.
+Indeed, the Americans with Disabilities Act (ADA) requires public address systems on [subways](<https://www.ecfr.gov/current/title-49/subtitle-A/part-38/subpart-C/section-38.61>)<sup>\[5\]</sup> and [buses](<https://www.ecfr.gov/current/title-49/subtitle-A/part-38/subpart-B/section-38.35>)<sup>\[6\]</sup>, and requires [stops to be announced](<https://www.ecfr.gov/current/title-49/subtitle-A/part-37/subpart-G/section-37.167>)<sup>\[7\]</sup>.
 The ADA is neutral about whether the announcements are automated, but in practice, automated announcements are enunciated more clearly for riders and with a more neutral accent and diction.
 
 Proper design is critical for announcements to serve as an effective accessibility aid.
@@ -182,7 +171,7 @@ New York is a world city of the highest order, welcoming untold numbers of visit
 As such, the needs of non-native and non-fluent English speakers need to be taken into account in any system of announcements.
 
 Unfortunately, the subway’s current user interface is not at all legible to passengers who speak poor English, especially if they only speak languages that don’t use the Latin alphabet, like Mandarin.
-They can’t parse the verbal announcements and often can’t even read the station names; an [ethnography](<https://www.sciencedirect.com/science/article/abs/pii/S0966692316302393>)<sup>\[10\]</sup> found that one Chinese rider navigated by the first letters of the station names on the Flushing Line.
+They can’t parse the verbal announcements and often can’t even read the station names; an [ethnography](<https://www.sciencedirect.com/science/article/abs/pii/S0966692316302393>)<sup>\[8\]</sup> found that one Chinese rider navigated by the first letters of the station names on the Flushing Line.
 In countries used to either illiteracy or tourism by people who can’t read the alphabet, such as Japan or China, stations are numbered sequentially within each line.
 
 #### Things that should be Avoided or Minimized
@@ -194,7 +183,7 @@ For all the reasons listed above, this is an inappropriate use of passenger info
 Unlike with normal visual advertisements, riders can’t simply choose to look away from the sound surrounding them.
 Commercials further incentivize passengers to tune out as much as possible, make life harder for the visually impaired, who have no choice but to listen for critical information, and make the system harder to navigate for those who do not speak fluent English.
 
-More fundamentally, while these [advertisements have brought in a modicum of revenue](<https://www.amny.com/news/mta-nyc-subway-ads-and-money/>)<sup>\[11\]</sup>, they have arguably cost the system more in riders and long-term reputation.
+More fundamentally, while these [advertisements have brought in a modicum of revenue](<https://www.amny.com/news/mta-nyc-subway-ads-and-money/>)<sup>\[9\]</sup>, they have arguably cost the system more in riders and long-term reputation.
 They cheapen transit, treating riders not as customers or as citizens, but as the product.
 It screams that the MTA doesn’t care about the experience of its riders.
 In the long run, such maneuvers could well push riders away from transit towards other modes of travel that respect their time and attention.
@@ -226,7 +215,7 @@ Indeed, the MTA already has a successful history of both print and digital PSAs 
 
 One of the key things that audio announcements may be appropriate for is to communicate reroutes and/or delays caused by temporary work.
 When work is scheduled to take around two weeks or more, however, it can generally be assumed that riders are aware of service changes.
-Indeed, Berlin, which sometimes shuts down segments of the subway for long-term renewal work and regularly shuts down commuter rail segments on weekends, [announces those changes](<https://sbahn.berlin/fahren/bauen-stoerung/>)<sup>\[12\]</sup> purely visually and on maps.
+Indeed, Berlin, which sometimes shuts down segments of the subway for long-term renewal work and regularly shuts down commuter rail segments on weekends, [announces those changes](<https://sbahn.berlin/fahren/bauen-stoerung/>)<sup>\[10\]</sup> purely visually and on maps.
 
 It is good practice to announce major changes for the week before they happen and then during the first week they occur.
 After that point, LCD screens and other information systems are a far better way to keep riders informed than the constant repetition of announcements.
@@ -240,7 +229,7 @@ However, the current state of announcements is very far from any reasonable opti
 The constant barrage of PSAs and lengthy messages about the system disrespects the riders’ attention.
 Transit should strive to be a positive part of a rider’s day, not an annoyance.
 
-Announcements that treat riders with respect are almost a reverse version of the [curb cut effect](<https://en.wikipedia.org/wiki/Curb_cut_effect>)<sup>\[13\]</sup>.
+Announcements that treat riders with respect are almost a reverse version of the [curb cut effect](<https://en.wikipedia.org/wiki/Curb_cut_effect>)<sup>\[11\]</sup>.
 In this case, designing announcements that do not grate and do not waste straphangers’ time also winds up creating announcements that are less taxing for the visually impaired and easier to understand for those who don’t speak English as a first language.
 
 There is much more about announcements beyond the scope of this piece.
@@ -259,17 +248,15 @@ It’s time to let riders travel in peace.
 
 1. (archived [Oct 9, 2026](<https://web.archive.org/web/20261009211344/https://youtube.com/shorts/o90JQBWdgTI?is=I4sZ3txy37d2RiGU>)) [youtube.com/shorts/o90JQBWdgTI?is=I4sZ3txy37d2RiGU](<https://youtube.com/shorts/o90JQBWdgTI?is=I4sZ3txy37d2RiGU>)
 2. (archived [Apr 10, 2026](<https://web.archive.org/web/20260410141149/https://nypost.com/2026/02/25/us-news/mta-to-blast-75-decibel-ads-in-subways-as-critics-blast-fahrenheit-451-style-spin/>)) [nypost.com/2026/02/25/us-news/mta-to-blast-75-decibel-ads-in-subways-as-critics-blast-fahrenheit-451-style-spin/](<https://nypost.com/2026/02/25/us-news/mta-to-blast-75-decibel-ads-in-subways-as-critics-blast-fahrenheit-451-style-spin/>)
-3. (archived [Oct 9, 2026](<https://web.archive.org/web/20261009033511/https://drive.google.com/file/d/1ceFr--thicXMKXMuKG87Rhxs7oY2xWgC/view?usp=drive_link>)) [drive.google.com/file/d/1ceFr--thicXMKXMuKG87Rhxs7oY2xWgC/view?usp=drive\_link](<https://drive.google.com/file/d/1ceFr--thicXMKXMuKG87Rhxs7oY2xWgC/view?usp=drive_link>)
-4. (archived [Oct 9, 2026](<https://web.archive.org/web/20261009034236/https://drive.google.com/file/d/18pQbx_DJ_n_OHNDaQlfHOvRSZqJPd88V/view?usp=drive_link>)) [drive.google.com/file/d/18pQbx\_DJ\_n\_OHNDaQlfHOvRSZqJPd88V/view?usp=drive\_link](<https://drive.google.com/file/d/18pQbx_DJ_n_OHNDaQlfHOvRSZqJPd88V/view?usp=drive_link>)
-5. (archived [May 5, 2024](<https://web.archive.org/web/20240505072338/https://www.ltmuseum.co.uk/blog/mind-gap-story-embankment-stations-announcement>)) [ltmuseum.co.uk/blog/mind-gap-story-embankment-stations-announcement](<https://www.ltmuseum.co.uk/blog/mind-gap-story-embankment-stations-announcement>)
-6. (archived [Jun 6, 2024](<https://web.archive.org/web/20240606135521/https://www.youtube.com/watch?v=KDaRRmUWUZI>)) [youtube.com/watch?v=KDaRRmUWUZI](<https://www.youtube.com/watch?v=KDaRRmUWUZI>)
-7. (archived [Feb 4, 2025](<https://web.archive.org/web/20250204081457/https://www.ecfr.gov/current/title-49/subtitle-A/part-38/subpart-C/section-38.61>)) [ecfr.gov/current/title-49/subtitle-A/part-38/subpart-C/section-38.61](<https://www.ecfr.gov/current/title-49/subtitle-A/part-38/subpart-C/section-38.61>)
-8. (archived [Feb 6, 2025](<https://web.archive.org/web/20250206202620/https://www.ecfr.gov/current/title-49/subtitle-A/part-38/subpart-B/section-38.35>)) [ecfr.gov/current/title-49/subtitle-A/part-38/subpart-B/section-38.35](<https://www.ecfr.gov/current/title-49/subtitle-A/part-38/subpart-B/section-38.35>)
-9. (archived [Apr 1, 2026](<https://web.archive.org/web/20260401154612/https://www.ecfr.gov/current/title-49/subtitle-A/part-37/subpart-G/section-37.167>)) [ecfr.gov/current/title-49/subtitle-A/part-37/subpart-G/section-37.167](<https://www.ecfr.gov/current/title-49/subtitle-A/part-37/subpart-G/section-37.167>)
-10. (archived [Jul 29, 2020](<https://web.archive.org/web/20200729104447/https://www.sciencedirect.com/science/article/abs/pii/S0966692316302393>)) [sciencedirect.com/science/article/abs/pii/S0966692316302393](<https://www.sciencedirect.com/science/article/abs/pii/S0966692316302393>)
-11. (archived [Mar 28, 2026](<https://web.archive.org/web/20260328223010/https://www.amny.com/news/mta-nyc-subway-ads-and-money/>)) [amny.com/news/mta-nyc-subway-ads-and-money/](<https://www.amny.com/news/mta-nyc-subway-ads-and-money/>)
-12. (archived [Sep 4, 2026](<https://web.archive.org/web/20260904171034/https://sbahn.berlin/fahren/bauen-stoerung/>)) [sbahn.berlin/fahren/bauen-stoerung/](<https://sbahn.berlin/fahren/bauen-stoerung/>)
-13. (archived [Sep 11, 2026](<https://web.archive.org/web/20260911062544/https://en.wikipedia.org/wiki/Curb_cut_effect>)) [en.wikipedia.org/wiki/Curb\_cut\_effect](<https://en.wikipedia.org/wiki/Curb_cut_effect>)
+3. (archived [May 5, 2024](<https://web.archive.org/web/20240505072338/https://www.ltmuseum.co.uk/blog/mind-gap-story-embankment-stations-announcement>)) [ltmuseum.co.uk/blog/mind-gap-story-embankment-stations-announcement](<https://www.ltmuseum.co.uk/blog/mind-gap-story-embankment-stations-announcement>)
+4. (archived [Jun 6, 2024](<https://web.archive.org/web/20240606135521/https://www.youtube.com/watch?v=KDaRRmUWUZI>)) [youtube.com/watch?v=KDaRRmUWUZI](<https://www.youtube.com/watch?v=KDaRRmUWUZI>)
+5. (archived [Feb 4, 2025](<https://web.archive.org/web/20250204081457/https://www.ecfr.gov/current/title-49/subtitle-A/part-38/subpart-C/section-38.61>)) [ecfr.gov/current/title-49/subtitle-A/part-38/subpart-C/section-38.61](<https://www.ecfr.gov/current/title-49/subtitle-A/part-38/subpart-C/section-38.61>)
+6. (archived [Feb 6, 2025](<https://web.archive.org/web/20250206202620/https://www.ecfr.gov/current/title-49/subtitle-A/part-38/subpart-B/section-38.35>)) [ecfr.gov/current/title-49/subtitle-A/part-38/subpart-B/section-38.35](<https://www.ecfr.gov/current/title-49/subtitle-A/part-38/subpart-B/section-38.35>)
+7. (archived [Apr 1, 2026](<https://web.archive.org/web/20260401154612/https://www.ecfr.gov/current/title-49/subtitle-A/part-37/subpart-G/section-37.167>)) [ecfr.gov/current/title-49/subtitle-A/part-37/subpart-G/section-37.167](<https://www.ecfr.gov/current/title-49/subtitle-A/part-37/subpart-G/section-37.167>)
+8. (archived [Jul 29, 2020](<https://web.archive.org/web/20200729104447/https://www.sciencedirect.com/science/article/abs/pii/S0966692316302393>)) [sciencedirect.com/science/article/abs/pii/S0966692316302393](<https://www.sciencedirect.com/science/article/abs/pii/S0966692316302393>)
+9. (archived [Mar 28, 2026](<https://web.archive.org/web/20260328223010/https://www.amny.com/news/mta-nyc-subway-ads-and-money/>)) [amny.com/news/mta-nyc-subway-ads-and-money/](<https://www.amny.com/news/mta-nyc-subway-ads-and-money/>)
+10. (archived [Sep 4, 2026](<https://web.archive.org/web/20260904171034/https://sbahn.berlin/fahren/bauen-stoerung/>)) [sbahn.berlin/fahren/bauen-stoerung/](<https://sbahn.berlin/fahren/bauen-stoerung/>)
+11. (archived [Sep 11, 2026](<https://web.archive.org/web/20260911062544/https://en.wikipedia.org/wiki/Curb_cut_effect>)) [en.wikipedia.org/wiki/Curb\_cut\_effect](<https://en.wikipedia.org/wiki/Curb_cut_effect>)
 
 ## Contributors
 
