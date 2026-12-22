@@ -11,9 +11,10 @@
     },
     "kix.1l0tdeahqwci": {
         "file": "zhongsheng-station-cross-section-f5b8dae7.jpg",
-        "flatness": 0.51,
+        "flatness": 0.52,
         "height": 720,
-        "pixels_sha256": "02b9a64dadadcf3346d72f9ad0f05e5fcba9750fbb3c907da31dbcc88194a35b",
+        "pixels_sha256": "eaf91e3e68d2adbabdbb595f17b6a50c8e7fdba05ef522726cff2250fe09c3a3",
+        "source_sha256": "e79291ee5eead98a72029c78f16a3218bd9ef4fadc6b87c7c771e4deaf1ebf32",
         "width": 1247
     },
     "kix.25lzhjo02u5r": {
@@ -21,6 +22,7 @@
         "flatness": 0.31,
         "height": 647,
         "pixels_sha256": "d5c53b2438f4f631289b5ebbe5f86f338b0d73ef4b94e72c0bceb69e9c3fb217",
+        "source_sha256": "10005da49446b51a945662421f24b6aa874d325acacae52cb18731b7e427f3a5",
         "width": 1175
     },
     "kix.2b6311sni148": {
@@ -28,6 +30,7 @@
         "flatness": 0.6,
         "height": 1039,
         "pixels_sha256": "b0e12c7c66c97b7ad06229cc95109651d53942de9535f60c622e268c5b299fcc",
+        "source_sha256": "11ac837cf68c71f4a2210f61f668d1965db2b6bfd1aa27e62d0fe460f99f0b80",
         "width": 1972
     },
     "kix.5f8qb1e53uqj": {
@@ -35,83 +38,103 @@
         "flatness": 0.05,
         "height": 1200,
         "pixels_sha256": "efcdd5a760f3fc932cd3a57918111ba401069d22b147277bebb2755f47c2e2d5",
+        "source_sha256": "9ff75c8ae9ed0a774563ab562d77a41ad66a341b5d4f9256f239528bc9f08045",
         "width": 1004
     },
     "kix.5m0lp5x3do0c": {
         "file": "sas-2-029-3ec53fb1.jpg",
         "flatness": 0.09,
-        "height": 1041,
-        "pixels_sha256": "f442e53763f1fe9a0911582a785397a1b7543c29848a3f95584152df7ba72438",
-        "width": 2048
+        "height": 1174,
+        "pixels_sha256": "bc208dd25244fb67fad36cfae069f268e11d91182a5b9e2491f66c456fbbf10f",
+        "source_sha256": "fc19dd5f05e3f9086cf4db011db92445eb981a3982f944010780ba28b3b3bc90",
+        "width": 2309
     },
-    "kix.5si80bedf091": {
-        "file": "SAS_West_-_Tunnel_Profile_-_pg_18.screenshot-af4262b6.png",
-        "flatness": 0.93,
-        "height": 882,
-        "pixels_sha256": "c83ab7e683a9377c57a962d883ae636065242ae731a5bfbe6b964ab52ce702c4",
-        "width": 1931
+    "kix.8exmnphdn7ex": {
+        "file": "SAS_West_-_Tunnel_Profile_-_pg_18.screenshot.png",
+        "flatness": 0.98,
+        "height": 1780,
+        "pixels_sha256": "b59bb402e613cafd09b34179ec64c6b209a7ce848b7d853951fde5fa5e632cf0",
+        "source_sha256": "8b75db9b9f8ed41e5526e31657993cef50fc4f96d59d190a1d240f552038bdb2",
+        "width": 3874
     },
-    "kix.b4ia7kdtx0ue": {
-        "file": "italian-case-study-139.jpg",
-        "flatness": 0.01,
-        "height": 227,
-        "pixels_sha256": "7750a747543c305ba4db2534ca87c21c0d00c22f40e797c3456ff52a8fe9dca9",
-        "width": 329
+    "kix.987bqsqrunu3": {
+        "file": "sas-west-207.jpg",
+        "flatness": 0.54,
+        "height": 768,
+        "pixels_sha256": "e02bc09fbdc529849cdf915208f872f31829de1c850d61e4016ee0e36ca7a2f1",
+        "source_sha256": "767439a7659958a3a3605d61da647643ab35a1a2e0ebb709255b89a7afd29a4e",
+        "width": 1823
     },
     "kix.ch19ya9or1pe": {
         "file": "Screenshot_2026-07-18_100636-4392a78e.png",
         "flatness": 0.31,
         "height": 995,
         "pixels_sha256": "4eb5a93e4736cfaf38fe80342a2832459b7c8e3168dd05eecd8a2376d4f86a61",
+        "source_sha256": "61a1492bdeaf20fc89791ab82084db29faf8e404be2565e5fa5676202ac3a710",
         "width": 1982
+    },
+    "kix.dsvggt9xfu": {
+        "file": "italian-case-study-139-4f001325.jpg",
+        "flatness": 0.01,
+        "height": 363,
+        "pixels_sha256": "e940ef4df38462aa7da9e5f8e9c78c2e472b329f0f9de1ef331cd91204048645",
+        "source_sha256": "eaec965218f76a270a76a74b6efe9fec4f0a623516beab7c844db1df4d453a2b",
+        "width": 433
     },
     "kix.g6ye3awr80uz": {
         "file": "jingan-temple-pipe-jacking-cross-section-6a139fa2.png",
         "flatness": 0.2,
         "height": 330,
         "pixels_sha256": "c41c67a43e2d6483decb46caa77332e164751ec3d6efd6c305cb627b2ade012b",
+        "source_sha256": "a6f0e6ebd0b75cb151129cd72141f0dc63a34ead2288483ff2ed19e2d04cb2d4",
         "width": 561
     },
     "kix.glhmyfb8x29b": {
         "file": "sas-west-036-afb00c85.jpg",
-        "flatness": 0.31,
+        "flatness": 0.33,
         "height": 783,
-        "pixels_sha256": "6fdf2873fe709f07bcc05057609a8e3a8822614a990f8c7cf4425a8d691e17d4",
+        "pixels_sha256": "901bd040f3852870f94a7888bcd687393299676a3f147601a0f4eb6861d2f236",
+        "source_sha256": "e0660aae9def044e1e6db52de66401c8304aec8c43e363e05e38fc4556dab596",
         "width": 737
     },
     "kix.glpoxo2dancx": {
         "file": "72nd_Street_IRT_Broadway_013-a5e93aab.jpg",
-        "flatness": 0.03,
-        "height": 1044,
-        "pixels_sha256": "4abe3c9c205ac73e69a46ecf42c9dad2e841f6bbbb294c9c67044e72e6f82855",
-        "width": 2048
+        "flatness": 0.02,
+        "height": 1469,
+        "pixels_sha256": "9c8364cdf6603991b2eb2f1c24fb891ca514af2536f03089d6c23a6828a4f1dc",
+        "source_sha256": "5813bc6467c0d4a05ff3142a7898b387b7027d32f3307c98785246886eb2fd31",
+        "width": 2883
     },
     "kix.hnphzye6xbna": {
         "file": "W125irtjeh-6c3ad309.jpg",
-        "flatness": 0.11,
-        "height": 1089,
-        "pixels_sha256": "500b213b882b9d8681eefddcd45403d5f77b4f2a0d0fd57d8249dd69b7766287",
-        "width": 2048
+        "flatness": 0.13,
+        "height": 1634,
+        "pixels_sha256": "a45e780d09d93c40d9937a248b3ce352860e6e8193747bcc68b198f558e4f5f3",
+        "source_sha256": "62b6c0d002758f75a884abfdf1a10961d96c2395f7e0b1cbd8f5d27d4b6f7a3d",
+        "width": 3072
     },
     "kix.jifqmjs2kbp2": {
-        "file": "galleria-tratta-centrale.png",
+        "file": "galleria-tratta-centrale.jpg",
         "flatness": 0.68,
         "height": 586,
         "pixels_sha256": "b15a902850b71bd83198bda2ea6cdc4968f86031c533b6a7698140440444b72e",
+        "source_sha256": "646191f4cb7fc7184b13ea37c3d6feb9c54854428ebcb1bae1ef550012392d07",
         "width": 600
     },
     "kix.kgo8ajh1s27l": {
-        "file": "heping-south-street-station-pipe-roof.png",
-        "flatness": 0.36,
-        "height": 695,
-        "pixels_sha256": "905e150996ab7b2c8d7996c5f194178668da51f95e47be312448538201ca687b",
-        "width": 565
+        "file": "heping-south-street-station-pipe-roof.jpg",
+        "flatness": 0.5,
+        "height": 3067,
+        "pixels_sha256": "7b0f772f292f9d53899d55426126692fccca84469170abf4131b9760636d38ea",
+        "source_sha256": "629d91b814c4e954a1482fa74a22ef488a9ba68b699311f98d7e3b485a0503c0",
+        "width": 2495
     },
     "kix.llssjjfgvjxv": {
         "file": "SAS_Phase_2_NEPA_Re-evaluation_3_-_116_St_Entrance_1_Cutaway_-_p30-2cf0e732.png",
         "flatness": 0.62,
         "height": 794,
         "pixels_sha256": "a7f42dbaecc2bb866e248cdf752da47fcd0b1679271ef33a92d8488b1d2ead32",
+        "source_sha256": "12722320243c36e0344415423312a87bb381e6417c0251c638bd3572b89a969e",
         "width": 1070
     },
     "kix.pkavr88s3yhk": {
@@ -121,32 +144,28 @@
         "pixels_sha256": "4addea2e440ea20b4565633c17d797f8bbe5db214d22b63d53f55b3fc0908d2c",
         "width": 1920
     },
-    "kix.q2nrep19wmb6": {
-        "file": "sas-west-207.png",
-        "flatness": 0.57,
-        "height": 762,
-        "pixels_sha256": "fba78209a26e9c8b67c15019124b497c3ea270c91d8ed36893df4eaf851e1eae",
-        "width": 1792
-    },
     "kix.s464mz2b27us": {
         "file": "social_card-digging_out_deep_hole_sas_west.jpg",
         "flatness": 0.14,
         "height": 628,
         "pixels_sha256": "8b9a47f283a363a2e64b621536eb9de25e683b34878bcb423f192b8df9287fba",
+        "source_sha256": "e9bac16f85d4e70544fbd3d089843fcf200ba66982b17ed4971ea1d9812c0c83",
         "width": 1200
     },
     "kix.t0qchj2qf8sg": {
-        "file": "Express_Bus_Terminal_Station_-_Seoul_Line_9_-_Seungho_Kang.png",
-        "flatness": 0.03,
-        "height": 1536,
-        "pixels_sha256": "060ee6a69133314554b65790e5258b8ce163d7375ee3f3937d70299d7439bf69",
-        "width": 2048
+        "file": "Express_Bus_Terminal_Station_-_Seoul_Line_9_-_Seungho_Kang.jpg",
+        "flatness": 0.04,
+        "height": 2160,
+        "pixels_sha256": "93a643b5bd74f9dc75340eddd8fc2dfcfd19e4226c1058b09dca0758d7f29785",
+        "source_sha256": "fb3363b0d76d49adeaa7797b58843c1639bda761e3190185a17b4fcaf443b225",
+        "width": 2880
     },
     "kix.uju7t02yz82o": {
         "file": "freedom-tunnel-four-tracks.jpg",
         "flatness": 0.02,
         "height": 681,
-        "pixels_sha256": "8d9ff5512c128eb3aaef8b6b2eff16a535fe74a0ca995a81b9a22081e7acec0c",
+        "pixels_sha256": "237efe865570c781b622608fad48dfa822befc5afb0f1afed1c41651ee0de83c",
+        "source_sha256": "20a2fbe8be5fb29144a3146cd7262f35fac958dfa97c80eef5e2aa79a2703b88",
         "width": 1024
     },
     "kix.uyms48a3zm7g": {
@@ -154,13 +173,15 @@
         "flatness": 0.79,
         "height": 715,
         "pixels_sha256": "cd26b03bbdfc7ffdcce16e962132f2179b0786cf4e8951dbd9a496722f37397b",
+        "source_sha256": "239792649e7d1873ea75fd201a996e2592fc31b01cb01719d86eb1186c382cbc",
         "width": 862
     },
     "kix.vbsn4ena6jnv": {
         "file": "96st_station-52b19425.jpg",
-        "flatness": 0.81,
+        "flatness": 0.83,
         "height": 1467,
-        "pixels_sha256": "af3178e0b64ba766911f62d0468e521b5bccc9e4595b4bebfc452f1b3c139a8e",
+        "pixels_sha256": "8f366152c94d3a29082643724dff0643c6bbebb7547ce301a1bd5f72bccabd1e",
+        "source_sha256": "21652f9667d9ca9ece410441bb3af28dd72b40b134c45c177b73213387d4cba0",
         "width": 1080
     },
     "kix.vd9n68l8xwyn": {
@@ -168,6 +189,7 @@
         "flatness": 0.39,
         "height": 624,
         "pixels_sha256": "79d756b2915a891628bf69b27f77af18351e606aa13a55e8116df518cd22e04a",
+        "source_sha256": "461ee3d54539e3492766baf66053e718f9695cd55867e312e9b4134b6f0d7ad2",
         "width": 800
     },
     "kix.vyl1e3g290t8": {
@@ -175,13 +197,15 @@
         "flatness": 0.18,
         "height": 2000,
         "pixels_sha256": "95a77858486f211576439861bc8890c1405a9bad19b8e451b801aa615e63b990",
+        "source_sha256": "9bee4f2f1cff2fd8b74cd9fdf95c4ce0992232990c78898a72313533779d79eb",
         "width": 1500
     },
     "kix.wf2wyd22fy6t": {
-        "file": "steinway04.png",
+        "file": "steinway04.jpg",
         "flatness": 0.78,
         "height": 729,
-        "pixels_sha256": "6ee858750aa6f5affdce8f92f636accd38ead1242be381476f4a21271bfc85dc",
+        "pixels_sha256": "1bda4d72246c450ad8559b1154535b56432ac5fc3668bfeeff8a0950afb0f051",
+        "source_sha256": "4f3f57813d18e16e72af9728607b215dda7e28242b49b8adc4ed706837e36e36",
         "width": 1069
     },
     "kix.xlbkpjm9hbia": {
@@ -189,13 +213,15 @@
         "flatness": 0.87,
         "height": 731,
         "pixels_sha256": "28c09d2b4d83984007c661c1d6238ecdda436a5fdfd3c1255f6e26a31bbee8c9",
+        "source_sha256": "fd39665b2e82af34d1e77453e7d9652526f9fcc1b22251f04e5a734ea093a125",
         "width": 966
     },
     "kix.y2t2fqcnx3ld": {
         "file": "port-authority-1957-path-6-connection-schematic.png",
-        "flatness": 0.25,
+        "flatness": 0.24,
         "height": 798,
-        "pixels_sha256": "9affcabb1a9c772cfb60a197ff36c82795cdf9972a1e21fdd37b7dc3172a6671",
+        "pixels_sha256": "8c5f6004e06a97016d6e5c39809e2520b12c7ed6432c6ddf0873f5096673c6e7",
+        "source_sha256": "4ad4fe7258f82db170b2f045408271cc4aabb59b6229d63312696b8399dd9d5d",
         "width": 1247
     }
 }

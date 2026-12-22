@@ -175,7 +175,7 @@ The simplest way to lower the project’s cost and increase its utility is to de
 To understand how to achieve that, however, it is important to understand the forces that are encouraging the MTA to consider ever deeper construction.
 
 #figure(
-  link("https://effective-transit-alliance.github.io/eta-publish/reports/digging-out-deep-hole-sas-west/#/media/File:sas-west-207.png")[#capped_image("print/sas-west-207.jpg", alt: "The proposed design for St Nicholas Av station, with transfers to the A/B/C/D trains. The 130 ft depth of the station and switchback escalators raise escalator transfer times over 5 minutes.")],
+  link("https://effective-transit-alliance.github.io/eta-publish/reports/digging-out-deep-hole-sas-west/#/media/File:sas-west-207.jpg")[#capped_image("print/sas-west-207.jpg", alt: "The proposed design for St Nicholas Av station, with transfers to the A/B/C/D trains. The 130 ft depth of the station and switchback escalators raise escalator transfer times over 5 minutes.")],
   caption: [The proposed design for St Nicholas Av station, with transfers to the A/B/C/D trains. The 130 ft depth of the station and switchback escalators raise escalator transfer times over 5 minutes. \
   #link("https://www.mta.info/document/196361#page=28")[Credit: MTA]#super[#link(<src1>)[\[1\]]] ],
 )
@@ -241,7 +241,7 @@ With underpinning, this separation can be reduced even further to mere feet belo
 In some cases a new station’s walls and slabs can themselves be designed to underpin other structures.]
 
 #figure(
-  link("https://effective-transit-alliance.github.io/eta-publish/reports/digging-out-deep-hole-sas-west/#/media/File:SAS_West_-_Tunnel_Profile_-_pg_18.screenshot-af4262b6.png")[#capped_image("print/SAS_West_-_Tunnel_Profile_-_pg_18.screenshot-af4262b6.jpg", alt: "The station and tunnel profile from the feasibility study, calling for significant separation between new and existing stations, increasing transfer times.")],
+  link("https://effective-transit-alliance.github.io/eta-publish/reports/digging-out-deep-hole-sas-west/#/media/File:SAS_West_-_Tunnel_Profile_-_pg_18.screenshot.png")[#capped_image("print/SAS_West_-_Tunnel_Profile_-_pg_18.screenshot.jpg", alt: "The station and tunnel profile from the feasibility study, calling for significant separation between new and existing stations, increasing transfer times.")],
   caption: [The station and tunnel profile from the feasibility study, calling for significant separation between new and existing stations, increasing transfer times. \
   #link("https://www.mta.info/document/196361#page=18")[Credit: MTA]#super[#link(<src41>)[\[41\]]]],
 )
@@ -290,7 +290,7 @@ The small diameter of the initial drillings means there is much less risk of gro
 Seoul Line 9’s underground Express Bus Terminal station combined CAM and TRCM, allowing construction of an entire station mere feet beneath the existing Line 3 metro station.
 
 #figure(
-  link("https://effective-transit-alliance.github.io/eta-publish/reports/digging-out-deep-hole-sas-west/#/media/File:Express_Bus_Terminal_Station_-_Seoul_Line_9_-_Seungho_Kang.png")[#capped_image("print/Express_Bus_Terminal_Station_-_Seoul_Line_9_-_Seungho_Kang.jpg", alt: "Interior of the Express Bus Terminal station on Seoul’s Line 9, which is mere feet beneath an existing metro station.")],
+  link("https://effective-transit-alliance.github.io/eta-publish/reports/digging-out-deep-hole-sas-west/#/media/File:Express_Bus_Terminal_Station_-_Seoul_Line_9_-_Seungho_Kang.jpg")[#capped_image("print/Express_Bus_Terminal_Station_-_Seoul_Line_9_-_Seungho_Kang.jpg", alt: "Interior of the Express Bus Terminal station on Seoul’s Line 9, which is mere feet beneath an existing metro station.")],
   caption: [Interior of the Express Bus Terminal station on Seoul’s Line 9, which is mere feet beneath an existing metro station. \
   Credit: Seungho Kang, Joint Transit Association],
 )
@@ -300,7 +300,7 @@ For example, the Heping South Street Station on Line 3 of the Shenyang, China Me
 There, engineers mixed traditional cut-and-cover with a #link("https://doi.org/10.1016/j.cscm.2025.e05615")[pipe roof method called SP-TS]#super[#link(<src62>)[\[62\]]], very similar to TRCM, possibly to avoid construction-related disruption at a busy intersection, while largely preserving the cost benefits of cut-and-cover station construction.
 
 #figure(
-  link("https://effective-transit-alliance.github.io/eta-publish/reports/digging-out-deep-hole-sas-west/#/media/File:heping-south-street-station-pipe-roof.png")[#capped_image("print/heping-south-street-station-pipe-roof.jpg", alt: "Heping South Street station utilized cut-and-cover except for the intersection with Nanba Road, where a pipe roof similar to TRCM was used instead. The station was constructed in a high water table environment with similarly challenging soil conditions as on 125 St. While the source does not explain this design choice, many possible constraints, like cross-traffic on Nanba Road, could motivate avoiding cut-and-cover in the intersection specifically.")],
+  link("https://effective-transit-alliance.github.io/eta-publish/reports/digging-out-deep-hole-sas-west/#/media/File:heping-south-street-station-pipe-roof.jpg")[#capped_image("print/heping-south-street-station-pipe-roof.jpg", alt: "Heping South Street station utilized cut-and-cover except for the intersection with Nanba Road, where a pipe roof similar to TRCM was used instead. The station was constructed in a high water table environment with similarly challenging soil conditions as on 125 St. While the source does not explain this design choice, many possible constraints, like cross-traffic on Nanba Road, could motivate avoiding cut-and-cover in the intersection specifically.")],
   caption: [Heping South Street station utilized cut-and-cover except for the intersection with Nanba Road, where a pipe roof similar to TRCM was used instead. The station was constructed in a high water table environment with similarly challenging soil conditions as on 125 St. While the source does not explain this design choice, many possible constraints, like cross-traffic on Nanba Road, could motivate avoiding cut-and-cover in the intersection specifically. \
   #link("https://doi.org/10.1016/j.cscm.2025.e05615")[Credit: Figure 2, Bai et al.. Case Studies in Construction Materials, Volume 23, 2025]#super[#link(<src62>)[\[62\]]]],
 )
@@ -424,7 +424,7 @@ Such surface structures are simply not needed.
 Other metro systems around the world, such as Milan Line 4, build ventilation systems inside their stations using surface vents, eliminating land acquisition costs and long-term surface impacts.
 
 #figure(
-  link("https://effective-transit-alliance.github.io/eta-publish/reports/digging-out-deep-hole-sas-west/#/media/File:italian-case-study-139.jpg")[#capped_image("print/italian-case-study-139.jpg", alt: "A ventilation and daylight structure from Milan’s M1 line.")],
+  link("https://effective-transit-alliance.github.io/eta-publish/reports/digging-out-deep-hole-sas-west/#/media/File:italian-case-study-139-4f001325.jpg")[#capped_image("print/italian-case-study-139-4f001325.jpg", alt: "A ventilation and daylight structure from Milan’s M1 line.")],
   caption: [A ventilation and daylight structure from Milan’s M1 line. \
   #link("https://transitcosts.com/wp-content/uploads/Italian_Case_Study.pdf#page=67")[Credit: Transit Costs Report]#super[#link(<src78>)[\[78\]]]],
 )
@@ -475,7 +475,7 @@ However, NFPA 130 permits ventilation openings only 6 in above roadway height, o
 Instead, ventilation fans can be included as part of the station structure or within ventilation shafts, with ventilation grates built in roadway medians or on sidewalk structures.
 
 #figure(
-  link("https://effective-transit-alliance.github.io/eta-publish/reports/digging-out-deep-hole-sas-west/#/media/File:galleria-tratta-centrale.png")[#capped_image("print/galleria-tratta-centrale.jpg", alt: "Milan Metro Line 4 includes ventilation fans within station structures constructed via cut-and-cover.")],
+  link("https://effective-transit-alliance.github.io/eta-publish/reports/digging-out-deep-hole-sas-west/#/media/File:galleria-tratta-centrale.jpg")[#capped_image("print/galleria-tratta-centrale.jpg", alt: "Milan Metro Line 4 includes ventilation fans within station structures constructed via cut-and-cover.")],
   caption: [Milan Metro Line 4 includes ventilation fans within station structures constructed via cut-and-cover. \
   #link("https://www.metro4milano.it/costruire-una-metropolitana/tecniche-di-costruzione/")[Credit: M4 S.p.A.]#super[#link(<src82>)[\[82\]]]],
 )
@@ -502,7 +502,7 @@ Even in 1957, when electric traction technology was more primitive than it is to
 )
 
 #figure(
-  link("https://effective-transit-alliance.github.io/eta-publish/reports/digging-out-deep-hole-sas-west/#/media/File:steinway04.png")[#capped_image("print/steinway04.jpg", alt: "A cross-section of the Steinway tubes, which carry the 7 under the East River. It shows a 4.6% grade on the Queens side.")],
+  link("https://effective-transit-alliance.github.io/eta-publish/reports/digging-out-deep-hole-sas-west/#/media/File:steinway04.jpg")[#capped_image("print/steinway04.jpg", alt: "A cross-section of the Steinway tubes, which carry the 7 under the East River. It shows a 4.6% grade on the Queens side.")],
   caption: [A cross-section of the Steinway tubes, which carry the 7 under the East River. It shows a 4.6% grade on the Queens side. \
   Credit: historic design document, #link("https://www.nycsubway.org/wiki/The_Steinway_Tunnels_(1960)#Ground_Breaking_Finally_Starts")[via David Rogoff (NYCSubway.org)]#super[#link(<src85>)[\[85\]]]],
 )
