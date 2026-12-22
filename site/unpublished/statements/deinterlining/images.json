@@ -7,9 +7,10 @@
     "kix.f4mg7t2ai3p1": {
         "file": "social_card-deinterlining.png",
         "flatness": 0.21,
-        "height": 1072,
-        "pixels_sha256": "37d9ce312fa3e249e68b67f1ee96ce190059a832e4c3ae7b40817eac717c474f",
-        "width": 2048
+        "height": 1256,
+        "pixels_sha256": "a448313bb78a0fd3077288b79e20488d88768c2e7baaf12aec93968744c65511",
+        "source_sha256": "edaae354dbff7ca7c5ab1e63ddaae752b7741f0c655fb04e66fcb66499a22763",
+        "width": 2400
     },
     "kix.fve2ca21aopn": {
         "alt": "Service through Nostrand Junction (only southbound service shown)",
