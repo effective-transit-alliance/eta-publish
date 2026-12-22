@@ -89,3 +89,9 @@ name = "Three Door Buses"
 tab = "Final Draft"
 url = "https://docs.google.com/document/d/1m6JmejPc-VdLc9lR9c0BtgiPLRSfg-tmvIOlX4bQs1c/edit?tab=t.uwzzm0dhbjjj"
 published = "automated"
+
+[[statement]]
+name = "MTA Board Meeting 2026-12-16"
+tab = "Combined"
+url = "https://docs.google.com/document/d/1fpqschePh5sQknKcVx-BL6pjpyiK6sK_E5_aSiFXfSQ/edit?tab=t.a0o2nyt1hvvh"
+published = "manual"

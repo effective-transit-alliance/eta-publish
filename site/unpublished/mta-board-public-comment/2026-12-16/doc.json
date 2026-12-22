@@ -1,0 +1,1560 @@
+{
+    "body": {
+        "content": [
+            {
+                "endIndex": 1,
+                "sectionBreak": {
+                    "sectionStyle": {
+                        "columnSeparatorStyle": "NONE",
+                        "contentDirection": "LEFT_TO_RIGHT",
+                        "sectionType": "CONTINUOUS"
+                    }
+                }
+            },
+            {
+                "endIndex": 8,
+                "paragraph": {
+                    "elements": [
+                        {
+                            "endIndex": 8,
+                            "startIndex": 1,
+                            "textRun": {
+                                "content": "Header\n",
+                                "textStyle": {}
+                            }
+                        }
+                    ],
+                    "paragraphStyle": {
+                        "direction": "LEFT_TO_RIGHT",
+                        "headingId": "h.oky3cnsp6u2h",
+                        "namedStyleType": "HEADING_2"
+                    }
+                },
+                "startIndex": 1
+            },
+            {
+                "endIndex": 50,
+                "paragraph": {
+                    "elements": [
+                        {
+                            "endIndex": 11,
+                            "startIndex": 8,
+                            "textRun": {
+                                "content": "URL",
+                                "textStyle": {
+                                    "underline": true
+                                }
+                            }
+                        },
+                        {
+                            "endIndex": 50,
+                            "startIndex": 11,
+                            "textRun": {
+                                "content": ": /mta-board-public-comment/2026-12-16\n",
+                                "textStyle": {}
+                            }
+                        }
+                    ],
+                    "paragraphStyle": {
+                        "direction": "LEFT_TO_RIGHT",
+                        "namedStyleType": "NORMAL_TEXT"
+                    }
+                },
+                "startIndex": 8
+            },
+            {
+                "endIndex": 70,
+                "paragraph": {
+                    "elements": [
+                        {
+                            "endIndex": 66,
+                            "startIndex": 50,
+                            "textRun": {
+                                "content": "Publish Due Date",
+                                "textStyle": {
+                                    "underline": true
+                                }
+                            }
+                        },
+                        {
+                            "endIndex": 68,
+                            "startIndex": 66,
+                            "textRun": {
+                                "content": ": ",
+                                "textStyle": {}
+                            }
+                        },
+                        {
+                            "dateElement": {
+                                "dateElementProperties": {
+                                    "dateFormat": "DATE_FORMAT_MONTH_DAY_YEAR_ABBREVIATED",
+                                    "displayText": "Dec 22, 2026 4:00\u202fPM EST",
+                                    "locale": "en",
+                                    "timeFormat": "TIME_FORMAT_HOUR_MINUTE_TIMEZONE",
+                                    "timeZoneId": "America/New_York",
+                                    "timestamp": "2026-12-22T21:00:00Z"
+                                },
+                                "dateId": "kix.mpaz43nu3lnl",
+                                "textStyle": {}
+                            },
+                            "endIndex": 69,
+                            "startIndex": 68
+                        },
+                        {
+                            "endIndex": 70,
+                            "startIndex": 69,
+                            "textRun": {
+                                "content": "\n",
+                                "textStyle": {}
+                            }
+                        }
+                    ],
+                    "paragraphStyle": {
+                        "direction": "LEFT_TO_RIGHT",
+                        "namedStyleType": "NORMAL_TEXT"
+                    }
+                },
+                "startIndex": 50
+            },
+            {
+                "endIndex": 71,
+                "paragraph": {
+                    "elements": [
+                        {
+                            "endIndex": 71,
+                            "startIndex": 70,
+                            "textRun": {
+                                "content": "\n",
+                                "textStyle": {}
+                            }
+                        }
+                    ],
+                    "paragraphStyle": {
+                        "direction": "LEFT_TO_RIGHT",
+                        "namedStyleType": "NORMAL_TEXT"
+                    }
+                },
+                "startIndex": 70
+            },
+            {
+                "endIndex": 638,
+                "paragraph": {
+                    "elements": [
+                        {
+                            "endIndex": 272,
+                            "startIndex": 71,
+                            "textRun": {
+                                "content": "On Wednesday, December 16, multiple ETA staff members provided public comment to the MTA Board during its December 2026 meeting. This included praising the MTA\u2019s recent decision to increase the use of ",
+                                "textStyle": {}
+                            }
+                        },
+                        {
+                            "endIndex": 300,
+                            "startIndex": 272,
+                            "textRun": {
+                                "content": "One-Person Train Operation (",
+                                "textStyle": {
+                                    "bold": true,
+                                    "foregroundColor": {
+                                        "color": {
+                                            "rgbColor": {
+                                                "blue": 0.8,
+                                                "green": 0.33333334,
+                                                "red": 0.06666667
+                                            }
+                                        }
+                                    },
+                                    "link": {
+                                        "heading": {
+                                            "id": "h.u0cbd2fgwi8o",
+                                            "tabId": "t.a0o2nyt1hvvh"
+                                        }
+                                    },
+                                    "underline": true
+                                }
+                            }
+                        },
+                        {
+                            "endIndex": 305,
+                            "startIndex": 300,
+                            "textRun": {
+                                "content": "OPTO)",
+                                "textStyle": {
+                                    "bold": true,
+                                    "foregroundColor": {
+                                        "color": {
+                                            "rgbColor": {
+                                                "blue": 0.8,
+                                                "green": 0.33333334,
+                                                "red": 0.06666667
+                                            }
+                                        }
+                                    },
+                                    "link": {
+                                        "heading": {
+                                            "id": "h.u0cbd2fgwi8o",
+                                            "tabId": "t.a0o2nyt1hvvh"
+                                        }
+                                    },
+                                    "underline": true
+                                }
+                            }
+                        },
+                        {
+                            "endIndex": 306,
+                            "startIndex": 305,
+                            "textRun": {
+                                "content": ",",
+                                "textStyle": {}
+                            }
+                        },
+                        {
+                            "endIndex": 464,
+                            "startIndex": 306,
+                            "textRun": {
+                                "content": " calling on the agency to utilize its recent success with lowering the cost of installing modern signals as a springboard to recognizing its cost premium and ",
+                                "textStyle": {}
+                            }
+                        },
+                        {
+                            "endIndex": 477,
+                            "startIndex": 464,
+                            "textRun": {
+                                "content": "Cutting-Costs",
+                                "textStyle": {
+                                    "bold": true,
+                                    "foregroundColor": {
+                                        "color": {
+                                            "rgbColor": {
+                                                "blue": 0.8,
+                                                "green": 0.33333334,
+                                                "red": 0.06666667
+                                            }
+                                        }
+                                    },
+                                    "link": {
+                                        "heading": {
+                                            "id": "h.a68roq5vdfaq",
+                                            "tabId": "t.a0o2nyt1hvvh"
+                                        }
+                                    },
+                                    "underline": true
+                                }
+                            }
+                        },
+                        {
+                            "endIndex": 478,
+                            "startIndex": 477,
+                            "textRun": {
+                                "content": " ",
+                                "textStyle": {
+                                    "bold": true
+                                }
+                            }
+                        },
+                        {
+                            "endIndex": 584,
+                            "startIndex": 478,
+                            "textRun": {
+                                "content": "for other improvements, and a call to use the installation of CBTC and the success of the [F]/[M] swap to ",
+                                "textStyle": {}
+                            }
+                        },
+                        {
+                            "endIndex": 615,
+                            "startIndex": 584,
+                            "textRun": {
+                                "content": "Deinterline DeKalb Interlocking",
+                                "textStyle": {
+                                    "bold": true,
+                                    "foregroundColor": {
+                                        "color": {
+                                            "rgbColor": {
+                                                "blue": 0.8,
+                                                "green": 0.33333334,
+                                                "red": 0.06666667
+                                            }
+                                        }
+                                    },
+                                    "link": {
+                                        "heading": {
+                                            "id": "h.8r8xtqex9loo",
+                                            "tabId": "t.a0o2nyt1hvvh"
+                                        }
+                                    },
+                                    "underline": true
+                                }
+                            }
+                        },
+                        {
+                            "endIndex": 637,
+                            "startIndex": 615,
+                            "textRun": {
+                                "content": ". Full comments below:",
+                                "textStyle": {}
+                            }
+                        },
+                        {
+                            "endIndex": 638,
+                            "startIndex": 637,
+                            "textRun": {
+                                "content": "\n",
+                                "textStyle": {}
+                            }
+                        }
+                    ],
+                    "paragraphStyle": {
+                        "direction": "LEFT_TO_RIGHT",
+                        "namedStyleType": "NORMAL_TEXT"
+                    }
+                },
+                "startIndex": 71
+            },
+            {
+                "endIndex": 639,
+                "paragraph": {
+                    "elements": [
+                        {
+                            "endIndex": 639,
+                            "startIndex": 638,
+                            "textRun": {
+                                "content": "\n",
+                                "textStyle": {}
+                            }
+                        }
+                    ],
+                    "paragraphStyle": {
+                        "direction": "LEFT_TO_RIGHT",
+                        "namedStyleType": "NORMAL_TEXT"
+                    }
+                },
+                "startIndex": 638
+            },
+            {
+                "endIndex": 644,
+                "paragraph": {
+                    "elements": [
+                        {
+                            "endIndex": 644,
+                            "startIndex": 639,
+                            "textRun": {
+                                "content": "OPTO\n",
+                                "textStyle": {}
+                            }
+                        }
+                    ],
+                    "paragraphStyle": {
+                        "direction": "LEFT_TO_RIGHT",
+                        "headingId": "h.u0cbd2fgwi8o",
+                        "namedStyleType": "HEADING_1"
+                    }
+                },
+                "startIndex": 639
+            },
+            {
+                "endIndex": 667,
+                "paragraph": {
+                    "elements": [
+                        {
+                            "endIndex": 651,
+                            "startIndex": 644,
+                            "textRun": {
+                                "content": "Speaker",
+                                "textStyle": {
+                                    "underline": true
+                                }
+                            }
+                        },
+                        {
+                            "endIndex": 667,
+                            "startIndex": 651,
+                            "textRun": {
+                                "content": ": Blair Lorenzo\n",
+                                "textStyle": {}
+                            }
+                        }
+                    ],
+                    "paragraphStyle": {
+                        "direction": "LEFT_TO_RIGHT",
+                        "namedStyleType": "NORMAL_TEXT"
+                    }
+                },
+                "startIndex": 644
+            },
+            {
+                "endIndex": 693,
+                "paragraph": {
+                    "elements": [
+                        {
+                            "endIndex": 671,
+                            "startIndex": 667,
+                            "textRun": {
+                                "content": "Time",
+                                "textStyle": {
+                                    "underline": true
+                                }
+                            }
+                        },
+                        {
+                            "endIndex": 693,
+                            "startIndex": 671,
+                            "textRun": {
+                                "content": ": 9:17:28\u20139:18:49 AM \n",
+                                "textStyle": {}
+                            }
+                        }
+                    ],
+                    "paragraphStyle": {
+                        "direction": "LEFT_TO_RIGHT",
+                        "namedStyleType": "NORMAL_TEXT"
+                    }
+                },
+                "startIndex": 667
+            },
+            {
+                "endIndex": 694,
+                "paragraph": {
+                    "elements": [
+                        {
+                            "endIndex": 694,
+                            "startIndex": 693,
+                            "textRun": {
+                                "content": "\n",
+                                "textStyle": {}
+                            }
+                        }
+                    ],
+                    "paragraphStyle": {
+                        "direction": "LEFT_TO_RIGHT",
+                        "namedStyleType": "NORMAL_TEXT"
+                    }
+                },
+                "startIndex": 693
+            },
+            {
+                "endIndex": 2037,
+                "paragraph": {
+                    "elements": [
+                        {
+                            "endIndex": 1177,
+                            "startIndex": 694,
+                            "textRun": {
+                                "content": "Hello, my name is Blair Lorenzo, and I\u2019m the executive director of the Effective Transit Alliance. I wanted to voice our support today for the MTA\u2019s recent decision to expand the use of one-person train operation, or OPTO, on the [G] and [J] trains, and using those operational savings to increase service on the [G], [J], [A], [C], and [M]. OPTO is the standard for rapid transit service worldwide, at least in places it hasn\u2019t been supplanted by full automation. Indeed, more than ",
+                                "textStyle": {}
+                            }
+                        },
+                        {
+                            "endIndex": 1227,
+                            "startIndex": 1177,
+                            "textRun": {
+                                "content": "94% of the world\u2019s rapid transit services use OPTO",
+                                "textStyle": {
+                                    "foregroundColor": {
+                                        "color": {
+                                            "rgbColor": {
+                                                "blue": 0.8,
+                                                "green": 0.33333334,
+                                                "red": 0.06666667
+                                            }
+                                        }
+                                    },
+                                    "link": {
+                                        "url": "https://transitcosts.com/Train_Operations.pdf"
+                                    },
+                                    "underline": true
+                                }
+                            }
+                        },
+                        {
+                            "endIndex": 2037,
+                            "startIndex": 1227,
+                            "textRun": {
+                                "content": ". It is a very safe, well-established practice used even on very old and very busy systems, such as those in London, Paris, and Tokyo. Even in NYC, it\u2019s been used successfully for the last 19 years on shorter subway trains. More importantly, though, OPTO allows agencies like the MTA to run more trains for the same amount of money. And at the end of the day, service is what transit is all about. The more frequent service, the less time people need to spend waiting for a train, the more ridership transit attracts; that\u2019s especially on nights and weekends, where the MTA has seen the greatest growth in recent years. ETA applauds this move, and implores the MTA to explore other operational efficiencies in the name of improved service, including expanding OPTO and automating the new Interborough Express.\n",
+                                "textStyle": {}
+                            }
+                        }
+                    ],
+                    "paragraphStyle": {
+                        "direction": "LEFT_TO_RIGHT",
+                        "namedStyleType": "NORMAL_TEXT"
+                    }
+                },
+                "startIndex": 694
+            },
+            {
+                "endIndex": 2038,
+                "paragraph": {
+                    "elements": [
+                        {
+                            "endIndex": 2038,
+                            "startIndex": 2037,
+                            "textRun": {
+                                "content": "\n",
+                                "textStyle": {}
+                            }
+                        }
+                    ],
+                    "paragraphStyle": {
+                        "direction": "LEFT_TO_RIGHT",
+                        "namedStyleType": "NORMAL_TEXT"
+                    }
+                },
+                "startIndex": 2037
+            },
+            {
+                "endIndex": 2063,
+                "paragraph": {
+                    "elements": [
+                        {
+                            "endIndex": 2063,
+                            "startIndex": 2038,
+                            "textRun": {
+                                "content": "Thank you for your time.\n",
+                                "textStyle": {}
+                            }
+                        }
+                    ],
+                    "paragraphStyle": {
+                        "direction": "LEFT_TO_RIGHT",
+                        "namedStyleType": "NORMAL_TEXT"
+                    }
+                },
+                "startIndex": 2038
+            },
+            {
+                "endIndex": 2076,
+                "paragraph": {
+                    "elements": [
+                        {
+                            "endIndex": 2076,
+                            "startIndex": 2063,
+                            "textRun": {
+                                "content": "Cost-Cutting\n",
+                                "textStyle": {}
+                            }
+                        }
+                    ],
+                    "paragraphStyle": {
+                        "direction": "LEFT_TO_RIGHT",
+                        "headingId": "h.a68roq5vdfaq",
+                        "namedStyleType": "HEADING_1"
+                    }
+                },
+                "startIndex": 2063
+            },
+            {
+                "endIndex": 2087,
+                "paragraph": {
+                    "elements": [
+                        {
+                            "endIndex": 2083,
+                            "startIndex": 2076,
+                            "textRun": {
+                                "content": "Speaker",
+                                "textStyle": {
+                                    "underline": true
+                                }
+                            }
+                        },
+                        {
+                            "endIndex": 2085,
+                            "startIndex": 2083,
+                            "textRun": {
+                                "content": ": ",
+                                "textStyle": {}
+                            }
+                        },
+                        {
+                            "endIndex": 2086,
+                            "person": {
+                                "personId": "kix.gedw5alhwu5g",
+                                "personProperties": {
+                                    "email": "dariusj@etany.org",
+                                    "name": "Darius Jankauskas"
+                                },
+                                "textStyle": {}
+                            },
+                            "startIndex": 2085
+                        },
+                        {
+                            "endIndex": 2087,
+                            "startIndex": 2086,
+                            "textRun": {
+                                "content": "\n",
+                                "textStyle": {}
+                            }
+                        }
+                    ],
+                    "paragraphStyle": {
+                        "direction": "LEFT_TO_RIGHT",
+                        "namedStyleType": "NORMAL_TEXT"
+                    }
+                },
+                "startIndex": 2076
+            },
+            {
+                "endIndex": 2112,
+                "paragraph": {
+                    "elements": [
+                        {
+                            "endIndex": 2091,
+                            "startIndex": 2087,
+                            "textRun": {
+                                "content": "Time",
+                                "textStyle": {
+                                    "underline": true
+                                }
+                            }
+                        },
+                        {
+                            "endIndex": 2112,
+                            "startIndex": 2091,
+                            "textRun": {
+                                "content": ": 9:25:25\u20139:27:18 AM\n",
+                                "textStyle": {}
+                            }
+                        }
+                    ],
+                    "paragraphStyle": {
+                        "direction": "LEFT_TO_RIGHT",
+                        "namedStyleType": "NORMAL_TEXT"
+                    }
+                },
+                "startIndex": 2087
+            },
+            {
+                "endIndex": 2113,
+                "paragraph": {
+                    "elements": [
+                        {
+                            "endIndex": 2113,
+                            "startIndex": 2112,
+                            "textRun": {
+                                "content": "\n",
+                                "textStyle": {}
+                            }
+                        }
+                    ],
+                    "paragraphStyle": {
+                        "direction": "LEFT_TO_RIGHT",
+                        "namedStyleType": "NORMAL_TEXT"
+                    }
+                },
+                "startIndex": 2112
+            },
+            {
+                "endIndex": 2654,
+                "paragraph": {
+                    "elements": [
+                        {
+                            "endIndex": 2654,
+                            "startIndex": 2113,
+                            "textRun": {
+                                "content": "Hello, I am Darius Jankauskas, speaking on behalf of the Effective Transit Alliance. We\u2019d like to applaud the MTA for committing to reduce subway signal modernization costs by up to 75%, as announced in last month\u2019s capital [program] committee meeting. Bringing down costs will enable delivering benefits to riders faster. Perhaps the most important part of this announcement is the MTA acknowledging its signal modernization practices are too expensive, and committing to a precise cost reduction benchmark to be held accountable against. \n",
+                                "textStyle": {}
+                            }
+                        }
+                    ],
+                    "paragraphStyle": {
+                        "direction": "LEFT_TO_RIGHT",
+                        "namedStyleType": "NORMAL_TEXT"
+                    }
+                },
+                "startIndex": 2113
+            },
+            {
+                "endIndex": 2655,
+                "paragraph": {
+                    "elements": [
+                        {
+                            "endIndex": 2655,
+                            "startIndex": 2654,
+                            "textRun": {
+                                "content": "\n",
+                                "textStyle": {}
+                            }
+                        }
+                    ],
+                    "paragraphStyle": {
+                        "direction": "LEFT_TO_RIGHT",
+                        "namedStyleType": "NORMAL_TEXT"
+                    }
+                },
+                "startIndex": 2654
+            },
+            {
+                "endIndex": 3003,
+                "paragraph": {
+                    "elements": [
+                        {
+                            "endIndex": 3003,
+                            "startIndex": 2655,
+                            "textRun": {
+                                "content": "Unfortunately, excessive costs extend far beyond signaling projects. For example, station accessibility projects cost, on average, $60 to $80 million in NYC, but less than 16 million in Barcelona, even when accounting for purchasing power parity. Subway construction has a similar cost problem, as extensively studied by the Transit Costs Project.\n",
+                                "textStyle": {}
+                            }
+                        }
+                    ],
+                    "paragraphStyle": {
+                        "direction": "LEFT_TO_RIGHT",
+                        "namedStyleType": "NORMAL_TEXT"
+                    }
+                },
+                "startIndex": 2655
+            },
+            {
+                "endIndex": 3004,
+                "paragraph": {
+                    "elements": [
+                        {
+                            "endIndex": 3004,
+                            "startIndex": 3003,
+                            "textRun": {
+                                "content": "\n",
+                                "textStyle": {}
+                            }
+                        }
+                    ],
+                    "paragraphStyle": {
+                        "direction": "LEFT_TO_RIGHT",
+                        "namedStyleType": "NORMAL_TEXT"
+                    }
+                },
+                "startIndex": 3003
+            },
+            {
+                "endIndex": 3315,
+                "paragraph": {
+                    "elements": [
+                        {
+                            "endIndex": 3315,
+                            "startIndex": 3004,
+                            "textRun": {
+                                "content": "C&D has found some cost savings, but also refuses to acknowledge the magnitude of its cost problems. Cost drivers like excessively deep stations continue to show up in new projects. Leadership uses cherry-picked metrics to claim all is well, or dismisses critics as getting their information from the Internet.\n",
+                                "textStyle": {}
+                            }
+                        }
+                    ],
+                    "paragraphStyle": {
+                        "direction": "LEFT_TO_RIGHT",
+                        "namedStyleType": "NORMAL_TEXT"
+                    }
+                },
+                "startIndex": 3004
+            },
+            {
+                "endIndex": 3316,
+                "paragraph": {
+                    "elements": [
+                        {
+                            "endIndex": 3316,
+                            "startIndex": 3315,
+                            "textRun": {
+                                "content": "\n",
+                                "textStyle": {}
+                            }
+                        }
+                    ],
+                    "paragraphStyle": {
+                        "direction": "LEFT_TO_RIGHT",
+                        "namedStyleType": "NORMAL_TEXT"
+                    }
+                },
+                "startIndex": 3315
+            },
+            {
+                "endIndex": 3645,
+                "paragraph": {
+                    "elements": [
+                        {
+                            "endIndex": 3645,
+                            "startIndex": 3316,
+                            "textRun": {
+                                "content": "The MTA\u2019s handling of signal modernization serves as an example of a more responsible approach to costs. Here, C&D understood that stating a cost premium is not an admission of failure, but an opportunity to continue improving project delivery. In the process, it builds trust through increased transparency and accountability. \n",
+                                "textStyle": {}
+                            }
+                        }
+                    ],
+                    "paragraphStyle": {
+                        "direction": "LEFT_TO_RIGHT",
+                        "namedStyleType": "NORMAL_TEXT"
+                    }
+                },
+                "startIndex": 3316
+            },
+            {
+                "endIndex": 3646,
+                "paragraph": {
+                    "elements": [
+                        {
+                            "endIndex": 3646,
+                            "startIndex": 3645,
+                            "textRun": {
+                                "content": "\n",
+                                "textStyle": {}
+                            }
+                        }
+                    ],
+                    "paragraphStyle": {
+                        "direction": "LEFT_TO_RIGHT",
+                        "namedStyleType": "NORMAL_TEXT"
+                    }
+                },
+                "startIndex": 3645
+            },
+            {
+                "endIndex": 4103,
+                "paragraph": {
+                    "elements": [
+                        {
+                            "endIndex": 4103,
+                            "startIndex": 3646,
+                            "textRun": {
+                                "content": "The MTA should expand this approach to accessibility, state of good repair, and subway expansion projects. We ask that in-house planners at C&D be tasked with making an honest analysis of current cost premiums, and that the MTA publicly commit to cost reduction targets based on the results. The MTA would then build the case that it is a responsible steward of capital dollars, and take the first steps necessary to accelerate broader system improvements.\n",
+                                "textStyle": {}
+                            }
+                        }
+                    ],
+                    "paragraphStyle": {
+                        "direction": "LEFT_TO_RIGHT",
+                        "namedStyleType": "NORMAL_TEXT"
+                    }
+                },
+                "startIndex": 3646
+            },
+            {
+                "endIndex": 4124,
+                "paragraph": {
+                    "elements": [
+                        {
+                            "endIndex": 4124,
+                            "startIndex": 4103,
+                            "textRun": {
+                                "content": "Deinterlining DeKalb\n",
+                                "textStyle": {}
+                            }
+                        }
+                    ],
+                    "paragraphStyle": {
+                        "direction": "LEFT_TO_RIGHT",
+                        "headingId": "h.8r8xtqex9loo",
+                        "namedStyleType": "HEADING_1"
+                    }
+                },
+                "startIndex": 4103
+            },
+            {
+                "endIndex": 4135,
+                "paragraph": {
+                    "elements": [
+                        {
+                            "endIndex": 4131,
+                            "startIndex": 4124,
+                            "textRun": {
+                                "content": "Speaker",
+                                "textStyle": {
+                                    "underline": true
+                                }
+                            }
+                        },
+                        {
+                            "endIndex": 4133,
+                            "startIndex": 4131,
+                            "textRun": {
+                                "content": ": ",
+                                "textStyle": {}
+                            }
+                        },
+                        {
+                            "endIndex": 4134,
+                            "person": {
+                                "personId": "kix.whea9mjq0lmr",
+                                "personProperties": {
+                                    "email": "khybersen@etany.org",
+                                    "name": "Khyber Sen"
+                                },
+                                "textStyle": {}
+                            },
+                            "startIndex": 4133
+                        },
+                        {
+                            "endIndex": 4135,
+                            "startIndex": 4134,
+                            "textRun": {
+                                "content": "\n",
+                                "textStyle": {}
+                            }
+                        }
+                    ],
+                    "paragraphStyle": {
+                        "direction": "LEFT_TO_RIGHT",
+                        "namedStyleType": "NORMAL_TEXT"
+                    }
+                },
+                "startIndex": 4124
+            },
+            {
+                "endIndex": 4160,
+                "paragraph": {
+                    "elements": [
+                        {
+                            "endIndex": 4139,
+                            "startIndex": 4135,
+                            "textRun": {
+                                "content": "Time",
+                                "textStyle": {
+                                    "underline": true
+                                }
+                            }
+                        },
+                        {
+                            "endIndex": 4160,
+                            "startIndex": 4139,
+                            "textRun": {
+                                "content": ": 9:42:39\u20139:44:41 AM\n",
+                                "textStyle": {}
+                            }
+                        }
+                    ],
+                    "paragraphStyle": {
+                        "direction": "LEFT_TO_RIGHT",
+                        "namedStyleType": "NORMAL_TEXT"
+                    }
+                },
+                "startIndex": 4135
+            },
+            {
+                "endIndex": 4161,
+                "paragraph": {
+                    "elements": [
+                        {
+                            "endIndex": 4161,
+                            "startIndex": 4160,
+                            "textRun": {
+                                "content": "\n",
+                                "textStyle": {}
+                            }
+                        }
+                    ],
+                    "paragraphStyle": {
+                        "direction": "LEFT_TO_RIGHT",
+                        "namedStyleType": "NORMAL_TEXT"
+                    }
+                },
+                "startIndex": 4160
+            },
+            {
+                "endIndex": 4522,
+                "paragraph": {
+                    "elements": [
+                        {
+                            "endIndex": 4522,
+                            "startIndex": 4161,
+                            "textRun": {
+                                "content": "Hi, my name is Khyber Sen, and I\u2019m here on behalf of the Effective Transit Alliance. We\u2019re excited that the contract for 6 Av and DeKalb CBTC is finally being awarded, bringing relief in sight for the delay capital of the subway. In combination with faster switches and better track geometry, CBTC will mean faster speeds, fewer delays, and increased capacity.\n",
+                                "textStyle": {}
+                            }
+                        }
+                    ],
+                    "paragraphStyle": {
+                        "direction": "LEFT_TO_RIGHT",
+                        "namedStyleType": "NORMAL_TEXT"
+                    }
+                },
+                "startIndex": 4161
+            },
+            {
+                "endIndex": 4523,
+                "paragraph": {
+                    "elements": [
+                        {
+                            "endIndex": 4523,
+                            "startIndex": 4522,
+                            "textRun": {
+                                "content": "\n",
+                                "textStyle": {}
+                            }
+                        }
+                    ],
+                    "paragraphStyle": {
+                        "direction": "LEFT_TO_RIGHT",
+                        "namedStyleType": "NORMAL_TEXT"
+                    }
+                },
+                "startIndex": 4522
+            },
+            {
+                "endIndex": 5033,
+                "paragraph": {
+                    "elements": [
+                        {
+                            "endIndex": 5033,
+                            "startIndex": 4523,
+                            "textRun": {
+                                "content": "However, as we have seen with the [F]/[M] swap, CBTC is not a panacea for interlining delays. It allows the system to better handle merges, and is for sure a huge upgrade, but it does not fix the schedule fragility and cascading delays across the entire B division. The [F]/[M] swap has been a huge success, reducing delays for over 400,000 daily riders through the junction, and for millions more riders who avoided downstream cascading delays. All at the cost of a relatively small number of one-seat rides.\n",
+                                "textStyle": {}
+                            }
+                        }
+                    ],
+                    "paragraphStyle": {
+                        "direction": "LEFT_TO_RIGHT",
+                        "namedStyleType": "NORMAL_TEXT"
+                    }
+                },
+                "startIndex": 4523
+            },
+            {
+                "endIndex": 5034,
+                "paragraph": {
+                    "elements": [
+                        {
+                            "endIndex": 5034,
+                            "startIndex": 5033,
+                            "textRun": {
+                                "content": "\n",
+                                "textStyle": {}
+                            }
+                        }
+                    ],
+                    "paragraphStyle": {
+                        "direction": "LEFT_TO_RIGHT",
+                        "namedStyleType": "NORMAL_TEXT"
+                    }
+                },
+                "startIndex": 5033
+            },
+            {
+                "endIndex": 5491,
+                "paragraph": {
+                    "elements": [
+                        {
+                            "endIndex": 5491,
+                            "startIndex": 5034,
+                            "textRun": {
+                                "content": "The MTA has also committed to the same \u201cuntangling\u201d fix at Nostrand Junction. Like the [F]/[M] swap, this is excellent. It\u2019ll take some getting used to, but millions of trips will be sped up, all by replacing some one-seat rides with cross-platform transfers. However, the MTA has so far declined to do the same at DeKalb, expecting CBTC to be enough of a fix for its 300,000 daily riders. But it wasn\u2019t before the [F]/[M] swap, and it won\u2019t be for DeKalb.\n",
+                                "textStyle": {}
+                            }
+                        }
+                    ],
+                    "paragraphStyle": {
+                        "direction": "LEFT_TO_RIGHT",
+                        "namedStyleType": "NORMAL_TEXT"
+                    }
+                },
+                "startIndex": 5034
+            },
+            {
+                "endIndex": 5492,
+                "paragraph": {
+                    "elements": [
+                        {
+                            "endIndex": 5492,
+                            "startIndex": 5491,
+                            "textRun": {
+                                "content": "\n",
+                                "textStyle": {}
+                            }
+                        }
+                    ],
+                    "paragraphStyle": {
+                        "direction": "LEFT_TO_RIGHT",
+                        "namedStyleType": "NORMAL_TEXT"
+                    }
+                },
+                "startIndex": 5491
+            },
+            {
+                "endIndex": 6103,
+                "paragraph": {
+                    "elements": [
+                        {
+                            "endIndex": 6103,
+                            "startIndex": 5492,
+                            "textRun": {
+                                "content": "Since the 6 Av and Broadway lines run only a block apart in Midtown, many riders can just walk an extra block instead if deinterlined. In fact, 98% of net one-seat rides on the [B][D][N][Q][R] would be preserved if the [B] and [D] run down 4 Av and the [N] and [Q] on Brighton. For rides through DeKalb, 91% of them would be preserved. Only a net 16,000 riders would lose one-seat rides, while 1.2 million riders on the [B][D][N][Q] would benefit. Thus, we ask the MTA to deinterline DeKalb in conjunction with CBTC. It worked for the [F]/[M] swap, it will work at Nostrand, and it will work at DeKalb as well.\n",
+                                "textStyle": {}
+                            }
+                        }
+                    ],
+                    "paragraphStyle": {
+                        "direction": "LEFT_TO_RIGHT",
+                        "namedStyleType": "NORMAL_TEXT"
+                    }
+                },
+                "startIndex": 5492
+            },
+            {
+                "endIndex": 6104,
+                "paragraph": {
+                    "elements": [
+                        {
+                            "endIndex": 6104,
+                            "startIndex": 6103,
+                            "textRun": {
+                                "content": "\n",
+                                "textStyle": {}
+                            }
+                        }
+                    ],
+                    "paragraphStyle": {
+                        "direction": "LEFT_TO_RIGHT",
+                        "namedStyleType": "NORMAL_TEXT"
+                    }
+                },
+                "startIndex": 6103
+            },
+            {
+                "endIndex": 6115,
+                "paragraph": {
+                    "elements": [
+                        {
+                            "endIndex": 6115,
+                            "startIndex": 6104,
+                            "textRun": {
+                                "content": "Thank you.\n",
+                                "textStyle": {}
+                            }
+                        }
+                    ],
+                    "paragraphStyle": {
+                        "direction": "LEFT_TO_RIGHT",
+                        "namedStyleType": "NORMAL_TEXT"
+                    }
+                },
+                "startIndex": 6104
+            },
+            {
+                "endIndex": 6116,
+                "paragraph": {
+                    "elements": [
+                        {
+                            "endIndex": 6116,
+                            "startIndex": 6115,
+                            "textRun": {
+                                "content": "\n",
+                                "textStyle": {}
+                            }
+                        }
+                    ],
+                    "paragraphStyle": {
+                        "direction": "LEFT_TO_RIGHT",
+                        "namedStyleType": "NORMAL_TEXT"
+                    }
+                },
+                "startIndex": 6115
+            }
+        ]
+    },
+    "documentId": "1fpqschePh5sQknKcVx-BL6pjpyiK6sK_E5_aSiFXfSQ",
+    "documentStyle": {
+        "background": {
+            "color": {}
+        },
+        "documentFormat": {
+            "documentMode": "PAGES"
+        },
+        "marginBottom": {
+            "magnitude": 72,
+            "unit": "PT"
+        },
+        "marginFooter": {
+            "magnitude": 36,
+            "unit": "PT"
+        },
+        "marginHeader": {
+            "magnitude": 36,
+            "unit": "PT"
+        },
+        "marginLeft": {
+            "magnitude": 72,
+            "unit": "PT"
+        },
+        "marginRight": {
+            "magnitude": 72,
+            "unit": "PT"
+        },
+        "marginTop": {
+            "magnitude": 72,
+            "unit": "PT"
+        },
+        "pageNumberStart": 1,
+        "pageSize": {
+            "height": {
+                "magnitude": 792,
+                "unit": "PT"
+            },
+            "width": {
+                "magnitude": 612,
+                "unit": "PT"
+            }
+        },
+        "useCustomHeaderFooterMargins": true
+    },
+    "footers": {},
+    "footnotes": {},
+    "format": "e6cf8ee6",
+    "headers": {},
+    "inlineObjects": {},
+    "lists": {},
+    "modifiedTime": "2026-12-22T21:04:48.544Z",
+    "namedRanges": {},
+    "namedStyles": {
+        "styles": [
+            {
+                "namedStyleType": "NORMAL_TEXT",
+                "paragraphStyle": {
+                    "alignment": "START",
+                    "avoidWidowAndOrphan": true,
+                    "borderBetween": {
+                        "color": {},
+                        "dashStyle": "SOLID",
+                        "padding": {
+                            "unit": "PT"
+                        },
+                        "width": {
+                            "unit": "PT"
+                        }
+                    },
+                    "borderBottom": {
+                        "color": {},
+                        "dashStyle": "SOLID",
+                        "padding": {
+                            "unit": "PT"
+                        },
+                        "width": {
+                            "unit": "PT"
+                        }
+                    },
+                    "borderLeft": {
+                        "color": {},
+                        "dashStyle": "SOLID",
+                        "padding": {
+                            "unit": "PT"
+                        },
+                        "width": {
+                            "unit": "PT"
+                        }
+                    },
+                    "borderRight": {
+                        "color": {},
+                        "dashStyle": "SOLID",
+                        "padding": {
+                            "unit": "PT"
+                        },
+                        "width": {
+                            "unit": "PT"
+                        }
+                    },
+                    "borderTop": {
+                        "color": {},
+                        "dashStyle": "SOLID",
+                        "padding": {
+                            "unit": "PT"
+                        },
+                        "width": {
+                            "unit": "PT"
+                        }
+                    },
+                    "direction": "LEFT_TO_RIGHT",
+                    "indentEnd": {
+                        "unit": "PT"
+                    },
+                    "indentFirstLine": {
+                        "unit": "PT"
+                    },
+                    "indentStart": {
+                        "unit": "PT"
+                    },
+                    "keepLinesTogether": false,
+                    "keepWithNext": false,
+                    "lineSpacing": 115,
+                    "namedStyleType": "NORMAL_TEXT",
+                    "pageBreakBefore": false,
+                    "shading": {
+                        "backgroundColor": {}
+                    },
+                    "spaceAbove": {
+                        "unit": "PT"
+                    },
+                    "spaceBelow": {
+                        "unit": "PT"
+                    },
+                    "spacingMode": "COLLAPSE_LISTS"
+                },
+                "textStyle": {
+                    "backgroundColor": {},
+                    "baselineOffset": "NONE",
+                    "bold": false,
+                    "fontSize": {
+                        "magnitude": 11,
+                        "unit": "PT"
+                    },
+                    "foregroundColor": {
+                        "color": {
+                            "rgbColor": {}
+                        }
+                    },
+                    "italic": false,
+                    "smallCaps": false,
+                    "strikethrough": false,
+                    "underline": false,
+                    "weightedFontFamily": {
+                        "fontFamily": "Arial",
+                        "weight": 400
+                    }
+                }
+            },
+            {
+                "namedStyleType": "HEADING_1",
+                "paragraphStyle": {
+                    "direction": "LEFT_TO_RIGHT",
+                    "keepLinesTogether": true,
+                    "keepWithNext": true,
+                    "namedStyleType": "NORMAL_TEXT",
+                    "pageBreakBefore": false,
+                    "spaceAbove": {
+                        "magnitude": 20,
+                        "unit": "PT"
+                    },
+                    "spaceBelow": {
+                        "magnitude": 6,
+                        "unit": "PT"
+                    }
+                },
+                "textStyle": {
+                    "fontSize": {
+                        "magnitude": 20,
+                        "unit": "PT"
+                    }
+                }
+            },
+            {
+                "namedStyleType": "HEADING_2",
+                "paragraphStyle": {
+                    "direction": "LEFT_TO_RIGHT",
+                    "keepLinesTogether": true,
+                    "keepWithNext": true,
+                    "namedStyleType": "NORMAL_TEXT",
+                    "pageBreakBefore": false,
+                    "spaceAbove": {
+                        "magnitude": 18,
+                        "unit": "PT"
+                    },
+                    "spaceBelow": {
+                        "magnitude": 6,
+                        "unit": "PT"
+                    }
+                },
+                "textStyle": {
+                    "bold": false,
+                    "fontSize": {
+                        "magnitude": 16,
+                        "unit": "PT"
+                    }
+                }
+            },
+            {
+                "namedStyleType": "HEADING_3",
+                "paragraphStyle": {
+                    "direction": "LEFT_TO_RIGHT",
+                    "keepLinesTogether": true,
+                    "keepWithNext": true,
+                    "namedStyleType": "NORMAL_TEXT",
+                    "pageBreakBefore": false,
+                    "spaceAbove": {
+                        "magnitude": 16,
+                        "unit": "PT"
+                    },
+                    "spaceBelow": {
+                        "magnitude": 4,
+                        "unit": "PT"
+                    }
+                },
+                "textStyle": {
+                    "bold": false,
+                    "fontSize": {
+                        "magnitude": 14,
+                        "unit": "PT"
+                    },
+                    "foregroundColor": {
+                        "color": {
+                            "rgbColor": {
+                                "blue": 0.2627451,
+                                "green": 0.2627451,
+                                "red": 0.2627451
+                            }
+                        }
+                    }
+                }
+            },
+            {
+                "namedStyleType": "HEADING_4",
+                "paragraphStyle": {
+                    "direction": "LEFT_TO_RIGHT",
+                    "keepLinesTogether": true,
+                    "keepWithNext": true,
+                    "namedStyleType": "NORMAL_TEXT",
+                    "pageBreakBefore": false,
+                    "spaceAbove": {
+                        "magnitude": 14,
+                        "unit": "PT"
+                    },
+                    "spaceBelow": {
+                        "magnitude": 4,
+                        "unit": "PT"
+                    }
+                },
+                "textStyle": {
+                    "fontSize": {
+                        "magnitude": 12,
+                        "unit": "PT"
+                    },
+                    "foregroundColor": {
+                        "color": {
+                            "rgbColor": {
+                                "blue": 0.4,
+                                "green": 0.4,
+                                "red": 0.4
+                            }
+                        }
+                    }
+                }
+            },
+            {
+                "namedStyleType": "HEADING_5",
+                "paragraphStyle": {
+                    "direction": "LEFT_TO_RIGHT",
+                    "keepLinesTogether": true,
+                    "keepWithNext": true,
+                    "namedStyleType": "NORMAL_TEXT",
+                    "pageBreakBefore": false,
+                    "spaceAbove": {
+                        "magnitude": 12,
+                        "unit": "PT"
+                    },
+                    "spaceBelow": {
+                        "magnitude": 4,
+                        "unit": "PT"
+                    }
+                },
+                "textStyle": {
+                    "fontSize": {
+                        "magnitude": 11,
+                        "unit": "PT"
+                    },
+                    "foregroundColor": {
+                        "color": {
+                            "rgbColor": {
+                                "blue": 0.4,
+                                "green": 0.4,
+                                "red": 0.4
+                            }
+                        }
+                    }
+                }
+            },
+            {
+                "namedStyleType": "HEADING_6",
+                "paragraphStyle": {
+                    "direction": "LEFT_TO_RIGHT",
+                    "keepLinesTogether": true,
+                    "keepWithNext": true,
+                    "namedStyleType": "NORMAL_TEXT",
+                    "pageBreakBefore": false,
+                    "spaceAbove": {
+                        "magnitude": 12,
+                        "unit": "PT"
+                    },
+                    "spaceBelow": {
+                        "magnitude": 4,
+                        "unit": "PT"
+                    }
+                },
+                "textStyle": {
+                    "fontSize": {
+                        "magnitude": 11,
+                        "unit": "PT"
+                    },
+                    "foregroundColor": {
+                        "color": {
+                            "rgbColor": {
+                                "blue": 0.4,
+                                "green": 0.4,
+                                "red": 0.4
+                            }
+                        }
+                    },
+                    "italic": true
+                }
+            },
+            {
+                "namedStyleType": "TITLE",
+                "paragraphStyle": {
+                    "direction": "LEFT_TO_RIGHT",
+                    "keepLinesTogether": true,
+                    "keepWithNext": true,
+                    "namedStyleType": "NORMAL_TEXT",
+                    "pageBreakBefore": false,
+                    "spaceAbove": {
+                        "unit": "PT"
+                    },
+                    "spaceBelow": {
+                        "magnitude": 3,
+                        "unit": "PT"
+                    }
+                },
+                "textStyle": {
+                    "fontSize": {
+                        "magnitude": 26,
+                        "unit": "PT"
+                    }
+                }
+            },
+            {
+                "namedStyleType": "SUBTITLE",
+                "paragraphStyle": {
+                    "direction": "LEFT_TO_RIGHT",
+                    "keepLinesTogether": true,
+                    "keepWithNext": true,
+                    "namedStyleType": "NORMAL_TEXT",
+                    "pageBreakBefore": false,
+                    "spaceAbove": {
+                        "unit": "PT"
+                    },
+                    "spaceBelow": {
+                        "magnitude": 16,
+                        "unit": "PT"
+                    }
+                },
+                "textStyle": {
+                    "fontSize": {
+                        "magnitude": 15,
+                        "unit": "PT"
+                    },
+                    "foregroundColor": {
+                        "color": {
+                            "rgbColor": {
+                                "blue": 0.4,
+                                "green": 0.4,
+                                "red": 0.4
+                            }
+                        }
+                    },
+                    "italic": false,
+                    "weightedFontFamily": {
+                        "fontFamily": "Arial",
+                        "weight": 400
+                    }
+                }
+            }
+        ]
+    },
+    "openComments": 0,
+    "openSuggestions": 0,
+    "positionedObjects": {},
+    "suggestions": "rejected",
+    "tabId": "t.a0o2nyt1hvvh",
+    "tabTitle": "Combined",
+    "title": "MTA Board Meeting 2026-12-16",
+    "url": "https://docs.google.com/document/d/1fpqschePh5sQknKcVx-BL6pjpyiK6sK_E5_aSiFXfSQ/edit?tab=t.a0o2nyt1hvvh"
+}
