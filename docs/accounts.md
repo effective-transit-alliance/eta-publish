@@ -248,6 +248,7 @@ each file readable only by its owner (`chmod 600`).
 | --- | --- |
 | `client_secret.json` | Google desktop OAuth client |
 | `token.json` | the cached Google sign-in it produced |
+| `upload-token.json` | the cached Google sign-in that can add files to Drive, for the clips of public comments, and change only those |
 | `cloudflare-google-oauth.json` | Google web OAuth client, for Cloudflare's Google sign-in |
 | `cloudflare-token` | Cloudflare user token `eta-drafts setup (claude)` |
 | `cloudflare-ci-token` | Cloudflare account token `eta-drafts GitHub Actions` |

@@ -102,6 +102,21 @@ class Check(StrEnum):
     OPEN_SUGGESTIONS = "open-suggestions"
     OPEN_COMMENTS = "open-comments"
 
+    # Public comments at a board meeting:
+    # `parse.py`, `board_meeting.py`, and `board_meeting_card.py`.
+    BOARD_FIELD_UNUSED = "board-field-unused"
+    BOARD_WITHOUT_COMMENTS = "board-without-comments"
+    BOARD_VIDEO_UNREADABLE = "board-video-unreadable"
+    BOARD_VIDEO_NOT_FOUND = "board-video-not-found"
+    BOARD_VIDEO_OF_ANOTHER_DAY = "board-video-of-another-day"
+    BOARD_VIDEO_INCOMPLETE = "board-video-incomplete"
+    COMMENT_LINE_MISSING = "comment-line-missing"
+    COMMENT_TIME_UNREADABLE = "comment-time-unreadable"
+    COMMENT_OUTSIDE_VIDEO = "comment-outside-video"
+    CLIP_NOT_OF_YOUTUBE = "clip-not-of-youtube"
+    CLIP_STARTS_ELSEWHERE = "clip-starts-elsewhere"
+    SOCIAL_CARD_NOT_DRAWN = "social-card-not-drawn"
+
     # The publication's address: `site.py`.
     URL_UNDER_BRIEFS = "url-under-briefs"
 
@@ -129,6 +144,8 @@ class Check(StrEnum):
     VIDEO_CAPTIONS_NOT_SHOWN = "video-captions-not-shown"
     VIDEO_WITHOUT_CAPTIONS = "video-without-captions"
     EMBED_DOWNLOAD_FAILED = "embed-download-failed"
+    EMBED_FRAME_FAILED = "embed-frame-failed"
+    CLIP_NOT_SAVED = "clip-not-saved"
     VIDEO_CAPTIONS_DOWNLOAD_FAILED = "video-captions-download-failed"
     VIDEO_TOO_LARGE = "video-too-large"
 

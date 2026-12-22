@@ -22,6 +22,7 @@ from itertools import groupby
 from urllib.parse import parse_qs, quote, unquote, urlsplit
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
+from .board_meeting import PHOTO, PHOTO_NAME, board_meeting, clip, clock_text, cut, describe, spoken
 from .charts import (
     CHART_LABEL,
     REFERENCE_LABEL,
@@ -45,6 +46,7 @@ from .naming import (
 )
 from .nodes import (
     Block,
+    BoardMeeting,
     CellSpan,
     Chart,
     ChartKind,
@@ -75,6 +77,7 @@ from .nodes import (
     Plot,
     Replace,
     Shown,
+    SpokenComment,
     Table,
     Text,
     Underline,
@@ -187,6 +190,21 @@ RETIRED_FIELDS = frozenset({"Excerpt"})
 Said apart from an unknown field, which is likelier a typo to fix than a line to delete.
 """
 
+MEETING_VIDEO = "Video"
+"""The header field linking the MTA's video of a board meeting, for a public comment there."""
+
+BOARD_FIELDS = (
+    "URL",
+    MEETING_VIDEO,
+    "Publish Due Date",
+    "Short",
+    "SEO Description",
+    SOCIAL_CARD,
+)
+"""The fields the public comments of a board meeting have, whose comments say the rest."""
+
+BOARD_REQUIRED_FIELDS = ("URL", "Publish Due Date")
+
 KNOWN_FIELDS = frozenset(HEADER_FIELDS)
 """Every field name the header is allowed to use.
 
@@ -258,6 +276,14 @@ def is_video_note(note: Labelled) -> bool:
 def is_copied_video_note(note: Labelled) -> bool:
     """Whether `note` is a `Video (Copy):` line, whose video the site serves itself."""
     return is_video_note(note) and COPY in note.modified_by()
+
+
+COMMENT_LABELS = frozenset({"speaker", "time", "clip"})
+
+
+def is_comment_note(note: Labelled) -> bool:
+    """Whether `note` is one of the lines under a public comment's heading."""
+    return note.underlined and note.mark == ":" and note.label.casefold() in COMMENT_LABELS
 
 
 CAPTIONS_LABEL = "captions"
@@ -2037,6 +2063,20 @@ class Parser:
                     about=clipped(written[start:end]),
                 )
 
+            above = out[-1] if out else None
+            if (
+                self.doc.board is not None
+                and isinstance(above, Heading | SpokenComment)
+                and any(is_comment_note(labelled(line)) for line in split_lines(inlines))
+            ):
+                if isinstance(above, Heading):
+                    above = SpokenComment(topic=above.content, location=self.location(item))
+                    out.append(above)
+                for line in split_lines(inlines):
+                    if plain_text(line).strip():
+                        self._comment_line(above, line, labelled(line))
+                continue
+
             if is_source_note(note) or is_asset_note(note):
                 self._check_label(inlines, note)
                 last = out[-1] if out else None
@@ -2102,6 +2142,9 @@ class Parser:
                     [i for i in after_label(inlines) if isinstance(i, Text) and bool(i.href)]
                 )
                 caption_slot = 0
+                if isinstance(above, SpokenComment):
+                    above.embed = embed
+                    continue
                 out.append(embed)
                 continue
 
@@ -2678,6 +2721,7 @@ class Parser:
 
         self.doc.has_header = True
         self.doc.header = self.location(content[start])
+        self.doc.board = self._board_meeting(content[start + 1 :])
 
         for item in content[:start]:
             para = item.get("paragraph")
@@ -2987,6 +3031,8 @@ class Parser:
                 marks=[None if named is None else Mark(named, fix=(Replace(named, "Short"),))],
                 about=key,
             )
+        elif key == MEETING_VIDEO and self.doc.board is not None:
+            self.doc.board.video = self._meeting_video(value, line, named)
         elif key not in KNOWN_FIELDS:
             # A field nothing reads is a field nobody notices is missing.
             # Worth a warning even though the value is kept,
@@ -3019,6 +3065,120 @@ class Parser:
         self.doc.header_lines[key] = written
         return key
 
+    def _board_meeting(self, content: list[JsonObject]) -> BoardMeeting | None:
+        """The board meeting the header's `URL:` line is for, if it is for one.
+
+        Read ahead of the rest of the header, whose fields it decides."""
+        for item in content:
+            para = item.get("paragraph")
+            if para is None:
+                continue
+            if style_of(para) in HEADING_LEVELS or style_of(para) == "TITLE":
+                break
+            for line in split_lines(self._typed(para)):
+                note = labelled(line)
+                if note.underlined and note.label == "URL":
+                    return board_meeting(note.value)
+        return None
+
+    def _meeting_video(
+        self, value: str, line: list[Inline], named: Location | None
+    ) -> Embed | None:
+        """The video the header's `Video:` line links, or `None` for one left empty."""
+        embed = embed_of(after_label(line))
+        if embed is not None and embed.platform is Platform.YOUTUBE:
+            return embed
+        if value:
+            self.doc.warn(
+                Check.BOARD_VIDEO_UNREADABLE,
+                "the {} line has to link the meeting's video on YouTube, "
+                "or be empty for it to be found by the date: {}",
+                Shown(f"{MEETING_VIDEO}:"),
+                Shown(clipped(value)),
+                marks=[named],
+            )
+        return None
+
+    def _comment_line(self, comment: SpokenComment, line: list[Inline], note: Labelled) -> None:
+        """Read a `Speaker:`, `Time:`, or `Clip:` line into `comment`."""
+        self._check_label(line, note)
+        value = note.value.strip()
+        label = note.label.casefold()
+        if label == "speaker":
+            comment.speaker = value
+            return
+        found = spoken(value) if label == "time" else clip(value)
+        if label == "time":
+            comment.time = found
+        else:
+            comment.clip = found
+        if found is None and value:
+            self.doc.warn(
+                Check.COMMENT_TIME_UNREADABLE,
+                "the {} line has to be a time or a range of them, as in {}; ignoring it: {}",
+                Shown(f"{note.label}:"),
+                Shown("9:17:28\u20139:18:49 AM" if label == "time" else "20:19\u201321:40"),
+                Shown(clipped(value)),
+                marks=[span(line)],
+                about=clipped(value),
+            )
+
+    def _finish_comments(self) -> None:
+        """What each comment's lines say only once all of them are read."""
+        if self.doc.board is None:
+            return
+        if not self.doc.comments:
+            self.doc.warn(
+                Check.BOARD_WITHOUT_COMMENTS,
+                "no comment has a {} line; each needs one directly under its heading, "
+                "with a {} line for when it was given",
+                Shown("Speaker:"),
+                Shown("Time:"),
+                marks=[self.doc.header],
+            )
+        for comment in self.doc.comments:
+            missing = [] if comment.speaker else ["Speaker:"]
+            if comment.time is None and comment.clip is None and comment.embed is None:
+                missing.append("Time:")
+            for label in missing:
+                self.doc.warn(
+                    Check.COMMENT_LINE_MISSING,
+                    "the comment under {} has no {} line",
+                    Shown(plain_text(comment.topic)),
+                    Shown(label),
+                    marks=[comment.location],
+                    about=label,
+                )
+            embed = comment.embed
+            if embed is None or comment.clip is None:
+                continue
+            if embed.platform is not Platform.YOUTUBE or embed.copy:
+                self.doc.warn(
+                    Check.CLIP_NOT_OF_YOUTUBE,
+                    "a {} line only cuts a video YouTube plays; playing the whole of {}",
+                    Shown("Clip:"),
+                    Shown(embed.url),
+                    marks=[comment.location],
+                    about=embed.url,
+                )
+                continue
+            if embed.start and embed.start != comment.clip.start:
+                self.doc.warn(
+                    Check.CLIP_STARTS_ELSEWHERE,
+                    "the {} link starts at {} and its {} line at {}; using the {} line",
+                    Shown("Video:"),
+                    Shown(clock_text(embed.start)),
+                    Shown("Clip:"),
+                    Shown(clock_text(comment.clip.start)),
+                    Shown("Clip:"),
+                    marks=[comment.location],
+                    about=embed.url,
+                )
+            cut(embed, comment.clip)
+        for comment in self.doc.comments:
+            if comment.embed is not None:
+                comment.embed.cited = False
+
     def _header_index(self, content: list[JsonObject]) -> int | None:
         """Where the `Header` heading is, if the publication has one.
 
@@ -3050,6 +3210,9 @@ class Parser:
                 self.doc.headline = self.inlines(para)
                 return plain_with_bullets(para)
 
+        if self.doc.board is not None:
+            # Made of the comments' headings, once they are read: see `board_meeting.describe`.
+            return ""
         filename = json_str(self.json.get("title", ""))
         self.doc.warn(
             Check.NO_TITLE,
@@ -3129,6 +3292,7 @@ class Parser:
         content: list[JsonObject] = self.json.get("body", {}).get("content", [])
         content = self.front_matter(content)
         self.doc.title = self.title(content)
+        self.doc.doc_id = self.json.get("documentId", "")
         self.doc.file_title = self.json.get("title", "")
         self.doc.tab_id = self.tab_id
         self.doc.tab_title = self.json.get("tabTitle", "")
@@ -3198,6 +3362,10 @@ class Parser:
             self.doc.title = f"{self.doc.title.rstrip()} {plain_text(self.doc.subtitle).strip()}"
             self.doc.subtitle_ends_title = True
         self.doc.blocks = self.blocks(below)
+        self._finish_comments()
+        describe(self.doc)
+        if self.doc.board is not None:
+            self._source_names[PHOTO] = PHOTO_NAME
         # After the body, so that every reference has been numbered.
         self.doc.footnotes = self.footnotes()
         # Last, because a name is only known to be unambiguous

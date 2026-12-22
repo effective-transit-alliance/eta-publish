@@ -9,7 +9,8 @@ from abc import ABC, abstractmethod
 from collections.abc import Callable
 from urllib.parse import unquote
 
-from ..naming import Kind, path_kind
+from ..board_meeting import byline, clock_text
+from ..naming import Kind, about_us_url, path_kind
 from ..nodes import (
     Block,
     Card,
@@ -32,6 +33,7 @@ from ..nodes import (
     Quoted,
     Shown,
     Span,
+    SpokenComment,
     Table,
     Text,
     bullet_runs,
@@ -252,6 +254,17 @@ class Emitter(ABC):
                     # What it was before anything could embed it, and still a citation.
                     return self.linked_embed(node, node.title or node.url)
                 return self.embed(node, card)
+            case SpokenComment():
+                return self.comment(node)
+
+    def comment(self, node: SpokenComment) -> str:
+        """Who gave a public comment and when, then the video of it."""
+        board = self.doc.board
+        if board is None:
+            raise ValueError("a public comment is only parsed for a board meeting")
+        about = about_us_url(node.speaker, self.doc.staff)
+        line = self.paragraph(Paragraph(byline(node, board.day, about)))
+        return self.join([line, *([self.block(node.embed)] if node.embed is not None else [])])
 
     def linked_embed(self, node: Embed, label: str, href: str = "", cite: str = "") -> str:
         """An embed as a link saying what it is, for wherever it cannot play.
@@ -383,7 +396,12 @@ def embed_label(node: Embed, card: Card) -> str:
     where = PLATFORM_NAMES[node.platform]
     match node.platform:
         case Platform.YOUTUBE:
-            return f"Video: {node.title or card.text} ({card.author} on {where})"
+            played = (
+                ""
+                if node.end is None
+                else f", {clock_text(node.start)}\u2013{clock_text(node.end)}"
+            )
+            return f"Video: {node.title or card.text} ({card.author} on {where}{played})"
         case Platform.DRIVE:
             return node.title or "Video"
         case _:

@@ -132,7 +132,9 @@ but a Testing app's sign-in expires after a week.
 The first run opens a browser to approve read-only access.
 The token is cached at `~/.config/eta-publish/token.json` and refreshes itself,
 so this happens once.
-Both files are secrets;
+Saving a public comment's clip in Drive asks once more, for access to add files
+and to change only the files it added, cached apart in `upload-token.json`.
+All of these files are secrets;
 the repository ignores them by name, but they belong outside it anyway.
 
 ### Archiving new sources (optional)
@@ -343,7 +345,7 @@ The table is which kind of publication it is:
 `[[report]]` for a report, longer and researched,
 and `[[statement]]` for a statement, shorter, usually answering something, and out much quicker.
 The document's `URL:` line says the same thing,
-`/reports/` for a report and `/statements/` for a statement,
+`/reports/` for a report and `/statements/` or `/mta-board-public-comment/` for a statement,
 and a build refuses the publication when the two disagree, as it does a wrong `name`;
 `add` reads it off that line.
 A `/briefs/` path is built as a report, with a warning:
@@ -883,6 +885,69 @@ so adding a field to a future publication is safe.
   The Docs API returns only the first tab unless asked otherwise,
   so publishing the wrong draft is a real possibility rather than a theoretical one.
   A multi-tab document with no tab named refuses to guess and lists what it found.
+
+### Public comments at an MTA Board meeting
+
+What ETA staff said at one MTA Board meeting is one statement, whose `URL:` line has the meeting's date:
+
+```text
+Header
+URL: /mta-board-public-comment/2026-12-16
+Video:
+Publish Due Date: Dec 22, 2026
+
+(an introduction, if there is one)
+
+OPTO
+Speaker: Blair Lorenzo
+Time: 9:17:28–9:18:49 AM
+
+Hello, my name is Blair Lorenzo, ...
+```
+
+That URL is what makes it one.
+It is not under `/statements/`, which is a blog on Squarespace, where only its posts can be:
+this is a page, as a report is.
+It needs none of a report's other fields, warning about any it has.
+Each comment is a `Heading 1` with its lines directly under it, their labels underlined as every label is:
+
+- `Speaker:` is who gave it. The byline is the speakers, in order.
+- `Time:` is when it was given, in New York, to the second for a clean cut.
+  With no end, the video plays on.
+- `Clip:` is where it is in the video instead, as `20:19–21:40`,
+  for correcting what `Time:` comes to.
+- `Video:` links another YouTube video that it is in, with a `Clip:` line for where.
+  The MTA posts some comments apart, as `Additional Public Comments`,
+  with nothing to say when each was given.
+
+The headline is `MTA Board Meeting Public Comment:` and the comments' headings, unless there is a `Title`.
+`Short:` and `SEO Description:` say the same in a sentence, unless they are written.
+The social title card is drawn, with the logo, a photo of the boardroom, and the headline,
+unless there is a `Social Title Card:` line.
+The page opens with everyone who spoke, up to four, side by side in the frames of their previews,
+with a caption naming them and the date,
+or with that photo where any of those can't be had,
+unless the document opens with a picture or a video.
+Without a `Publish Due Date:`, the page is dated by the meeting, with a warning.
+
+The meeting's video is the one with that date in its title on the MTA's YouTube channels,
+`MTA Live` and then `mtainfo`, unless the header's `Video:` line links one.
+YouTube says when its stream started, so a comment's `Time:` says where in it the comment is.
+That is right to within about 15 seconds of a clock,
+and exact for a `Time:` worked out from the video's own start.
+A video missing part of its stream is warned about, since its times can be further off.
+Each comment's preview is a frame from two seconds after it starts, which shows who is speaking,
+or YouTube's one picture for the whole meeting, with a warning, if a frame can't be had.
+YouTube refuses every download from GitHub's servers, so CI can't take one from there:
+a build on your own machine downloads each comment's part of the video,
+saves it in the Drive folder the document is in, and records it in `embeds.json`,
+and CI downloads it from Drive.
+If the comment's end changes, the next build on your own machine replaces the clip in Drive,
+and until then CI takes its frame from the old one.
+The first build to save one asks you to sign in again, for access to add files to Drive.
+The page plays only the comment, and Markdown and PDF link to where it starts.
+What was found is recorded in `recording.json`, so a later build plays the same video.
+Until there is a video, the comments are published without one, with a warning, and each build looks again.
 
 ### House style
 

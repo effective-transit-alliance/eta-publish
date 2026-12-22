@@ -11,7 +11,7 @@ since a slug of its headline would be a plausible path and not the published one
 Nor is one with no `Header` section for a URL to be named in.
 
 Which kind of publication it is comes from the same line:
-`/reports/` is a report and `/statements/` is a statement.
+`/reports/` is a report, and `/statements/` or `/mta-board-public-comment/` is a statement.
 
 That is one publication failing, not the site:
 the others are still built and the exit status still reports it.

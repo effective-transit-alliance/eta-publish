@@ -42,6 +42,7 @@ lazy from google.oauth2.credentials import Credentials as UserCredentials
 lazy from google_auth_oauthlib.flow import InstalledAppFlow
 lazy from googleapiclient.discovery import build
 lazy from googleapiclient.errors import HttpError
+lazy from googleapiclient.http import MediaFileUpload
 lazy from httplib2 import HttpLib2Error
 
 from . import console
@@ -57,7 +58,7 @@ from .linked_charts import (
     read_chart,
     saved_chart,
 )
-from .nodes import Shown
+from .nodes import DriveClip, Shown
 
 SCOPES = [
     "https://www.googleapis.com/auth/documents.readonly",
@@ -336,9 +337,83 @@ def _sign_in() -> Credentials:
     if ambient is not None:
         return ambient
 
+    return _person(TOKEN_PATH, SCOPES)
+
+
+UPLOAD_SCOPES = [
+    # Only the files this makes, so nothing of anybody's can be changed or deleted with it.
+    "https://www.googleapis.com/auth/drive.file",
+    # To see the folder a document is in.
+    "https://www.googleapis.com/auth/drive.readonly",
+]
+
+UPLOAD_TOKEN_PATH = TOKEN_PATH.with_name("upload-token.json")
+"""A sign-in apart from `TOKEN_PATH`'s, so what only reads still can only read."""
+
+
+@cache
+def _upload_credentials() -> Credentials:
+    with _SIGNING_IN:
+        return _person(UPLOAD_TOKEN_PATH, UPLOAD_SCOPES)
+
+
+def can_upload() -> bool:
+    """Whether a person is running this, as only one may write to Drive: CI only reads it."""
+    return not os.environ.get("GOOGLE_APPLICATION_CREDENTIALS", "") and CLIENT_SECRETS.exists()
+
+
+def upload_beside(
+    doc_id: str, name: str, path: Path, mime: str, *, replaces: DriveClip | None = None
+) -> str:
+    """Upload `path` as `name` to the folder document `doc_id` is in, returning its id.
+
+    A file by that name already there is that one, from a build whose record was lost.
+    `replaces` is an earlier one, which takes the new name and contents and keeps its id,
+    unless it is gone or is someone else's, which this sign-in can't change.
+    """
+    service = build("drive", "v3", credentials=_upload_credentials())
+    files = service.files()  # pyrefly: ignore[missing-attribute]
+    try:
+        [folder] = files.get(fileId=doc_id, fields="parents", supportsAllDrives=True).execute()[
+            "parents"
+        ]
+        written = name.replace("\\", "\\\\").replace("'", "\\'")
+        found = files.list(
+            q=f"'{folder}' in parents and name = '{written}' and trashed = false",
+            fields="files(id)",
+            supportsAllDrives=True,
+            includeItemsFromAllDrives=True,
+        ).execute()["files"]
+        if found:
+            return json_str(found[0]["id"])
+        if replaces is not None:
+            try:
+                files.update(
+                    fileId=replaces.file_id,
+                    body={"name": name},
+                    media_body=MediaFileUpload(str(path), mimetype=mime, resumable=True),
+                    supportsAllDrives=True,
+                ).execute()
+                return replaces.file_id
+            except HttpError as e:
+                if e.resp.status not in (403, 404):
+                    raise
+        made = files.create(
+            body={"name": name, "parents": [folder]},
+            media_body=MediaFileUpload(str(path), mimetype=mime, resumable=True),
+            fields="id",
+            supportsAllDrives=True,
+        ).execute()
+        return json_str(made["id"])
+    except Exception as e:
+        raise FetchFailed(_explain(e)) from e
+
+
+def _person(token: Path, scopes: list[str]) -> Credentials:
+    """The sign-in saved at `token`, or else the one the browser asks for, saved there."""
     creds = None
-    if TOKEN_PATH.exists() and _granted_scopes() >= set(SCOPES):
-        creds = UserCredentials.from_authorized_user_file(str(TOKEN_PATH), SCOPES)
+    if token.exists() and _granted_scopes(token) >= set(scopes):
+        creds = UserCredentials.from_authorized_user_file(str(token), scopes)
     if creds and creds.expired and creds.refresh_token:
         try:
             creds.refresh(Request())
@@ -353,20 +428,20 @@ def _sign_in() -> Credentials:
             )
             creds = None
     if not creds or not creds.valid:
-        missing = set(SCOPES) - _granted_scopes()
-        if TOKEN_PATH.exists() and missing:
+        missing = set(scopes) - _granted_scopes(token)
+        if token.exists() and missing:
             console.write(
                 console.note(
                     "asking for access again, because this now needs {}",
                     Shown(", ".join(sorted(missing))),
                 ),
             )
-        flow = InstalledAppFlow.from_client_secrets_file(str(CLIENT_SECRETS), SCOPES)
+        flow = InstalledAppFlow.from_client_secrets_file(str(CLIENT_SECRETS), scopes)
         # It prints the link to sign in at itself, which a bar would draw over.
         with console.paused():
             creds = flow.run_local_server(port=0)
-        TOKEN_PATH.parent.mkdir(parents=True, exist_ok=True)
-        TOKEN_PATH.write_text(creds.to_json())
+        token.parent.mkdir(parents=True, exist_ok=True)
+        token.write_text(creds.to_json())
     # Neither library this comes from states what it returns.
     if not isinstance(creds, Credentials):
         raise TypeError(f"signing in gave {type(creds).__name__}, not credentials")
@@ -444,15 +519,15 @@ def service_account_credentials(scopes: list[str] = WRITE_SCOPES) -> Credentials
     return UserCredentials(token=done.stdout.strip())
 
 
-def _granted_scopes() -> set[str]:
-    """What the saved token was actually granted.
+def _granted_scopes(token: Path) -> set[str]:
+    """What the sign-in saved at `token` was actually granted.
 
     From the file rather than from `Credentials`,
     whose `scopes` are whatever was passed to the loader, not what was consented to.
     Adding a scope must trigger a new consent, and the object would always answer yes.
     """
     try:
-        return set(json.loads(TOKEN_PATH.read_text()).get("scopes") or ())
+        return set(json.loads(token.read_text()).get("scopes") or ())
     except OSError, ValueError:
         return set()
 
