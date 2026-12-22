@@ -2269,7 +2269,7 @@ class Parser:
         """`plot`, of `table`, with the line or range `note` asks for across it,
         or as it was, warning why, where the line cannot be read."""
         try:
-            drawn = reference(note.value, plot.unit)
+            drawn = reference(note.value, plot)
         except Unplottable as e:
             self.doc.warn(
                 Check.REFERENCE_UNREADABLE,

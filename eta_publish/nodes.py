@@ -421,19 +421,38 @@ class Unit:
         return f"{int(rounded):,}" if rounded.is_integer() else f"{rounded:,}"
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class Reference:
     """A value the values of a chart are held against, drawn across it: a line at one value,
     or a range between two, as a `Reference:` line under the chart asks for."""
 
     name: str
-    """What the legend calls it."""
+    """What it is, as the legend and the alt text call it."""
 
     low: float
     """The value a line is at, or the lower end of a range."""
 
     high: float | None = None
     """The upper end of a range, or `None` for a line."""
+
+    mean: str = field(default="", kw_only=True)
+    """How the value is written where it is the mean of the chart's, as `Reference: Average` asks:
+    rounded, since `low` is exact. Empty where the document wrote the value itself."""
+
+    @property
+    def legend(self) -> str:
+        """What the legend calls it: with its value where that is computed, `Average (29)`,
+        since the document says it nowhere else."""
+        return f"{self.name} ({self.mean})" if self.mean else self.name
+
+    @override
+    def __repr__(self) -> str:
+        """As a dataclass writes it, but for `mean`, left out where there is none,
+        so a chart with a reference that has none is named and cached as one without the field."""
+        fields = f"name={self.name!r}, low={self.low!r}, high={self.high!r}"
+        if self.mean:
+            fields += f", mean={self.mean!r}"
+        return f"Reference({fields})"
 
 
 @dataclass(frozen=True)
@@ -511,7 +530,7 @@ class Plot:
         """What each reference says, as `a reference line, Goal, at 30`."""
         written = self.unit.written
         return [
-            f"a reference line, {r.name}, at {written(r.low)}"
+            f"a reference line, {r.name}, at {r.mean or written(r.low)}"
             if r.high is None
             else f"a reference range, {r.name}, from {written(r.low)} to {written(r.high)}"
             for r in self.references

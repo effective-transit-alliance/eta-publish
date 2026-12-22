@@ -735,6 +735,10 @@ so adding a field to a future publication is safe.
   and the axis reaches every one.
   Values are written as the table's cells are, in the same unit, both ends of a range too, like `105%–120%`;
   the name is what comes before the first comma, so `$1,500` keeps its own.
+  `Reference: Average`, with no value, in any letter case, draws a line at the mean of the chart's one series,
+  empty cells and empty columns left out, and writes the mean in the legend, as `Average (29)`, and in the alt text,
+  rounded to as many decimals as the values have; the line is at the exact mean.
+  A chart of more than one series needs the value written out, `Reference: Average, 29`, and is warned about without it.
   A line that cannot be read, with no name or comma, a value that is not a number or not in the chart's unit,
   or a range that does not run from lower to higher, is warned about and the chart is drawn without it,
   and so is one that is not directly under a chart.

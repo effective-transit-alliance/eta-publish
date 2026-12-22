@@ -4,6 +4,7 @@ The tables are the three in Three Door Buses, as the document writes them.
 """
 
 import json
+from dataclasses import replace
 from io import BytesIO
 from math import radians, sin
 from pathlib import Path
@@ -1104,6 +1105,63 @@ def test_columns_beside_a_combined_cell_are_labeled_short_under_its_name() -> No
     # Uncombined, the empty cells under `SAS Phase 1` are rows with no label, as before.
     plain = charted(table(*rows), field("Chart: column"))
     assert "has nothing in its first column" in str(plain.warnings[0])
+
+
+@pytest.mark.usefixtures("empty_build_cache")
+@pytest.mark.parametrize("kind", ["bar", "column", "line"])
+@pytest.mark.parametrize(
+    ("cells", "mean", "written"),
+    [
+        # Between two whole numbers, which rounds away from zero, and an empty cell left out.
+        (["12", "", "17"], 14.5, "15"),
+        (["$1,000.50", "$2,000", "$3,000"], 6000.5 / 3, "$2,000.2"),
+        (["1.25 s", "1.5 s", "2 s"], 4.75 / 3, "1.58 s"),
+    ],
+)
+def test_an_average_is_drawn_at_the_mean_and_written_as_the_values_are(
+    kind: str, cells: list[str], mean: float, written: str
+) -> None:
+    rows = [["City", "Trips"], *([city, cell] for city, cell in zip("ABC", cells, strict=True))]
+    doc = charted(
+        table(*rows), field(f"Chart: {kind}"), field("Title: Trips"), field("Reference: aVERAGE")
+    )
+    assert [str(w) for w in doc.warnings] == []
+    chart = only_chart(doc)
+    [drawn] = chart.plot.references
+    assert drawn.low == pytest.approx(mean, abs=1e-12)
+    assert f"Average ({written})" in drawn_texts(chart.plot)
+    assert chart.figure.image.alt.endswith(f"with a reference line, Average, at {written}.")
+    # The same picture as with the exact value written out, but for how the legend writes it.
+    exact = replace(chart.plot, references=(Reference("Average", drawn.low),))
+    assert reference_path(chart.plot, 1) == reference_path(exact, 1)
+
+
+def test_an_average_leaves_out_a_series_with_no_values() -> None:
+    doc = charted(
+        table(["City", "Trips", "Later"], ["A", "1", ""], ["B", "3", ""]),
+        field("Chart: column"),
+        field("Title: Trips"),
+        field("Reference: Average"),
+    )
+    assert [str(w) for w in doc.warnings] == []
+    [drawn] = only_chart(doc).plot.references
+    assert drawn.low == 2
+
+
+def test_an_average_of_several_series_is_warned_about_and_left_off_the_chart() -> None:
+    doc = charted(
+        table(["City", "Trips", "Passes"], ["A", "1", "2"]),
+        field("Chart: column"),
+        field("Title: Trips"),
+        field("Reference: Average"),
+        field("Reference: Average, 2"),
+    )
+    assert only_chart(doc).plot.references == (Reference("Average", 2.0),)
+    assert [str(w) for w in doc.warnings] == [
+        "the `Reference:` line under the chart headed `City | Trips | Passes` cannot be read, "
+        "so the chart is drawn without it: an average needs a chart of one series, "
+        "and this one has `2`; write the value out, like `Reference: Average, 30`"
+    ]
 
 
 def test_a_reference_that_cannot_be_read_is_warned_about_and_left_off_the_chart() -> None:

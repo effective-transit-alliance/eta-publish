@@ -15,6 +15,7 @@ A `Title:` line under the table titles the chart, drawn above it.
 `Reference: <name>, <value>` lines among them draw a line across the plot at that value,
 or, written `<name>, <low>–<high>` with an en dash, a line at each end of a range,
 each named in the legend, in a color of its own.
+`Reference: Average`, with no value, draws one at the mean of the chart's one series.
 They run along the value axis, which reaches every one,
 and are written in the unit of the table's cells.
 One that cannot be read is warned about and left off the chart.
@@ -31,14 +32,16 @@ and the ids `matplotlib` makes up are salted with a constant.
 from base64 import b64encode
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
+from decimal import ROUND_HALF_UP, Decimal
 from hashlib import sha256
 from html import escape
 from importlib.metadata import version as distribution_version
 from io import BytesIO
-from itertools import groupby, pairwise, product, takewhile
+from itertools import count, groupby, pairwise, product, takewhile
 from json import dumps
 from math import cos, isfinite, nan, radians, sin
 from pathlib import Path
+from statistics import fmean
 from textwrap import fill
 from threading import Lock
 from unicodedata import category
@@ -88,6 +91,9 @@ lazy from .images import svg_size
 CHART_LABEL = "chart"
 
 REFERENCE_LABEL = "reference"
+
+AVERAGE = "Average"
+"""What a `Reference:` line says, with no value, for a line at the mean, in any letter case."""
 
 RANGE_DASH = "–"
 """What a `Reference:` line writes a range with: an en dash, which a minus never is."""
@@ -413,14 +419,46 @@ def plotted(table: Table, kind: ChartKind) -> Plot:
     )
 
 
-def reference(text: str, unit: Unit) -> Reference:
-    """What a `Reference:` line says after its label, as a reference in `unit`,
+def _average(plot: Plot) -> Reference:
+    """The mean of `plot`'s one series, its missing values left out,
+    or `Unplottable` saying why it has none.
+
+    A series with no values draws nothing, so it is not counted:
+    a chart linked from Sheets may plot an empty column beside the one it shows.
+
+    Written rounded to as many decimals as the values have, half away from zero, as Sheets rounds,
+    so it reads as a label of one of them does.
+    """
+    each = [[value for value in series.values if value is not None] for series in plot.series]
+    drawn = [values for values in each if values]
+    if not drawn:
+        raise Unplottable("the chart has no values to take the average of")
+    if len(drawn) > 1:
+        raise Unplottable(
+            "an average needs a chart of one series, and this one has {}; "
+            "write the value out, like {}",
+            Shown(str(len(drawn))),
+            Shown(f"Reference: {AVERAGE}, 30"),
+        )
+    [values] = drawn
+    mean = fmean(values)
+    decimals = next(at for at in count() if all(round(v, at) == v for v in values))
+    rounded = Decimal(str(mean)).quantize(Decimal(1).scaleb(-decimals), ROUND_HALF_UP)
+    return Reference(AVERAGE, mean, mean=plot.unit.written(float(rounded)))
+
+
+def reference(text: str, plot: Plot) -> Reference:
+    """What a `Reference:` line says after its label, as a reference across `plot`,
     or `Unplottable` saying what is wrong with it.
 
     `name, value` or `name, low–high`: split at the first comma,
     so a name has none and a value like `$1,500` keeps its own.
     Each value is written as a table's cells are, in the unit the chart's are.
+    `Average` alone is the mean of the chart's values.
     """
+    if text.strip().casefold() == AVERAGE.casefold():
+        return _average(plot)
+    unit = plot.unit
     name, comma, written = text.partition(",")
     name, written = name.strip(), written.strip()
     if not comma or not name or not written:
@@ -879,7 +917,7 @@ def _references(axes: Axes, plot: Plot, *, across: bool = False) -> None:
                 color=color,
                 linewidth=REFERENCE_WIDTH,
                 zorder=3,
-                label=one.name if not end else "_nolegend_",
+                label=one.legend if not end else "_nolegend_",
             )
             drawn.set_gid(f"reference-{at + 1}" + ("-high" if end else ""))
 
@@ -1344,7 +1382,7 @@ def _reference_column(plot: Plot, row: float) -> Artist:
         sample.add_artist(
             Line2D([0, LEGEND_REFERENCE], [row / 2] * 2, color=color, linewidth=REFERENCE_WIDTH)
         )
-        rows.append(HPacker(children=[sample, TextArea(one.name)], align="center", sep=4))
+        rows.append(HPacker(children=[sample, TextArea(one.legend)], align="center", sep=4))
     return VPacker(children=rows, align="left", sep=4)
 
 
@@ -1420,7 +1458,7 @@ def _legend(drawing: Drawing, axes: Axes, plot: Plot) -> None:
     In one row if it fits the chart's width, or else in as many as it takes,
     with the chart that much taller, so the plot is not squeezed, from its side or from above.
     """
-    names = [series.name for series in plot.series] + [r.name for r in plot.references]
+    names = [series.name for series in plot.series] + [r.legend for r in plot.references]
     if len(names) < 2:
         return
     grid = _grid(plot)

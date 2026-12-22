@@ -1076,3 +1076,22 @@ def test_a_reference_line_a_linked_chart_cannot_draw_is_warned_about_and_never_i
     ]
     assert len(captions) == len(LINKED) + 1
     assert all(c.startswith("What ") for c in captions)
+
+
+@pytest.mark.usefixtures("empty_build_cache")
+def test_the_average_of_a_linked_charts_one_series_is_computed(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """With nothing added to its table of values; a chart of two series says to write it out."""
+    average = [field("Reference: Average")]
+    doc = noted(monkeypatch, {"io.open": average, "io.combo": average})
+    figure, plot = linked_figure(doc, "io.open")
+    [drawn] = plot.references
+    assert drawn.low == 1350
+    assert "Average (1,350)" in ElementTree.fromstring(chart_svg(plot)).itertext()
+    assert figure.image.alt.endswith("with a reference line, Average, at 1,350.")
+    assert figure.data is not None
+    assert {len(row) for row in figure.data.rows} == {2}
+    [warning] = [str(w) for w in doc.warnings if w.check is Check.REFERENCE_UNREADABLE]
+    assert "`City | Pass Ratio | Average`" in warning
+    assert "needs a chart of one series, and this one has `2`" in warning
