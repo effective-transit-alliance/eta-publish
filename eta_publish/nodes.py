@@ -1016,6 +1016,9 @@ class Card:
     linking it would have every reader's browser ask the platform for it,
     which is what click-to-load is for not doing."""
 
+    avatar: str = ""
+    """Where YouTube serves the channel's picture, downloaded for the same reason."""
+
     did: str = ""
     """The Bluesky account's permanent id, which its embed is addressed by
     and its handle is not."""
@@ -1806,6 +1809,9 @@ class Document:
     media_frames: set[str] = field(default_factory=set)
     """The URLs of the embeds whose file in `media_files` is a frame of who is speaking,
     and not the platform's own picture. Recorded in `embeds.json`."""
+
+    missing_avatars: set[str] = field(default_factory=set)
+    """The channel pictures this build could not download, which the page goes without."""
 
     media_clips: dict[str, DriveClip] = field(default_factory=dict)
     """Embed URL to its clip in Drive, for each public comment that has one: see `clips.py`."""

@@ -2,6 +2,7 @@
 
 import hashlib
 import io
+import json
 import shutil
 import subprocess
 from collections.abc import Callable
@@ -17,6 +18,7 @@ from test_conventions import build, field, image, para
 
 from eta_publish.assets import read
 from eta_publish.build import write_frames
+from eta_publish.build_cache import BUILD_CACHE
 from eta_publish.docs_json import JsonObject
 from eta_publish.embeds import (
     _stems,
@@ -777,6 +779,44 @@ def test_a_youtube_card_gets_the_sharp_thumbnail_where_there_is_one(
     [file] = (tmp_path / IMAGE_DIR).iterdir()
     assert file.read_bytes() == written
     assert not [w for w in map(str, doc.warnings) if "could not download" in w]
+
+
+@pytest.mark.parametrize("served", [True, False])
+def test_a_youtube_card_shows_its_channels_picture_where_there_is_one(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, served: bool
+) -> None:
+    """Once for all of a channel's videos, and found for a card recorded before there were any."""
+    monkeypatch.setenv(BUILD_CACHE, str(tmp_path / "cache"))
+    urls = [f"https://www.youtube.com/watch?v={key}" for key in ("abc", "def")]
+    doc = build([para("Headline", "TITLE"), *map(video, urls)])
+    for url in urls:
+        doc.cards[url] = Card(author="MTA Live", text="Board Meeting")
+    picture = "https://yt3.invalid/channel=s160-c-k-c0x00ffffff-no-rj"
+    oembed = json.dumps({"author_url": "https://www.youtube.com/@mta-live"}).encode()
+    ask = "https://www.youtube.com/oembed?format=json&url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3D"
+    page = b'<meta property="og:image" content="https://yt3.invalid/channel=s900-c">'
+    http = _Thumbnails(
+        {f"{ask}abc": oembed, f"{ask}def": oembed, "https://www.youtube.com/@mta-live": page}
+        | ({picture: b"logo"} if served else {})
+    )
+    look_up(doc, http)
+    download(doc, tmp_path, http)
+    assert [doc.cards[url].avatar for url in urls] == [picture, picture]
+
+    html = HtmlEmitter(image_base="images", site_url=HOST).emit(doc)
+    card = _between(html, '<figure id="embed-youtube-abc"', "</figure>")
+    assert "Board Meeting" in card
+    assert "MTA Live" in card
+    assert 'aria-label="Play on YouTube"' in card
+    assert [check for w in doc.warnings if (check := w.check.value) == "embed-avatar-failed"] == (
+        [] if served else ["embed-avatar-failed"]
+    )
+    if served:
+        [file] = (tmp_path / IMAGE_DIR).iterdir()
+        assert file.read_bytes() == b"logo"
+        assert f'class="embed-avatar" src="images/{file.name}"' in card
+    else:
+        assert "embed-avatar" not in card
 
 
 def _opening_with(url: str, card: Card, files: dict[str, str]) -> Document:

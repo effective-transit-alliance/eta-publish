@@ -62,6 +62,7 @@ CacheKind = Literal[
     "images/print",
     "images/motion",
     "images/frames",
+    "images/avatars",
     "videos/clips",
     "charts",
     "woff2",

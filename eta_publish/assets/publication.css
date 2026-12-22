@@ -249,16 +249,9 @@
     max-height: 24rem;
     object-fit: cover;
 }
-.eta-report .embed-youtube .embed-card img {
-    aspect-ratio: 16 / 9;
-    object-fit: cover;
-}
 .eta-report .embed-text {
     display: block;
     padding: 0.8em 1em 0;
-}
-.eta-report .embed-youtube .embed-text {
-    font-weight: bold;
 }
 .eta-report .embed-meta {
     display: flex;
@@ -281,6 +274,77 @@
     margin-right: 0.4em;
     display: inline-block;
     text-decoration: none;
+}
+/* What YouTube's player draws on a video before it plays, on our own picture:
+   white on its fade to black, whatever colors the site around it has. */
+.eta-report .embed-youtube .embed-card {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    background: #000;
+    color: #fff;
+}
+.eta-report .embed-youtube .embed-card > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-height: none;
+}
+.eta-report .embed-top {
+    position: absolute;
+    inset: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 0.75em;
+    padding: 0.75em 0.75em 2.5em;
+    background: linear-gradient(rgb(0 0 0 / 75%), transparent);
+    line-height: 1.3;
+}
+.eta-report .embed-card .embed-avatar {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    margin: 0;
+    aspect-ratio: 1;
+    border-radius: 50%;
+}
+.eta-report .embed-names {
+    min-width: 0;
+}
+.eta-report .embed-youtube .embed-text,
+.eta-report .embed-youtube .embed-author {
+    display: block;
+    padding: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    opacity: 1;
+}
+.eta-report .embed-youtube .embed-author {
+    font-size: 0.85rem;
+}
+.eta-report .embed-youtube .embed-play {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 68px;
+    transform: translate(-50%, -50%);
+}
+.eta-report .embed-youtube .embed-play::before {
+    content: none;
+}
+.eta-report .embed-play svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+.eta-report .embed-length {
+    position: absolute;
+    right: 0.6em;
+    bottom: 0.6em;
+    padding: 0.1em 0.4em;
+    border-radius: 0.25em;
+    background: rgb(0 0 0 / 75%);
+    font-size: 0.85rem;
 }
 .eta-report .embed-frame {
     /* Squarespace lays a frame in its Embed block over the whole of it,
@@ -306,7 +370,8 @@
 .eta-report .embed-vertical {
     max-width: 20rem;
 }
-.eta-report .embed-vertical .embed-card img,
+.eta-report .embed-vertical .embed-card,
+.eta-report .embed-vertical .embed-card > img,
 .eta-report .embed-vertical .embed-frame {
     aspect-ratio: 9 / 16;
     max-height: none;

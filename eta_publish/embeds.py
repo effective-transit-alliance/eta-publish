@@ -15,20 +15,22 @@ import re
 import subprocess
 from collections import defaultdict
 from collections.abc import Mapping
+from dataclasses import replace
+from html.parser import HTMLParser
 from pathlib import Path
 from secrets import token_hex
-from typing import Any
+from typing import Any, override
 from urllib.parse import quote
 
 import requests
 lazy from yt_dlp import YoutubeDL
 
 from . import clips, console
-from .build_cache import cached_path, link_cached
+from .build_cache import cache_bytes, cached_path, link_cached
 from .check_names import Check
 from .docs_json import JsonObject
 from .json_values import json_str
-from .naming import CAPTIONS_LANGUAGE, IMAGE_DIR, VIDEO_DIR, media_stem, replace_bytes
+from .naming import CAPTIONS_LANGUAGE, IMAGE_DIR, VIDEO_DIR, avatar_name, media_stem, replace_bytes
 from .nodes import (
     AUDIO_TYPES,
     VIDEO_TYPES,
@@ -147,6 +149,96 @@ def look_up(doc: Document, http: requests.Session | None = None) -> None:
         except Exception as e:
             card = Card(error=str(e) or type(e).__name__)
         doc.cards[embed.url] = card
+    _look_up_avatars(doc, http)
+
+
+AVATAR_SIZE = 160
+"""How wide a channel's picture is asked for, in pixels:
+it is drawn 40 CSS pixels wide, so this is sharp on a phone."""
+
+
+def _look_up_avatars(doc: Document, http: requests.Session) -> None:
+    """Find each YouTube channel's picture that no card records, which its oEmbed does not say."""
+    found: dict[str, str] = {}
+    for embed in doc.embeds:
+        card = doc.cards.get(embed.url)
+        if (
+            embed.platform is not Platform.YOUTUBE
+            or embed.copy
+            or card is None
+            or bool(card.error)
+            or bool(card.avatar)
+        ):
+            continue
+        try:
+            channel = json_str(_youtube_oembed(embed.key, http)["author_url"])
+            if channel not in found:
+                found[channel] = _avatar(channel, http)
+        except (requests.RequestException, KeyError, ValueError) as e:
+            doc.warn(
+                Check.EMBED_AVATAR_NOT_FOUND,
+                "could not find the picture of the channel {} is on ({}), so it shows without it",
+                Shown(embed.url),
+                str(e),
+                marks=[embed.location],
+            )
+            continue
+        doc.cards[embed.url] = replace(card, avatar=found[channel])
+
+
+class _Picture(HTMLParser):
+    """The picture a page names as its own, in its `og:image`."""
+
+    url = ""
+
+    @override
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        given = dict(attrs)
+        if tag == "meta" and given.get("property") == "og:image":
+            self.url = given.get("content") or ""
+
+
+def _avatar(channel: str, http: requests.Session) -> str:
+    """Where the picture of the channel at `channel` is served, at `AVATAR_SIZE`."""
+    response = http.get(channel, timeout=TIMEOUT, headers={"User-Agent": "Mozilla/5.0"})
+    response.raise_for_status()
+    page = _Picture()
+    page.feed(response.text)
+    # What follows the `=` is the size and crop asked for.
+    picture = page.url.rpartition("=")[0]
+    if not picture:
+        raise ValueError("its page names none")
+    return f"{picture}=s{AVATAR_SIZE}-c-k-c0x00ffffff-no-rj"
+
+
+def _download_avatars(doc: Document, outdir: Path, http: requests.Session) -> None:
+    """Write each channel's picture once, kept in the build cache by its URL,
+    which YouTube changes when the picture does."""
+    for avatar in sorted(
+        {c.avatar for e in doc.embeds if (c := doc.cards.get(e.url)) and c.avatar}
+    ):
+        name = avatar_name(avatar)
+        kept = cached_path("images/avatars", avatar, ".jpg")
+        if link_cached(kept, outdir / name):
+            continue
+        try:
+            response = http.get(avatar, timeout=TIMEOUT)
+            response.raise_for_status()
+            kind = response.headers.get("content-type", "").partition(";")[0].strip()
+            if kind != "image/jpeg":
+                raise ValueError(f"it came back as {kind or 'nothing'}")
+        except (requests.RequestException, ValueError) as e:
+            doc.missing_avatars.add(avatar)
+            doc.warn(
+                Check.EMBED_AVATAR_FAILED,
+                "could not download the channel's picture {} ({}), so its videos show without it",
+                Shown(avatar),
+                str(e),
+            )
+            continue
+        cache_bytes(kept, response.content)
+        outdir.mkdir(parents=True, exist_ok=True)
+        link_cached(kept, outdir / name)
 
 
 def check_embeds(doc: Document) -> None:
@@ -225,11 +317,7 @@ def _describe(embed: Embed, http: requests.Session) -> Card:
     match embed.platform:
         case Platform.YOUTUBE:
             # oEmbed rather than the Data API, which wants a key.
-            found = _json(
-                http,
-                "https://www.youtube.com/oembed?format=json&url="
-                + quote(f"https://www.youtube.com/watch?v={embed.key}", safe=""),
-            )
+            found = _youtube_oembed(embed.key, http)
             return Card(
                 author=found["author_name"], text=found["title"], thumbnail=found["thumbnail_url"]
             )
@@ -297,6 +385,14 @@ def _bluesky_thumbnail(embed: JsonObject) -> str:
     return json_str(external.get("thumb", ""))
 
 
+def _youtube_oembed(key: str, http: requests.Session) -> JsonObject:
+    return _json(
+        http,
+        "https://www.youtube.com/oembed?format=json&url="
+        + quote(f"https://www.youtube.com/watch?v={key}", safe=""),
+    )
+
+
 def _json(http: requests.Session, url: str) -> JsonObject:
     response = http.get(url, timeout=TIMEOUT)
     response.raise_for_status()
@@ -323,6 +419,7 @@ def download(
     so that copy is used, with a note, and the page is what it was.
     """
     http = http or requests.Session()
+    _download_avatars(doc, dest / IMAGE_DIR, http)
     stems = _stems(doc.embeds)
     given = {c.embed.url: c for c in doc.comments if c.embed is not None}
     for embed in doc.embeds:

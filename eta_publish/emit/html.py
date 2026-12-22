@@ -29,6 +29,7 @@ from ..naming import (
     VIDEO_DIR,
     WEB_FORMATS,
     about_us_url,
+    avatar_name,
     content_anchor,
     has_png,
     has_web_copies,
@@ -406,6 +407,15 @@ PDF_ICON = (
     '<path d="M8 2v8M4.5 6.5 8 10l3.5-3.5M3 13h10"/></svg>'
 )
 """A download arrow, drawn in the text's color so it follows the site's."""
+
+YOUTUBE_BUTTON = (
+    '<svg aria-hidden="true" viewBox="0 0 68 48" width="68" height="48">'
+    '<path fill="#f03" d="M66.5 7.7c-.8-2.9-2.5-5.4-5.4-6.2C55.8.1 34 0 34 0S12.2.1 6.9 1.6'
+    "C4 2.3 2.3 4.8 1.5 7.7.1 13 0 24 0 24s.1 11 1.5 16.3c.8 2.9 2.5 5.4 5.4 6.2"
+    "C12.2 47.9 34 48 34 48s21.8-.1 27.1-1.6c2.9-.7 4.6-3.2 5.4-6.1C67.9 35 68 24 68 24"
+    's-.1-11-1.5-16.3z"/><path fill="#fff" d="M45 24 27 14v20"/></svg>'
+)
+"""The play button YouTube's own player has."""
 
 
 class HtmlEmitter(Emitter):
@@ -1364,19 +1374,19 @@ class HtmlEmitter(Emitter):
                 loading=None if hero else "lazy",
                 fetchpriority="high" if hero else None,
             )
-        verb = "Play on" if node.platform is Platform.YOUTUBE else "View on"
-        # How long the part that plays is, since the card's title is the whole video's.
-        length = "" if node.end is None else f" ({clock_text(node.end - node.start)})"
-        card_contents = [
-            picture,
-            # A post's own line breaks as `br`, since the formatter that lays
-            # out the page is free to break the text anywhere else.
-            tag.span(class_="embed-text")[joined(htpy.br, card.text.split("\n"))],
-            tag.span(class_="embed-meta")[
-                tag.span(class_="embed-author")[card.author],
-                tag.span(class_="embed-play")[f"{verb} {where}{length}"],
-            ],
-        ]
+        if node.platform is Platform.YOUTUBE:
+            card_contents = self.youtube_details(node, card, picture)
+        else:
+            card_contents = [
+                picture,
+                # A post's own line breaks as `br`, since the formatter that lays
+                # out the page is free to break the text anywhere else.
+                tag.span(class_="embed-text")[joined(htpy.br, card.text.split("\n"))],
+                tag.span(class_="embed-meta")[
+                    tag.span(class_="embed-author")[card.author],
+                    tag.span(class_="embed-play")[f"View on {where}"],
+                ],
+            ]
         card_link = (
             tag.a(class_="embed-card", href=node.url)[card_contents]
             if not node.copy
@@ -1398,6 +1408,34 @@ class HtmlEmitter(Emitter):
                 ref,
             ]
         )
+
+    def youtube_details(self, node: Embed, card: Card, picture: Piece) -> list[Piece]:
+        """What YouTube's player draws on a video before it plays, on ours:
+        the channel's picture and name and the video's title over the top, and the play button.
+
+        And how long the part that plays is, since the title is the whole video's.
+        """
+        avatar = None
+        if card.avatar and card.avatar not in self.doc.missing_avatars:
+            avatar = htpy.img(
+                class_="embed-avatar",
+                src=self.media_src(avatar_name(card.avatar), IMAGE_DIR),
+                alt="",
+            )
+        length = "" if node.end is None else clock_text(node.end - node.start)
+        says = f"Play on YouTube ({length})" if length else "Play on YouTube"
+        return [
+            picture,
+            tag.span(class_="embed-top")[
+                avatar,
+                tag.span(class_="embed-names")[
+                    tag.span(class_="embed-text")[card.text],
+                    tag.span(class_="embed-author")[card.author],
+                ],
+            ],
+            tag.span(class_="embed-play", role="img", aria_label=says)[Markup(YOUTUBE_BUTTON)],
+            tag.span(class_="embed-length", aria_hidden="true")[length] if length else None,
+        ]
 
     def served_audio(self, node: Embed, file: str) -> str:
         """Label each player so adjacent recordings can be compared by ear."""
