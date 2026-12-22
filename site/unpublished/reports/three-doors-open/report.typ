@@ -16,6 +16,8 @@
     [the image #raw("Solaris-video-frame-mt-pleasant-jul21") has asset lines after its caption or credit; move them above both],
     [the image #raw("Solaris_trolly_bus_20260722_Web_021") has asset lines after its caption or credit; move them above both],
     [the image #raw("Solaris_trolly_bus_20260722_Web_012") has asset lines after its caption or credit; move them above both],
+    [14 suggestions still open on this tab; the build publishes the document without them, as it reads today],
+    [2 comment threads still open on this tab],
   ),
   hero: [
 #figure(
@@ -347,7 +349,7 @@ CMBC procurement officials saw an opportunity to take advantage of Solaris’ 10
 Including associated equipment and systems, the additional door costs an additional C\$20,000 relative to a two-door equivalent, an approximately 1% difference in price; the total cost for the 40 ft Trollinos is around C\$1.7 million, while a 60 ft variant with four doors is around C\$2 million.
 
 #figure(
-  link("https://effective-transit-alliance.github.io/eta-publish/reports/three-doors-open/#/media/File:Solaris_trolly_bus_20260722_Web_021.png")[#capped_image("print/Solaris_trolly_bus_20260722_Web_021.jpg", alt: "Second and third doors on a Vancouver Trollino")],
+  link("https://effective-transit-alliance.github.io/eta-publish/reports/three-doors-open/#/media/File:Solaris_trolly_bus_20260722_Web_021.jpg")[#capped_image("print/Solaris_trolly_bus_20260722_Web_021.jpg", alt: "Second and third doors on a Vancouver Trollino")],
   caption: [Second and third doors on a Vancouver Trollino \
   #link("https://buzzer.translink.ca/2026/07/introducing-metro-vancouvers-newest-trolleybus/")[Credit: TransLink]#super[#link(<src24>)[\[24\]]]],
 )
@@ -359,7 +361,7 @@ Additional weight savings come from incorporating European construction techniqu
 Bonded glass is capable of taking some of the structural loads imposed on the vehicle body, reducing the need for separate load-bearing structures and thus total weight.
 
 #figure(
-  link("https://effective-transit-alliance.github.io/eta-publish/reports/three-doors-open/#/media/File:Solaris_trolly_bus_20260722_Web_012.png")[#capped_image("print/Solaris_trolly_bus_20260722_Web_012.jpg", alt: "The interior view of a Vancouver Trollino showing its fully low floor.")],
+  link("https://effective-transit-alliance.github.io/eta-publish/reports/three-doors-open/#/media/File:Solaris_trolly_bus_20260722_Web_012.jpg")[#capped_image("print/Solaris_trolly_bus_20260722_Web_012.jpg", alt: "The interior view of a Vancouver Trollino showing its fully low floor.")],
   caption: [The interior view of a Vancouver Trollino showing its fully low floor.#footnote[The navigable floor space is low floor, but not some of the foot holds.] \
   #link("https://buzzer.translink.ca/2026/07/introducing-metro-vancouvers-newest-trolleybus/")[Credit: TransLink]#super[#link(<src24>)[\[24\]]]],
 )

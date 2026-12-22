@@ -17,15 +17,17 @@
     "kix.18bbf2b8ol1k": {
         "file": "Solaris-video-frame-mt-pleasant-jul21.jpg",
         "flatness": 0.06,
-        "height": 1365,
-        "pixels_sha256": "bbb015aa04c1c38c3e1b729bb24e03dfd42cbf0f61df759024fa4be3a62d16d9",
-        "width": 2048
+        "height": 1596,
+        "pixels_sha256": "302dbc8452fc8ee4e30708e712fc732637ccc7acde23d71e5a75993b88793919",
+        "source_sha256": "89ccb5fbc5fbf5864851892f2439fb91036f83daff9f66e04ae7e5228030bf78",
+        "width": 2394
     },
     "kix.2v9h3p762i5e": {
-        "file": "Solaris_trolly_bus_20260722_Web_012.png",
+        "file": "Solaris_trolly_bus_20260722_Web_012.jpg",
         "flatness": 0.03,
         "height": 1247,
-        "pixels_sha256": "1f7afa6424619ea880ed33e8ae3ea3058e242a9eb5a056c31acd60130dad34b7",
+        "pixels_sha256": "36aad7ee8047ef8b5dee585d746d38c05773e0c1aa918faace877ba7320da42c",
+        "source_sha256": "a41bd6aa8d6148cc61fc34c3394acda241bed38e4db0a67514ce146cd14027f9",
         "width": 1920
     },
     "kix.4xzhqvoka2fe": {
@@ -38,6 +40,7 @@
         "flatness": 0.19,
         "height": 628,
         "pixels_sha256": "c72c5cfed7ab1e6c8da40359956c10ad535428c66b6be9f09cdb04b10d5b30ec",
+        "source_sha256": "3d7921a0c06ff541ed93e5df03b8c6de30957a381b983c2f8bdc497ec10762f7",
         "width": 1200
     },
     "kix.9wynwo75cx36": {
@@ -45,6 +48,7 @@
         "flatness": 0.05,
         "height": 2048,
         "pixels_sha256": "aed6304a5044c2bf2df57316f83a55ca982fc2b22cd706c631fda868d1fe099e",
+        "source_sha256": "d77e78d90aee8cf6a0f9ca3f1fba38970f84457d26b38ef0ad3f793646ba530e",
         "width": 1536
     },
     "kix.d2zdxnsyq2k5": {
@@ -52,13 +56,15 @@
         "flatness": 0.29,
         "height": 766,
         "pixels_sha256": "4493dd6220236b0540ac3ca6f21f3178ddf7e8778ca3df86fbbefa50456051e4",
+        "source_sha256": "27aa71c44229a7d90ca4820f965df61045288abf055b0d656977d66534b382fd",
         "width": 1050
     },
     "kix.dxwmwrds7k8t": {
         "file": "labeled-single-channel-door-aa8cb073.jpg",
         "flatness": 0.02,
         "height": 2044,
-        "pixels_sha256": "719070164e6a5ece8254efab1294e0544ce0e5756ec4816caec8c288b985cf6a",
+        "pixels_sha256": "c30d87a82bc5d6b2879c26d3b7687eb9af0739c4cd4df46291a0aef7a8ded938",
+        "source_sha256": "043bab43479a27ca0a4323dc2fff304f594811675a66a6408c1aa550b7325f87",
         "width": 1536
     },
     "kix.gcrpn08gciin": {
@@ -69,10 +75,11 @@
         "width": 2048
     },
     "kix.wbevu75e9m2t": {
-        "file": "Solaris_trolly_bus_20260722_Web_021.png",
+        "file": "Solaris_trolly_bus_20260722_Web_021.jpg",
         "flatness": 0.04,
         "height": 1280,
-        "pixels_sha256": "e79e1c0bdcf29558a43ef62f109f8e91284301f292aa5bfd38099d7323dbc480",
+        "pixels_sha256": "f38ae06e936e28692e22f45501d4c0d4908efddbf55640f903d52467466562df",
+        "source_sha256": "714b21aa5d73632f692f19b967fce2dbb9b0b26abe48eded50df68e727457cbd",
         "width": 1920
     }
 }
