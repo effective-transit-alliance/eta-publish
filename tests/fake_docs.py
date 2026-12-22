@@ -249,7 +249,7 @@ class FakeDocs:
                     text_run["suggestedTextStyleChanges"] = {
                         sid: {
                             "textStyle": {
-                                name: {"url": value} if name == "link" else value
+                                name: {"url": value} if isinstance(value, str) else value
                                 for name, value in fields
                                 if name != "link" or value
                             },
@@ -361,8 +361,11 @@ class FakeDocs:
             own = next(iter(inserted)) if len(inserted) == 1 else None
             sid = self._new_suggestion() if own is None else own
             style = body["textStyle"]
+            # A link to a heading as it is written, and one to a page as its URL.
+            link = style.get("link", {})
+            link = link if "heading" in link else link.get("url", "")
             fields = tuple(
-                (name, style.get("link", {}).get("url", "") if name == "link" else style.get(name))
+                (name, link if name == "link" else style.get(name))
                 for name in body["fields"].split(",")
             )
             for unit in units[start:end]:

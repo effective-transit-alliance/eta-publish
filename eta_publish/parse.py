@@ -1102,11 +1102,15 @@ def _normalized(text: str) -> str:
     return " ".join(text.split()).casefold()
 
 
-def cross_references(content: list[Inline], anchors: dict[str, str]) -> list[Inline]:
+def cross_references(
+    content: list[Inline], anchors: dict[str, str], heading_ids: Mapping[str, str] | None = None
+) -> list[Inline]:
     """Turn italicized names of `anchors` into links to them.
 
     The way ETA has linked a section, before Docs' own links to a heading were read,
     and still the only way to link a chart, which Docs cannot.
+    `heading_ids` has the id Docs links to each section with, by anchor,
+    which is kept on the link for `checks.py` to suggest linking it that way instead.
 
     Matching is on the whole italic run, not on each styled piece of one,
     so a section name with a bold word in it still resolves.
@@ -1122,7 +1126,11 @@ def cross_references(content: list[Inline], anchors: dict[str, str]) -> list[Inl
         if anchor is None:
             out.extend(run)
         else:
-            out.extend(replace(t, italic=False, href=f"#{quote(anchor)}") for t in run)
+            heading_id = (heading_ids or {}).get(anchor, "")
+            href = f"#{quote(anchor)}"
+            out.extend(
+                replace(t, italic=False, href=href, italic_heading_id=heading_id) for t in run
+            )
         run.clear()
 
     for node in content:
@@ -1313,6 +1321,8 @@ class Parser:
         self._heading_anchors: dict[str, str] = {}
         self._heading_ids: dict[str, str] = {}
         """The anchor of each heading, by the id Docs links to it with."""
+        self._anchor_heading_ids: dict[str, str] = {}
+        """The same the other way: the id of each heading, by its anchor."""
         self._broken_links: list[tuple[JsonObject, str, Location | None]] = []
         """Each link to a place in the document that is not a published heading, with its text."""
         self._references: dict[str, list[FootnoteRef]] = {}
@@ -1364,7 +1374,9 @@ class Parser:
 
     def inlines(self, para: JsonObject) -> list[Inline]:
         """What `para` says, with each subway route in brackets as its bullet."""
-        return cross_references(with_bullets(self._typed(para)), self._heading_anchors)
+        return cross_references(
+            with_bullets(self._typed(para)), self._heading_anchors, self._anchor_heading_ids
+        )
 
     def _typed(self, para: JsonObject) -> list[Inline]:
         """What `para` says as it is typed, which is how a header field is read."""
@@ -3318,6 +3330,7 @@ class Parser:
             heading_id = heading.get("paragraphStyle", {}).get("headingId")
             if heading_id:
                 self._heading_ids[heading_id] = anchor
+                self._anchor_heading_ids[anchor] = heading_id
             self._heading_anchors.setdefault(_normalized(text), anchor)
             # The part before the colon names the section and the part after
             # describes it, so `Appendix A: Freedom Tunnel` is referred to as

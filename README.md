@@ -680,7 +680,8 @@ so adding a field to a future publication is safe.
   Its text can be anything, and it still works after the heading is reworded.
   One to a heading since deleted, to a bookmark, or to another tab
   is warned about and published without the link.
-  A section's name in italics, written just as its heading is, becomes a link to it too.
+  A section's name in italics, written just as its heading is, becomes a link to it too,
+  but is warned about, and `eta-publish suggest` suggests making it a link in the document.
 - **A chart credited to ETA carries the ETA logo.**
   An SVG whose `Credit:` line starts with `ETA` gets the logo, with `etany.org` under it,
   in its top right corner,

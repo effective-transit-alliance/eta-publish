@@ -77,6 +77,7 @@ from .nodes import (
     KEY_LABEL,
     Document,
     Edit,
+    HeadingLink,
     Link,
     Location,
     Mark,
@@ -909,6 +910,19 @@ def _suggestion_requests(
                         }
                     }
                 )
+            case HeadingLink(heading_id=heading_id):
+                heading: JsonObject = {"id": heading_id}
+                if tab:
+                    heading["tabId"] = tab
+                requests.append(
+                    {
+                        "updateTextStyle": {
+                            "range": _range(tab, segment, start, end),
+                            "textStyle": {"link": {"heading": heading}, "italic": False},
+                            "fields": "link,italic",
+                        }
+                    }
+                )
             case ParagraphStyle(style=named):
                 requests.append(
                     {
@@ -1361,6 +1375,12 @@ def _edit_said(
             return (f"{doing('take', 'taking')} the link off ", quoted(old))
         case Link(url=url):
             return (f"{doing('link', 'linking')} ", quoted(old), f" to {url}")
+        case HeadingLink():
+            return (
+                f"{doing('link', 'linking')} ",
+                quoted(old),
+                f" to its heading and {doing('take', 'taking')} the italics off",
+            )
         case ParagraphStyle(style=named):
             return (f"{doing('make', 'making')} the paragraph {named}",)
 

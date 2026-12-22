@@ -223,6 +223,10 @@ class Text:
     smart_chip: bool = field(default=False, compare=False, repr=False)
     """Whether the text stands in for a Docs smart chip."""
 
+    italic_heading_id: str = field(default="", compare=False, repr=False)
+    """The id Docs gives the heading `href` goes to, where the document only names it in italics.
+    For making it a link to the heading in the document."""
+
     bullet: str = ""
     """The subway route, one of `routes.BULLETS`, that this is the bullet of, or empty for text.
 
@@ -1500,6 +1504,14 @@ class Link:
 
 
 @dataclass(frozen=True)
+class HeadingLink:
+    """The text at `location` linked to the heading Docs calls `heading_id`, and not in italics."""
+
+    location: Location
+    heading_id: str
+
+
+@dataclass(frozen=True)
 class ParagraphStyle:
     """The paragraph at `location` set in the named style Docs calls `style`: `NORMAL_TEXT`."""
 
@@ -1507,7 +1519,7 @@ class ParagraphStyle:
     style: str
 
 
-type Edit = Replace | Underline | Link | ParagraphStyle
+type Edit = Replace | Underline | Link | HeadingLink | ParagraphStyle
 """One change to the document, as a fix is made of."""
 
 

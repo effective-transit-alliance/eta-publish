@@ -99,6 +99,7 @@ class Check(StrEnum):
     URL_NOT_LINKED = "url-not-linked"
     LINK_TEXT_IS_URL = "link-text-is-url"
     LINK_TO_NO_SECTION = "link-to-no-section"
+    SECTION_NAMED_IN_ITALICS = "section-named-in-italics"
     OPEN_SUGGESTIONS = "open-suggestions"
     OPEN_COMMENTS = "open-comments"
 
