@@ -1619,8 +1619,8 @@ class Document:
         return list(seen.values())
 
     @property
-    def hero(self) -> Figure | None:
-        """The figure a publication opens with, if it opens with one.
+    def hero(self) -> Figure | Embed | None:
+        """The figure or video a publication opens with, if it opens with one.
 
         The document puts it under the headline,
         so it belongs there rather than after a table of contents it should be introducing.
@@ -1628,9 +1628,21 @@ class Document:
         Recognized by position: nothing else in these publications leads with a figure,
         and when one does and does not mean it,
         that is when a `Hero:` line earns its place beside `Source:` and `Credit:`.
+
+        A video is one when it plays here: a YouTube video, or a video in Drive.
+        A post, a recording, and a link that is only a link are not.
         """
         first = self.blocks[0] if self.blocks else None
-        return first if isinstance(first, Figure) else None
+        if isinstance(first, Figure):
+            return first
+        if (
+            isinstance(first, Embed)
+            and first.platform in (Platform.YOUTUBE, Platform.DRIVE)
+            and self.playable(first) is not None
+            and not first.audio
+        ):
+            return first
+        return None
 
     @property
     def body(self) -> list[Block]:

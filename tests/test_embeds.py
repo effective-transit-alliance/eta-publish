@@ -12,8 +12,10 @@ from typing import cast, override
 import pytest
 import requests
 from paths import HOST
+from playwright.sync_api import Route, sync_playwright
 from test_conventions import build, field, image, para
 
+from eta_publish.assets import read
 from eta_publish.build import write_frames
 from eta_publish.docs_json import JsonObject
 from eta_publish.embeds import (
@@ -44,6 +46,7 @@ from eta_publish.nodes import (
     Platform,
     Text,
 )
+from eta_publish.squarespace import squarespace_page
 
 
 def linked(*runs: tuple[str, str | None], underline: str = "") -> JsonObject:
@@ -729,3 +732,145 @@ def test_a_video_with_no_warning_gets_its_first_frame(tmp_path: Path) -> None:
     )
     write_frames(doc, tmp_path)
     assert (tmp_path / IMAGE_DIR / "embed-1.frame.jpg").stat().st_size > 0
+
+
+class _Thumbnails(requests.Session):
+    """Serves JPEGs by URL, and answers 404 for anything else."""
+
+    def __init__(self, files: dict[str, bytes]) -> None:
+        super().__init__()
+        self.files = files
+
+    @override
+    def get(self, url: str | bytes, **kwargs: object) -> requests.Response:  # type: ignore[override]
+        response = requests.Response()
+        response.url = str(url)
+        response.status_code = 200 if url in self.files else 404
+        response.headers["content-type"] = "image/jpeg"
+        response._content = self.files.get(str(url), b"")
+        return response
+
+
+@pytest.mark.parametrize(
+    ("served", "written"),
+    [
+        (
+            {
+                "https://i.ytimg.com/vi/abc/maxresdefault.jpg": b"sharp",
+                "https://i.ytimg.com/vi/abc/hqdefault.jpg": b"blurry",
+            },
+            b"sharp",
+        ),
+        ({"https://i.ytimg.com/vi/abc/hqdefault.jpg": b"blurry"}, b"blurry"),
+    ],
+)
+def test_a_youtube_card_gets_the_sharp_thumbnail_where_there_is_one(
+    tmp_path: Path, served: dict[str, bytes], written: bytes
+) -> None:
+    """A card recorded with `hqdefault.jpg` is still drawn from `maxresdefault.jpg`."""
+    url = "https://www.youtube.com/watch?v=abc"
+    doc = build([para("Headline", "TITLE"), video(url)])
+    doc.cards[url] = Card(
+        author="someone", text="a video", thumbnail="https://i.ytimg.com/vi/abc/hqdefault.jpg"
+    )
+    download(doc, tmp_path, _Thumbnails(served))
+    [file] = (tmp_path / IMAGE_DIR).iterdir()
+    assert file.read_bytes() == written
+    assert not [w for w in map(str, doc.warnings) if "could not download" in w]
+
+
+def _opening_with(url: str, card: Card, files: dict[str, str]) -> Document:
+    doc = build([para("Headline", "TITLE"), video(url), para("The first paragraph.")])
+    doc.meta["URL"] = "/reports/someone"
+    doc.cards[url] = card
+    doc.media_files.update(files)
+    return doc
+
+
+def test_a_youtube_video_opening_the_document_is_its_hero_in_every_format() -> None:
+    url = "https://www.youtube.com/watch?v=abc"
+    doc = _opening_with(url, Card(author="Someone", text="A title"), {url: "embed-1.jpg"})
+    assert doc.hero is doc.blocks[0]
+    assert doc.body == doc.blocks[1:]
+
+    html = HtmlEmitter(image_base="images", site_url=HOST).emit(doc)
+    masthead = _between(html, '<div class="masthead">', "The first paragraph.")
+    assert 'class="embed embed-youtube"' in masthead
+    assert html.count('class="embed embed-youtube"') == 1
+    # The one picture certain to be in view is asked for at once, as a hero figure's is.
+    assert 'loading="lazy"' not in masthead
+    assert 'fetchpriority="high"' in masthead
+
+    markdown = MarkdownEmitter().emit(doc)
+    assert markdown.index("A title") < markdown.index("The first paragraph.")
+    assert markdown.count("A title") == 1
+
+    typst = TypstEmitter(site_url=HOST).emit(doc)
+    assert typst.index("hero: [") < typst.index("A title") < typst.index("The first paragraph.")
+    assert typst.count("A title") == 1
+
+
+def test_a_video_in_drive_opening_the_document_is_its_hero() -> None:
+    url = "https://drive.google.com/file/d/1abc/view"
+    doc = _opening_with(url, Card(mime="video/mp4"), {url: "embed-1.mp4"})
+    assert doc.hero is doc.blocks[0]
+    html = HtmlEmitter(image_base="images", site_url=HOST).emit(doc)
+    assert _between(html, '<div class="masthead">', "The first paragraph.").count("<video") == 1
+    assert "hero: [" in TypstEmitter(site_url=HOST).emit(doc)
+
+
+@pytest.mark.parametrize(
+    ("url", "card"),
+    [
+        (_x(101), Card(author="Someone", text="Hi")),
+        ("https://www.youtube.com/watch?v=abc", Card(error="404")),
+        ("https://www.youtube.com/watch?v=abc", None),
+    ],
+)
+def test_a_post_or_a_video_that_will_not_play_is_not_a_hero(url: str, card: Card | None) -> None:
+    doc = build([para("Headline", "TITLE"), video(url), para("The first paragraph.")])
+    if card is not None:
+        doc.cards[url] = card
+    assert doc.hero is None
+    assert doc.body == doc.blocks
+
+
+def test_a_playing_short_stays_in_its_place_on_squarespace() -> None:
+    """Squarespace's Embed block lays every frame in it over the whole of the block."""
+    url = "https://www.youtube.com/shorts/abc"
+    doc = _opening_with(url, Card(author="Someone", text="A title"), {url: "embed-1.jpg"})
+    fragment = HtmlEmitter(image_base="images", site_url=HOST).emit(doc)
+    html = squarespace_page(fragment, "Title", HOST).replace(
+        "</head>",
+        "<style>.sqs-block .embed-block-wrapper:not(.some-provider) iframe"
+        "{position:absolute;top:0;left:0;width:100%;height:100%}</style></head>",
+    )
+
+    def serve(route: Route) -> None:
+        name = route.request.url.rpartition("/")[2]
+        if name == "":
+            route.fulfill(body=html, content_type="text/html")
+        elif name == "publication.css":
+            route.fulfill(body=read(name), content_type="text/css")
+        elif name == "publication.js":
+            route.fulfill(body=read(name), content_type="text/javascript")
+        else:
+            route.abort()
+
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        page = browser.new_page(viewport={"width": 1440, "height": 900})
+        page.route("**/*", serve)
+        page.goto(f"{HOST}/")
+        page.locator(".embed-card .embed-play").click()
+        figure = page.locator(".embed").bounding_box()
+        player = page.locator(".embed-frame").bounding_box()
+        browser.close()
+    assert figure is not None
+    assert player is not None
+    assert (player["x"], player["y"], player["width"]) == (
+        figure["x"],
+        figure["y"],
+        figure["width"],
+    )
+    assert player["height"] == pytest.approx(player["width"] * 16 / 9, abs=1)
