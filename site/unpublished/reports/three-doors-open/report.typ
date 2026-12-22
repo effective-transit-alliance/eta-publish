@@ -10,6 +10,7 @@
   contributors_note: "We wish to acknowledge the following ETA members who contributed to this report, and without whose hard work it would not be possible:",
   warnings: (
     [2 comment threads still open on this tab],
+    [image #raw("52579353189_4baca20653_b") is larger in the document than its source #link("https://live.staticflickr.com/65535/52579353189_4baca20653_b.jpg")[#raw("https://live.staticflickr.com/65535/52579353189_4baca20653_b.jpg")], so the copy in the document is published; link the full-size file],
   ),
   hero: [
 #figure(

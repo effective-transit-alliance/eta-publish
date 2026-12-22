@@ -7,6 +7,7 @@ December 17, 2026
 **Warnings**
 
 - 2 comment threads still open on this tab
+- image `52579353189_4baca20653_b` is larger in the document than its source [`https://live.staticflickr.com/65535/52579353189_4baca20653_b.jpg`](<https://live.staticflickr.com/65535/52579353189_4baca20653_b.jpg>), so the copy in the document is published; link the full-size file
 
 ![A third door, like the one on this bus in Singapore, can speed service and improve passenger flow.](images/52579353189_4baca20653_b.jpg)\
 A third door, like the one on this bus in Singapore, can speed service and improve passenger flow.\

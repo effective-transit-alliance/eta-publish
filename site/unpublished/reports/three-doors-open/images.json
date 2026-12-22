@@ -72,6 +72,13 @@
         "flatness": 0.02,
         "height": 1534,
         "pixels_sha256": "07b90328871779b224e82818b244871534c62b9b3f7c356da002db1b0a664498",
+        "source_finding": {
+            "failure": "",
+            "published": "document",
+            "smaller": true,
+            "stale": false,
+            "url": "https://live.staticflickr.com/65535/52579353189_4baca20653_b.jpg"
+        },
         "width": 2048
     },
     "kix.wbevu75e9m2t": {

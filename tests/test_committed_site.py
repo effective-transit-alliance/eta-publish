@@ -19,7 +19,6 @@ import json
 import re
 import shutil
 import subprocess
-import warnings
 from pathlib import Path
 from urllib.parse import unquote
 
@@ -71,43 +70,6 @@ def published(built: Path) -> set[str]:
     return set(written) - {path.removeprefix("site/") for path in ignored}
 
 
-PICTURE_WARNINGS = (
-    "is larger in the document than its source",
-    "differs from its source",
-    "could not publish image",
-)
-"""What each warning about a picture's source says, on a page of any format."""
-
-
-def differ_only_in_picture_warnings(committed: str, built: str) -> bool:
-    """Whether one has a warning about a picture's source, and all but the warnings is the same.
-
-    A build says one only of the pictures it downloads, and this one downloads none,
-    so a page as the daily pull writes it can have one that this build's has not.
-    It is about a picture, and no reason to fail anything.
-    """
-    said = " ".join(f"{committed} {built}".split())
-    if not any(warning in said for warning in PICTURE_WARNINGS):
-        return False
-    # Without the spaces too, since `biome` lays out what is beside the warnings by what they are.
-    first, second = ("".join(unwarned(page).split()) for page in (committed, built))
-    return first == second
-
-
-def unwarned(page: str) -> str:
-    """`page`, HTML, Markdown, or Typst, without its list of warnings."""
-    before, found, after = page.partition("**Warnings**\n")
-    if found:
-        lines = after.splitlines(keepends=True)
-        while lines and lines[0].startswith(("- ", " ", "\n")):
-            del lines[0]
-        return before + "".join(lines)
-    before, found, after = page.partition("\n  warnings: (\n")
-    if found:
-        return before + after.partition("\n  ),\n")[2]
-    return without_warnings(page)
-
-
 def test_the_committed_site_is_what_an_offline_build_writes(
     built_site: Path, regenerate_snapshots: bool
 ) -> None:
@@ -128,13 +90,7 @@ def test_the_committed_site_is_what_an_offline_build_writes(
         # is reported rather than failing the report of it.
         theirs = (SITE / path).read_bytes().decode(errors="replace")
         ours = (built_site / path).read_bytes().decode(errors="replace")
-        if theirs != ours and differ_only_in_picture_warnings(theirs, ours):
-            warnings.warn(
-                f"site/{path} differs only in its warnings about pictures' sources, "
-                "which only a build that downloads the pictures can say",
-                stacklevel=1,
-            )
-        elif theirs != ours:
+        if theirs != ours:
             diff = difflib.unified_diff(
                 theirs.splitlines(keepends=True),
                 ours.splitlines(keepends=True),

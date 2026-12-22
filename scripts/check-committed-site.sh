@@ -6,7 +6,7 @@
 # What is deployed has to be what was reviewed, which the first build checks:
 # from the committed text, offline and without the pictures, it is byte for byte what is committed,
 # since a build is deterministic.
-# A warning about a picture's source is allowed to differ, which only a download can say.
+# That includes the warnings about pictures' sources, which `images.json` records.
 #
 # The second, `--committed`, is what is deployed: the same code and text, with the pictures.
 # They are not committed, so a source that has changed or is down can still change the pages,

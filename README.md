@@ -1257,6 +1257,9 @@ the source's archived copy, or else the document's, however much smaller or diff
 A source is published in the type of the file recorded there.
 The `source_sha256` recorded there is the hash of the source file as it was downloaded,
 which says whether the file behind the link has changed since.
+What the download found wrong with a source, such as its being smaller than the document's copy,
+is recorded there too, as `source_finding`,
+so a build that downloads nothing warns of the same.
 A picture whose decoded pixels differ from the `pixels_sha256` in the committed `images.json`
 is only warned about; one there is no copy of anywhere fails.
 An SVG is treated the same, except that the picture in the document never stands in for it.

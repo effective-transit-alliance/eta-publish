@@ -17,7 +17,7 @@ from datetime import UTC, date, datetime, time
 from enum import Enum
 from pathlib import Path
 from string import ascii_letters
-from typing import override
+from typing import TypedDict, override
 from urllib.parse import urlsplit
 
 from . import PACKAGE_NAME
@@ -1520,6 +1520,25 @@ DUE_STEPS = ("Publish", "Final", "Press", "Draft")
 """The schedule's steps, last first, each due by its `<step> Due Date:` field."""
 
 
+class SourceFinding(TypedDict):
+    """What a download found wrong with the source of a picture, which is warned about."""
+
+    url: str
+    """The source it was found of, since the document may link another by the next build."""
+
+    published: str
+    """Which copy was published, as an `images.Origin` value."""
+
+    failure: str
+    """Why the source is not what was published, if it could not be."""
+
+    stale: bool
+    """Whether the document's copy is not the picture its source is."""
+
+    smaller: bool
+    """Whether the source is the same picture as the document's copy, only smaller."""
+
+
 @dataclass
 class Document:
     title: str = ""
@@ -1663,6 +1682,11 @@ class Document:
 
     Recorded in `images.json`, so a build from what is committed can tell
     that the file behind a link has changed."""
+
+    image_findings: dict[str, SourceFinding] = field(default_factory=dict)
+    """Docs object id to what the last download found wrong with its picture's source.
+
+    Recorded in `images.json`, so a build that downloads nothing warns of the same."""
 
     archives: dict[str, Archived] = field(default_factory=dict)
     """Source URL to the snapshot of it, keyed by the original and never by the
