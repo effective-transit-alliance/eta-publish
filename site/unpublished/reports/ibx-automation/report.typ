@@ -216,7 +216,7 @@ The 260 ft length and 800/train capacity of Honolulu’s trains would allow for 
 The cost is only a small part of the larger project, and yet adds incredible value.
 
 #figure(
-  link("https://effective-transit-alliance.github.io/eta-publish/reports/ibx-automation/#/media/File:Skyline_platform_screen_doors.png")[#capped_image("print/Skyline_platform_screen_doors.jpg", alt: "Half-height PSDs at Hālawa station of the Honolulu Skyline, an ALM using Hitachi Driverless Metro rolling stock.")],
+  link("https://effective-transit-alliance.github.io/eta-publish/reports/ibx-automation/#/media/File:Skyline_platform_screen_doors.jpg")[#capped_image("print/Skyline_platform_screen_doors.jpg", alt: "Half-height PSDs at Hālawa station of the Honolulu Skyline, an ALM using Hitachi Driverless Metro rolling stock.")],
   caption: [Half-height PSDs at Hālawa station of the Honolulu Skyline, an ALM using Hitachi Driverless Metro rolling stock. \
   #link("https://commons.wikimedia.org/wiki/File:Skyline_platform_screen_doors.jpg")[Credit: Eli Fessler]#super[#link(<src53>)[\[53\]]]],
 )

@@ -177,7 +177,7 @@ The [PSDs for all 21 stations](<https://myemail.constantcontact.com/News-from-th
 Adjusted for inflation and the number and length of IBX stations,[^21] equipping all IBX platforms with PSDs would cost about $41 million,[^22] equal to only 0.75% of its [projected cost of $5.5 billion](<https://www.mta.info/press-release/icymi-governor-hochul-announces-interborough-express-project-design-and-environmental#:~:text=IBX%20project%20is-,%245.5%20billion,-.%20%242.75%20billion%20in>)<sup>\[52\]</sup>.
 The cost is only a small part of the larger project, and yet adds incredible value.
 
-![Half-height PSDs at Hālawa station of the Honolulu Skyline, an ALM using Hitachi Driverless Metro rolling stock.](images/Skyline_platform_screen_doors.png)\
+![Half-height PSDs at Hālawa station of the Honolulu Skyline, an ALM using Hitachi Driverless Metro rolling stock.](images/Skyline_platform_screen_doors.jpg)\
 Half-height PSDs at Hālawa station of the Honolulu Skyline, an ALM using Hitachi Driverless Metro rolling stock.\
 [Credit: Eli Fessler](<https://commons.wikimedia.org/wiki/File:Skyline_platform_screen_doors.jpg>)<sup>\[53\]</sup>
 <!-- Source: [Skyline\_platform\_screen\_doors.jpg](<https://upload.wikimedia.org/wikipedia/commons/4/44/Skyline_platform_screen_doors.jpg>) -->
