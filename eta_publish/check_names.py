@@ -71,6 +71,7 @@ class Check(StrEnum):
     CHART_UNTITLED = "chart-untitled"
     REFERENCE_UNREADABLE = "reference-unreadable"
     REFERENCE_LINE_NOT_UNDER_CHART = "reference-line-not-under-chart"
+    REFERENCE_LINE_UNDER_UNDRAWN_CHART = "reference-line-under-undrawn-chart"
 
     # What a publication should have: `checks.py`.
     HEADER_FIELD_MISSING = "header-field-missing"

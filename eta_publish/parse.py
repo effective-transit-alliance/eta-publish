@@ -1990,10 +1990,12 @@ class Parser:
                     )
                     last.figure.image = self._chart(last.table, plot).figure.image
                 continue
-            if is_reference_note(note):
+            # Under a figure, read with its caption and `Credit:` line, below.
+            if is_reference_note(note) and not isinstance(last, Figure):
                 self._check_label(inlines, note)
                 if isinstance(last, Chart):
-                    self._referenced(last, note, self.location(item))
+                    plot = self._referenced(last.plot, last.table, note, self.location(item))
+                    last.figure.image = self._chart(last.table, plot).figure.image
                     continue
                 self.doc.warn(
                     Check.REFERENCE_LINE_NOT_UNDER_CHART,
@@ -2066,6 +2068,10 @@ class Parser:
                         self._check_label(line, line_note)
                         last.source = last.source + unmarked(line)
                         self._claim_name(last, line)
+                        claimed = True
+                    elif is_reference_note(line_note):
+                        self._check_label(line, line_note)
+                        self._reference_figure(last, line, line_note)
                         claimed = True
                     elif caption_slot:
                         self._figure_details_start(last, line, item, style)
@@ -2257,25 +2263,53 @@ class Parser:
             return table
         return self._chart(table, plot)
 
-    def _referenced(self, chart: Chart, note: Labelled, where: Location | None) -> None:
-        """`chart` drawn with the line or band `note` asks for across it,
-        or as it was, warning why where the line cannot be read."""
-        plot = chart.plot
+    def _reference_figure(self, figure: Figure, line: list[Inline], note: Labelled) -> None:
+        """`figure`, a chart linked from Sheets, drawn with what its `Reference:` line `note` asks,
+        or left as it was, warning why, where nothing is drawn to put it on."""
+        image = figure.image
+        if image.plot is None:
+            dropped = Shown(clipped(plain_text(line).strip()))
+            if image.linked_chart:
+                self.doc.warn(
+                    Check.REFERENCE_LINE_UNDER_UNDRAWN_CHART,
+                    "{} line under a linked chart published as the picture Docs has of it, "
+                    "dropped: {}",
+                    Shown("Reference:"),
+                    dropped,
+                    marks=[span(line)],
+                )
+            else:
+                self.doc.warn(
+                    Check.REFERENCE_LINE_NOT_UNDER_CHART,
+                    "{} line not directly under a chart, dropped: {}",
+                    Shown("Reference:"),
+                    dropped,
+                    marks=[span(line)],
+                )
+            return
+        table = self._chart_tables[image.object_id]
+        plot = self._referenced(image.plot, table, note, span(line))
+        # The writer's own alt text stays, as it does without a reference.
+        alt = plot.description if image.alt == image.plot.description else image.alt
+        figure.image = replace(image, plot=plot, alt=alt)
+
+    def _referenced(self, plot: Plot, table: Table, note: Labelled, where: Location | None) -> Plot:
+        """`plot`, of `table`, with the line or range `note` asks for across it,
+        or as it was, warning why, where the line cannot be read."""
         try:
-            drawn = reference(note.value, plot.unit)
+            drawn = reference(note.value, plot)
         except Unplottable as e:
             self.doc.warn(
                 Check.REFERENCE_UNREADABLE,
                 f"the {{}} line under the chart headed {{}} cannot be read, "
                 f"so the chart is drawn without it: {e.template}",
                 Shown("Reference:"),
-                _headed(chart.table),
+                _headed(table),
                 *e.values,
                 marks=[where],
             )
-            return
-        plot = replace(plot, references=(*plot.references, drawn))
-        chart.figure.image = self._chart(chart.table, plot).figure.image
+            return plot
+        return replace(plot, references=(*plot.references, drawn))
 
     @staticmethod
     def _chart(table: Table, plot: Plot) -> Chart:
@@ -2469,9 +2503,12 @@ class Parser:
                 unread = True
                 continue
             if pictures and (
-                is_source_note(first) or is_asset_note(first) or is_credit_note(first)
+                is_source_note(first)
+                or is_asset_note(first)
+                or is_credit_note(first)
+                or is_reference_note(first)
             ):
-                # A `Credit:` or `Source:` under a picture is that picture's,
+                # A `Credit:`, `Source:`, or `Reference:` under a picture is that picture's,
                 # however much it reads like a field, so the header ends here
                 # and the picture keeps its notes.
                 break
