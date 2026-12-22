@@ -9,13 +9,7 @@
   contributors: ("John Ericson", "Darius Jankauskas", "Thor Kargatis", [#link("https://www.etany.org/about-us#:~:text=Alon%20Levy")[Alon Levy]], [#link("https://www.etany.org/about-us#:~:text=Blair%20Lorenzo")[Blair Lorenzo]], [#link("https://www.etany.org/about-us#:~:text=Khyber%20Sen")[Khyber Sen]], ),
   contributors_note: "We wish to acknowledge the following ETA members who contributed to this report, and without whose hard work it would not be possible:",
   warnings: (
-    [the image #raw("52579353189_4baca20653_b") has asset lines after its caption or credit; move them above both],
-    [the image #raw("Interior_of_a_Peter_Witt_streetcar_of_the_TTC,_showing_the_pay_upon_exit_system") has asset lines after its caption or credit; move them above both],
-    [the image #raw("labeled-single-channel-door-aa8cb073") has asset lines after its caption or credit; move them above both],
-    [the image #raw("labeled-double-channel-door") has asset lines after its caption or credit; move them above both],
-    [the image #raw("Solaris-video-frame-mt-pleasant-jul21") has asset lines after its caption or credit; move them above both],
-    [the image #raw("Solaris_trolly_bus_20260722_Web_021") has asset lines after its caption or credit; move them above both],
-    [the image #raw("Solaris_trolly_bus_20260722_Web_012") has asset lines after its caption or credit; move them above both],
+    [2 comment threads still open on this tab],
   ),
   hero: [
 #figure(
@@ -347,7 +341,7 @@ CMBC procurement officials saw an opportunity to take advantage of Solaris’ 10
 Including associated equipment and systems, the additional door costs an additional C\$20,000 relative to a two-door equivalent, an approximately 1% difference in price; the total cost for the 40 ft Trollinos is around C\$1.7 million, while a 60 ft variant with four doors is around C\$2 million.
 
 #figure(
-  link("https://effective-transit-alliance.github.io/eta-publish/reports/three-doors-open/#/media/File:Solaris_trolly_bus_20260722_Web_021.png")[#capped_image("print/Solaris_trolly_bus_20260722_Web_021.jpg", alt: "Second and third doors on a Vancouver Trollino")],
+  link("https://effective-transit-alliance.github.io/eta-publish/reports/three-doors-open/#/media/File:Solaris_trolly_bus_20260722_Web_021.jpg")[#capped_image("print/Solaris_trolly_bus_20260722_Web_021.jpg", alt: "Second and third doors on a Vancouver Trollino")],
   caption: [Second and third doors on a Vancouver Trollino \
   #link("https://buzzer.translink.ca/2026/07/introducing-metro-vancouvers-newest-trolleybus/")[Credit: TransLink]#super[#link(<src24>)[\[24\]]]],
 )
@@ -359,7 +353,7 @@ Additional weight savings come from incorporating European construction techniqu
 Bonded glass is capable of taking some of the structural loads imposed on the vehicle body, reducing the need for separate load-bearing structures and thus total weight.
 
 #figure(
-  link("https://effective-transit-alliance.github.io/eta-publish/reports/three-doors-open/#/media/File:Solaris_trolly_bus_20260722_Web_012.png")[#capped_image("print/Solaris_trolly_bus_20260722_Web_012.jpg", alt: "The interior view of a Vancouver Trollino showing its fully low floor.")],
+  link("https://effective-transit-alliance.github.io/eta-publish/reports/three-doors-open/#/media/File:Solaris_trolly_bus_20260722_Web_012.jpg")[#capped_image("print/Solaris_trolly_bus_20260722_Web_012.jpg", alt: "The interior view of a Vancouver Trollino showing its fully low floor.")],
   caption: [The interior view of a Vancouver Trollino showing its fully low floor.#footnote[The navigable floor space is low floor, but not some of the foot holds.] \
   #link("https://buzzer.translink.ca/2026/07/introducing-metro-vancouvers-newest-trolleybus/")[Credit: TransLink]#super[#link(<src24>)[\[24\]]]],
 )

@@ -6,13 +6,7 @@ December 17, 2026
 
 **Warnings**
 
-- the image `52579353189_4baca20653_b` has asset lines after its caption or credit; move them above both
-- the image `Interior_of_a_Peter_Witt_streetcar_of_the_TTC,_showing_the_pay_upon_exit_system` has asset lines after its caption or credit; move them above both
-- the image `labeled-single-channel-door-aa8cb073` has asset lines after its caption or credit; move them above both
-- the image `labeled-double-channel-door` has asset lines after its caption or credit; move them above both
-- the image `Solaris-video-frame-mt-pleasant-jul21` has asset lines after its caption or credit; move them above both
-- the image `Solaris_trolly_bus_20260722_Web_021` has asset lines after its caption or credit; move them above both
-- the image `Solaris_trolly_bus_20260722_Web_012` has asset lines after its caption or credit; move them above both
+- 2 comment threads still open on this tab
 
 ![A third door, like the one on this bus in Singapore, can speed service and improve passenger flow.](images/52579353189_4baca20653_b.jpg)\
 A third door, like the one on this bus in Singapore, can speed service and improve passenger flow.\
@@ -227,7 +221,7 @@ However, during consultation with TransLink’s advisory board and with trolleyb
 CMBC procurement officials saw an opportunity to take advantage of Solaris’ 100% low-floor platform and three doors as a common option for their order.
 Including associated equipment and systems, the additional door costs an additional C$20,000 relative to a two-door equivalent, an approximately 1% difference in price; the total cost for the 40 ft Trollinos is around C$1.7 million, while a 60 ft variant with four doors is around C$2 million.
 
-![Second and third doors on a Vancouver Trollino](images/Solaris_trolly_bus_20260722_Web_021.png)\
+![Second and third doors on a Vancouver Trollino](images/Solaris_trolly_bus_20260722_Web_021.jpg)\
 Second and third doors on a Vancouver Trollino\
 [Credit: TransLink](<https://buzzer.translink.ca/2026/07/introducing-metro-vancouvers-newest-trolleybus/>)<sup>\[24\]</sup>
 <!-- Source: [Solaris\_trolly\_bus\_20260722\_Web\_021.jpg](<https://buzzer.translink.ca/wp-content/uploads/2026/07/Solaris_trolly_bus_20260722_Web_021.jpg>) -->
@@ -238,7 +232,7 @@ In part, this is achieved by an all-new chassis design purpose-built for electri
 Additional weight savings come from incorporating European construction techniques: whereas window glass on North American buses is placed in frames mounted to the body, most European buses use bonded glass similar to that used in most automobiles.
 Bonded glass is capable of taking some of the structural loads imposed on the vehicle body, reducing the need for separate load-bearing structures and thus total weight.
 
-![The interior view of a Vancouver Trollino showing its fully low floor.](images/Solaris_trolly_bus_20260722_Web_012.png)\
+![The interior view of a Vancouver Trollino showing its fully low floor.](images/Solaris_trolly_bus_20260722_Web_012.jpg)\
 The interior view of a Vancouver Trollino showing its fully low floor.[^11]\
 [Credit: TransLink](<https://buzzer.translink.ca/2026/07/introducing-metro-vancouvers-newest-trolleybus/>)<sup>\[24\]</sup>
 <!-- Source: [Solaris\_trolly\_bus\_20260722\_Web\_012.jpg](<https://buzzer.translink.ca/wp-content/uploads/2026/07/Solaris_trolly_bus_20260722_Web_012.jpg>) -->
