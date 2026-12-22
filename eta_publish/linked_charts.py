@@ -45,6 +45,7 @@ from .charts import SERIES_COLORS, VALUE_LABEL_PLACEMENTS, Unplottable, number
 from .docs_json import JsonObject
 from .json_values import json_list, json_number, json_object, json_str
 from .nodes import Block, ChartKind, Labels, Paragraph, Plot, Series, Shown, Table, Text, Unit
+from .routes import spoken
 
 LINKED_CHARTS = "linkedCharts"
 """The key of the saved response the charts' records are under."""
@@ -1043,5 +1044,5 @@ def linked_plot(chart: LinkedChart) -> Plot:
         category_title=category_title,
         value_title=value_title,
         unit=replace(next(iter(units), Unit()), grouped=grouped),
-        title=chart["title"],
+        title=spoken(chart["title"]),
     )

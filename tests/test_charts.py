@@ -30,7 +30,7 @@ from eta_publish.charts import (
     chart_svg,
     number,
 )
-from eta_publish.dark import LIGHTEST, LOGO_CLASS
+from eta_publish.dark import LIGHTEST, LOGO_CLASS, with_dark_mode
 from eta_publish.docs_json import JsonObject
 from eta_publish.emit.base import Emitter
 from eta_publish.emit.html import HtmlEmitter, publication_page
@@ -519,6 +519,57 @@ def test_invalid_stacked_bar_keeps_the_table(row: list[str]) -> None:
     doc = charted(shares, field("Chart: stacked bar"))
     assert isinstance(doc.blocks[0], Table)
     assert "cannot be drawn" in chart_warnings(doc)[0]
+
+
+@pytest.mark.parametrize("kind", ["stacked bar", "bar", "column", "line"])
+def test_a_route_in_a_chart_label_is_drawn_as_its_bullet(kind: str) -> None:
+    shares = table(
+        ["Route", "Announcements", "Quiet on the [SIR]"],
+        ["[7]", "25%", "75%"],
+        ["[7X]", "45%", "55%"],
+        ["[N] to Astoria", "50%", "50%"],
+    )
+    doc = charted(shares, field(f"Chart: {kind}"), field("Title: Quiet on the [7]"))
+    chart = only_chart(doc)
+    assert not chart_warnings(doc)
+    assert chart.figure.image.alt.startswith("Quiet on the 7: ")
+    assert "Announcements and Quiet on the SIR" in chart.figure.image.alt
+    svg = chart_svg(chart.plot)
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        # As the page shows it, to a reader in the dark.
+        page = browser.new_page(color_scheme="dark")
+        page.set_content(with_dark_mode(svg, svg).decode())
+        page.evaluate("document.fonts.ready")
+        # What each bullet says, its colors, and how far its letters are from its middle.
+        bullets: list[tuple[str, str, str, float]] = [
+            (said, color, letters, off)
+            for said, color, letters, off in page.eval_on_selector_all(
+                "svg :is(circle, polygon)",
+                """(shapes) => shapes.map((shape) => {
+                    const text = shape.nextElementSibling;
+                    const [a, b] = [shape, text].map((e) => e.getBoundingClientRect());
+                    const off = Math.abs(a.x + a.width / 2 - b.x - b.width / 2);
+                    return [
+                        `${shape.tagName} ${text.textContent}`,
+                        getComputedStyle(shape).fill,
+                        getComputedStyle(text).fill,
+                        off,
+                    ];
+                })""",
+            )
+        ]
+        texts = page.locator("svg text").all_text_contents()
+        browser.close()
+    assert sorted(bullet[:3] for bullet in bullets) == [
+        ("circle 7", "rgb(154, 56, 161)", "rgb(255, 255, 255)"),
+        ("circle N", "rgb(246, 188, 38)", "rgb(0, 0, 11)"),
+        ("circle SIR", "rgb(8, 23, 156)", "rgb(255, 255, 255)"),
+        ("polygon 7", "rgb(154, 56, 161)", "rgb(255, 255, 255)"),
+    ]
+    # Within the pixel that Chrome rounds the box of a text to.
+    assert max(bullet[3] for bullet in bullets) < 1
+    assert {"to Astoria", "Quiet on the", "Quiet on the 7"} <= set(texts)
 
 
 def test_a_line_chart_places_its_x_values_by_value() -> None:

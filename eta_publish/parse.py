@@ -1744,7 +1744,11 @@ class Parser:
                     where,
                 )
             )
-        self._chart_tables[image.object_id] = linked_table(chart, plot)
+        table = linked_table(chart, plot)
+        for paragraph in (b for row in table.rows for cell in row for b in cell):
+            if isinstance(paragraph, Paragraph):
+                paragraph.content = with_bullets(paragraph.content)
+        self._chart_tables[image.object_id] = table
         # The writer's own alt text wins where Docs has it, as for any picture.
         return replace(image, alt=written or plot.description, source_uri=None, plot=plot)
 

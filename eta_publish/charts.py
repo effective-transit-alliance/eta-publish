@@ -59,6 +59,8 @@ lazy from matplotlib.artist import Artist
 lazy from matplotlib.axes import Axes
 lazy from matplotlib.container import BarContainer
 lazy from matplotlib.figure import Figure as Drawing
+lazy from matplotlib.font_manager import get_font
+lazy from matplotlib.ft2font import FT2Font, Glyph, LoadFlags
 lazy from matplotlib.lines import Line2D
 lazy from matplotlib.offsetbox import (
     AnchoredOffsetbox,
@@ -91,6 +93,8 @@ from .nodes import (
     Unit,
     plain_text,
 )
+from .nodes import Text as Inlined
+from .routes import BULLETS, bracketed_routes
 
 # Lazy, so reading a document's tables as charts, which the parser does,
 # imports nothing that only drawing them needs.
@@ -212,10 +216,17 @@ def plot_key(plot: Plot) -> str:
 
 
 def _cell_text(cell: list[Block]) -> str:
-    """What a cell says, its marks dropped and its spaces collapsed."""
+    """What a cell says, its marks dropped and its spaces collapsed,
+    with a subway route still in its brackets, which say to draw its bullet."""
     return " ".join(
         " ".join(
-            plain_text(block.content) for block in cell if isinstance(block, Paragraph)
+            "".join(
+                f"[{node.bullet}]" if node.bullet else node.text
+                for node in block.content
+                if isinstance(node, Inlined)
+            )
+            for block in cell
+            if isinstance(block, Paragraph)
         ).split()
     )
 
@@ -581,6 +592,7 @@ def chart_svg(
             sizes,
             LABEL_WRAP,
             [sha256(icons[s.icon]).hexdigest() if s.icon in icons else None for s in plot.series],
+            repr(BULLETS),
             _chart_code(),
         ]
     )
@@ -597,6 +609,13 @@ def _chart_code() -> str:
     """A hash of the code that decides a chart's bytes."""
     return code_hash(
         _drawn,
+        _with_room,
+        _roomy,
+        _clear_of_axis,
+        _with_bullets,
+        _bulleted,
+        _glyph,
+        _bullet,
         _leave_room_for_logo,
         _height,
         _bars,
@@ -713,6 +732,7 @@ def _instanced(path: Path) -> bytes:
 def _drawn(plot: Plot, font: Path, icons: Mapping[str, bytes], *, logo: bool) -> bytes:
     """The chart `matplotlib` draws of `plot`, measuring its text by `font`,
     with `icons` each SVG on its bars, by its address."""
+    plot = _with_room(plot)
     placed: list[str] = []
     settings: dict[RcKeyType, str | float | bool] = {
         "svg.fonttype": "none",
@@ -755,8 +775,146 @@ def _drawn(plot: Plot, font: Path, icons: Mapping[str, bytes], *, logo: bool) ->
                 _leave_room_for_logo(drawing)
             out = BytesIO()
             drawing.savefig(out, format="svg", metadata={"Date": None})
-    chart, end, after = out.getvalue().rpartition(b"</svg>")
+    chart, end, after = _with_bullets(out.getvalue(), font).rpartition(b"</svg>")
     return chart + "".join(placed).encode() + end + after
+
+
+BULLET_ROOM = "\N{NO-BREAK SPACE}"
+"""What is put before a bracketed route for `matplotlib` to leave its bullet room."""
+
+LONE_BULLET_ROOM = BULLET_ROOM * 2
+"""What is put on each side of a route that is the whole of a label, whose bullet is larger."""
+
+BULLET_SIZE = 1.3
+"""How wide a route's bullet is in a longer label, in the size of its text."""
+
+LONE_BULLET_SIZE = 1.75
+"""How wide a route's bullet is where it is the whole of a label."""
+
+BLACK = "#00000b"
+"""The black of a bullet's letters: a little blue, further from grey than `dark.SPREAD`,
+so a dark page leaves it as it is, as it leaves the bullet."""
+
+
+def _with_room(plot: Plot) -> Plot:
+    """`plot` with room in its labels for the bullet of each route in brackets."""
+    return replace(
+        plot,
+        categories=tuple(_roomy(label) for label in plot.categories),
+        groups=tuple(_roomy(group) for group in plot.groups),
+        category_title=_roomy(plot.category_title),
+        value_title=_roomy(plot.value_title),
+        series=tuple(
+            replace(series, name=_roomy(series.name), group=_roomy(series.group))
+            for series in plot.series
+        ),
+    )
+
+
+def _roomy(label: str) -> str:
+    out = ""
+    done = 0
+    for start, end, _ in bracketed_routes(label):
+        if label == label[start:end]:
+            return f"{LONE_BULLET_ROOM}{label}{LONE_BULLET_ROOM}"
+        out += f"{label[done:start]}{BULLET_ROOM}{label[start:end]}"
+        done = end
+    return out + label[done:]
+
+
+def _clear_of_axis(axes: Axes, plot: Plot) -> None:
+    """The labels along the bottom of `plot`, and the title under them, moved down
+    where one is a route's bullet, which is taller than the text it is measured as."""
+    if any(label.startswith(LONE_BULLET_ROOM) for label in plot.categories):
+        axes.tick_params(axis="x", pad=8)
+        axes.xaxis.labelpad += 4
+
+
+def _with_bullets(data: bytes, font: Path) -> bytes:
+    """The drawing `data` with each route in brackets in its text drawn as its bullet.
+
+    Done to the SVG, where each line of text is one element placed by its start, middle, or end,
+    since `matplotlib` draws a text in one color and nothing behind a part of it.
+    """
+    out = ""
+    left = data.decode()
+    while (start := left.find("<text ")) >= 0:
+        end = left.index("</text>", start) + len("</text>")
+        text = left[start:end]
+        if any(bracketed_routes(text)):
+            text = _bulleted(ElementTree.fromstring(text), font)
+        out += left[:start] + text
+        left = left[end:]
+    return (out + left).encode()
+
+
+def _bulleted(line: ElementTree.Element, font: Path) -> str:
+    """The line of text `line`, set in `font`, with each route in brackets in it as its bullet,
+    in the room `_roomy` left for it."""
+    said = line.text or ""
+    style = dict(part.strip().split(": ", 1) for part in line.attrib["style"].split(";"))
+    size = float(style["font-size"].removesuffix("px"))
+    letters = get_font(font)
+    letters.set_size(MEASURED_SIZE, 72)
+    capital = _glyph(letters, "H").bbox[3] / 64 / MEASURED_SIZE
+
+    def wide(text: str) -> float:
+        advances = [_glyph(letters, character).linearHoriAdvance for character in text]
+        return sum(advances) / 65536 / MEASURED_SIZE * size
+
+    along = {"start": 0.0, "middle": 0.5, "end": 1.0}[style.pop("text-anchor", "start")]
+    x = float(line.get("x", "0")) - along * wide(said)
+    y = float(line.get("y", "0"))
+    middle = y - capital * size / 2
+    group = ElementTree.Element("g", {"transform": line.attrib["transform"]})
+    words = "; ".join(f"{name}: {value}" for name, value in style.items())
+    done = 0
+    for start, end, route in [*bracketed_routes(said), (len(said), len(said), "")]:
+        between = said[done:start]
+        if between.strip():
+            at = x + wide(said[: done + len(between) - len(between.lstrip())])
+            place = {"style": words, "x": f"{at:.6g}", "y": f"{y:.6g}"}
+            ElementTree.SubElement(group, "text", place).text = between.strip()
+        if route:
+            lone = said.startswith(LONE_BULLET_ROOM)
+            diameter = size * (LONE_BULLET_SIZE if lone else BULLET_SIZE)
+            first = start if lone else start - len(BULLET_ROOM)
+            center = x + wide(said[:first]) + wide(said[first:end]) / 2
+            _bullet(group, route, center, middle, diameter, capital)
+        done = end
+    return ElementTree.tostring(group, encoding="unicode")
+
+
+MEASURED_SIZE = 1000
+"""The size, in pixels, that text is measured at, to be scaled to the size it is set in."""
+
+
+def _glyph(font: FT2Font, character: str) -> Glyph:
+    return font.load_char(ord(character), flags=LoadFlags.NO_HINTING)
+
+
+def _bullet(
+    group: ElementTree.Element, route: str, x: float, y: float, diameter: float, capital: float
+) -> None:
+    """The bullet of `route` added to `group`, centered on `x` and `y`,
+    with its letters as tall as `capital` of their size."""
+    bullet = BULLETS[route]
+    if bullet.express:
+        reach = diameter * 0.58
+        corners = ((x, y - reach), (x + reach, y), (x, y + reach), (x - reach, y))
+        points = " ".join(f"{across:.6g},{down:.6g}" for across, down in corners)
+        ElementTree.SubElement(group, "polygon", {"points": points, "fill": bullet.color})
+    else:
+        circle = {"cx": f"{x:.6g}", "cy": f"{y:.6g}", "r": f"{diameter / 2:.6g}"}
+        ElementTree.SubElement(group, "circle", {**circle, "fill": bullet.color})
+    size = diameter * (0.4 if len(bullet.letters) > 1 else 0.65)
+    down = y + capital * size / 2
+    color = BLACK if bullet.text_color == "#000000" else bullet.text_color
+    style = f"font-size: {size:.6g}px; font-family: '{YALDEVI.name}'; "
+    style += f"text-anchor: middle; fill: {color}"
+    place = {"style": style, "x": f"{x:.6g}", "y": f"{down:.6g}"}
+    letters = ElementTree.SubElement(group, "text", place)
+    letters.text = bullet.letters
 
 
 LOGO_CLEARANCE = 2
@@ -1028,6 +1186,7 @@ def _columns(drawing: Drawing, plot: Plot) -> None:
     runs = _runs(plot)
     axes.set_xticks(columns, [_wrapped(c) for c in plot.categories])
     axes.tick_params(axis="x", length=0)
+    _clear_of_axis(axes, plot)
     axes.yaxis.set_major_formatter(_ticks(plot.unit))
     axes.grid(axis="y")
     axes.set_axisbelow(True)
@@ -1057,6 +1216,7 @@ def _lines(drawing: Drawing, plot: Plot) -> None:
     runs = _runs(plot)
     if plot.xs is None:
         axes.set_xticks(xs, list(plot.categories))
+        _clear_of_axis(axes, plot)
     else:
         # Evenly spaced, as the values axis is, so the values between the rows are labeled too:
         # 2, 3, 4, 5, 6, 7, and 8, not only the 2, 3, 6, and 8 the table has rows for.

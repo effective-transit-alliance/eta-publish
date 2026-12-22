@@ -68,6 +68,16 @@ def bracketed_routes(text: str) -> Iterator[tuple[int, int, str]]:
             start = text.find("[", start + 1)
 
 
+def spoken(text: str) -> str:
+    """`text` with each route in brackets as its bullet says it."""
+    out = ""
+    done = 0
+    for start, end, route in bracketed_routes(text):
+        out += text[done:start] + BULLETS[route].spoken
+        done = end
+    return out + text[done:]
+
+
 def _in_url(text: str, start: int, end: int) -> bool:
     """Whether `text[start:end]` is in a word that is a URL."""
     first = start

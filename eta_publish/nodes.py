@@ -22,6 +22,7 @@ from urllib.parse import urlsplit
 
 from . import PACKAGE_NAME
 from .check_names import Check
+from .routes import spoken
 
 # ---- where in the document -----------------------------------------
 
@@ -489,7 +490,10 @@ class Plot:
 
     kind: ChartKind
     categories: tuple[str, ...]
-    """The first column below the header, as written: a bar's label, or a line's x value."""
+    """The first column below the header, as written: a bar's label, or a line's x value.
+
+    A subway route is in its brackets here, `[7]`, as it is in the names of the series,
+    since that is what says to draw its bullet."""
 
     xs: tuple[float, ...] | None
     """The first column as numbers, for a line chart whose x values all are,
@@ -525,6 +529,7 @@ class Plot:
     def description(self) -> str:
         """The chart in a sentence, as alt text says what is in a picture.
 
+        A label's subway route in brackets is said as its bullet is.
         What is plotted against what, not the numbers:
         the table under the chart holds those, for whoever wants them.
         """
@@ -549,7 +554,7 @@ class Plot:
             sentence = f"Line chart of {plotted} by {across}."
         if self.references:
             sentence = f"{sentence.removesuffix('.')} with {_listed(self._reference_phrases())}."
-        return f"{self.title}: {sentence}" if self.title else sentence
+        return spoken(f"{self.title}: {sentence}" if self.title else sentence)
 
     def _reference_phrases(self) -> list[str]:
         """What each reference says, as `a reference line, Goal, at 30`."""
