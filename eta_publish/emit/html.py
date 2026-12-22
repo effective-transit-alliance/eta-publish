@@ -62,8 +62,10 @@ from ..nodes import (
     Platform,
     Table,
     Text,
+    bullet_runs,
     plain_text,
 )
+from ..routes import BULLETS, Bullet
 from ..squarespace import SITE_NAME
 from .base import (
     PLATFORM_NAMES,
@@ -166,6 +168,27 @@ def lines(parts: Iterable[Piece]) -> Piece:
     and it is what makes a diff of a rebuilt publication readable.
     """
     return joined("\n", parts)
+
+
+def words(*runs: Text) -> Piece:
+    """What `runs` say, each route bullet drawn as one, with no other formatting."""
+    return [bullet_piece(BULLETS[run.bullet]) if run.bullet else run.text for run in runs]
+
+
+def bullet_piece(bullet: Bullet) -> Piece:
+    """A route bullet, as the text it says with `publication.css` drawing it.
+
+    Its colors are its own rather than the stylesheet's, which no page's dark mode changes.
+    What an express one says after its number is there to be heard, copied, and searched for,
+    and not seen, since the diamond shows it.
+    """
+    shape = "diamond" if bullet.express else "circle"
+    long = " route-long" if len(bullet.letters) > 1 else ""
+    said = bullet.spoken.removeprefix(bullet.letters)
+    return tag.span(
+        class_=f"route route-{shape}{long}",
+        style=f"background-color: {bullet.color}; color: {bullet.text_color}",
+    )[bullet.letters, tag.span(class_="route-said")[said] if said else None]
 
 
 def markup(node: Piece) -> Markup:
@@ -461,7 +484,12 @@ class HtmlEmitter(Emitter):
     @override
     def inlines(self, content: list[Inline]) -> str:
         """As `join`, for the run of inline nodes inside a block."""
-        return markup([self.inline(node) for node in content])
+        return markup(
+            [
+                self.text(*node) if isinstance(node, tuple) else self.inline(node)
+                for node in bullet_runs(content)
+            ]
+        )
 
     def anchor(self, prefix: str, text: str) -> str:
         """An id for a block, unique within the page.
@@ -812,7 +840,8 @@ class HtmlEmitter(Emitter):
         items: list[Piece] = []
         while headings and headings[0].level >= depth:
             heading, headings = headings[0], headings[1:]
-            link = tag.a(href=f"#{heading.anchor}")[plain_text(heading.content)]
+            runs = [node for node in heading.content if isinstance(node, Text)]
+            link = tag.a(href=f"#{heading.anchor}")[words(*runs)]
             if headings and headings[0].level > heading.level:
                 nested, headings = self.toc_level(headings, headings[0].level)
                 items.append(tag.li[link, "\n", nested])
@@ -1543,8 +1572,8 @@ class HtmlEmitter(Emitter):
     # ---- inline -----------------------------------------------------
 
     @override
-    def text(self, node: Text) -> str:
-        out: Piece = node.text
+    def text(self, node: Text, *more: Text) -> str:
+        out: Piece = words(node, *more)
         if node.sup:
             out = tag.sup[out]
         elif node.sub:

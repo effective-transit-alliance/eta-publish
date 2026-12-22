@@ -6,6 +6,7 @@ import io
 import json
 import threading
 from collections.abc import Callable, Iterator, Mapping
+from contextlib import suppress
 from dataclasses import dataclass, field, replace
 from pathlib import Path, PurePosixPath
 from typing import TypedDict, TypeIs, cast, get_type_hints
@@ -86,7 +87,7 @@ from .nodes import Document, Shown, Span
 from .parse import parse, read_review
 from .style import style
 lazy from .assets import read
-lazy from .fetch import fetch, live_document
+lazy from .fetch import FetchFailed, drive_file_name, fetch, live_document
 lazy from .fonts import fonts, woff2s
 lazy from .images import (
     EXTENSIONS,
@@ -369,6 +370,7 @@ def write_image_index(
     written: dict[str, Path],
     unpublished: dict[str, str] | None = None,
     sources: Mapping[str, str] | None = None,
+    drive_files: Mapping[str, JsonObject] | None = None,
 ) -> None:
     """Record what each image was written as, and what is in it.
 
@@ -387,6 +389,8 @@ def write_image_index(
 
     `sources` is the hash of the source file each picture was published from,
     for those published from one: see `Document.image_sources`.
+
+    `drive_files` is the Drive file each SVG was named for, as `drive_files` gives them.
 
     Only written when images were downloaded:
     a `--no-images` build knows nothing about them
@@ -408,6 +412,8 @@ def write_image_index(
         index[object_id] = {"file": path.name, **fields, **_description(path)}
         if sources is not None and object_id in sources:
             index[object_id]["source_sha256"] = sources[object_id]
+        if drive_files is not None and object_id in drive_files:
+            index[object_id]["drive_file"] = drive_files[object_id]
     for object_id, why in (unpublished or {}).items():
         index[object_id] = {"unpublished": why}
     index = dict(sorted(index.items()))
@@ -876,6 +882,43 @@ def recorded_pictures(directory: Path) -> dict[str, Recorded]:
             cached_path(PICTURE_KIND, pixels, suffix),
         )
     return recorded
+
+
+def recorded_drive_names(directory: Path) -> dict[str, str]:
+    """What `images.json` in `directory` says each Drive file an SVG was named for is called,
+    by the file's id."""
+    index = directory / IMAGES_JSON
+    if not index.exists():
+        return {}
+    recorded: dict[str, JsonObject] = json.loads(index.read_text())
+    files = [entry["drive_file"] for entry in recorded.values() if "drive_file" in entry]
+    return {json_str(file["id"]): json_str(file["name"]) for file in files}
+
+
+def asked_drive_names(unnamed: Document) -> dict[str, str]:
+    """What Drive calls each SVG `unnamed` links by nothing but its address, by the file's id.
+
+    `unnamed` is parsed without any of their names, so has no title for each.
+    One Drive does not answer for is left out, since downloading it is what warns of that.
+    """
+    names: dict[str, str] = {}
+    for image in unnamed.images:
+        vector = image.vector
+        if vector is None or not vector.file_id or vector.title or vector.file_id in names:
+            continue
+        with suppress(FetchFailed):
+            names[vector.file_id] = drive_file_name(vector.file_id)
+    return names
+
+
+def drive_files(doc: Document, names: Mapping[str, str]) -> dict[str, JsonObject]:
+    """The id and name of the Drive file each SVG in `doc` is named for, one of `names`,
+    by object id, for `images.json` to record."""
+    return {
+        image.object_id: {"id": image.vector.file_id, "name": names[image.vector.file_id]}
+        for image in doc.images
+        if image.vector is not None and image.vector.file_id in names
+    }
 
 
 def recorded_pixels(directory: Path) -> dict[str, str]:
@@ -1466,13 +1509,17 @@ def build_one(
     # What the pictures were when the last build wrote them, which is what names them
     # in a build that does not download them: see `parse`.
     known = recorded_pixels(dest)
+    # Drive is not asked by a build from what is committed, whose names were reviewed.
+    names = recorded_drive_names(dest)
+    if options.images and not options.offline and images_from is None:
+        names |= asked_drive_names(doc)
     refetched = False
     if images_from is not None and options.images and doc.images:
         console.step("fetching the document for its images")
         document = with_content_uris(document, live_document(images_from, options.suggestions))
         refetched = True
-    if refetched or known:
-        doc = parse(document, known)
+    if refetched or known or names:
+        doc = parse(document, known, names)
         if verify is not None:
             verify(doc)
     # Only a reused response: a fetched one has the URIs to download from.
@@ -1488,7 +1535,7 @@ def build_one(
     ):
         console.step("fetching the document again for its images")
         document = load(ref, options.suggestions, options.comments)
-        doc = parse(document, known)
+        doc = parse(document, known, names)
         if verify is not None:
             verify(doc)
     # A build that downloads the pictures names them for what they show now,
@@ -1510,7 +1557,7 @@ def build_one(
         }
         pixels = known | {object_id: digest for object_id, digest in now.items() if digest}
         if pixels != known:
-            doc = parse(document, pixels)
+            doc = parse(document, pixels, names)
             if verify is not None:
                 verify(doc)
     dest.mkdir(parents=True, exist_ok=True)
@@ -1547,7 +1594,13 @@ def build_one(
                 fetched=fetched,
                 kept=None if images_from is None else kept_vectors(doc, dest),
             )
-            write_image_index(dest, written_images, doc.unpublished, doc.image_sources)
+            write_image_index(
+                dest,
+                written_images,
+                doc.unpublished,
+                doc.image_sources,
+                drive_files(doc, names),
+            )
             if images_from is not None:
                 warn_of_changed(doc, digests, recorded_digests(dest))
             keep_pictures(doc, dest)

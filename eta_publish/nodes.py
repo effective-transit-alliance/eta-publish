@@ -22,6 +22,7 @@ from urllib.parse import urlsplit
 
 from . import PACKAGE_NAME
 from .check_names import Check
+from .routes import spoken
 
 # ---- where in the document -----------------------------------------
 
@@ -222,6 +223,13 @@ class Text:
     smart_chip: bool = field(default=False, compare=False, repr=False)
     """Whether the text stands in for a Docs smart chip."""
 
+    bullet: str = ""
+    """The subway route, one of `routes.BULLETS`, that this is the bullet of, or empty for text.
+
+    `text` is then what the bullet says, `7` for the `[7]` in the document,
+    so whatever reads only text reads that,
+    and `location` is the brackets too, longer than the text, as a chip's is shorter."""
+
 
 @dataclass(frozen=True)
 class LineBreak:
@@ -318,6 +326,9 @@ class ChartKind(Enum):
     BAR = "bar"
     """Bars running sideways."""
 
+    STACKED_BAR = "stacked bar"
+    """One horizontal bar per row, divided into percentages."""
+
     COLUMN = "column"
     """Bars standing upright."""
 
@@ -361,6 +372,14 @@ class Series:
     """What the one header cell combined over it and the series beside it says,
     which `name` starts with: `Off-board fares` of `Off-board fares: Same stops`."""
 
+    color: str = ""
+    """The color it is drawn in, as `#cc0000`: the shading of the header cell that names it.
+    Empty draws it in the next of the chart's own colors."""
+
+    icon: str = ""
+    """The address of the SVG drawn on each of its bars,
+    which the picture in the same header cell links, or empty for none: see `Chart.pictures`."""
+
     @property
     def own_name(self) -> str:
         """What tells it from the others of its group: `Same stops` of the same."""
@@ -368,7 +387,8 @@ class Series:
 
     @override
     def __repr__(self) -> str:
-        """As a dataclass writes it, but for `labels` and `group`, left out where there is none,
+        """As a dataclass writes it, but for `labels`, `group`, `color`, and `icon`,
+        left out where there is none,
         so a chart that has none is named and cached as it was before they were drawn."""
         fields = f"name={self.name!r}, values={self.values!r}, mark={self.mark!r}, "
         fields += f"colors={self.colors!r}"
@@ -376,6 +396,10 @@ class Series:
             fields += f", labels={self.labels!r}"
         if self.group:
             fields += f", group={self.group!r}"
+        if self.color:
+            fields += f", color={self.color!r}"
+        if self.icon:
+            fields += f", icon={self.icon!r}"
         return f"Series({fields})"
 
 
@@ -466,7 +490,10 @@ class Plot:
 
     kind: ChartKind
     categories: tuple[str, ...]
-    """The first column below the header, as written: a bar's label, or a line's x value."""
+    """The first column below the header, as written: a bar's label, or a line's x value.
+
+    A subway route is in its brackets here, `[7]`, as it is in the names of the series,
+    since that is what says to draw its bullet."""
 
     xs: tuple[float, ...] | None
     """The first column as numbers, for a line chart whose x values all are,
@@ -502,6 +529,7 @@ class Plot:
     def description(self) -> str:
         """The chart in a sentence, as alt text says what is in a picture.
 
+        A label's subway route in brackets is said as its bullet is.
         What is plotted against what, not the numbers:
         the table under the chart holds those, for whoever wants them.
         """
@@ -516,6 +544,8 @@ class Plot:
         marks = {series.mark or self.kind for series in self.series}
         if marks == {ChartKind.COLUMN, ChartKind.LINE}:
             sentence = f"Column and line chart of {plotted} for each {across}."
+        elif self.kind is ChartKind.STACKED_BAR:
+            sentence = f"Stacked bar chart of {plotted} for each {across}."
         elif self.kind is ChartKind.BAR:
             sentence = f"Bar chart of {plotted} for each {across}."
         elif self.kind is ChartKind.COLUMN:
@@ -524,7 +554,7 @@ class Plot:
             sentence = f"Line chart of {plotted} by {across}."
         if self.references:
             sentence = f"{sentence.removesuffix('.')} with {_listed(self._reference_phrases())}."
-        return f"{self.title}: {sentence}" if self.title else sentence
+        return spoken(f"{self.title}: {sentence}" if self.title else sentence)
 
     def _reference_phrases(self) -> list[str]:
         """What each reference says, as `a reference line, Goal, at 30`."""
@@ -609,6 +639,30 @@ def plain_text(content: list[Inline]) -> str:
     so each contributes nothing.
     """
     return "".join(i.text for i in content if isinstance(i, Text))
+
+
+def bullet_runs(content: list[Inline]) -> list[Inline | tuple[Text, ...]]:
+    """`content` with each route bullet put together with the text around it of the same style.
+
+    Together they are one run of the document, so a link with a bullet in it stays one link.
+    A run with no bullet is left by itself.
+    """
+    out: list[Inline | tuple[Text, ...]] = []
+    for node in content:
+        last = out[-1] if out else None
+        before = last if isinstance(last, tuple) else (last,) if isinstance(last, Text) else ()
+        if (
+            isinstance(node, Text)
+            and before
+            and (node.bullet or before[-1].bullet)
+            and replace(before[-1], text=node.text, bullet=node.bullet) == node
+        ):
+            out[-1] = (*before, node)
+        elif isinstance(node, Text) and node.bullet:
+            out.append((node,))
+        else:
+            out.append(node)
+    return out
 
 
 def sliced(run: Text, start: int, end: int | None = None) -> Text:
@@ -757,6 +811,16 @@ class Table:
     spans: dict[tuple[int, int], CellSpan] = field(default_factory=dict)
     """How far each combined cell reaches, by its row and column; the rest take one of each."""
 
+    shades: dict[tuple[int, int], str] = field(default_factory=dict)
+    """The color each shaded cell is shaded, as `#cc0000`, by its row and column.
+    A table is published unshaded; in the header of a charted one,
+    it is the color of the series the cell names."""
+
+    pictures: dict[tuple[int, int], list[Image]] = field(default_factory=dict)
+    """The pictures in each header cell of a table with a `Chart:` line under it,
+    by its row and column: to draw on the bars of the series the cell names,
+    so they are not among the cell's blocks, and the table is published without them."""
+
     header_rows: int = 0
     """How many rows at the top are its header, where that is known:
     a chart's table, which is read to draw it."""
@@ -803,6 +867,18 @@ class Chart:
 
     figure: Figure
     table: Table
+
+    @property
+    def pictures(self) -> list[Image]:
+        """The pictures drawn on its bars, which it needs the files of to be drawn,
+        though none is a figure."""
+        drawn = {series.icon for series in self.plot.series}
+        return [
+            image
+            for images in self.table.pictures.values()
+            for image in images
+            if image.vector is not None and image.vector.uri in drawn
+        ]
 
     @property
     def plot(self) -> Plot:
@@ -1774,6 +1850,7 @@ class Document:
 
         The share card is among them even though it is not in `blocks`:
         `og:image` is a URL like any other and needs the file to be there.
+        So are the pictures drawn on a chart's bars, for the same reason.
         """
         seen: dict[str, Image] = {}
         if self.card is not None:
@@ -2352,7 +2429,7 @@ def _images_in(block: Block) -> list[Image]:
         case Figure():
             return [block.image]
         case Chart():
-            return [block.figure.image]
+            return [block.figure.image, *block.pictures]
         case Paragraph() | Heading():
             return [i for i in block.content if isinstance(i, Image)]
         case List():

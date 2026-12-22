@@ -8,10 +8,11 @@ from dataclasses import replace
 from io import BytesIO
 from math import radians, sin
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal, override
 from xml.etree import ElementTree
 
 import pytest
+import requests
 from docs_json import cites, drafted, field, footnote, para, rich
 from paths import HOST, HOSTS
 from PIL import Image as Pillow
@@ -20,7 +21,7 @@ from playwright.sync_api import Route, sync_playwright
 from eta_publish import branding
 from eta_publish.assets import read
 from eta_publish.branding import draw_svg
-from eta_publish.build import BuildOptions
+from eta_publish.build import IMAGES_JSON, BuildOptions, build_one
 from eta_publish.charts import (
     CHARTS_KIND,
     FONT_SIZE,
@@ -29,13 +30,14 @@ from eta_publish.charts import (
     chart_svg,
     number,
 )
-from eta_publish.dark import LIGHTEST, LOGO_CLASS
+from eta_publish.dark import LIGHTEST, LOGO_CLASS, with_dark_mode
 from eta_publish.docs_json import JsonObject
 from eta_publish.emit.base import Emitter
 from eta_publish.emit.html import HtmlEmitter, publication_page
 from eta_publish.emit.markdown import MarkdownEmitter
 from eta_publish.emit.typst import TypstEmitter
-from eta_publish.images import draw_charts, svg_description
+from eta_publish.fetch import FetchFailed
+from eta_publish.images import download, draw_charts, original_name, svg_description
 from eta_publish.nodes import (
     Chart,
     ChartKind,
@@ -152,6 +154,422 @@ def test_a_bar_chart_is_drawn_from_a_bold_headed_table() -> None:
     assert chart.figure.image.alt == (
         "Bar chart of Seconds per Passenger per Channel for each Passenger Action."
     )
+
+
+def test_a_stacked_bar_chart_keeps_its_kind_under_a_title() -> None:
+    shares = table(["Route", "Announcements", "Quiet"], ["7", "25%", "75%"])
+    doc = charted(
+        shares,
+        field("Chart: stacked bar"),
+        field("Title: Announcements as a Percentage of Trip"),
+    )
+    chart = only_chart(doc)
+    assert not chart_warnings(doc)
+    assert chart.plot.kind is ChartKind.STACKED_BAR
+    assert chart.plot.categories == ("7",)
+    assert chart.plot.series == (Series("Announcements", (25,)), Series("Quiet", (75,)))
+    assert "Stacked bar chart" in chart.figure.image.alt
+
+
+RED = {"red": 0.8}
+BLUE = {"red": 0.23921569, "green": 0.52156866, "blue": 0.7764706}
+
+
+def shaded(table: JsonObject, *shades: JsonObject | None, row: int = 0) -> JsonObject:
+    """`table` with the cells of a header row shaded, as Docs has them:
+    the last ones, an `rgbColor` for each, or `None` for one with no shading."""
+    cells = table["table"]["tableRows"][row]["tableCells"]
+    for each, shade in zip(cells[-len(shades) :], shades, strict=True):
+        background: JsonObject = {} if shade is None else {"color": {"rgbColor": shade}}
+        each.setdefault("tableCellStyle", {})["backgroundColor"] = background
+    return table
+
+
+def painted(plot: Plot, *colors: str) -> list[int]:
+    """How many shapes of the chart of `plot` are filled or stroked in each of `colors`."""
+    root = ElementTree.fromstring(chart_svg(plot))
+    styles = [element.get("style") or "" for element in root.iter()]
+    return [sum(color in style for style in styles) for color in colors]
+
+
+@pytest.mark.usefixtures("empty_build_cache")
+@pytest.mark.parametrize("kind", ["bar", "stacked bar", "column", "line"])
+def test_a_shaded_header_cell_colors_its_series_and_its_legend(kind: str) -> None:
+    def shares(*shades: JsonObject | None) -> Plot:
+        rows = [["Route", "Announcements", "Quiet"], ["7", "25%", "75%"], ["A", "10%", "90%"]]
+        return only_chart(charted(shaded(table(*rows), *shades), field(f"Chart: {kind}"))).plot
+
+    first, second = SERIES_COLORS[:2]
+    unshaded = painted(shares(None, None), first, second)
+    # Each value's mark, and the legend's sample.
+    assert min(unshaded) >= 2
+    assert painted(shares(RED, BLUE), "#cc0000", "#3d85c6", first, second) == [*unshaded, 0, 0]
+    # The one with no shading keeps its color.
+    assert painted(shares(None, BLUE), first, "#3d85c6", second) == [*unshaded, 0]
+
+
+def test_a_header_with_no_shading_or_a_white_one_draws_the_same_chart() -> None:
+    def named(*shades: JsonObject | None) -> str:
+        rows = table(["Route", "Announcements", "Quiet"], ["7", "25%", "75%"])
+        doc = charted(shaded(rows, *shades), field("Chart: stacked bar"))
+        return only_chart(doc).figure.image.filename
+
+    plain = only_chart(
+        charted(
+            table(["Route", "Announcements", "Quiet"], ["7", "25%", "75%"]),
+            field("Chart: stacked bar"),
+        )
+    )
+    white = {"red": 1, "green": 1, "blue": 1}
+    assert named(None, white) == plain.figure.image.filename
+    assert named(None, RED) != plain.figure.image.filename
+
+
+def test_the_cell_that_names_a_series_is_the_one_whose_shading_counts() -> None:
+    """Not the cell spanning every series above it, nor a cell of values."""
+    rows = table(["Channels", "Share", ""], ["", "Boarding", "Alighting"], ["2", "60%", "75%"])
+    shaded(rows, BLUE, BLUE, BLUE)
+    shaded(rows, RED, None, row=1)
+    shaded(rows, BLUE, BLUE, row=2)
+    plot = only_chart(charted(rows, field("Chart: column"))).plot
+    assert [series.color for series in plot.series] == ["#cc0000", ""]
+
+
+def icon(color: str) -> bytes:
+    """An SVG of a disk of `color` on a transparent background, wider than it is tall."""
+    return (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200">'
+        f'<circle cx="150" cy="100" r="100" fill="{color}"/></svg>'
+    ).encode()
+
+
+def png() -> bytes:
+    """What Docs has of any picture."""
+    out = BytesIO()
+    Pillow.new("RGBA", (3, 2), "green").save(out, "PNG")
+    return out.getvalue()
+
+
+def pictured(table: JsonObject, *object_ids: str) -> JsonObject:
+    """`table` with a picture before the name in each of the last cells of its first row,
+    one for each of `object_ids`, or none where it is empty, each linking its SVG."""
+    cells = table["table"]["tableRows"][0]["tableCells"]
+    for each, object_id in zip(cells[-len(object_ids) :], object_ids, strict=True):
+        if object_id:
+            elements = each["content"][0]["paragraph"]["elements"]
+            link = {"link": {"url": f"https://svgs.invalid/{object_id}.svg"}}
+            elements.insert(
+                0, {"inlineObjectElement": {"inlineObjectId": object_id, "textStyle": link}}
+            )
+    return table
+
+
+class Pictures(requests.Session):
+    """Serves each linked SVG what it is given for it, or else a white icon,
+    and a PNG for each inline object."""
+
+    def __init__(self, **pictures: bytes) -> None:
+        super().__init__()
+        self.pictures = pictures
+
+    @override
+    def get(self, url: str | bytes, **kwargs: Any) -> requests.Response:
+        response = requests.Response()
+        response.status_code = 200
+        name = str(url).rpartition("/")[2]
+        if name.endswith(".svg"):
+            response._content = self.pictures.get(name.removesuffix(".svg"), icon("white"))
+            response.headers["content-type"] = "image/svg+xml"
+        else:
+            response._content = png()
+            response.headers["content-type"] = "image/png"
+        return response
+
+
+def with_pictures(*content: JsonObject, objects: tuple[str, ...], uris: bool = True) -> JsonObject:
+    """The response for `content` with `objects` in it, none with alt text,
+    each picture with somewhere to download it from if `uris`."""
+    response = drafted(list(content), objects=dict.fromkeys(objects, ""))
+    if uris:
+        for object_id, inline in response["inlineObjects"].items():
+            embedded = inline["inlineObjectProperties"]["embeddedObject"]
+            embedded["imageProperties"]["contentUri"] = f"https://pictures.invalid/{object_id}"
+    return response
+
+
+def announcements(*, uris: bool = True, kind: str = "stacked bar") -> JsonObject:
+    """The 7's announcements, red and blue, with a picture beside each name."""
+    shares = table(["Route", "Announcements", "Quiet"], ["7", "25%", "75%"])
+    return with_pictures(
+        pictured(shaded(shares, RED, BLUE), "ear", "mute"),
+        field(f"Chart: {kind}"),
+        field("Title: Announcements on the 7"),
+        objects=("ear", "mute"),
+        uris=uris,
+    )
+
+
+def across(root: ElementTree.Element, color: str) -> tuple[float, float]:
+    """Where the first shape filled in `color` starts and ends across the chart."""
+    path = next(e for e in root.iter() if (e.get("style") or "") == f"fill: {color}")
+    xs = [float(part) for part in path.attrib["d"].split() if part not in "MLzQC"][::2]
+    return min(xs), max(xs)
+
+
+def picture_middles(root: ElementTree.Element) -> list[float]:
+    """The middle of each picture across the chart, in order, each of which is an SVG."""
+    images = list(root.iter(f"{{{SVG_NAMESPACE}}}image"))
+    assert all(image.attrib["href"].startswith("data:image/svg+xml;") for image in images)
+    return [float(i.attrib["x"]) + float(i.attrib["width"]) / 2 for i in images]
+
+
+@pytest.mark.usefixtures("empty_build_cache")
+def test_a_picture_in_a_header_cell_is_drawn_on_its_series_bars(tmp_path: Path) -> None:
+    doc = parse(announcements())
+    chart = only_chart(doc)
+    assert [s.name for s in chart.plot.series] == ["Announcements", "Quiet"]
+    session = Pictures(ear=icon("white"), mute=icon("white"))
+    drawn = download(doc, tmp_path, session=session)[chart.figure.image.object_id]
+    # The chart is the one figure: neither picture is one, or is warned about as one.
+    assert [figure.image for figure in doc.figures] == [chart.figure.image]
+    assert not [w for w in doc.warnings if "ear" in str(w) or "mute" in str(w)]
+    root = ElementTree.fromstring(drawn.read_bytes())
+    middles = picture_middles(root)
+    bars = [across(root, "#cc0000"), across(root, "#3d85c6")]
+    assert middles == pytest.approx([(start + end) / 2 for start, end in bars], abs=0.5)
+
+    # A saved response has no URIs, and draws the same chart from the files.
+    offline = parse(announcements(uris=False))
+    again = download(offline, tmp_path, offline=True)[chart.figure.image.object_id]
+    assert again.read_bytes() == drawn.read_bytes()
+
+
+def in_drive(document: JsonObject) -> JsonObject:
+    """`document` with each picture in a header cell linking an SVG in Drive."""
+    [shares] = [item for item in document["body"]["content"] if "table" in item]
+    for each in shares["table"]["tableRows"][0]["tableCells"][1:]:
+        picture = each["content"][0]["paragraph"]["elements"][0]["inlineObjectElement"]
+        url = f"https://drive.google.com/file/d/{picture['inlineObjectId']}/view?usp=drivesdk"
+        picture["textStyle"]["link"]["url"] = url
+    return document
+
+
+@pytest.mark.usefixtures("empty_build_cache")
+@pytest.mark.parametrize(
+    "names", [{"ear": "ears.svg", "mute": "mute.svg"}, {"ear": "icon.svg", "mute": "icon.svg"}, {}]
+)
+def test_a_picture_in_drive_is_named_as_drive_names_it_in_every_build(
+    names: dict[str, str], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Its link ends in `view`, as every Drive file's does, so does not say.
+
+    Two with one name, or that Drive does not answer for, are still two files.
+    """
+
+    def name(file_id: str) -> str:
+        if file_id not in names:
+            raise FetchFailed("Drive is down")
+        return names[file_id]
+
+    def unasked(file_id: str) -> str:
+        raise AssertionError(f"asked Drive about {file_id}")
+
+    files = {"ear": icon("white"), "mute": icon("yellow")}
+    monkeypatch.setattr("eta_publish.images.download_drive_file", files.__getitem__)
+    monkeypatch.setattr("eta_publish.images._session", Pictures)
+    monkeypatch.setattr("eta_publish.build.drive_file_name", name)
+    saved = tmp_path / "doc.json"
+    saved.write_text(json.dumps(in_drive(announcements())))
+    options = BuildOptions(
+        archive=False, unpublished_url=HOSTS.unpublished, published_url=HOSTS.published
+    )
+    out = tmp_path / "site"
+    _, path = build_one(str(saved), out, options)
+    index = (out / path / IMAGES_JSON).read_bytes()
+    recorded = json.loads(index)
+    published = {each: recorded[each]["file"] for each in files}
+    if len(set(names.values())) == len(files):
+        assert published == names
+    assert len(set(published.values())) == len(files)
+    for each, color in {"ear": "white", "mute": "yellow"}.items():
+        assert color in (out / path / "images" / published[each]).read_text()
+
+    monkeypatch.setattr("eta_publish.build.drive_file_name", unasked)
+    doc, _ = build_one(str(out / path / "doc.json"), out, replace(options, offline=True))
+    assert (out / path / IMAGES_JSON).read_bytes() == index
+    assert {each: doc.image_files[each] for each in files} == published
+
+
+@pytest.mark.usefixtures("empty_build_cache")
+def test_a_replaced_picture_draws_the_chart_again(tmp_path: Path) -> None:
+    """Its address stays the same, so only the file says it is another."""
+
+    def drawn(ear: bytes) -> bytes:
+        doc = parse(announcements())
+        session = Pictures(ear=ear, mute=icon("white"))
+        written = download(doc, tmp_path, session=session)
+        return written[only_chart(doc).figure.image.object_id].read_bytes()
+
+    assert drawn(icon("white")) != drawn(icon("yellow"))
+
+
+def test_a_picture_that_links_no_svg_is_not_drawn_with_a_warning(tmp_path: Path) -> None:
+    document = announcements()
+    [shares] = [item for item in document["body"]["content"] if "table" in item]
+    ear = shares["table"]["tableRows"][0]["tableCells"][1]["content"][0]["paragraph"]["elements"][0]
+    del ear["inlineObjectElement"]["textStyle"]
+    doc = parse(document)
+    chart = only_chart(doc).figure.image.object_id
+    drawn = download(doc, tmp_path, session=Pictures())[chart]
+    assert len(picture_middles(ElementTree.fromstring(drawn.read_bytes()))) == 1
+    assert [str(w) for w in doc.warnings if "in the header of" in str(w)] == [
+        "a picture in the header of the table headed `Route | Announcements | Quiet` is not drawn "
+        "on its chart, since it links no SVG; link the picture to the SVG it is a copy of"
+    ]
+
+
+@pytest.mark.usefixtures("empty_build_cache")
+def test_a_picture_too_close_to_its_bars_color_is_drawn_on_a_circle(tmp_path: Path) -> None:
+    def backed(ear: str) -> int:
+        doc = parse(announcements())
+        session = Pictures(ear=icon(ear), mute=icon("white"))
+        written = download(doc, tmp_path, session=session)
+        return written[only_chart(doc).figure.image.object_id].read_text().count("fill: #fffff0")
+
+    assert backed("white") == 0
+    assert backed("#aa0000") == 1
+
+
+@pytest.mark.parametrize("kind", ["bar", "column", "line"])
+def test_a_picture_on_another_kind_of_chart_is_not_drawn_with_a_warning(kind: str) -> None:
+    doc = parse(announcements(kind=kind))
+    chart = only_chart(doc)
+    assert [s.name for s in chart.plot.series] == ["Announcements", "Quiet"]
+    assert {image.object_id for image in doc.images} == {"io.card", chart.figure.image.object_id}
+    warning = (
+        "a picture in the header of the table headed `Route | Announcements | Quiet` is not drawn; "
+        "only a `Chart: stacked bar` draws them, one for each series, "
+        "from the cell that names the series"
+    )
+    assert [str(w) for w in doc.warnings if "in the header of" in str(w)] == [warning, warning]
+
+
+def test_a_picture_in_a_table_with_no_chart_line_is_a_figure() -> None:
+    shares = pictured(table(["Route", "Quiet"], ["7", "75%"]), "mute")
+    doc = parse(with_pictures(shares, para("Prose."), objects=("mute",)))
+    assert [figure.image.object_id for figure in doc.figures] == ["mute"]
+
+
+def test_a_picture_on_a_chart_is_not_published_as_a_figure(tmp_path: Path) -> None:
+    """Built offline, from the picture the last download wrote and recorded."""
+    publication = Publication(
+        url="https://docs.google.com/document/d/abc/edit?tab=t.1",
+        name="A Draft About Tunnels",
+        tab="",
+    )
+    written = tmp_path / "site" / "reports" / "a-draft"
+    (written / "images").mkdir(parents=True)
+    saved = announcements(uris=False)
+    (written / "doc.json").write_text(
+        json.dumps({**saved, "documentId": "abc", "tabId": "t.1", "suggestions": "rejected"})
+    )
+    index: dict[str, dict[str, str]] = {}
+    for image in parse(saved).images:
+        if image.plot is None:
+            name = image.vector.filename if image.vector else f"{image.filename}.png"
+            index[image.object_id] = {"file": name}
+            file = written / "images" / (original_name(image) or name)
+            file.parent.mkdir(exist_ok=True)
+            file.write_bytes(icon("white") if image.vector else png())
+    assert sorted(index) == ["ear", "io.card", "mute"]
+    (written / "images.json").write_text(json.dumps(index))
+    site = build_site(
+        [publication],
+        tmp_path / "site",
+        BuildOptions(
+            images=False,
+            offline=True,
+            comments=False,
+            archive=False,
+            unpublished_url=HOSTS.unpublished,
+            published_url=HOSTS.published,
+        ),
+    )
+    assert [failed.error for failed in site.failed] == []
+    [chart] = (tmp_path / "site").rglob("Announcements_on_the_7.svg")
+    assert chart.read_text().count("<image") == 2
+    pages = [
+        page.read_text() for end in ("html", "md", "typ") for page in written.rglob(f"*.{end}")
+    ]
+    assert any("Announcements_on_the_7.svg" in page for page in pages)
+    assert not [page for page in pages for name in ("ear", "mute") if index[name]["file"] in page]
+
+
+@pytest.mark.parametrize(
+    "row",
+    [
+        ["7", "20%", "75%"],
+        ["7", "-5%", "105%"],
+        ["7", "25", "75"],
+        ["7", "", "100%"],
+    ],
+)
+def test_invalid_stacked_bar_keeps_the_table(row: list[str]) -> None:
+    shares = table(["Route", "Announcements", "Quiet"], row)
+    doc = charted(shares, field("Chart: stacked bar"))
+    assert isinstance(doc.blocks[0], Table)
+    assert "cannot be drawn" in chart_warnings(doc)[0]
+
+
+@pytest.mark.parametrize("kind", ["stacked bar", "bar", "column", "line"])
+def test_a_route_in_a_chart_label_is_drawn_as_its_bullet(kind: str) -> None:
+    shares = table(
+        ["Route", "Announcements", "Quiet on the [SIR]"],
+        ["[7]", "25%", "75%"],
+        ["[7X]", "45%", "55%"],
+        ["[N] to Astoria", "50%", "50%"],
+    )
+    doc = charted(shares, field(f"Chart: {kind}"), field("Title: Quiet on the [7]"))
+    chart = only_chart(doc)
+    assert not chart_warnings(doc)
+    assert chart.figure.image.alt.startswith("Quiet on the 7: ")
+    assert "Announcements and Quiet on the SIR" in chart.figure.image.alt
+    svg = chart_svg(chart.plot)
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        # As the page shows it, to a reader in the dark.
+        page = browser.new_page(color_scheme="dark")
+        page.set_content(with_dark_mode(svg, svg).decode())
+        page.evaluate("document.fonts.ready")
+        # What each bullet says, its colors, and how far its letters are from its middle.
+        bullets: list[tuple[str, str, str, float]] = [
+            (said, color, letters, off)
+            for said, color, letters, off in page.eval_on_selector_all(
+                "svg :is(circle, polygon)",
+                """(shapes) => shapes.map((shape) => {
+                    const text = shape.nextElementSibling;
+                    const [a, b] = [shape, text].map((e) => e.getBoundingClientRect());
+                    const off = Math.abs(a.x + a.width / 2 - b.x - b.width / 2);
+                    return [
+                        `${shape.tagName} ${text.textContent}`,
+                        getComputedStyle(shape).fill,
+                        getComputedStyle(text).fill,
+                        off,
+                    ];
+                })""",
+            )
+        ]
+        texts = page.locator("svg text").all_text_contents()
+        browser.close()
+    assert sorted(bullet[:3] for bullet in bullets) == [
+        ("circle 7", "rgb(154, 56, 161)", "rgb(255, 255, 255)"),
+        ("circle N", "rgb(246, 188, 38)", "rgb(0, 0, 11)"),
+        ("circle SIR", "rgb(8, 23, 156)", "rgb(255, 255, 255)"),
+        ("polygon 7", "rgb(154, 56, 161)", "rgb(255, 255, 255)"),
+    ]
+    # Within the pixel that Chrome rounds the box of a text to.
+    assert max(bullet[3] for bullet in bullets) < 1
+    assert {"to Astoria", "Quiet on the", "Quiet on the 7"} <= set(texts)
 
 
 def test_a_line_chart_places_its_x_values_by_value() -> None:
@@ -287,7 +705,8 @@ def test_a_chart_kind_this_does_not_draw_is_warned_about_and_left_a_table() -> N
     assert warning == (
         "the `Chart: pie` line under the table headed "
         "`Passenger Action | Seconds per Passenger per Channel` names no chart this draws, "
-        "so it is published as a table; write `Chart: bar`, `Chart: column`, or `Chart: line`"
+        "so it is published as a table; write `Chart: bar`, `Chart: stacked bar`, "
+        "`Chart: column`, or `Chart: line`"
     )
 
 

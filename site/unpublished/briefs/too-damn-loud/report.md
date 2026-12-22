@@ -6,10 +6,7 @@ September 9, 2026
 
 - dropped a line between the `Header` section and the headline: `In its new brief report, ETA outlines the best practices for transit audio desig`
 - dropped a line between the `Header` section and the headline: `It's time to stop the cacophony. It's time to let riders travel in peace.`
-- the `Chart: stacked bar` line under the table headed `Route | Announcements | Quiet` names no chart this draws, so it is published as a table; write `Chart: bar`, `Chart: column`, or `Chart: line`
-- 2 suggestions still open on this tab; the build publishes the document without them, as it reads today
-- 6 comment threads still open on this tab
-- `Credit:` reads as a field and is not one: `Credit: ETA; Gan Khoon Lay, Noun Project (hands over ears icon)`
+- 5 comment threads still open on this tab
 - the `Header` section leaves `Goals:` empty
 - the `Header` section leaves `Audience:` empty
 - the `URL:` line puts this under `/briefs/`, which is not a kind of publication; it is built as a report
@@ -34,13 +31,14 @@ Indeed, ETA recorded a one-way ride from 34 St-Hudson Yards to Flushing-Main St,
 Riders should not be subjected to constant sound for 25% of their ride.
 On the Berlin S-Bahn, a complex branched system that must announce train numbers and destinations, the announcements—all short snippets of information about the train’s identity and destination or the door-closing warning—are 15 seconds per interstation segment, only about 12.5% of the ride, half as long as on New York City Transit.
 
+![Announcements as a Percentage of Trip: Stacked bar chart of Announcements and Quiet for each Route.](images/Announcements_as_a_Percentage_of_Trip.svg)\
+Credit: ETA; Gan Khoon Lay, Noun Project (hands over ears icon)
+
 Announcements as a Percentage of Trip
 
 | Route | Announcements | Quiet |
 | ----- | ------------- | ----- |
-| \[7\] | 25%           | 75%   |
-
-Credit: ETA; Gan Khoon Lay, Noun Project (hands over ears icon)
+| 7     | 25%           | 75%   |
 
 This misuse of public address systems is particularly frustrating because announcements, when done correctly, are a key part of any transit system.
 Announcements are critical for increasing riders’ situational awareness, ensuring that they always know where they are, where they are going, what’s going on around them, and what to do if service is disrupted.

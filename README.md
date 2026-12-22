@@ -665,6 +665,15 @@ so adding a field to a future publication is safe.
   and `Credit:` appears 26 times.
   When an image has no alt text in Docs, its caption is used,
   which is what the live page does by hand.
+- **A subway route in brackets is its bullet.**
+  `[7]` is drawn as a round bullet, `[7X]` as the express diamond, and `[SIR]` as the Staten Island Railway's,
+  in the MTA's own colors, and `[N][Q][R][W]` as four in a row.
+  Only a real route in capitals is one: `1` to `7`, `A` to `G`, `J`, `L`, `M`, `N`, `Q`, `R`, `S`, `W`, `Z`, `SIR`,
+  and the express `6X`, `7X`, and `FX`.
+  Anything else in brackets, like `reminder[s]` or `[8]`, is the text it is.
+  It works in any of the publication's text: the headline, headings, paragraphs, lists, captions, footnotes, and tables,
+  in a link or in bold too, but not in a URL, a `Source:` line, or the `Header` section's fields.
+  Markdown, alt text, page titles, and links to headings say `7`, `7 express`, or `N Q R W` instead.
 - **A chart credited to ETA carries the ETA logo.**
   An SVG whose `Credit:` line starts with `ETA` gets the logo, with `etany.org` under it,
   in its top right corner,
@@ -703,7 +712,7 @@ so adding a field to a future publication is safe.
 - **Combined cells in a table stay combined,** on the page and in the PDF.
   Markdown has no such cell, so there the text is in the first of them and the rest are empty.
 - **A table can be drawn as a chart.**
-  A `Chart: bar`, `Chart: column`, or `Chart: line` line directly under a table, its `Chart` underlined as every label is,
+  A `Chart: bar`, `Chart: stacked bar`, `Chart: column`, or `Chart: line` line directly under a table, its `Chart` underlined as every label is,
   draws the table as a chart, with the table itself under it, closed under `Data Table` on the page,
   each column as wide as its values and its header wrapped to fit,
   and centered under the chart, its title and `Data Table` with it.
@@ -711,10 +720,27 @@ so adding a field to a future publication is safe.
   placed by value where every one is a number, so 2, 3, 6, and 8 are spaced as they are,
   and labeled evenly, as the values are, so 4, 5, and 7 are labeled too.
   The header row names the series, one to a column.
+  A stacked bar shows one row per bar, with a segment for each series.
+  Write every value as a nonnegative percentage and have each row add up to 100%.
+  For example, under a table headed `Route | Announcements | Quiet` with the row `[7] | 25% | 75%`,
+  shade `Announcements` red and `Quiet` blue, put a picture beside each, and write `Chart: stacked bar`.
+  A subway route in brackets in the first column or in a series' name is drawn as its bullet, on every kind of chart,
+  larger where it is the whole label, and in line with the text in a longer one, like `[7] to Flushing`.
   A second header row with its first cell empty names them instead,
   and what the row above says across them titles the axis the values are read along.
   A cell of that row combined over only some of the series is part of their names,
   so `Separate stops` under `Off-board fares` is `Off-board fares: Separate stops`.
+  Shade the header cell that names a series to draw the series in that color,
+  its bars, its columns, or its line and points, and its sample in the legend, on every kind of chart.
+  A cell with no shading, or a white one, leaves the series the color it has by its place in the table.
+  A picture in that cell, beside the name, is drawn centered on each of the series' bars in a stacked bar chart:
+  link the picture to its SVG, which is what is drawn, since Docs itself takes no SVG.
+  One in Drive goes by its name there, which `images.json` records for the builds that do not ask Drive.
+  The picture is only a copy of it for the document's editors, so a small PNG will do.
+  One that would not show on the color of its bar is drawn on a light or dark circle.
+  It is part of the chart rather than a figure, so it needs no `Source:` line, caption, or alt text.
+  One that links no SVG is not drawn, with a warning,
+  nor is one on any other kind of chart, or in a header cell that names no series.
   Every other cell is a number, written with its unit if it has one, like `60%`, `2.36 s`, or `$1,500`;
   the unit labels the axis, a currency before the number and commas between its thousands as the cells have them.
   Bars run sideways, since what they are for is often a phrase,

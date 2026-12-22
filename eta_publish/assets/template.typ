@@ -34,6 +34,32 @@
   strong[⚠ #body],
 )
 
+// A subway route's bullet, as real text: a circle, or a diamond for an express route.
+// It is as tall as the letters beside it, and is drawn past that,
+// so a line with one in it is no taller than the others.
+#let route_bullet(letters, color, text_color, express: false) = box(
+  width: if express { 1.45em } else { 1.25em },
+  height: .7em,
+  {
+    let shape = if express {
+      polygon(fill: color, (0em, .725em), (.725em, 0em), (1.45em, .725em), (.725em, 1.45em))
+    } else {
+      circle(radius: .625em, fill: color)
+    }
+    place(center + horizon, shape)
+    let size = if letters.len() > 1 { .5em } else { .85em }
+    place(center + horizon, text(
+      size: size,
+      weight: "bold",
+      style: "normal",
+      fill: text_color,
+      top-edge: "cap-height",
+      bottom-edge: "baseline",
+      letters,
+    ))
+  },
+)
+
 #let publication(
   // Plain text, for the PDF's metadata, which holds nothing else.
   title: "",

@@ -964,9 +964,19 @@ def drive_file_type(file_id: str) -> str:
     A Drive link says nothing about what it links: an embed needs to know it
     is a video before it can play one.
     """
+    return _drive_file_field(file_id, "mimeType")
+
+
+def drive_file_name(file_id: str) -> str:
+    """What a Drive file is called in Drive, which a link to it does not say either."""
+    return _drive_file_field(file_id, "name")
+
+
+def _drive_file_field(file_id: str, field: str) -> str:
+    """One `field` of what Drive knows about a file."""
     service = build("drive", "v3", credentials=_credentials())
     files = service.files()  # pyrefly: ignore[missing-attribute]
     try:
-        return json_str(files.get(fileId=file_id, fields="mimeType").execute()["mimeType"])
+        return json_str(files.get(fileId=file_id, fields=field).execute()[field])
     except Exception as e:
         raise FetchFailed(_explain(e)) from e

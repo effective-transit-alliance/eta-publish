@@ -1,11 +1,13 @@
 """A table drawn as a chart, where the line under it asks for one.
 
-`Chart: bar`, `Chart: column`, or `Chart: line`, underlined as every label is,
+`Chart: bar`, `Chart: stacked bar`, `Chart: column`, or `Chart: line`, underlined as every label is,
 directly under a table.
 Its first column is what the values are for: a bar's label, or a line's x value.
 The header row names the series, one to a column;
 a second header row, with its first cell empty, names them instead,
 and what the row above it says across them is what the values are.
+The cell that names a series gives it its color, if it is shaded,
+and the picture drawn on each of its bars, if it holds one, in a stacked bar chart.
 Every other cell is a number, written with its unit if it has one,
 like `60%`, `2.36 s`, or `$1,500`,
 which is taken off to plot it and put back on the axis, its commas included.
@@ -30,7 +32,7 @@ and the ids `matplotlib` makes up are salted with a constant.
 """
 
 from base64 import b64encode
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 from decimal import ROUND_HALF_UP, Decimal
 from hashlib import sha256
@@ -39,7 +41,7 @@ from importlib.metadata import version as distribution_version
 from io import BytesIO
 from itertools import count, groupby, pairwise, product, takewhile
 from json import dumps
-from math import cos, isfinite, nan, radians, sin
+from math import cos, hypot, isclose, isfinite, nan, pow, radians, sin
 from pathlib import Path
 from statistics import fmean
 from textwrap import fill
@@ -57,14 +59,24 @@ lazy from matplotlib.artist import Artist
 lazy from matplotlib.axes import Axes
 lazy from matplotlib.container import BarContainer
 lazy from matplotlib.figure import Figure as Drawing
+lazy from matplotlib.font_manager import get_font
+lazy from matplotlib.ft2font import FT2Font, Glyph, LoadFlags
 lazy from matplotlib.lines import Line2D
-lazy from matplotlib.offsetbox import AnchoredOffsetbox, DrawingArea, HPacker, TextArea, VPacker
+lazy from matplotlib.offsetbox import (
+    AnchoredOffsetbox,
+    DrawingArea,
+    HPacker,
+    TextArea,
+    VPacker,
+)
 lazy from matplotlib.path import Path as Outline
 lazy from matplotlib.text import Annotation, Text
 lazy from matplotlib.textpath import TextPath
 lazy from matplotlib.ticker import FuncFormatter, MaxNLocator
 lazy from matplotlib.transforms import ScaledTranslation, Transform
 lazy from matplotlib.typing import LineStyleType, RcKeyType
+lazy from PIL import Image as Pillow
+lazy from PIL import ImageStat
 
 from .build_cache import CacheKind, cache_bytes, cached_path, code_hash, read_cached
 from .nodes import (
@@ -81,10 +93,13 @@ from .nodes import (
     Unit,
     plain_text,
 )
+from .nodes import Text as Inlined
+from .routes import BULLETS, bracketed_routes
 
 # Lazy, so reading a document's tables as charts, which the parser does,
 # imports nothing that only drawing them needs.
-lazy from .branding import CORNER_HEIGHT_SHARE
+lazy from .branding import CORNER_HEIGHT_SHARE, draw_svg
+lazy from .dark import SPREAD
 lazy from .fonts import YALDEVI, fonts
 lazy from .images import svg_size
 
@@ -201,10 +216,17 @@ def plot_key(plot: Plot) -> str:
 
 
 def _cell_text(cell: list[Block]) -> str:
-    """What a cell says, its marks dropped and its spaces collapsed."""
+    """What a cell says, its marks dropped and its spaces collapsed,
+    with a subway route still in its brackets, which say to draw its bullet."""
     return " ".join(
         " ".join(
-            plain_text(block.content) for block in cell if isinstance(block, Paragraph)
+            "".join(
+                f"[{node.bullet}]" if node.bullet else node.text
+                for node in block.content
+                if isinstance(node, Inlined)
+            )
+            for block in cell
+            if isinstance(block, Paragraph)
         ).split()
     )
 
@@ -371,7 +393,8 @@ def plotted(table: Table, kind: ChartKind) -> Plot:
             units.add(replace(read[1], grouped=False))
             grouped = grouped or read[1].grouped
         # The name nearest the values: the second header row's, if it has one.
-        name = next((row[column] for row in reversed(header) if row[column]), "")
+        named = next((r for r in reversed(range(headers)) if header[r][column]), 0)
+        name = header[named][column]
         # `Separate stops` is under each of three ways to pay, so it is told apart by which.
         groups = _groups(table, rows, headers, column, first)
         names.update(groups, [name])
@@ -379,8 +402,19 @@ def plotted(table: Table, kind: ChartKind) -> Plot:
         if name and name not in groups:
             group = groups[0] if len(groups) == 1 else ""
             groups.append(name)
+        at = named, column + first
+        held = table.pictures.get(at, []) if kind is ChartKind.STACKED_BAR else []
+        icon = next((image.vector.uri for image in held if image.vector is not None), "")
         if groups or any(value is not None for value in values):
-            series.append(Series(name=": ".join(groups), values=tuple(values), group=group))
+            series.append(
+                Series(
+                    name=": ".join(groups),
+                    values=tuple(values),
+                    group=group,
+                    color=table.shades.get(at, ""),
+                    icon=icon,
+                )
+            )
     if len(units) > 1:
         raise Unplottable(
             "the table's numbers are written with different units, {}, "
@@ -400,6 +434,18 @@ def plotted(table: Table, kind: ChartKind) -> Plot:
     if not value_title and len(series) == 1:
         value_title = series[0].name
     categories = tuple(row[0] for row in body)
+    unit = replace(next(iter(units), Unit()), grouped=grouped)
+    if kind is ChartKind.STACKED_BAR:
+        for i, category_name in enumerate(categories):
+            shares = [s.values[i] for s in series]
+            if (
+                unit.symbol != "%"
+                or any(v is None or v < 0 for v in shares)
+                or not isclose(sum(v for v in shares if v is not None), 100)
+            ):
+                raise Unplottable(
+                    "write nonnegative percentages totaling 100% for {}", Shown(category_name)
+                )
     xs: tuple[float, ...] | None = None
     if kind is ChartKind.LINE:
         read = [number(category) for category in categories]
@@ -412,7 +458,7 @@ def plotted(table: Table, kind: ChartKind) -> Plot:
         series=tuple(series),
         category_title=next((row[0] for row in header if row[0]), ""),
         value_title=value_title,
-        unit=replace(next(iter(units), Unit()), grouped=grouped),
+        unit=unit,
         title=" ".join(plain_text(table.title).split()),
         groups=in_groups,
         groups_title=groups_title,
@@ -510,15 +556,29 @@ def reference(text: str, plot: Plot) -> Reference:
 # ---- drawing ------------------------------------------------------
 
 
-def chart_svg(plot: Plot, *, logo: bool = False, offline: bool = False) -> bytes:
+def chart_svg(
+    plot: Plot,
+    *,
+    logo: bool = False,
+    offline: bool = False,
+    pictures: Mapping[str, bytes] | None = None,
+) -> bytes:
     """The chart of `plot`, as an SVG titled with its description,
     with room for the ETA logo beside its title where `logo` says it will get one.
+    `pictures` is each SVG its series' `icon`s name, by its address;
+    one that is not there is left off.
 
     Kept in `build_cache_dir` by everything it is drawn from:
-    the plot, `matplotlib` and `fontTools`, the font, how it is styled, and the code.
+    the plot, its pictures, `matplotlib` and `fontTools`, the font, how it is styled,
+    and the code.
     So a build that has drawn it once never imports `matplotlib` for it again.
     """
-    colors = [SERIES_COLORS, MARKERS, SURFACE, TEXT, MUTED, GRID]
+    icons = {
+        series.icon: pictures[series.icon]
+        for series in plot.series
+        if pictures is not None and series.icon in pictures
+    }
+    colors = [SERIES_COLORS, MARKERS, SURFACE, TEXT, MUTED, GRID, *BACKINGS]
     sizes = [WIDTH, FONT_SIZE, TITLE_SIZE, TITLE_WRAP, WEIGHT, SHARED_DASH]
     versions = [distribution_version(name) for name in ("matplotlib", "fonttools")]
     corner = CORNER_HEIGHT_SHARE if logo else 0
@@ -531,6 +591,8 @@ def chart_svg(plot: Plot, *, logo: bool = False, offline: bool = False) -> bytes
             colors,
             sizes,
             LABEL_WRAP,
+            [sha256(icons[s.icon]).hexdigest() if s.icon in icons else None for s in plot.series],
+            repr(BULLETS),
             _chart_code(),
         ]
     )
@@ -538,7 +600,7 @@ def chart_svg(plot: Plot, *, logo: bool = False, offline: bool = False) -> bytes
     data = read_cached(kept)
     if data is None:
         font = _regular(offline)
-        data = _titled(_drawn(plot, font, logo=logo), plot.description, font)
+        data = _titled(_drawn(plot, font, icons, logo=logo), plot.description, font)
         cache_bytes(kept, data)
     return data
 
@@ -547,9 +609,21 @@ def _chart_code() -> str:
     """A hash of the code that decides a chart's bytes."""
     return code_hash(
         _drawn,
+        _with_room,
+        _roomy,
+        _clear_of_axis,
+        _with_bullets,
+        _bulleted,
+        _glyph,
+        _bullet,
         _leave_room_for_logo,
         _height,
         _bars,
+        _stacked_bars,
+        _placed_icons,
+        _backing,
+        _contrast,
+        _luminance,
         _columns,
         _lines,
         _line,
@@ -560,6 +634,7 @@ def _chart_code() -> str:
         _grid_legend,
         _set_apart,
         _references,
+        _series_color,
         _from_zero,
         _fit_categories,
         _runs,
@@ -654,8 +729,11 @@ def _instanced(path: Path) -> bytes:
     return out.getvalue()
 
 
-def _drawn(plot: Plot, font: Path, *, logo: bool) -> bytes:
-    """The chart `matplotlib` draws of `plot`, measuring its text by `font`."""
+def _drawn(plot: Plot, font: Path, icons: Mapping[str, bytes], *, logo: bool) -> bytes:
+    """The chart `matplotlib` draws of `plot`, measuring its text by `font`,
+    with `icons` each SVG on its bars, by its address."""
+    plot = _with_room(plot)
+    placed: list[str] = []
     settings: dict[RcKeyType, str | float | bool] = {
         "svg.fonttype": "none",
         "svg.hashsalt": "eta-publish",
@@ -685,6 +763,9 @@ def _drawn(plot: Plot, font: Path, *, logo: bool) -> bytes:
                 drawing.suptitle(fill(plot.title, TITLE_WRAP), fontsize=TITLE_SIZE, color=TEXT)
             if plot.kind is ChartKind.BAR:
                 _bars(drawing, plot)
+            elif plot.kind is ChartKind.STACKED_BAR:
+                _stacked_bars(drawing, plot)
+                placed = _placed_icons(drawing, plot, icons)
             elif plot.kind is ChartKind.COLUMN:
                 _columns(drawing, plot)
             else:
@@ -694,7 +775,146 @@ def _drawn(plot: Plot, font: Path, *, logo: bool) -> bytes:
                 _leave_room_for_logo(drawing)
             out = BytesIO()
             drawing.savefig(out, format="svg", metadata={"Date": None})
-    return out.getvalue()
+    chart, end, after = _with_bullets(out.getvalue(), font).rpartition(b"</svg>")
+    return chart + "".join(placed).encode() + end + after
+
+
+BULLET_ROOM = "\N{NO-BREAK SPACE}"
+"""What is put before a bracketed route for `matplotlib` to leave its bullet room."""
+
+LONE_BULLET_ROOM = BULLET_ROOM * 2
+"""What is put on each side of a route that is the whole of a label, whose bullet is larger."""
+
+BULLET_SIZE = 1.3
+"""How wide a route's bullet is in a longer label, in the size of its text."""
+
+LONE_BULLET_SIZE = 1.75
+"""How wide a route's bullet is where it is the whole of a label."""
+
+BLACK = "#00000b"
+"""The black of a bullet's letters: a little blue, further from grey than `dark.SPREAD`,
+so a dark page leaves it as it is, as it leaves the bullet."""
+
+
+def _with_room(plot: Plot) -> Plot:
+    """`plot` with room in its labels for the bullet of each route in brackets."""
+    return replace(
+        plot,
+        categories=tuple(_roomy(label) for label in plot.categories),
+        groups=tuple(_roomy(group) for group in plot.groups),
+        category_title=_roomy(plot.category_title),
+        value_title=_roomy(plot.value_title),
+        series=tuple(
+            replace(series, name=_roomy(series.name), group=_roomy(series.group))
+            for series in plot.series
+        ),
+    )
+
+
+def _roomy(label: str) -> str:
+    out = ""
+    done = 0
+    for start, end, _ in bracketed_routes(label):
+        if label == label[start:end]:
+            return f"{LONE_BULLET_ROOM}{label}{LONE_BULLET_ROOM}"
+        out += f"{label[done:start]}{BULLET_ROOM}{label[start:end]}"
+        done = end
+    return out + label[done:]
+
+
+def _clear_of_axis(axes: Axes, plot: Plot) -> None:
+    """The labels along the bottom of `plot`, and the title under them, moved down
+    where one is a route's bullet, which is taller than the text it is measured as."""
+    if any(label.startswith(LONE_BULLET_ROOM) for label in plot.categories):
+        axes.tick_params(axis="x", pad=8)
+        axes.xaxis.labelpad += 4
+
+
+def _with_bullets(data: bytes, font: Path) -> bytes:
+    """The drawing `data` with each route in brackets in its text drawn as its bullet.
+
+    Done to the SVG, where each line of text is one element placed by its start, middle, or end,
+    since `matplotlib` draws a text in one color and nothing behind a part of it.
+    """
+    out = ""
+    left = data.decode()
+    while (start := left.find("<text ")) >= 0:
+        end = left.index("</text>", start) + len("</text>")
+        text = left[start:end]
+        if any(bracketed_routes(text)):
+            text = _bulleted(ElementTree.fromstring(text), font)
+        out += left[:start] + text
+        left = left[end:]
+    return (out + left).encode()
+
+
+def _bulleted(line: ElementTree.Element, font: Path) -> str:
+    """The line of text `line`, set in `font`, with each route in brackets in it as its bullet,
+    in the room `_roomy` left for it."""
+    said = line.text or ""
+    style = dict(part.strip().split(": ", 1) for part in line.attrib["style"].split(";"))
+    size = float(style["font-size"].removesuffix("px"))
+    letters = get_font(font)
+    letters.set_size(MEASURED_SIZE, 72)
+    capital = _glyph(letters, "H").bbox[3] / 64 / MEASURED_SIZE
+
+    def wide(text: str) -> float:
+        advances = [_glyph(letters, character).linearHoriAdvance for character in text]
+        return sum(advances) / 65536 / MEASURED_SIZE * size
+
+    along = {"start": 0.0, "middle": 0.5, "end": 1.0}[style.pop("text-anchor", "start")]
+    x = float(line.get("x", "0")) - along * wide(said)
+    y = float(line.get("y", "0"))
+    middle = y - capital * size / 2
+    group = ElementTree.Element("g", {"transform": line.attrib["transform"]})
+    words = "; ".join(f"{name}: {value}" for name, value in style.items())
+    done = 0
+    for start, end, route in [*bracketed_routes(said), (len(said), len(said), "")]:
+        between = said[done:start]
+        if between.strip():
+            at = x + wide(said[: done + len(between) - len(between.lstrip())])
+            place = {"style": words, "x": f"{at:.6g}", "y": f"{y:.6g}"}
+            ElementTree.SubElement(group, "text", place).text = between.strip()
+        if route:
+            lone = said.startswith(LONE_BULLET_ROOM)
+            diameter = size * (LONE_BULLET_SIZE if lone else BULLET_SIZE)
+            first = start if lone else start - len(BULLET_ROOM)
+            center = x + wide(said[:first]) + wide(said[first:end]) / 2
+            _bullet(group, route, center, middle, diameter, capital)
+        done = end
+    return ElementTree.tostring(group, encoding="unicode")
+
+
+MEASURED_SIZE = 1000
+"""The size, in pixels, that text is measured at, to be scaled to the size it is set in."""
+
+
+def _glyph(font: FT2Font, character: str) -> Glyph:
+    return font.load_char(ord(character), flags=LoadFlags.NO_HINTING)
+
+
+def _bullet(
+    group: ElementTree.Element, route: str, x: float, y: float, diameter: float, capital: float
+) -> None:
+    """The bullet of `route` added to `group`, centered on `x` and `y`,
+    with its letters as tall as `capital` of their size."""
+    bullet = BULLETS[route]
+    if bullet.express:
+        reach = diameter * 0.58
+        corners = ((x, y - reach), (x + reach, y), (x, y + reach), (x - reach, y))
+        points = " ".join(f"{across:.6g},{down:.6g}" for across, down in corners)
+        ElementTree.SubElement(group, "polygon", {"points": points, "fill": bullet.color})
+    else:
+        circle = {"cx": f"{x:.6g}", "cy": f"{y:.6g}", "r": f"{diameter / 2:.6g}"}
+        ElementTree.SubElement(group, "circle", {**circle, "fill": bullet.color})
+    size = diameter * (0.4 if len(bullet.letters) > 1 else 0.65)
+    down = y + capital * size / 2
+    color = BLACK if bullet.text_color == "#000000" else bullet.text_color
+    style = f"font-size: {size:.6g}px; font-family: '{YALDEVI.name}'; "
+    style += f"text-anchor: middle; fill: {color}"
+    place = {"style": style, "x": f"{x:.6g}", "y": f"{down:.6g}"}
+    letters = ElementTree.SubElement(group, "text", place)
+    letters.text = bullet.letters
 
 
 LOGO_CLEARANCE = 2
@@ -730,10 +950,162 @@ def _leave_room_for_logo(drawing: Drawing) -> None:
 
 def _height(plot: Plot) -> float:
     """How tall the chart is drawn, in inches: a bar chart by how many bars it has."""
+    if plot.kind is ChartKind.STACKED_BAR:
+        return 1.5 + 1.35 * len(plot.categories)
     if plot.kind is not ChartKind.BAR:
         return 4.0
     rows = len(plot.categories) * (0.35 + 0.25 * len(plot.series))
     return max(2.5, rows + 1.2)
+
+
+def _series_color(plot: Plot, index: int, place: int | None = None) -> str:
+    """The color series `index` is drawn in: the one its header cell is shaded,
+    or else the one at `place` in `SERIES_COLORS`, its own place if not given.
+
+    Black is written a shade lighter: `matplotlib` leaves black unwritten,
+    so a dark page would have nothing to swap, as for `TEXT`."""
+    shade = plot.series[index].color
+    if shade == "#000000":
+        return "#010101"
+    return shade or SERIES_COLORS[index if place is None else place]
+
+
+BAR_SHARE = 0.8
+"""How much of its row a stacked bar is as thick as; the rest is between it and the next."""
+
+
+def _stacked_bars(drawing: Drawing, plot: Plot) -> None:
+    """One percentage bar per row, divided into each series' share."""
+    axes = drawing.add_subplot()
+    rows = range(len(plot.categories))
+    starts = [0.0 for _ in rows]
+    for index, series in enumerate(plot.series):
+        values = [v or 0.0 for v in series.values]
+        axes.barh(
+            rows,
+            values,
+            height=BAR_SHARE,
+            left=starts,
+            color=_series_color(plot, index),
+            label=series.name,
+        )
+        starts = [a + b for a, b in zip(starts, values, strict=True)]
+    labels = [_wrapped(c) for c in plot.categories]
+    if plot.groups:
+        labels = [_wrapped(f"{c} ({g})") for c, g in zip(plot.categories, plot.groups, strict=True)]
+    axes.set_yticks(rows, labels)
+    axes.tick_params(axis="y", length=0)
+    axes.set_ylim(len(rows) - 0.5, -0.5)
+    axes.set_xlim(0, 100)
+    axes.set_xticks([0, 25, 50, 75, 100])
+    axes.xaxis.set_major_formatter(_ticks(plot.unit))
+    axes.grid(axis="x")
+    axes.set_axisbelow(True)
+    if plot.value_title:
+        axes.set_xlabel(fill(plot.value_title, LINE_WRAP))
+    if plot.category_title:
+        axes.set_ylabel(_wrapped(plot.category_title))
+    _references(axes, plot, across=True)
+    _legend(drawing, axes, plot)
+
+
+BACKINGS = ("#fffff0", "#14141f")
+"""What a picture that would not show on its bar is drawn on, whichever it shows on better.
+
+A little yellow and a little blue, further from grey than `dark.SPREAD`,
+so a dark page leaves them as they are, as it leaves the picture."""
+
+LEAST_CONTRAST = 3.0
+"""The least contrast a picture may have with its bar,
+which is what WCAG asks of a graphic: https://www.w3.org/TR/WCAG22/#non-text-contrast."""
+
+
+def _luminance(color: Sequence[float]) -> float:
+    """How light a color of three channels up to 255 looks, from 0 to 1, as WCAG says."""
+    red, green, blue = (
+        c / 12.92 if c <= 0.04045 else pow((c + 0.055) / 1.055, 2.4)
+        for c in (channel / 255 for channel in color)
+    )
+    return 0.2126 * red + 0.7152 * green + 0.0722 * blue
+
+
+def _contrast(one: Sequence[float], other: Sequence[float]) -> float:
+    """How far apart two colors look, from 1 to 21, as WCAG says."""
+    dark, light = sorted((_luminance(one), _luminance(other)))
+    return (light + 0.05) / (dark + 0.05)
+
+
+def _backing(picture: Pillow.Image, bar: str) -> str | None:
+    """Which of `BACKINGS` to draw `picture` on, to be seen on a bar of the color `bar`,
+    or `None` where it shows on the bar itself, or has a background of its own.
+
+    By the mean of what of it is not transparent.
+    Always on a grey bar, which a dark page draws in another grey,
+    so a picture that shows on it in one may not in the other."""
+    alpha = picture.getchannel("A")
+    if alpha.histogram()[255] == picture.width * picture.height:
+        return None
+    mean = ImageStat.Stat(picture.convert("RGB"), alpha.point([0] * 128 + [255] * 128)).mean
+    behind = bytes.fromhex(bar[1:])
+    if max(behind) - min(behind) > SPREAD and _contrast(mean, behind) >= LEAST_CONTRAST:
+        return None
+    return max(BACKINGS, key=lambda backing: _contrast(mean, bytes.fromhex(backing[1:])))
+
+
+def _placed_icons(drawing: Drawing, plot: Plot, icons: Mapping[str, bytes]) -> list[str]:
+    """Each series' SVG, as it is, centered on each of its bars, as large as fits there,
+    on a circle of its `_backing` where it needs one, which is drawn on `drawing`.
+
+    Each is an `image` for the chart's own SVG, which `matplotlib` cannot put an SVG in.
+    An `image` keeps its ids and styles apart from the chart's and from each other's,
+    and out of reach of the dark page's rules, since a bar is one color on both."""
+    placed: list[str] = []
+    if not icons:
+        return placed
+    (axes,) = drawing.axes
+    # What an SVG is drawn at, a unit to a point.
+    drawing.set_dpi(72)
+    # Measured once everything else is laid out, which is what decides how large the bars are.
+    drawing.draw_without_rendering()
+    box = axes.get_window_extent()
+    thickness = box.height * BAR_SHARE / len(plot.categories)
+    starts = [0.0 for _ in plot.categories]
+    for index, series in enumerate(plot.series):
+        values = [value or 0.0 for value in series.values]
+        middles = [start + value / 2 for start, value in zip(starts, values, strict=True)]
+        starts = [start + value for start, value in zip(starts, values, strict=True)]
+        if series.icon not in icons:
+            continue
+        icon = icons[series.icon]
+        _, width, height = svg_size(icon, "draw it on a bar")
+        backing = _backing(draw_svg(icon.decode()), _series_color(plot, index))
+        source = f"data:image/svg+xml;base64,{b64encode(icon).decode()}"
+        for row, (middle, value) in enumerate(zip(middles, values, strict=True)):
+            if not value:
+                continue
+            across = box.width * value / 100
+            if backing is None:
+                scale = 0.7 * min(across / width, thickness / height)
+            else:
+                circle = 0.9 * min(across, thickness)
+                scale = 0.85 * circle / hypot(width, height)
+                axes.plot(
+                    middle,
+                    row,
+                    marker="o",
+                    markersize=circle,
+                    markeredgewidth=0,
+                    color=backing,
+                    zorder=4,
+                )
+            x, up = axes.transData.transform((middle, row))
+            wide, tall = scale * width, scale * height
+            left, top = x - wide / 2, drawing.bbox.height - up - tall / 2
+            placed.append(
+                f'<image x="{left:.6g}" y="{top:.6g}" width="{wide:.6g}" height="{tall:.6g}"'
+                f' href="{source}"/>'
+            )
+    return placed
 
 
 def _bars(drawing: Drawing, plot: Plot) -> None:
@@ -750,7 +1122,7 @@ def _bars(drawing: Drawing, plot: Plot) -> None:
             positions,
             values,
             height=thickness * 0.9,
-            color=SERIES_COLORS[index],
+            color=_series_color(plot, index),
             label=series.name,
         )
         _set_apart(bars, series)
@@ -805,7 +1177,7 @@ def _columns(drawing: Drawing, plot: Plot) -> None:
             [column + offset for column in columns],
             [nan if value is None else value for value in series.values],
             width=thickness * 0.9,
-            color=SERIES_COLORS[index],
+            color=_series_color(plot, index),
             label=series.name,
         )
         _set_apart(bars, series)
@@ -814,6 +1186,7 @@ def _columns(drawing: Drawing, plot: Plot) -> None:
     runs = _runs(plot)
     axes.set_xticks(columns, [_wrapped(c) for c in plot.categories])
     axes.tick_params(axis="x", length=0)
+    _clear_of_axis(axes, plot)
     axes.yaxis.set_major_formatter(_ticks(plot.unit))
     axes.grid(axis="y")
     axes.set_axisbelow(True)
@@ -843,6 +1216,7 @@ def _lines(drawing: Drawing, plot: Plot) -> None:
     runs = _runs(plot)
     if plot.xs is None:
         axes.set_xticks(xs, list(plot.categories))
+        _clear_of_axis(axes, plot)
     else:
         # Evenly spaced, as the values axis is, so the values between the rows are labeled too:
         # 2, 3, 4, 5, 6, 7, and 8, not only the 2, 3, 6, and 8 the table has rows for.
@@ -890,7 +1264,8 @@ def _reference_colors(plot: Plot) -> list[str]:
     Past the last of them, `MUTED`, a grey, which a dark page swaps with the others."""
     grid = _grid(plot)
     used = len(grid[0]) if grid is not None else len(plot.series)
-    left = SERIES_COLORS[used:]
+    shades = {series.color for series in plot.series}
+    left = [color for color in SERIES_COLORS[used:] if color not in shades]
     return [left[at] if at < len(left) else MUTED for at in range(len(plot.references))]
 
 
@@ -945,14 +1320,16 @@ def _grid(plot: Plot) -> tuple[list[str], list[str]] | None:
 
 def _look(plot: Plot, index: int) -> Look:
     """How the line of series `index` looks: with a color and a marker of its own,
-    or in a grid, with its group's color, and the marker and the dashes of its name in each."""
+    or in a grid, with its group's color, and the marker and the dashes of its name in each.
+    Either way, in the color its header cell is shaded, if it is."""
     grid = _grid(plot)
     if grid is None:
-        return Look(SERIES_COLORS[index], MARKERS[index])
+        return Look(_series_color(plot, index), MARKERS[index])
     groups, names = grid
     series = plot.series[index]
     name = names.index(series.own_name)
-    return Look(SERIES_COLORS[groups.index(series.group)], MARKERS[name], DASHES[name])
+    color = _series_color(plot, index, groups.index(series.group))
+    return Look(color, MARKERS[name], DASHES[name])
 
 
 def _shared(plot: Plot, index: int) -> list[tuple[int, int]]:
@@ -1112,7 +1489,7 @@ def _label_columns(axes: Axes, bars: BarContainer, plot: Plot, series: Series, i
         fontweight="bold" if series.labels is not None and series.labels.bold else "normal",
     )
     for at, label in enumerate(labels):
-        label.set_color(colors.get(at, SERIES_COLORS[index]))
+        label.set_color(colors.get(at, _series_color(plot, index)))
 
 
 def _label_points(

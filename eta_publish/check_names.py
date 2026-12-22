@@ -63,6 +63,8 @@ class Check(StrEnum):
     CHART_LINE_NOT_UNDER_TABLE = "chart-line-not-under-table"
     CHART_KIND_UNKNOWN = "chart-kind-unknown"
     TABLE_NOT_A_CHART = "table-not-a-chart"
+    CHART_PICTURE_NOT_DRAWN = "chart-picture-not-drawn"
+    CHART_PICTURE_WITHOUT_SVG = "chart-picture-without-svg"
     LINKED_CHART_UNSAVED = "linked-chart-unsaved"
     LINKED_CHART_UNREAD = "linked-chart-unread"
     LINKED_CHART_NOT_DRAWN = "linked-chart-not-drawn"
