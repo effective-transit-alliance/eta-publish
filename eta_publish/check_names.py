@@ -145,6 +145,8 @@ class Check(StrEnum):
     VIDEO_WITHOUT_CAPTIONS = "video-without-captions"
     EMBED_DOWNLOAD_FAILED = "embed-download-failed"
     EMBED_FRAME_FAILED = "embed-frame-failed"
+    EMBED_AVATAR_NOT_FOUND = "embed-avatar-not-found"
+    EMBED_AVATAR_FAILED = "embed-avatar-failed"
     CLIP_NOT_SAVED = "clip-not-saved"
     VIDEO_CAPTIONS_DOWNLOAD_FAILED = "video-captions-download-failed"
     VIDEO_TOO_LARGE = "video-too-large"

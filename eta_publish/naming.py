@@ -598,6 +598,12 @@ def video_frame_name(file: str) -> str:
     return f"{Path(file).stem}.frame.jpg"
 
 
+def avatar_name(url: str) -> str:
+    """What the YouTube channel's picture at `url` is called, under `IMAGE_DIR`:
+    one file however many of its videos a page has."""
+    return f"channel-{_short_hash(url)}.jpg"
+
+
 def warning_poster_name(kind: str) -> str:
     """What a video warned of as `kind` shows until it is played, under `ASSET_DIR`:
     see `logo.warning_poster`."""
