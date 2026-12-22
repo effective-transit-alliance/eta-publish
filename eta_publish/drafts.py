@@ -247,6 +247,10 @@ def deploy(
     with the Cloudflare token in `$CLOUDFLARE_API_TOKEN`.
     Only in GitHub Actions, where what is built is what is committed:
     from a working copy, a deploy is `drafts preview`.
+
+    On `main`, refused if a publication is missing media, so the last complete site stays up.
+    Any other branch's preview goes up without it, with the build's warning:
+    a file one document can't get is no reason to have no preview of the branch's change.
     """
     what = "drafts deploy"
     try:
@@ -255,7 +259,14 @@ def deploy(
         refuse(str(e), what)
     built = deployed(branch, pages.PRODUCTION_BRANCH)
     build_and_upload(
-        branch, token, says(built), suggestions, archive, comments, what=what, deploying=True
+        branch,
+        token,
+        says(built),
+        suggestions,
+        archive,
+        comments,
+        what=what,
+        deploying=branch == pages.PRODUCTION_BRANCH,
     )
 
 

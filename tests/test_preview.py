@@ -502,8 +502,9 @@ def deploy_drafts(
     return result, uploads, github
 
 
-def test_deploy_with_an_unshared_svg_keeps_the_previous_site(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, repo: Path
+@pytest.mark.parametrize(("branch", "deployed"), [("main", False), ("some-change", True)])
+def test_deploy_with_an_unshared_svg_keeps_the_previous_site_only_on_main(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, repo: Path, branch: str, deployed: bool
 ) -> None:
     monkeypatch.setenv("GITHUB_ACTIONS", "true")
     monkeypatch.setenv("CLOUDFLARE_API_TOKEN", "secret")
@@ -527,12 +528,12 @@ def test_deploy_with_an_unshared_svg_keeps_the_previous_site(
 
     monkeypatch.setattr("eta_publish.images.download_drive_file", denied)
     monkeypatch.setattr(Session, "get", picture)
-    result, uploads, _ = deploy_drafts(tmp_path, monkeypatch, "main", down=True, url=str(saved))
+    result, uploads, _ = deploy_drafts(tmp_path, monkeypatch, branch, down=True, url=str(saved))
     assert "boarding.svg" in result.output, result.output
     assert "not shared with CI" in result.output
-    assert "cannot deploy with missing media" in result.output
-    assert result.exit_code == 1
-    assert uploads.calls == []
+    assert ("cannot deploy with missing media" in result.output) is not deployed
+    assert result.exit_code == (0 if deployed else 1)
+    assert len(uploads.calls) == deployed
 
 
 def test_deploy_refuses_outside_github_actions_and_uploads_nothing(
