@@ -34,6 +34,7 @@ from .publish import (
     abandoned,
     publication_outcome,
     publish,
+    report_failures,
 )
 from .site import (
     DRAFTS,
@@ -298,6 +299,5 @@ def build_and_upload(
 
 def refuse(reason: str, what: str = "drafts preview") -> NoReturn:
     """Say why `what` is not done, as a failed build says why, and exit non-zero."""
-    log = console.for_stream()
-    console.write(console.failed(what, reason), log)
+    report_failures([(what, reason)])
     raise Exit(code=1)

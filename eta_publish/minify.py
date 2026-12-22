@@ -74,7 +74,7 @@ def page(source: Path, asset_base: str, linked: tuple[str, ...] = FRAGMENT_ASSET
         href = f'"{asset_base}/{name}"'
         if html.count(href) != 1:
             raise RuntimeError(
-                f"{source.name} links {href} {html.count(href)} times rather than once, "
+                f"`{source.name}` links `{href}` {html.count(href)} times rather than once, "
                 "so it has no minified copy"
             )
         html = html.replace(href, f'"{asset_base}/{min_name(name)}"')
@@ -98,4 +98,4 @@ def page(source: Path, asset_base: str, linked: tuple[str, ...] = FRAGMENT_ASSET
 def _run(args: list[str], cwd: Path, stdin: str | None = None) -> None:
     result = subprocess.run(args, cwd=cwd, input=stdin, capture_output=True, text=True, check=False)
     if result.returncode != 0:
-        raise RuntimeError(f"{Path(args[0]).name} failed in {cwd}:\n{result.stderr.strip()}")
+        raise RuntimeError(f"`{Path(args[0]).name}` failed in `{cwd}`:\n{result.stderr.strip()}")

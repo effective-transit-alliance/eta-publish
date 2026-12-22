@@ -147,7 +147,7 @@ def compile_pdf(source: Path, fonts: Path, dest: Path | None = None) -> Path:
                 check=False,
             )
             if result.returncode != 0:
-                raise RuntimeError(f"typst compile failed:\n{result.stderr.strip()}")
+                raise RuntimeError(f"`typst compile` failed:\n{result.stderr.strip()}")
             os.replace(written, dest)
         finally:
             Path(written).unlink(missing_ok=True)

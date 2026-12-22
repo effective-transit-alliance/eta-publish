@@ -885,7 +885,7 @@ def source(publication: Publication, previous: Path | None, options: BuildOption
         return publication.url
     if previous is None:
         raise ValueError(
-            f"nothing saved under the output directory for {publication.url}; "
+            f"nothing saved under the output directory for `{publication.url}`; "
             f"build it once with a fetch before building it "
             f"{'from what is committed' if options.committed else 'offline'}"
         )
@@ -895,8 +895,9 @@ def source(publication: Publication, previous: Path | None, options: BuildOption
     saved_as = str(json.loads((previous / DOC_JSON).read_text()).get("suggestions", ""))
     if saved_as != options.suggestions:
         raise ValueError(
-            f"what is saved for {publication.url} has its suggestions {saved_as or 'unrecorded'}, "
-            f"and this build wants them {options.suggestions}; "
+            f"what is saved for `{publication.url}` has its suggestions "
+            f"{f'`{saved_as}`' if saved_as else 'unrecorded'}, "
+            f"and this build wants them `{options.suggestions}`; "
             "reading the document the other way needs a fetch"
         )
     return str(previous)

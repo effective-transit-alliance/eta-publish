@@ -277,6 +277,7 @@ def write_site(
     # but the first is still no more the one meant there than the second.
     # So the whole build, not the two publications.
     if site.clashed:
+        report_failures(failures(site))
         raise Exit(code=1)
 
     outdir.mkdir(parents=True, exist_ok=True)
@@ -410,9 +411,8 @@ def summarize(site: Site) -> None:
 
     Where each publication went is on that publication's own heading, said as it was
     built rather than listed again once they all were.
-    Each failure has already been said, with the reason, as it happened:
-    repeating the names here without their reasons would only be the same
-    list read a second time, so this counts them instead.
+    Each failure is only counted here:
+    `publication_outcome` says them again, with their reasons, last of all.
     """
     log = console.for_stream()
     if site.built or site.failed:
@@ -443,28 +443,38 @@ still has its media, so neither fallback belongs here.
 """
 
 
+def failures(site: Site) -> list[tuple[str, str]]:
+    """Each publication of `site` that failed, by its label, and why."""
+    return [(label(failed.publication), failed.error) for failed in site.failed]
+
+
+def report_failures(failed: Sequence[tuple[str, str]]) -> None:
+    """Say every failure again, below everything else the run said."""
+    log = console.for_stream()
+    log.line()
+    console.write(console.failures(failed), log)
+
+
 def publication_outcome(*sites: Site, deploying: bool = False) -> None:
-    """What is said once every site is built, and the exit status they add up to."""
+    """What is said once every site is built, and the exit status they add up to.
+
+    The failures last, each with its reason, so the end of the log is where they are.
+    """
     if ANONYMOUS_WARNED.is_set():
-        # Last, so it is what is on screen when the build ends.
+        # After every publication, so it is on screen when a build that failed nothing ends.
         log = console.for_stream()
         log.line()
         console.write(anonymous_warning(), log)
+    failed = [failure for site in sites for failure in failures(site)]
     if deploying:
-        incomplete = [
-            label(built.publication)
-            for site in sites
-            for built in site.built
-            if any(w.check in MISSING_MEDIA for w in built.doc.warnings)
-        ]
-        if incomplete:
-            # The build has already printed each file and the reason it was omitted.
-            for name in incomplete:
-                console.write(
-                    console.failed(name, "cannot deploy with missing media"), console.for_stream()
-                )
-            raise Exit(code=1)
+        for site in sites:
+            for built in site.built:
+                missing = [str(w) for w in built.doc.warnings if w.check in MISSING_MEDIA]
+                if missing:
+                    reason = "\n".join(["cannot deploy with missing media:", *missing])
+                    failed.append((label(built.publication), reason))
     # Non-zero when anything failed, even though the rest of the site was written,
     # so an unattended run cannot fail quietly.
-    if any(site.failed for site in sites):
+    if failed:
+        report_failures(failed)
         raise Exit(code=1)

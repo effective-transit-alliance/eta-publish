@@ -37,8 +37,9 @@ uv run eta-publish all --committed
 # reading it is the review the commit stands for.
 # `--no-pager` so a run from a terminal prints it rather than waiting in `less`.
 if ! git diff --quiet HEAD -- site; then
-    git --no-pager diff --stat HEAD -- site >&2
     git --no-pager diff HEAD -- site >&2
+    # After the diff, which can be thousands of lines, so the end of the log says which files.
+    git --no-pager diff --stat HEAD -- site >&2
     fail "the build differs from the site/ that was committed; \
 read the diff above, and commit the rebuilt files now in the working tree"
 fi
