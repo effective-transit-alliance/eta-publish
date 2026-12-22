@@ -3175,27 +3175,27 @@
                             }
                         },
                         {
-                            "endIndex": 14919,
+                            "endIndex": 14920,
                             "startIndex": 14770,
                             "textRun": {
-                                "content": ". At a normal walking pace, it takes 8 minutes to travel from GCM\u2019s lower mezzanine to GCT\u2019s Main Concourse, and 10 minutes to reach the 4/5/6 trains",
+                                "content": ". At a normal walking pace, it takes 8 minutes to travel from GCM\u2019s lower mezzanine to GCT\u2019s Main Concourse, and 10 minutes to reach the 4/5/6 trains.",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 14920,
+                            "endIndex": 14921,
                             "footnoteReference": {
                                 "footnoteId": "kix.tdxxsjvegyxl",
                                 "footnoteNumber": "4",
                                 "textStyle": {}
                             },
-                            "startIndex": 14919
+                            "startIndex": 14920
                         },
                         {
                             "endIndex": 15100,
-                            "startIndex": 14920,
+                            "startIndex": 14921,
                             "textRun": {
-                                "content": ". Given that it only takes around 15 minutes to travel between Penn Station and Grand Central by subway, it\u2019s easy to see why many riders have stuck with their traditional station.",
+                                "content": " Given that it only takes around 15 minutes to travel between Penn Station and Grand Central by subway, it\u2019s easy to see why many riders have stuck with their traditional station.",
                                 "textStyle": {}
                             }
                         },
@@ -7454,18 +7454,26 @@
                         },
                         {
                             "endIndex": 32938,
+                            "startIndex": 32937,
+                            "textRun": {
+                                "content": ".",
+                                "textStyle": {}
+                            }
+                        },
+                        {
+                            "endIndex": 32939,
                             "footnoteReference": {
                                 "footnoteId": "kix.go2pcryoa9v0",
                                 "footnoteNumber": "7",
                                 "textStyle": {}
                             },
-                            "startIndex": 32937
+                            "startIndex": 32938
                         },
                         {
                             "endIndex": 33003,
-                            "startIndex": 32938,
+                            "startIndex": 32939,
                             "textRun": {
-                                "content": ". For the 600 ft trains used on the SAS, that would be around 620",
+                                "content": " For the 600 ft trains used on the SAS, that would be around 620",
                                 "textStyle": {}
                             }
                         },
@@ -13397,27 +13405,27 @@
                             }
                         },
                         {
-                            "endIndex": 44668,
+                            "endIndex": 44669,
                             "startIndex": 44444,
                             "textRun": {
-                                "content": "If tail tracks are built shallow and cheaply, they can be valuable as storage space, but plenty of subway and metro lines run 30 trains per hour (tph) without tail tracks longer than the minimum required for slack protection",
+                                "content": "If tail tracks are built shallow and cheaply, they can be valuable as storage space, but plenty of subway and metro lines run 30 trains per hour (tph) without tail tracks longer than the minimum required for slack protection.",
                                 "textStyle": {}
                             }
                         },
                         {
-                            "endIndex": 44669,
+                            "endIndex": 44670,
                             "footnoteReference": {
                                 "footnoteId": "kix.io0t3wy0s3u1",
                                 "footnoteNumber": "12",
                                 "textStyle": {}
                             },
-                            "startIndex": 44668
+                            "startIndex": 44669
                         },
                         {
                             "endIndex": 44976,
-                            "startIndex": 44669,
+                            "startIndex": 44670,
                             "textRun": {
-                                "content": ". Some recent underground extensions within city centers have had shorter tail tracks, used just for overrun purposes; for example, the U5 extension in Berlin has only about one train length\u2019s worth of tail tracks on the western (typically outbound) track. The elevated Chuo Line (Rapid) in Tokyo has had a ",
+                                "content": " Some recent underground extensions within city centers have had shorter tail tracks, used just for overrun purposes; for example, the U5 extension in Berlin has only about one train length\u2019s worth of tail tracks on the western (typically outbound) track. The elevated Chuo Line (Rapid) in Tokyo has had a ",
                                 "textStyle": {}
                             }
                         },
@@ -13802,18 +13810,26 @@
                         },
                         {
                             "endIndex": 48444,
+                            "startIndex": 48443,
+                            "textRun": {
+                                "content": ".",
+                                "textStyle": {}
+                            }
+                        },
+                        {
+                            "endIndex": 48445,
                             "footnoteReference": {
                                 "footnoteId": "kix.au23zndppkwl",
                                 "footnoteNumber": "14",
                                 "textStyle": {}
                             },
-                            "startIndex": 48443
+                            "startIndex": 48444
                         },
                         {
                             "endIndex": 48537,
-                            "startIndex": 48444,
+                            "startIndex": 48445,
                             "textRun": {
-                                "content": ". Simply reducing SAS West\u2019s soft cost percentage to that of Phase 1 would save $1.4 billion.",
+                                "content": " Simply reducing SAS West\u2019s soft cost percentage to that of Phase 1 would save $1.4 billion.",
                                 "textStyle": {}
                             }
                         },
@@ -20668,7 +20684,7 @@
             }
         }
     },
-    "modifiedTime": "2026-12-22T08:02:51.869Z",
+    "modifiedTime": "2026-12-22T09:08:16.835Z",
     "namedRanges": {},
     "namedStyles": {
         "styles": [

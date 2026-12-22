@@ -3,6 +3,7 @@
 import json
 
 import pytest
+from docs_json import cites, drafted, footnote, rich
 from paths import FIXTURE_DIR, named_images
 
 from eta_publish.check_names import Check
@@ -128,3 +129,14 @@ def test_a_value_holding_a_backtick_is_still_one_span() -> None:
 )
 def test_edge_whitespace_goes_outside_the_markers(runs: list[Inline], written: str) -> None:
     assert MarkdownEmitter().inlines(runs) == written
+
+
+def test_a_sentence_ending_in_a_footnote_ends_its_line_after_the_footnote() -> None:
+    """As the house style sets a footnote, after the period."""
+    doc = parse(
+        drafted(
+            [rich("It is deep.", cites("a"), " It is dear.", cites("b"), "")],
+            footnotes={"a": footnote("Cited."), "b": footnote("Cited again.")},
+        )
+    )
+    assert "It is deep.[^1]\nIt is dear.[^2]\n" in MarkdownEmitter().emit(doc)

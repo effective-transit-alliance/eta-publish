@@ -37,6 +37,7 @@ from ..nodes import (
     bullet_runs,
     is_source,
 )
+from ..sentences import NOTE_FIRST, split
 
 
 def warning_markup(
@@ -174,6 +175,9 @@ class Emitter(ABC):
         self.linked: set[str] = set()
         """Each heading's anchor and figure's name that a link in the text goes to."""
         self._marked_places: set[str] = set()
+        self._notes: list[str] | None = None
+        """Each footnote reference rendered so far in the paragraph `sentences` is splitting,
+        which its stand-in in the text is put back as; `None` outside one."""
 
     def emit(self, doc: Document) -> str:
         self.doc = doc
@@ -273,6 +277,25 @@ class Emitter(ABC):
             for node in bullet_runs(content)
         )
 
+    def sentences(self, content: list[Inline]) -> str:
+        """`content` with one line per sentence, for a format whose source is diffed.
+
+        Split with each footnote reference standing in as one character,
+        so a sentence ending in one, as the house style ends it, `day.[^1] Only`,
+        ends after the reference, whatever markup the format writes it in.
+        A footnote's own paragraphs are split as they are rendered, inside a reference,
+        so the references being collected are set aside for them and then taken back.
+        """
+        held = self._notes
+        self._notes = []
+        try:
+            text = self.inlines(content)
+            notes = self._notes
+        finally:
+            self._notes = held
+        lines = "\n".join(split(text))
+        return lines.translate({NOTE_FIRST + n: note for n, note in enumerate(notes)})
+
     def inline(self, node: Inline) -> str:
         match node:
             case Text():
@@ -280,7 +303,11 @@ class Emitter(ABC):
             case LineBreak():
                 return self.line_break(node)
             case FootnoteRef():
-                return self.footnote_ref(node)
+                rendered = self.footnote_ref(node)
+                if self._notes is None:
+                    return rendered
+                self._notes.append(rendered)
+                return chr(NOTE_FIRST + len(self._notes) - 1)
             case Image():
                 return self.image(node)
 
