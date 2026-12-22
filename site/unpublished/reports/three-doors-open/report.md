@@ -6,14 +6,6 @@ December 17, 2026
 
 **Warnings**
 
-- the image `52579353189_4baca20653_b` has asset lines after its caption or credit; move them above both
-- the image `Interior_of_a_Peter_Witt_streetcar_of_the_TTC,_showing_the_pay_upon_exit_system` has asset lines after its caption or credit; move them above both
-- the image `labeled-single-channel-door-aa8cb073` has asset lines after its caption or credit; move them above both
-- the image `labeled-double-channel-door` has asset lines after its caption or credit; move them above both
-- the image `Solaris-video-frame-mt-pleasant-jul21` has asset lines after its caption or credit; move them above both
-- the image `Solaris_trolly_bus_20260722_Web_021` has asset lines after its caption or credit; move them above both
-- the image `Solaris_trolly_bus_20260722_Web_012` has asset lines after its caption or credit; move them above both
-- 14 suggestions still open on this tab; the build publishes the document without them, as it reads today
 - 2 comment threads still open on this tab
 
 ![A third door, like the one on this bus in Singapore, can speed service and improve passenger flow.](images/52579353189_4baca20653_b.jpg)\
