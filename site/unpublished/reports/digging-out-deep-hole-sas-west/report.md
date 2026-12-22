@@ -4,29 +4,13 @@ August 19, 2026
 
 **Warnings**
 
-- the `Credit:` line credits `ETA, Blair Lorenzo`; write `ETA (Blair Lorenzo)`
-- the image `grand-central-madison-cavern` has asset lines after its caption or credit; move them above both
-- the image `zhongsheng-station-cross-section-f5b8dae7` has asset lines after its caption or credit; move them above both
-- the image `jingan-temple-pipe-jacking-cross-section-6a139fa2` has asset lines after its caption or credit; move them above both
-- the image `W125irtjeh-6c3ad309` has asset lines after its caption or credit; move them above both
-- the image `72nd_Street_IRT_Broadway_013-a5e93aab` has asset lines after its caption or credit; move them above both
-- the image `heping-south-street-station-pipe-roof` has asset lines after its caption or credit; move them above both
-- the image `nyc-mta-116th-station-design-a718beb8` has asset lines after its caption or credit; move them above both
-- the image `alaska-junction-station-single-box` has asset lines after its caption or credit; move them above both
-- the image `galleria-tratta-centrale` has asset lines after its caption or credit; move them above both
-- the image `port-authority-1957-path-6-connection-schematic` has asset lines after its caption or credit; move them above both
-- the image `steinway04` has asset lines after its caption or credit; move them above both
-- the image `freedom-tunnel-four-tracks` has asset lines after its caption or credit; move them above both
-- the image `SAS_Phase_2_NEPA_Re-evaluation_3_-_116_St_Entrance_1_Cutaway_-_p30-2cf0e732` has asset lines after its caption or credit; move them above both
-- the image `diagram-station-edouard-montpetit-REM-ed748d24` has asset lines after its caption or credit; move them above both
-- 1 comment thread still open on this tab
-- the `Header` fields are out of order; put them in this order: `Project Manager:, SME/Liaison:, Phase:, URL:, Discussion Channel:, Draft Due Date:, Press Due Date:, Publish Due Date:, Goals:, Audience:, Public Contributors:, Private Contributors:, Short:, SEO Description:, Social Title Card:`
+- 3 comment threads still open on this tab
 - `SEO Description:` is 398 characters, over the 300 a search result shows:
   > A 125 St subway should be a slam dunk. But at $7.7B and with stations more than 100 ft underground, it would be the most expensive subway in the world, and cost riders more than 5 minutes every trip before ever stepping on a train. By using international best practices & building more shallowly, how~~ever, NY would not only be able to build more for less, but would also save riders time every day.~~
 ![The MTA’s SAS West St Nicholas Av station diagram on top combined with a Grand Central Madison escalator on the bottom, which is on fire.](images/st-nicholas-av-station-gcm-escalator-on-fire.jpg)\
 Composite image of the MTA’s [SAS West St Nicholas Av station diagram](<https://www.mta.info/document/196361#page=28>)<sup>\[1\]</sup> and a Grand Central Madison escalator.\
 [Credit: MTA](<https://www.mta.info/document/196361#page=28>)<sup>\[1\]</sup>, ETA (Blair Lorenzo)
-<!-- Source: [st-nicholas-av-station-gcm-escalator-on-fire.jpg](<https://drive.google.com/file/d/1cvN7VCg86UrH8rFm4o5w0_XxCM0lyyS-/view>) -->
+<!-- Source: [st-nicholas-av-station-gcm-escalator-on-fire.jpg](<https://drive.google.com/file/d/1MxGtUwhcShNHou4oByEKxQ2H-UlhBXmA/view>) -->
 
 ## Addendum
 
@@ -131,7 +115,7 @@ While the MTA [initially envisioned the LIRR using Grand Central Terminal (GCT)�
 ![One of the two massive caverns blasted out of bedrock 140 ft below Grand Central Terminal.](images/grand-central-madison-cavern.jpg)\
 One of the two massive caverns blasted out of bedrock 140 ft below Grand Central Terminal.\
 [Credit: MTA](<https://www.flickr.com/photos/mtaphotos/8475914281/in/album-72157632775809340>)<sup>\[24\]</sup>
-<!-- Source: [grand-central-madison-cavern.jpg](<https://www.flickr.com/photo_download.gne?id=8475914281&secret=4efa092c06&size=o&source=photoPageEngagement>) -->
+<!-- Source: [grand-central-madison-cavern.jpg](<https://live.staticflickr.com/8371/8475914281_d41f5811db_b.jpg>) -->
 
 In no small part because of this complex, deep design, GCM wound up wildly over budget, exploding from [$4.3 to $11 billion and more than 14 years behind schedule](<https://www.newsday.com/long-island/east-side-access-tour-1.18020231>)<sup>\[25\]</sup>.
 More importantly for the final project, GCM’s depth has significantly impacted its utility to travelers.
@@ -159,7 +143,7 @@ Excessive depth also creates excessive transfer times to the various subway line
 The simplest way to lower the project’s cost and increase its utility is to decrease the station’s depth.
 To understand how to achieve that, however, it is important to understand the forces that are encouraging the MTA to consider ever deeper construction.
 
-![The proposed design for St Nicholas Av station, with transfers to the A/B/C/D trains. The 130 ft depth of the station and switchback escalators raise escalator transfer times over 5 minutes.](images/sas-west-207.png)\
+![The proposed design for St Nicholas Av station, with transfers to the A/B/C/D trains. The 130 ft depth of the station and switchback escalators raise escalator transfer times over 5 minutes.](images/sas-west-207.jpg)\
 The proposed design for St Nicholas Av station, with transfers to the A/B/C/D trains. The 130 ft depth of the station and switchback escalators raise escalator transfer times over 5 minutes.\
 [Credit: MTA](<https://www.mta.info/document/196361#page=28>)<sup>\[1\]</sup>
 <!-- Source: [sas-west-207.jpg](<https://drive.google.com/file/d/1NWYQi_JwuV-Yv2OU8dR3LuDms1f-MhNy/view>) -->
@@ -223,7 +207,7 @@ Moving to cheaper, shallower stations still requires contending with poor ground
 Generally, only around 1.5-2x the diameter of the (in this case, [22 ft](<https://www.masstransitmag.com/rail/infrastructure/press-release/55310767/mta-headquarters-governor-hochul-announces-second-avenue-subway-phase-2-moving-forward-with-award-of-tunneling-contract#:~:text=machines%20equipped%20with-,22%2Dfoot,-diamond%2Dstudded%20drill>)<sup>\[40\]</sup>) TBM is required between tunneling and the existing stations, far less than what has been proposed.
 With underpinning, this separation can be reduced even further to mere feet below existing structures, even in watery sand.[^5]
 
-![The station and tunnel profile from the feasibility study, calling for significant separation between new and existing stations, increasing transfer times.](images/SAS_West_-_Tunnel_Profile_-_pg_18.screenshot-af4262b6.png)\
+![The station and tunnel profile from the feasibility study, calling for significant separation between new and existing stations, increasing transfer times.](images/SAS_West_-_Tunnel_Profile_-_pg_18.screenshot.png)\
 The station and tunnel profile from the feasibility study, calling for significant separation between new and existing stations, increasing transfer times.\
 [Credit: MTA](<https://www.mta.info/document/196361#page=18>)<sup>\[41\]</sup>
 <!-- Source: [SAS West - Tunnel Profile - pg 18.screenshot.png](<https://drive.google.com/file/d/1mMpIVzR8WSHexUaNgyqP-MxSn9k9Gd_U/view>) -->
@@ -268,7 +252,7 @@ These techniques call for digging dozens of small parallel tunnels and filling t
 The small diameter of the initial drillings means there is much less risk of ground settlement, and the resulting arch supports the ground above while the rest of the structure is dug out.
 Seoul Line 9’s underground Express Bus Terminal station combined CAM and TRCM, allowing construction of an entire station mere feet beneath the existing Line 3 metro station.
 
-![Interior of the Express Bus Terminal station on Seoul’s Line 9, which is mere feet beneath an existing metro station.](images/Express_Bus_Terminal_Station_-_Seoul_Line_9_-_Seungho_Kang.png)\
+![Interior of the Express Bus Terminal station on Seoul’s Line 9, which is mere feet beneath an existing metro station.](images/Express_Bus_Terminal_Station_-_Seoul_Line_9_-_Seungho_Kang.jpg)\
 Interior of the Express Bus Terminal station on Seoul’s Line 9, which is mere feet beneath an existing metro station.\
 Credit: Seungho Kang, Joint Transit Association
 <!-- Source: [Express Bus Terminal Station - Seoul Line 9 - Seungho Kang.jpg](<https://drive.google.com/open?id=1ZK5KLfWUF5A5UXlw2LIWEGtUkB8TUECo&authuser=0>) -->
@@ -277,7 +261,7 @@ Techniques like these can all be combined depending on exact site specifics.
 For example, the Heping South Street Station on Line 3 of the Shenyang, China Metro was constructed in similarly challenging soil conditions with a high water table.
 There, engineers mixed traditional cut-and-cover with a [pipe roof method called SP-TS](<https://doi.org/10.1016/j.cscm.2025.e05615>)<sup>\[62\]</sup>, very similar to TRCM, possibly to avoid construction-related disruption at a busy intersection, while largely preserving the cost benefits of cut-and-cover station construction.
 
-![Heping South Street station utilized cut-and-cover except for the intersection with Nanba Road, where a pipe roof similar to TRCM was used instead. The station was constructed in a high water table environment with similarly challenging soil conditions as on 125 St. While the source does not explain this design choice, many possible constraints, like cross-traffic on Nanba Road, could motivate avoiding cut-and-cover in the intersection specifically.](images/heping-south-street-station-pipe-roof.png)\
+![Heping South Street station utilized cut-and-cover except for the intersection with Nanba Road, where a pipe roof similar to TRCM was used instead. The station was constructed in a high water table environment with similarly challenging soil conditions as on 125 St. While the source does not explain this design choice, many possible constraints, like cross-traffic on Nanba Road, could motivate avoiding cut-and-cover in the intersection specifically.](images/heping-south-street-station-pipe-roof.jpg)\
 Heping South Street station utilized cut-and-cover except for the intersection with Nanba Road, where a pipe roof similar to TRCM was used instead. The station was constructed in a high water table environment with similarly challenging soil conditions as on 125 St. While the source does not explain this design choice, many possible constraints, like cross-traffic on Nanba Road, could motivate avoiding cut-and-cover in the intersection specifically.\
 [Credit: Figure 2, Bai et al.. Case Studies in Construction Materials, Volume 23, 2025](<https://doi.org/10.1016/j.cscm.2025.e05615>)<sup>\[62\]</sup>
 <!-- Source: [heping-south-street-station-pipe-roof.jpg](<https://ars.els-cdn.com/content/image/1-s2.0-S2214509525014135-gr2_lrg.jpg>) -->
@@ -371,15 +355,15 @@ Unfortunately, the current plan for SAS West calls for many such ancillary struc
 Such surface structures are simply not needed.
 Other metro systems around the world, such as Milan Line 4, build ventilation systems inside their stations using surface vents, eliminating land acquisition costs and long-term surface impacts.
 
-![A ventilation and daylight structure from Milan’s M1 line.](images/italian-case-study-139.jpg)\
+![A ventilation and daylight structure from Milan’s M1 line.](images/italian-case-study-139-4f001325.jpg)\
 A ventilation and daylight structure from Milan’s M1 line.\
 [Credit: Transit Costs Report](<https://transitcosts.com/wp-content/uploads/Italian_Case_Study.pdf#page=67>)<sup>\[78\]</sup>
 <!-- Source: [italian-case-study-139.jpg](<https://drive.google.com/file/d/1SpTWO0qh8Ak3r3SW32aIn12RSqa16fBy/view>) -->
 
 ![The nearly 10-story ventilation structure at 69 St and 2 Av on SAS Phase 1.](images/69-st-ventilation-structure.jpg)\
 The nearly 10-story ventilation structure at 69 St and 2 Av on SAS Phase 1.\
-Credit: ETA, Blair Lorenzo
-<!-- Source: [69-st-ventilation-structure.jpg](<https://drive.google.com/file/d/1iHzv_IsiYODNusFORYVIce-kr4hiiE7a/view>) -->
+Credit: ETA (Blair Lorenzo)
+<!-- Source: [69-st-ventilation-structure.jpg](<https://drive.google.com/file/d/1qX7no7b652TIXXh1EoCjVOtzMjvWNwKh/view>) -->
 
 Indeed, a key element for Seattle’s recent value engineering has been reducing headhouse and ventilation structures.
 Early signs from cost-savings measures on the proposed [West Seattle Link Extension](<https://www.theurbanist.org/sound-transit-reveals-new-cost-saving-measures-for-west-seattle-link/>)<sup>\[79\]</sup> suggest that a series of measures stand to cut $3 billion from a previously estimated cost of $8 billion.
@@ -417,7 +401,7 @@ As previously discussed, the MTA plans for some stations to have multiple ancill
 However, NFPA 130 permits ventilation openings only 6 in above roadway height, obviating the need for an above-ground structure and its attendant real estate acquisition costs.
 Instead, ventilation fans can be included as part of the station structure or within ventilation shafts, with ventilation grates built in roadway medians or on sidewalk structures.
 
-![Milan Metro Line 4 includes ventilation fans within station structures constructed via cut-and-cover.](images/galleria-tratta-centrale.png)\
+![Milan Metro Line 4 includes ventilation fans within station structures constructed via cut-and-cover.](images/galleria-tratta-centrale.jpg)\
 Milan Metro Line 4 includes ventilation fans within station structures constructed via cut-and-cover.\
 [Credit: M4 S.p.A.](<https://www.metro4milano.it/costruire-una-metropolitana/tecniche-di-costruzione/>)<sup>\[82\]</sup>
 <!-- Source: [galleria-tratta-centrale.jpg](<https://www.metro4milano.it/wordpress/wp-content/uploads/2016/09/galleria-tratta-centrale.jpg>) -->
@@ -442,7 +426,7 @@ The engineering schematic of the Port Authority’s 1957 plans to connect the no
 Credit: Port Authority, [via Nolan Hicks](<https://bsky.app/profile/ndhapple.bsky.social/post/3mjaivx2t3k22>)<sup>\[84\]</sup>
 <!-- Source: [port-authority-1957-path-6-connection-schematic.png](<https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:66ectx3gi4ffi3gtbnxrxvlh/bafkreidom44ppughz5qbrtguu6tlomavymtbrlsu7c6kj7hd74ddod6lou>) -->
 
-![A cross-section of the Steinway tubes, which carry the 7 under the East River. It shows a 4.6% grade on the Queens side.](images/steinway04.png)\
+![A cross-section of the Steinway tubes, which carry the 7 under the East River. It shows a 4.6% grade on the Queens side.](images/steinway04.jpg)\
 A cross-section of the Steinway tubes, which carry the 7 under the East River. It shows a 4.6% grade on the Queens side.\
 Credit: historic design document, [via David Rogoff (NYCSubway.org)](<https://www.nycsubway.org/wiki/The_Steinway_Tunnels_(1960)#Ground_Breaking_Finally_Starts>)<sup>\[85\]</sup>
 <!-- Source: [steinway04.jpg](<https://images.cf.nycsubway.org/images/articles/steinway04.jpg>) -->
@@ -580,7 +564,7 @@ Otherwise, it will simply become impossible for the region to build the transit 
 ![Inside the Freedom Tunnel, showing room for 4 tracks.](images/freedom-tunnel-four-tracks.jpg)\
 A photo inside the Freedom Tunnel, showing room for 4 tracks.\
 [Credit: Logan Hicks](<https://www.flickr.com/photos/loganhicks/4490800374/in/photostream/>)<sup>\[97\]</sup>
-<!-- Source: [freedom-tunnel-four-tracks.jpg](<https://www.flickr.com/photo_download.gne?id=4490800374&secret=db20eed4be&size=o&source=photoPageEngagement>) -->
+<!-- Source: [freedom-tunnel-four-tracks.jpg](<https://live.staticflickr.com/2768/4490800374_77b7a6a8dd_b.jpg>) -->
 
 The Freedom Tunnel was formerly the 4-track, at-grade West Side Line used by freight, which was then capped by Riverside Park.
 It now contains only 2 tracks, which are used by Amtrak’s Empire Service, and [potentially Metro-North’s Penn Station Access West in the future](<https://www.mta.info/press-release/icymi-governor-hochul-proposes-major-investment-hudson-valley-rail-service-part-of>)<sup>\[98\]</sup>.
@@ -612,7 +596,7 @@ Furthermore, while this station is not truly elevator-only, the stairs are only 
 ![A rendering of the short below-mezzanine and elevator-only entrance to the 116 St station on SAS Phase 2.](images/SAS_Phase_2_NEPA_Re-evaluation_3_-_116_St_Entrance_1_Cutaway_-_p30-2cf0e732.png)\
 A rendering of the short below-mezzanine and elevator-only entrance to the 116 St station on SAS Phase 2.\
 [Credit: MTA](<https://www.mta.info/document/179396#page=30>)<sup>\[102\]</sup>
-<!-- Source: [SAS Phase 2 NEPA Re-evaluation 3 - 116 St Entrance 1 Cutaway - p30.png](<https://drive.google.com/file/d/1Wp_s6Zave4soptRgTWsdQYMbx9uZvLmN/view>) -->
+<!-- Source: [SAS Phase 2 NEPA Re-evaluation 3 - 116 St Entrance 1 Cutaway - p30.png](<https://drive.google.com/file/d/1D_bBirSX8OCnX1ndpABlJ21PcwWg8f7k/view>) -->
 
 ![A station diagram of Montreal’s Édouard-Montpetit station, showing the elevator-only interchange between the Blue Line and REM.](images/diagram-station-edouard-montpetit-REM-ed748d24.png)\
 A station diagram of Montreal’s Édouard-Montpetit station, showing the elevator-only interchange between the Blue Line and REM.\
