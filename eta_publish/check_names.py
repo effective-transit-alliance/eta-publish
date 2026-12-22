@@ -104,6 +104,8 @@ class Check(StrEnum):
     # Pictures: `images.py`.
     IMAGE_DIFFERS_FROM_SOURCE = "image-differs-from-source"
     IMAGE_SOURCE_DOWNLOAD_FAILED = "image-source-download-failed"
+    IMAGE_SOURCE_SMALLER = "image-source-smaller"
+    IMAGE_SOURCE_UNLIKE = "image-source-unlike"
     IMAGE_URIS_MISSING = "image-uris-missing"
     IMAGE_WITHOUT_URI = "image-without-uri"
     VECTOR_COPY_MISSING = "vector-copy-missing"

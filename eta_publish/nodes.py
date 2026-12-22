@@ -553,12 +553,21 @@ class Image:
     """Where the image is in the document: the one unit an inline object is."""
 
     live_uri: str = ""
-    """Where the picture's own file is kept, when that is somewhere we keep things:
-    a `Source:` line linking a file in one of our GitHub repos, as its raw URL.
+    """Where the picture's own file is: what its `Source:` line links,
+    or the `Social Title Card:` line for the card.
+    A file in one of our GitHub repos is its raw URL.
 
-    Downloaded in place of the copy pasted into the document, which goes stale
-    whenever the file is regenerated and nobody pastes it again.
+    Downloaded in place of the copy pasted into the document,
+    which Docs shrinks, and which goes stale when the file changes and nobody pastes it again.
     The document's crop is still applied to it."""
+
+    live_is_ours: bool = False
+    """Whether `live_uri` is a file in one of our GitHub repos,
+    which is published even where the document's copy is another picture:
+    a chart is drawn again there without being pasted again."""
+
+    live_file_id: str = ""
+    """The Drive file `live_uri` links, which is downloaded through the API, where it links one."""
 
     linked_chart: bool = False
     """Linked from Sheets, including when only the Docs picture is available."""
@@ -1553,6 +1562,13 @@ class Document:
     Recorded in `images.json` as `"animated": true`, for a build without the file.
     """
 
+    image_sources: dict[str, str] = field(default_factory=dict)
+    """Docs object id to the SHA-256 of the source file its picture was published from,
+    as downloaded, for one published from its source or an archived copy of it.
+
+    Recorded in `images.json`, so a build from what is committed can tell
+    that the file behind a link has changed."""
+
     archives: dict[str, Archived] = field(default_factory=dict)
     """Source URL to the snapshot of it, keyed by the original and never by the
     snapshot.
@@ -1784,7 +1800,7 @@ class Document:
         if found is None or not found.snapshot or not hash_:
             return found
         snapshot = found.snapshot
-        capture = _capture(snapshot)
+        capture = snapshot_of(snapshot)
         if fragment.startswith(PDF_PAGE) and capture is not None:
             snapshot = wayback_url(*capture, modifier=UNREWRITTEN)
         return replace(found, snapshot=f"{snapshot}{hash_}{fragment}")
@@ -2078,7 +2094,7 @@ STAMP_DIGITS = range(4, 15)
 """How long a capture timestamp runs: a bare year through to the second."""
 
 
-def _capture(href: str) -> tuple[str, str] | None:
+def snapshot_of(href: str) -> tuple[str, str] | None:
     """A Wayback URL read as the timestamp it was taken at and the page it is of.
 
     The page is taken as written rather than reassembled from its parts.
@@ -2105,7 +2121,7 @@ def wayback_url(timestamp: str, url: str, modifier: str = "") -> str:
     """The Wayback address of one capture of `url`.
 
     The one place that knows the shape, so the address this builds
-    and the address `_capture` reads cannot drift apart.
+    and the address `snapshot_of` reads cannot drift apart.
     """
     return f"https://{WAYBACK_HOST}{WAYBACK_PATH}{timestamp}{modifier}/{url}"
 
@@ -2120,7 +2136,7 @@ def unwrap_snapshot(href: str) -> tuple[str, Archived | None]:
     same article cited bare elsewhere would be a second source saying the same
     thing.
     """
-    found = _capture(href)
+    found = snapshot_of(href)
     if found is None:
         return href, None
     stamp, url = found
@@ -2165,7 +2181,7 @@ def archive_today_original(href: str) -> str | None:
     `archive.ph/newest/https://...`, and the like, with the page after whatever comes first.
     A short link, `archive.is/TVQXL`, names only the capture, so it's `None`.
 
-    Taken as written, as `_capture` takes a Wayback URL's page,
+    Taken as written, as `snapshot_of` takes a Wayback URL's page,
     since it isn't escaped where it sits inside the link.
     """
     if not is_archive_today(href):

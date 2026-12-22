@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import override
 
 import pytest
+from docs_json import CARD_FILE
 from requests import Response, Session
 from test_animated_svg import animated_document
 from test_committed_build import png
@@ -517,7 +518,7 @@ def test_deploy_with_an_unshared_svg_keeps_the_previous_site(
         raise FetchFailed("not shared with CI")
 
     def picture(session: Session, url: str, **kwargs: object) -> Response:
-        assert url == "https://x.invalid/card"
+        assert url in ("https://x.invalid/card", CARD_FILE)
         response = Response()
         response.status_code = 200
         response.headers["Content-Type"] = "image/png"

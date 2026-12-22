@@ -586,9 +586,11 @@ in the reader's own time zone where the chip has a time zone,
 and as the chip shows it where it has none.
 `Social Title Card:` names the share card, the picture a link to the publication unfurls as,
 which is what Squarespace calls the page's social image:
-the value is the file's name, linked to the file,
+the value is the file's name, linked to the file, or the file's Drive chip,
 and the picture itself goes on the line under it.
-A header without one warns, and a picture above the headline stands in as the card.
+The card is published from that file, as a figure is from its `Source:`,
+and a line that links none warns.
+A header without the line warns, and a picture above the headline stands in as the card.
 `Private Contributors:` is never read for the byline,
 which is the point of the two fields being separate.
 `SME/Liaison:`, `Goals:`, and `Audience:` are for the editors and never published,
@@ -797,17 +799,30 @@ so adding a field to a future publication is safe.
   so a spreadsheet a chart is linked from is shared with
   `eta-publish-ci@eta-publish.iam.gserviceaccount.com` as a viewer,
   or the deployed page keeps the PNG.
-- **A `Source:` in our GitHub repos is the picture.**
-  When a `Source:` links a file in an `effective-transit-alliance` or `kkysen` repo on GitHub,
-  or a release asset of one,
-  that file is downloaded on every build in place of the copy pasted into the doc,
-  so a regenerated chart publishes without being pasted again.
+- **A `Source:` line's file is the picture.**
+  The file a `Source:` line links is downloaded on every build in place of the copy pasted into the doc,
+  since Docs shrinks what is pasted, and a file that changes publishes without being pasted again.
   The doc's crop is still applied to it.
-  An `.svg` is taken exactly as an `SVG:` line linking it would be;
-  any other file that cannot be downloaded falls back to the doc's copy with a warning.
-  One whose pixels differ from the doc's copy of the same type is warned about,
-  once the larger is scaled to the smaller, since Docs shrinks a wide paste,
-  since the doc is then showing its editors an outdated picture.
+  A JPEG is published as a JPEG, even where Docs keeps its copy as a PNG,
+  since a photo is several times the size as a PNG.
+  Any other type is published in the type the doc's copy has.
+  The page for a file in an `effective-transit-alliance` or `kkysen` repo on GitHub is read as the file itself,
+  and an `.svg` there is taken exactly as an `SVG:` line linking it would be.
+  An `SVG:` line wins over any `Source:`.
+  A file in Drive is read as whoever is building, which in CI is
+  `eta-publish-ci@eta-publish.iam.gserviceaccount.com`, so it is shared with it as a viewer.
+
+  Where the file cannot be downloaded, or is a page rather than a picture,
+  the copy of it that [`archives.json`](#source-archiving) records is published,
+  and where there is none, the doc's copy, each with a warning.
+  A file that is not the same picture as the doc's copy is warned about.
+  One in our GitHub repos is published all the same,
+  since a regenerated chart is not pasted again, and the doc is then showing its editors an outdated picture.
+  For any other, the doc's copy is published, since the link may be to the page a picture was cut from:
+  to publish part of a file, paste all of it and crop it in the doc.
+  They are compared upright, and with the larger scaled to the smaller, since Docs shrinks a wide paste.
+  Where they are the same picture and the doc's copy is the larger, the doc's copy is published, with a warning,
+  since a site may offer only a smaller file than the one that was pasted; one in our repos is published here too.
 - **Suggestions are rejected.**
   The doc is fetched as it currently reads, with every open suggestion rejected,
   so nothing publishes because someone proposed it and no one noticed.
@@ -1186,9 +1201,17 @@ because the images are not in the repository
 and cannot be recovered from what is:
 the `contentUri` values in a saved `doc.json` are signed and short-lived,
 and are already `403` the next day.
-Each image is matched to the committed `doc.json` by its object id,
-and a publication fails if an image is gone from the document
-or its decoded pixels differ from the `pixels_sha256` in the committed `images.json`,
+Each image is matched to the committed `doc.json` by its object id.
+A picture with a source is published from the first of these that is the picture `images.json` records:
+its source, the source's archived copy, the document's copy,
+and the copy the last build kept in `~/.cache/eta-publish`.
+A source is published in the type of the file recorded there.
+The `source_sha256` recorded there is the hash of the source file as it was downloaded,
+which says whether the file behind the link has changed since.
+So a picture replaced in the document, or a source that is down or changed,
+fails nothing while another copy is the one that was reviewed.
+A publication fails if none is, or if an image with no source is gone from the document,
+or if its decoded pixels differ from the `pixels_sha256` in the committed `images.json`,
 since that picture is not the one that was reviewed.
 Pixels rather than bytes, because Docs re-encodes a picture between downloads.
 The archive, the staff page, and the embeds are not asked about either,

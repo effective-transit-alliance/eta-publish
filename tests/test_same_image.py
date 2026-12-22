@@ -17,7 +17,7 @@ from pathlib import Path
 
 import pytest
 import requests
-from docs_json import drafted, field, image, para
+from docs_json import CARD_FILE, drafted, field, image, para
 from paths import HOSTS
 from PIL import Image as Pillow
 from PIL.PngImagePlugin import PngInfo
@@ -111,7 +111,9 @@ class Live:
         def get(session: object, url: str, **kwargs: object) -> requests.Response:
             answer = requests.Response()
             answer.status_code = 200
-            answer._content = self.pictures[url]
+            answer._content = (
+                png(self.colors["io.card"]) if url == CARD_FILE else self.pictures[url]
+            )
             answer.headers["content-type"] = "image/png"
             return answer
 

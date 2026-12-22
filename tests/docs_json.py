@@ -1,9 +1,13 @@
 """Hand-built Docs JSON that tests share: paragraphs, fields, pictures, and whole builds."""
 
+import io
 import json
 from pathlib import Path
 
+import pytest
+import requests
 from paths import HOSTS
+from PIL import Image as Pillow
 
 from eta_publish.archive import ARCHIVES_JSON
 from eta_publish.build import IMAGES_JSON
@@ -76,6 +80,32 @@ A test changes it with `header(...)`: a value replaces one, and `None` leaves on
 
 HEADLINE = "A Draft About Tunnels"
 
+CARD_FILE = "https://files.invalid/card.png"
+"""What the header's `Social Title Card:` line links."""
+
+
+def serve_card(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Serve `CARD_FILE`, and nothing else, to a build that downloads the pictures."""
+    out = io.BytesIO()
+    Pillow.new("RGB", (1200, 628), "white").save(out, "PNG")
+
+    def get(session: object, url: str, **kwargs: object) -> requests.Response:
+        assert url == CARD_FILE
+        answer = requests.Response()
+        answer.status_code = 200
+        answer._content = out.getvalue()
+        answer.headers["content-type"] = "image/png"
+        return answer
+
+    monkeypatch.setattr("requests.Session.get", get)
+
+
+def linked_field(name: str, value: str, url: str) -> JsonObject:
+    """`Name: value`, with the value linked to `url`, or a field with no value."""
+    if not value:
+        return field(f"{name}: ")
+    return rich((name, {"underline": True}), ": ", (value, {"link": {"url": url}}))
+
 
 def header(changes: dict[str, str | None] | None = None) -> list[JsonObject]:
     """The `Header` section and the headline that ends it, with `changes` made to `HEADER`."""
@@ -87,7 +117,7 @@ def header(changes: dict[str, str | None] | None = None) -> list[JsonObject]:
             for name, value in fields.items()
             if value is not None
             for part in (
-                [field(f"{name}: {value}"), image("io.card")]
+                [linked_field(name, value, CARD_FILE), image("io.card")]
                 if name == "Social Title Card"
                 else [field(f"{name}: {value}")]
             )

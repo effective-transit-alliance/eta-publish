@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 import requests
-from docs_json import drafted, image, para, rich
+from docs_json import CARD_FILE, drafted, image, linked_field, para, rich
 from paths import HOSTS
 from PIL import Image as Pillow
 from PIL.PngImagePlugin import PngInfo
@@ -27,23 +27,45 @@ COMMITTED = "The sentence that was committed and reviewed."
 LIVE = "A sentence written in the document since."
 MAP_URI = "https://x.invalid/map"
 CARD_URI = "https://x.invalid/card"
+SOURCE = "https://files.invalid/map.png"
+CAPTURE = f"https://web.archive.org/web/20260101000000id_/{SOURCE}"
+PAGE = b"<!doctype html><title>Sign in</title>"
 VIDEO = "https://www.youtube.com/watch?v=KDaRRmUWUZI"
 
 
-def png(color: tuple[int, int, int], **save: object) -> bytes:
-    """A small picture of one color, encoded as `save` says."""
+def png(color: tuple[int, int, int], size: tuple[int, int] = (40, 30), **save: object) -> bytes:
+    """A picture of one color, encoded as `save` says."""
     out = io.BytesIO()
-    Pillow.new("RGB", (40, 30), color).save(out, "PNG", **save)
+    Pillow.new("RGB", size, color).save(out, "PNG", **save)
     return out.getvalue()
 
 
-def response(sentence: str, uris: dict[str, str], *more: JsonObject) -> JsonObject:
-    """The publication, with `sentence` and then `more` in its body.
+def photo(like: bytes = b"") -> bytes:
+    """A JPEG of a gradient, or a PNG of the same pixels as the JPEG `like`."""
+    out = io.BytesIO()
+    if like:
+        Pillow.open(io.BytesIO(like)).save(out, "PNG")
+    else:
+        Pillow.linear_gradient("L").convert("RGB").save(out, "JPEG")
+    return out.getvalue()
+
+
+def response(
+    sentence: str, uris: dict[str, str], *more: JsonObject, source: str = ""
+) -> JsonObject:
+    """The publication, with `sentence` and then `more` in its body, and then the map,
+    with a `Source:` line linking `source` if there is one.
 
     Each image's `contentUri` is from `uris`.
     """
     document = drafted(
-        [para(sentence), *more, image("io.map")], objects={"io.map": "A map of the line"}
+        [
+            para(sentence),
+            *more,
+            image("io.map"),
+            *([linked_field("Source", "map.png", source)] if source else []),
+        ],
+        objects={"io.map": "A map of the line"},
     )
     document.update({"documentId": "abc", "tabId": "t.1", "suggestions": "rejected"})
     for object_id, uri in uris.items():
@@ -57,7 +79,11 @@ class Live:
 
     def __init__(self, monkeypatch: pytest.MonkeyPatch) -> None:
         self.document = response(COMMITTED, {"io.card": CARD_URI, "io.map": MAP_URI})
-        self.pictures = {CARD_URI: png((200, 30, 30)), MAP_URI: png((20, 90, 160))}
+        self.pictures = {
+            CARD_URI: png((200, 30, 30)),
+            CARD_FILE: png((200, 30, 30)),
+            MAP_URI: png((20, 90, 160)),
+        }
 
         def whole(doc_id: str, suggestions: str = "rejected") -> JsonObject:
             return {"tabs": []}
@@ -67,8 +93,8 @@ class Live:
 
         def get(session: object, url: str, **kwargs: object) -> requests.Response:
             answer = requests.Response()
-            answer.status_code = 200
-            answer._content = self.pictures[url]
+            answer.status_code = 200 if url in self.pictures else 404
+            answer._content = self.pictures.get(url, PAGE)
             answer.headers["content-type"] = "image/png"
             return answer
 
@@ -82,7 +108,7 @@ class Live:
         monkeypatch.setattr("requests.Session.get", get)
 
 
-def deploy(root: Path) -> Site:
+def deploy(root: Path, *, offline: bool = False) -> Site:
     return publish(
         [Publication(url=URL)],
         root,
@@ -90,10 +116,11 @@ def deploy(root: Path) -> Site:
         False,
         True,
         False,
+        offline,
         archive=False,
         whole=True,
         hosts=HOSTS,
-        committed=True,
+        committed=not offline,
     )
 
 
@@ -182,3 +209,187 @@ def test_an_embed_with_no_record_is_not_looked_up_and_embeds_json_stays_as_commi
     assert site.failed == []
     assert not (dest / EMBEDS_JSON).exists()
     assert VIDEO in (dest / "report.html").read_text()
+
+
+ORIGINAL = png((20, 90, 160), size=(80, 60))
+"""The map's file, which Docs shrank to make the document's copy of it."""
+
+REPLACED = png((160, 160, 20), size=(80, 60))
+"""What is behind the same link once somebody has replaced the file."""
+
+
+@pytest.fixture
+def sourced(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, empty_build_cache: Path
+) -> tuple[Path, Live, Path]:
+    """A site as a commit leaves it, with the map published from the file its `Source:` links,
+    and the build cache, which has the pictures as they were published."""
+    live = Live(monkeypatch)
+    live.pictures[SOURCE] = ORIGINAL
+    live.document = response(COMMITTED, {"io.card": CARD_URI, "io.map": MAP_URI}, source=SOURCE)
+    dest = tmp_path / "site" / UNPUBLISHED_DIR / "reports" / "a-draft"
+    dest.mkdir(parents=True)
+    (dest / "doc.json").write_text(json.dumps(response(COMMITTED, {}, source=SOURCE)))
+    (dest / "archives.json").write_text(
+        json.dumps(
+            {
+                SOURCE: {
+                    "snapshot": f"https://web.archive.org/web/20260101000000/{SOURCE}",
+                    "timestamp": "20260101000000",
+                }
+            }
+        )
+    )
+    assert deploy(tmp_path / "site").failed == []
+    return dest, live, empty_build_cache
+
+
+def _forget(cache: Path) -> None:
+    for kept in (cache / "images" / "recorded").iterdir():
+        kept.unlink()
+
+
+@pytest.mark.parametrize(
+    ("source", "archived", "kept", "instead"),
+    [
+        (ORIGINAL, None, False, ""),
+        (REPLACED, ORIGINAL, False, "its archived copy is published instead"),
+        (None, ORIGINAL, False, "its archived copy is published instead"),
+        (PAGE, PAGE, True, "the copy kept from the last build is published instead"),
+        (REPLACED, None, True, "the copy kept from the last build is published instead"),
+    ],
+)
+def test_a_picture_gone_from_the_document_is_published_as_it_was_reviewed(
+    sourced: tuple[Path, Live, Path],
+    source: bytes | None,
+    archived: bytes | None,
+    kept: bool,
+    instead: str,
+) -> None:
+    """From the first of its file, the file's archived copy, and the build's own,
+    that is the picture that was reviewed."""
+    dest, live, cache = sourced
+    recorded = (dest / IMAGES_JSON).read_bytes()
+    file = dest / "images" / "map.png"
+    assert file.read_bytes() == ORIGINAL
+    file.unlink()
+    del live.document["inlineObjects"]["io.map"]
+    for url, data in {SOURCE: source, CAPTURE: archived}.items():
+        live.pictures.pop(url, None)
+        if data is not None:
+            live.pictures[url] = data
+    if not kept:
+        _forget(cache)
+
+    site = deploy(dest.parents[2])
+
+    assert site.failed == []
+    assert file.read_bytes() == ORIGINAL
+    assert (dest / IMAGES_JSON).read_bytes() == recorded
+    (built,) = site.built
+    said = [str(w) for w in built.doc.warnings if "from its source" in str(w)]
+    assert len(said) == bool(instead)
+    assert all(instead in w for w in said)
+
+
+@pytest.mark.parametrize("source", [None, REPLACED])
+def test_a_picture_that_is_nowhere_fails_its_publication_by_name(
+    sourced: tuple[Path, Live, Path], source: bytes | None
+) -> None:
+    dest, live, cache = sourced
+    del live.document["inlineObjects"]["io.map"]
+    del live.pictures[SOURCE]
+    if source is not None:
+        live.pictures[SOURCE] = source
+    _forget(cache)
+
+    (failed,) = deploy(dest.parents[2]).failed
+
+    assert "map.png (io.map)" in failed.error or "image map (io.map)" in failed.error
+
+
+def test_a_jpeg_source_is_the_same_jpeg_in_every_build_from_what_is_committed(
+    sourced: tuple[Path, Live, Path],
+) -> None:
+    """Though the document's copy is a PNG,
+    and builds that published other copies left files of the same name."""
+    dest, live, _ = sourced
+    images = dest / "images"
+    (dest / IMAGES_JSON).unlink()
+    live.pictures |= {SOURCE: photo(), MAP_URI: photo(photo())}
+    assert deploy(dest.parents[2]).failed == []
+    recorded = (dest / IMAGES_JSON).read_bytes()
+    assert json.loads(recorded)["io.map"]["file"] == "map.jpg"
+
+    live.pictures[MAP_URI] = REPLACED
+    for offline in (False, True):
+        for extension in ("gif", "png", "webp"):
+            (images / f"map.{extension}").write_bytes(REPLACED)
+        assert deploy(dest.parents[2], offline=offline).failed == []
+        assert (images / "map.jpg").read_bytes() == live.pictures[SOURCE]
+        assert (dest / IMAGES_JSON).read_bytes() == recorded
+        page = (dest / "report.html").read_text()
+        assert "images/map.jpg" in page
+        assert "images/map.png" not in page
+
+
+def test_a_jpeg_source_recorded_as_the_documents_png_is_still_published_as_one(
+    committed: tuple[Path, Live],
+) -> None:
+    dest, live = committed
+    source = photo()
+    live.pictures[MAP_URI] = photo(source)
+    live.document = response(COMMITTED, {"io.card": CARD_URI, "io.map": MAP_URI}, source=SOURCE)
+    (dest / "doc.json").write_text(json.dumps(response(COMMITTED, {}, source=SOURCE)))
+    (dest / IMAGES_JSON).unlink()
+    assert deploy(dest.parents[2]).failed == []
+    recorded = json.loads((dest / IMAGES_JSON).read_bytes())
+    assert recorded["io.map"]["file"] == "map.png"
+
+    live.pictures[SOURCE] = source
+    del live.document["inlineObjects"]["io.map"]
+    (dest / "images" / "map.png").unlink()
+
+    assert deploy(dest.parents[2]).failed == []
+    with Pillow.open(dest / "images" / "map.png") as written:
+        assert written.format == "PNG"
+    assert json.loads((dest / IMAGES_JSON).read_bytes()) == recorded
+
+
+def test_a_picture_recorded_from_the_document_stays_the_documents(
+    committed: tuple[Path, Live],
+) -> None:
+    """What was reviewed is what is published, where the source could not be had for the commit
+    and can be now, or the commit was made before the picture had one."""
+    dest, live = committed
+    file = json.loads((dest / IMAGES_JSON).read_bytes())["io.map"]["file"]
+    (dest / "doc.json").write_text(json.dumps(response(COMMITTED, {}, source=SOURCE)))
+    live.pictures[SOURCE] = ORIGINAL
+
+    site = deploy(dest.parents[2])
+
+    assert site.failed == []
+    assert file != "map.png"
+    assert (dest / "images" / "map.png").read_bytes() == live.pictures[MAP_URI]
+
+
+def test_a_larger_copy_in_the_document_is_published_over_the_same_picture_at_its_source(
+    committed: tuple[Path, Live],
+) -> None:
+    """In the build that records it, with a warning, and then from what it recorded."""
+    dest, live = committed
+    with Pillow.open(io.BytesIO(photo())) as gradient:
+        small = io.BytesIO()
+        gradient.resize((gradient.width // 2, gradient.height // 2)).save(small, "JPEG")
+    larger = photo(photo())
+    live.pictures |= {MAP_URI: larger, SOURCE: small.getvalue()}
+    live.document = response(COMMITTED, {"io.card": CARD_URI, "io.map": MAP_URI}, source=SOURCE)
+    (dest / "doc.json").write_text(json.dumps(response(COMMITTED, {}, source=SOURCE)))
+    (dest / IMAGES_JSON).unlink()
+
+    for warned in (True, False):
+        site = deploy(dest.parents[2])
+        assert site.failed == []
+        assert (dest / "images" / "map.png").read_bytes() == larger
+        said = [w for built in site.built for w in map(str, built.doc.warnings) if SOURCE in w]
+        assert ["is larger in the document than its source" in w for w in said] == [True] * warned

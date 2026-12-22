@@ -21,6 +21,7 @@ from eta_publish.emit.markdown import MarkdownEmitter
 from eta_publish.emit.typst import TypstEmitter
 from eta_publish.images import check_pictures, crop_svg, download, svg_description
 from eta_publish.nodes import (
+    Archived,
     Crop,
     Document,
     Figure,
@@ -801,14 +802,15 @@ def test_a_source_in_our_repos_is_downloaded_from_there(url: str) -> None:
         "https://github.com/someone-else/charts/blob/main/out/map.png",
         "https://github.com/kkysen/automated-metro-data",
         "https://example.com/kkysen/charts/blob/main/map.png",
+        "https://example.com/map.svg",
         "https://github.com/kkysen/charts/releases/tag/v1.2",
         "https://github.com/kkysen/charts/releases/latest",
         "https://github.com/someone-else/charts/releases/download/v1.2/map.png",
     ],
 )
-def test_a_source_anywhere_else_is_only_cited(url: str) -> None:
+def test_a_source_anywhere_else_is_downloaded_as_it_is_linked(url: str) -> None:
     figure = _live_figure(url)
-    assert figure.image.live_uri == ""
+    assert figure.image.live_uri == url
     assert figure.image.vector is None
 
 
@@ -922,8 +924,126 @@ def test_a_live_source_matching_the_documents_copy_is_quiet(tmp_path: Path) -> N
         assert not doc.warnings, name
 
 
-ELSEWHERE = "https://example.com/kkysen/charts/blob/main/map.png"
-"""A source only cited, so the document's copy is what publishes."""
+class Hosts(requests.Session):
+    """Serves each address what it is given, and 404 for the rest,
+    all called `text/html` but the document's copies, which are `copy_type`."""
+
+    def __init__(self, files: dict[str, bytes], copy_type: str = "image/png") -> None:
+        super().__init__()
+        self.files = files
+        self.copy_type = copy_type
+
+    @override
+    def get(self, url: str | bytes, **kwargs: Any) -> requests.Response:
+        response = requests.Response()
+        response.url = str(url)
+        response.status_code = 200 if url in self.files else 404
+        response._content = self.files.get(str(url), b"")
+        response.headers["content-type"] = (
+            self.copy_type if str(url).startswith("https://x.invalid/") else "text/html"
+        )
+        return response
+
+
+ELSEWHERE = "https://example.com/map.jpg"
+DOC_COPY = "https://x.invalid/1"
+
+
+@pytest.mark.parametrize(
+    ("source_type", "copy_type", "published"),
+    [("JPEG", "PNG", "JPEG"), ("PNG", "JPEG", "JPEG"), ("WEBP", "PNG", "PNG")],
+)
+def test_a_source_is_published_upright_and_a_jpeg_as_a_jpeg(
+    tmp_path: Path, source_type: str, copy_type: str, published: str
+) -> None:
+    """Docs turns a photo upright, which the crop is of, and may keep it as another type."""
+    import io
+
+    from PIL import Image as Pillow
+    from PIL import ImageStat
+
+    sideways = Pillow.new("RGB", (100, 200), "blue")
+    sideways.paste("red", (0, 0, 100, 100))
+    exif = Pillow.Exif()
+    exif[0x0112] = 6
+    photo = io.BytesIO()
+    sideways.save(photo, source_type, exif=exif)
+    pasted = io.BytesIO()
+    upright = Pillow.new("RGB", (100, 50), "blue")
+    upright.paste("red", (50, 0, 100, 50))
+    upright.save(pasted, copy_type)
+    copy = pasted.getvalue()
+
+    doc = _live_doc(ELSEWHERE, crop={"offsetLeft": 0.5})
+    download(
+        doc,
+        tmp_path,
+        session=Hosts({ELSEWHERE: photo.getvalue(), DOC_COPY: copy}, f"image/{copy_type.lower()}"),
+    )
+
+    assert doc.image_files["io.1"].endswith({"JPEG": ".jpg", "PNG": ".png"}[published])
+    with Pillow.open(tmp_path / doc.image_files["io.1"]) as written:
+        assert (written.format, written.size) == (published, (100, 100))
+        # The right half, which is red only once the photo is turned.
+        red, _, blue = ImageStat.Stat(written.convert("RGB")).mean
+        assert red > 200 > 50 > blue
+    assert not doc.warnings
+
+
+def test_a_source_elsewhere_unlike_the_documents_copy_is_not_published(tmp_path: Path) -> None:
+    """As where the link is to the whole page that the picture was cut from."""
+    doc = _live_doc(ELSEWHERE)
+    download(doc, tmp_path, session=Hosts({ELSEWHERE: _png(40, 90), DOC_COPY: _png(10, 10)}))
+    assert (tmp_path / doc.image_files["io.1"]).read_bytes() == _png(10, 10)
+    assert doc.image_sources == {}
+    (notice,) = doc.warnings
+    assert "so the copy in the document is published" in str(notice)
+
+
+@pytest.mark.parametrize("archived", [True, False])
+@pytest.mark.parametrize("source", [None, b"<!doctype html>", b"<svg xmlns='x'></svg>"])
+def test_a_source_that_is_no_picture_is_its_archived_copy_then_the_documents(
+    tmp_path: Path, source: bytes | None, archived: bool
+) -> None:
+    doc = _live_doc(ELSEWHERE)
+    doc.archives[ELSEWHERE] = Archived(
+        snapshot=f"https://web.archive.org/web/20260101000000/{ELSEWHERE}",
+        timestamp="20260101000000",
+    )
+    files = {DOC_COPY: _png(10, 10)}
+    if source is not None:
+        files[ELSEWHERE] = source
+    if archived:
+        files[f"https://web.archive.org/web/20260101000000id_/{ELSEWHERE}"] = _png(20, 20)
+    download(doc, tmp_path, session=Hosts(files))
+    written = (tmp_path / doc.image_files["io.1"]).read_bytes()
+    assert written == (_png(20, 20) if archived else _png(10, 10))
+    (notice,) = doc.warnings
+    said = "its archived copy" if archived else "the copy in the document"
+    assert f"{said} is published instead" in str(notice)
+
+
+@pytest.mark.parametrize("chip", [True, False])
+def test_the_card_is_published_from_the_file_its_line_links(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, chip: bool
+) -> None:
+    drive = "https://drive.google.com/file/d/abc123/view"
+    name: JsonObject = (
+        {"richLink": {"richLinkProperties": {"title": "card.png", "uri": drive}}}
+        if chip
+        else {"textRun": {"content": "card.png", "textStyle": {"link": {"url": drive}}}}
+    )
+    line = field("Social Title Card: ")
+    line["paragraph"]["elements"].append(name)
+    doc = build(
+        [para("Header", "HEADING_2"), field("URL: /reports/x"), line, image(), para("X", "TITLE")]
+    )
+    files = {"abc123": _png(20, 20)}
+    monkeypatch.setattr("eta_publish.images.download_drive_file", files.__getitem__)
+    download(doc, tmp_path, session=Hosts({DOC_COPY: _png(10, 10)}))
+    assert doc.image_files["io.1"] == "card.png"
+    assert (tmp_path / "card.png").read_bytes() == _png(20, 20)
+    assert not [w for w in map(str, doc.warnings) if "source" in w]
 
 
 def test_checking_the_pictures_says_one_differs_from_its_source_as_the_download_does() -> None:
@@ -936,7 +1056,7 @@ def test_checking_the_pictures_says_one_differs_from_its_source_as_the_download_
 
 
 def test_checking_the_pictures_says_one_crops_to_nothing_as_the_download_does() -> None:
-    doc = _live_doc(ELSEWHERE, crop={"offsetLeft": 0.6, "offsetRight": 0.6})
+    doc = _live_doc("", crop={"offsetLeft": 0.6, "offsetRight": 0.6})
     session = Live(None)
     check_pictures(doc, session=session)
     assert session.asked == ["https://x.invalid/1"]
@@ -945,7 +1065,7 @@ def test_checking_the_pictures_says_one_crops_to_nothing_as_the_download_does() 
 
 
 def test_checking_the_pictures_fetches_only_what_either_check_is_about() -> None:
-    doc = _live_doc(ELSEWHERE)
+    doc = _live_doc("")
     session = Live(None)
     check_pictures(doc, session=session)
     assert session.asked == []

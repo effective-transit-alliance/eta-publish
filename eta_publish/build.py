@@ -89,8 +89,10 @@ lazy from .assets import read
 lazy from .fetch import fetch, live_document
 lazy from .fonts import fonts, woff2s
 lazy from .images import (
+    EXTENSIONS,
     Fetched,
-    crop_to,
+    Recorded,
+    as_published,
     download,
     draw_charts,
     fetch_pictures,
@@ -361,7 +363,10 @@ def write_split(
 
 
 def write_image_index(
-    dest: Path, written: dict[str, Path], unpublished: dict[str, str] | None = None
+    dest: Path,
+    written: dict[str, Path],
+    unpublished: dict[str, str] | None = None,
+    sources: Mapping[str, str] | None = None,
 ) -> None:
     """Record what each image was written as, and what is in it.
 
@@ -377,6 +382,9 @@ def write_image_index(
     and the crop applied on the way down changes the shape of the file.
     The HTML lays a row of figures out by it,
     and a build without the images has to write the same page.
+
+    `sources` is the hash of the source file each picture was published from,
+    for those published from one: see `Document.image_sources`.
 
     Only written when images were downloaded:
     a `--no-images` build knows nothing about them
@@ -396,6 +404,8 @@ def write_image_index(
     for object_id, path in sorted(written.items()):
         fields = _find(path) if path.suffix == ".svg" else _found_fields(path, code)
         index[object_id] = {"file": path.name, **fields, **_description(path)}
+        if sources is not None and object_id in sources:
+            index[object_id]["source_sha256"] = sources[object_id]
     for object_id, why in (unpublished or {}).items():
         index[object_id] = {"unpublished": why}
     index = dict(sorted(index.items()))
@@ -792,8 +802,8 @@ def with_content_uris(saved: JsonObject, live: JsonObject) -> JsonObject:
     Nothing else is taken, so the response saved afterwards is `saved` again, byte for byte.
 
     An image `saved` has and `live` does not, or has as something other than an image,
-    was taken out or replaced after `saved` was:
-    with nothing to download it from, it is refused here.
+    was taken out or replaced after `saved` was, and is left with no `contentUri`:
+    `require_somewhere` refuses it unless it has a file of its own.
     """
     filled = dict(saved)
     for collection, properties_key in OBJECT_PROPERTIES.items():
@@ -815,12 +825,8 @@ def with_content_uris(saved: JsonObject, live: JsonObject) -> JsonObject:
                 .get("imageProperties", {})
             )
             if "contentUri" not in live_image:
-                raise ValueError(
-                    f"image {object_id} is in the committed {DOC_JSON} "
-                    "and not an image in the document: "
-                    "the document has changed since site/ was committed; "
-                    "rebuild site/ and commit it first"
-                )
+                filled[collection][object_id] = embedded_object
+                continue
             uri = live_image["contentUri"]
             filled[collection][object_id] = {
                 **embedded_object,
@@ -833,6 +839,44 @@ def with_content_uris(saved: JsonObject, live: JsonObject) -> JsonObject:
                 },
             }
     return filled
+
+
+def require_somewhere(doc: Document) -> None:
+    """Refuse a picture gone from the document that has no file of its own to be had from.
+
+    One with a source or an SVG is had from there, and one drawn from a table is drawn.
+    """
+    for image in doc.images:
+        if not (bool(image.source_uri) or image.live_uri or image.vector or image.plot):
+            raise ValueError(
+                f"image {image.object_id} is in the committed {DOC_JSON} "
+                "and not an image in the document: "
+                "the document has changed since site/ was committed; "
+                "rebuild site/ and commit it first"
+            )
+
+
+def recorded_pictures(directory: Path) -> dict[str, Recorded]:
+    """What `images.json` in `directory` says of each raster, by object id,
+    for a build from what is committed to publish the same ones."""
+    index = directory / IMAGES_JSON
+    if not index.exists():
+        return {}
+    types = {extension: content_type for content_type, extension in EXTENSIONS.items()}
+    entries: dict[str, JsonObject] = json.loads(index.read_text())
+    recorded: dict[str, Recorded] = {}
+    for object_id, entry in entries.items():
+        if "pixels_sha256" not in entry:
+            continue
+        pixels = json_str(entry["pixels_sha256"])
+        suffix = Path(json_str(entry["file"])).suffix
+        recorded[object_id] = Recorded(
+            types[suffix],
+            pixels,
+            json_str(entry.get("source_sha256", "")),
+            cached_path(PICTURE_KIND, pixels, suffix),
+        )
+    return recorded
 
 
 def recorded_pixels(directory: Path) -> dict[str, str]:
@@ -1406,7 +1450,9 @@ def build_one(
     if previous is not None and previous.is_dir():
         carry_over(previous, dest, doc)
     # What the pictures were when the saved response was, read before this build records its own.
-    recorded = recorded_pixels(previous) if images_from is not None and previous is not None else {}
+    recorded = (
+        recorded_pictures(previous) if images_from is not None and previous is not None else {}
+    )
     # What the pictures were when the last build wrote them, which is what names them
     # in a build that does not download them: see `parse`.
     known = recorded_pixels(dest)
@@ -1419,11 +1465,13 @@ def build_one(
         doc = parse(document, known)
         if verify is not None:
             verify(doc)
+    if refetched:
+        require_somewhere(doc)
     # Only a reused response: a fetched one has the URIs to download from.
     reused = cached is not None and '"contentUri"' not in json.dumps(document)
     # A figure downloaded from its own source is still checked against the document's copy,
     # which only a response with the URIs can download.
-    checks_live = any(image.live_uri for image in doc.images)
+    checks_live = any(image.live_uri and image.vector is None for image in doc.images)
     if (
         reused
         and options.images
@@ -1440,11 +1488,15 @@ def build_one(
     fetched: dict[str, Fetched] = {}
     if options.images and not options.offline and doc.images:
         console.step("downloading the images")
-        fetched = fetch_pictures(doc)
+        # For the archived copies of the pictures' sources.
+        read_archive_index(dest, doc)
+        fetched = fetch_pictures(doc, recorded=recorded)
         # Hashed as `images.json` will record them: cropped, as they are written.
         # The crop warns into a document of its own, as `download` warns into this one.
         now = {
-            image.object_id: pixels_sha256(crop_to(image, fetched[image.object_id][1], Document()))
+            image.object_id: pixels_sha256(
+                as_published(image, fetched[image.object_id], Document())
+            )
             for image in doc.images
             if image.object_id in fetched
         }
@@ -1474,12 +1526,20 @@ def build_one(
         if options.images:
             console.step("reusing the images" if options.offline else "writing the images")
             if options.offline:
+                doc.image_sources.update(
+                    (object_id, was.source_sha256)
+                    for object_id, was in recorded_pictures(dest).items()
+                    if was.source_sha256
+                )
                 restore_pictures(doc, dest)
             written_images = download(
                 doc, dest / IMAGE_DIR, offline=options.offline, fetched=fetched
             )
-            check_pixels(recorded, written_images)
-            write_image_index(dest, written_images, doc.unpublished)
+            check_pixels(
+                {object_id: was.pixels_sha256 for object_id, was in recorded.items()},
+                written_images,
+            )
+            write_image_index(dest, written_images, doc.unpublished, doc.image_sources)
             keep_pictures(doc, dest)
             # Not recorded in `images.json`: that file is committed, and a
             # JPEG encoder is not byte-stable between versions, so a Pillow

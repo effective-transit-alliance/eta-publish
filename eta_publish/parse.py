@@ -913,8 +913,18 @@ def source_href(source: list[Inline]) -> str:
     return ""
 
 
+def card_source(doc: Document) -> str:
+    """The file the `Social Title Card:` line links, as text or as a Drive chip, if it links one."""
+    written = doc.header_lines.get(SOCIAL_CARD)
+    if written is None:
+        return ""
+    return next((href for line in written.lines if (href := source_href(list(line)))), "")
+
+
+DRIVE_HOST = "drive.google.com"
+
 LIVE_OWNERS = frozenset({"effective-transit-alliance", "kkysen"})
-"""The GitHub accounts whose files a `Source:` line is trusted to publish from."""
+"""The GitHub accounts whose file pages a `Source:` line links are read as the file itself."""
 
 
 def github_raw(href: str) -> str:
@@ -2135,9 +2145,10 @@ class Parser:
         name = source_name(source)
         if name:
             self._source_names.setdefault(figure.image.object_id, name)
-        live = github_raw(source_href(source))
-        if live and not figure.image.live_uri and figure.image.vector is None:
-            if live.lower().endswith(".svg"):
+        href = source_href(source)
+        live = github_raw(href)
+        if live.lower().endswith(".svg"):
+            if not figure.image.live_uri and figure.image.vector is None:
                 # Exactly what an `SVG:` line linking the same file would be.
                 title = url_filename(live)
                 figure.image = replace(
@@ -2154,8 +2165,25 @@ class Parser:
                         uri=live,
                     ),
                 )
-            else:
-                figure.image = replace(figure.image, live_uri=live)
+        elif live or labelled(source).label.casefold().split()[-1:] == [SOURCE_LABEL]:
+            figure.image = self._sourced(figure.image, href)
+
+    def _sourced(self, image: Image, href: str) -> Image:
+        """`image`, to be downloaded from the file `href` links, unless it already has one.
+
+        Any web link is taken for the file:
+        whether it is a picture or a page about one is settled by downloading it.
+        """
+        split = urlsplit(href)
+        if image.live_uri or image.vector is not None or split.scheme not in ("http", "https"):
+            return image
+        ours = github_raw(href)
+        return replace(
+            image,
+            live_uri=ours or href,
+            live_is_ours=bool(ours),
+            live_file_id=self._drive_id(href) if split.hostname == DRIVE_HOST else "",
+        )
 
     def _attach_vector(self, figure: Figure, para: JsonObject) -> None:
         """Promote a `SVG:` line's link from a note to the figure's file."""
@@ -2526,7 +2554,7 @@ class Parser:
             if "inlineObjectElement" in el:
                 image = self._image(el["inlineObjectElement"], self.location(el))
                 if image is not None:
-                    self.doc.card = image
+                    self.doc.card = self._sourced(image, card_source(self.doc))
                     self._has_social_card = True
                     # Named for the file the field links, as a figure is for its `Source:`.
                     name = self.doc.meta.get(SOCIAL_CARD, "")
