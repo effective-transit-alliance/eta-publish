@@ -1,8 +1,23 @@
 {
+    "https://drive.google.com/file/d/10Bo6_76PGRmNHOOgWhyTMg4Gbf1OGc1y/view?usp=drivesdk": {
+        "file": "New_York_City_Subway.mp3",
+        "mime": "audio/mpeg",
+        "sha256": "a8261f22d1e35f33bda383ac48ba1eb2ce0b2ce6c7a05de627a7256dbbfa61ee"
+    },
+    "https://drive.google.com/file/d/10UlFrzILEAbyQxxwaYfGyDBJN3POxJU6/view?usp=drivesdk": {
+        "file": "Berlin_U-Bahn.mp3",
+        "mime": "audio/mpeg",
+        "sha256": "cebca05ba2be188f8bf905f52e60ee24fb685203db1a1cd8faf278b15aedaa74"
+    },
+    "https://drive.google.com/file/d/1fP65WUcxCcTlMYlxngC5rM2Imaan5c44/view?usp=drivesdk": {
+        "file": "Ottawa_O-Train.mp3",
+        "mime": "audio/mpeg",
+        "sha256": "ab633d73f68e3796f57a10a6643e3d12712330ecf8dae17fe5bbe692de2fe7e8"
+    },
     "https://youtube.com/shorts/o90JQBWdgTI?is=I4sZ3txy37d2RiGU": {
         "author": "Effective Transit Alliance",
         "file": "Too_Damn_Loud__Announcements_on_NYC_Transit_are_Out_of_Control.jpg",
-        "sha256": "0fbdc8db3b4769044c6a5ac6d8597e6cc8640d3bfedd20ff30f0653d7942266f",
+        "sha256": "cfb4268e77f8d1453d8ed4e689d5e0a564a34d59fc7f27104300dc39c92318a5",
         "text": "Too Damn Loud: Announcements on NYC Transit are Out of Control",
         "thumbnail": "https://i.ytimg.com/vi/o90JQBWdgTI/hqdefault.jpg"
     }
