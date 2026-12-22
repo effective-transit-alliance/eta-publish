@@ -17,12 +17,13 @@ Regenerate with `pytest --regenerate-snapshots` after checking the diff.
 import json
 
 import pytest
-from paths import FIXTURE_DIR, HOST
+from paths import FIXTURE_DIR, HOST, SLUG
 
-from eta_publish.emit.html import HtmlEmitter, publication_page
+from eta_publish.build import fragment_emitter
+from eta_publish.emit.html import publication_page
 from eta_publish.emit.markdown import MarkdownEmitter
 from eta_publish.emit.typst import TypstEmitter
-from eta_publish.naming import IMAGE_DIR
+from eta_publish.naming import ASSET_DIR, IMAGE_DIR
 from eta_publish.nodes import Document
 from eta_publish.parse import parse
 
@@ -52,13 +53,14 @@ def check(name: str, actual: str, regenerate: bool) -> None:
 
 
 def test_html_matches_snapshot(doc: Document, regenerate_snapshots: bool) -> None:
-    # The emitter's defaults,
-    # so the snapshot is what a build of this document writes
-    # rather than a shape only this test produces.
-    # Pointing the images somewhere else is covered in `test_emit_html.py`.
+    # Linking the site's assets and images, as a build of the site does,
+    # so a change to the stylesheet or the script is not a change to this too.
+    # Carrying the assets instead is covered in `test_emit_html.py`.
     check(
-        "report.html",
-        HtmlEmitter(image_base=IMAGE_DIR, site_url=HOST).emit(doc),
+        "report.partial.html",
+        fragment_emitter(f"{HOST}/{SLUG}/{IMAGE_DIR}", f"{HOST}/{ASSET_DIR}", site_url=HOST).emit(
+            doc
+        ),
         regenerate_snapshots,
     )
 
