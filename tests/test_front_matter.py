@@ -11,6 +11,7 @@ import pytest
 from docs_json import dated, field, image, para, text_of
 from paths import HOST
 
+from eta_publish.check_names import Check
 from eta_publish.docs_json import JsonObject
 from eta_publish.emit.html import HtmlEmitter
 from eta_publish.nodes import Document, Figure, Paragraph, Text
@@ -469,6 +470,13 @@ def test_a_credit_under_a_picture_in_the_header_is_the_pictures() -> None:
     assert "Credit" not in doc.meta
     figure = next(b for b in doc.blocks if isinstance(b, Figure))
     assert text_of(figure.credit) == "Credit: Blair Lorenzo, ETA"
+
+
+def test_a_reference_line_under_a_picture_in_the_header_is_the_pictures() -> None:
+    """As the first line under a chart linked from Sheets may be; this picture is no chart."""
+    doc = _picture_in_the_header(field("Reference: Goal, 30"), field("Credit: Blair Lorenzo, ETA"))
+    assert "Reference" not in doc.meta
+    assert Check.REFERENCE_LINE_NOT_UNDER_CHART in {w.check for w in doc.warnings}
 
 
 def test_the_subtitle_is_the_subtitle_styled_paragraph_under_the_headline() -> None:

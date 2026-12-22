@@ -22,6 +22,7 @@ from googleapiclient.errors import HttpError
 from httplib2 import Response
 from paths import HOST
 
+from eta_publish.charts import chart_svg, plot_key
 from eta_publish.check_names import Check
 from eta_publish.checks import check
 from eta_publish.docs_json import JsonObject
@@ -29,7 +30,7 @@ from eta_publish.emit.html import HtmlEmitter
 from eta_publish.emit.markdown import MarkdownEmitter
 from eta_publish.emit.typst import TypstEmitter
 from eta_publish.fetch import RESPONSE_FORMAT, fetch
-from eta_publish.nodes import Figure, Paragraph, Text
+from eta_publish.nodes import Document, Figure, Paragraph, Plot, Reference, Text
 from eta_publish.parse import parse
 
 SVG_NAMESPACE = "http://www.w3.org/2000/svg"
@@ -979,3 +980,99 @@ def test_a_linked_chart_has_its_values_in_a_table_under_it(
     assert page.count("Data Table") == 2
     assert page.rindex("</figure>") < page.index("Data Table")
     assert page.index("$802,293") < page.index("1,350")
+
+
+def noted(
+    monkeypatch: pytest.MonkeyPatch, notes: dict[str, list[JsonObject]], *, captions: bool = True
+) -> Document:
+    """The linked document as fetched and parsed, with `notes` right under each picture."""
+    document = linked_document(captions=captions)
+    content: list[JsonObject] = []
+    for item in document["body"]["content"]:
+        content.append(item)
+        for element in item.get("paragraph", {}).get("elements", []):
+            shown = element.get("inlineObjectElement", {}).get("inlineObjectId", "")
+            content += notes.get(shown, [])
+    document["body"]["content"] = content
+    return parse(fetched(document, monkeypatch))
+
+
+def linked_figure(doc: Document, object_id: str) -> tuple[Figure, Plot]:
+    [figure] = [b for b in doc.blocks if isinstance(b, Figure) and b.image.object_id == object_id]
+    assert figure.image.plot is not None
+    return figure, figure.image.plot
+
+
+@pytest.mark.usefixtures("empty_build_cache")
+def test_reference_lines_under_a_linked_chart_are_drawn_across_it(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Beside the caption and credit, in a paragraph of their own or one they share;
+    the columns set apart keep their colors, the table of values its columns,
+    and alt text written in Docs its words."""
+    plain = noted(monkeypatch, {}, captions=False)
+    doc = noted(
+        monkeypatch,
+        {
+            "io.combo": [
+                field("Reference: Goal, 40"),
+                field("Passes by city.\vReference: Usual, 20–30\vCredit: ETA"),
+                field("Reference: Most, 60"),
+            ],
+            "io.riders": [field("Reference: Goal, 1,400")],
+        },
+        captions=False,
+    )
+    shared, *others = [str(w) for w in doc.warnings]
+    assert "`Shift+Enter`" in shared
+    assert others == [str(w) for w in plain.warnings]
+    figure, plot = linked_figure(doc, "io.combo")
+    before, bare = linked_figure(plain, "io.combo")
+    assert plot.references == (
+        Reference("Goal", 40.0),
+        Reference("Usual", 20.0, 30.0),
+        Reference("Most", 60.0),
+    )
+    assert [t.text for t in figure.caption if isinstance(t, Text)] == ["Passes by city."]
+    assert "".join(t.text for t in figure.credit if isinstance(t, Text)).startswith("Credit: ETA")
+    assert figure.image.filename == before.image.filename
+    assert figure.data == before.data
+    assert figure.image.alt == before.image.alt.removesuffix(".") + (
+        " with a reference line, Goal, at 40, a reference range, Usual, from 20 to 30, "
+        "and a reference line, Most, at 60."
+    )
+    drawn, undrawn = chart_svg(plot).decode(), chart_svg(bare).decode()
+    for name in ("Goal", "Usual", "Most"):
+        assert f">{name}<" in drawn
+    assert 'id="reference-1"' in drawn
+    for color in ("#990000", "#ff0000"):
+        assert drawn.count(color) == undrawn.count(color) > 0
+    assert "references" not in plot_key(bare)
+
+    riders, plot = linked_figure(doc, "io.riders")
+    assert plot.references == (Reference("Goal", 1400.0),)
+    assert riders.image.alt == ALT["io.riders"]
+
+
+def test_a_reference_line_a_linked_chart_cannot_draw_is_warned_about_and_never_its_caption(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """One that cannot be read, one under a chart only pictured,
+    and one under an ordinary picture."""
+    lines = [field("Reference: Goal, lots")]
+    doc = noted(monkeypatch, {"io.combo": lines, "io.pie": lines, "io.beside": lines})
+    assert [str(w) for w in doc.warnings if w.check.value.startswith("reference")] == [
+        "`Reference:` line under a linked chart published as the picture Docs has of it, "
+        "dropped: `Reference: Goal, lots`",
+        "the `Reference:` line under the chart headed `City | Pass Ratio | Average` "
+        "cannot be read, so the chart is drawn without it: "
+        "`lots` is not a number; write one value, like `30`, or a range, like `20–30`",
+        "`Reference:` line not directly under a chart, dropped: `Reference: Goal, lots`",
+    ]
+    captions = [
+        "".join(t.text for t in b.caption if isinstance(t, Text))
+        for b in doc.blocks
+        if isinstance(b, Figure)
+    ]
+    assert len(captions) == len(LINKED) + 1
+    assert all(c.startswith("What ") for c in captions)

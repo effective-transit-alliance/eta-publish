@@ -726,7 +726,7 @@ so adding a field to a future publication is safe.
   Where a line chart's series are a grid, as `Separate stops` and `Same stops` under each of three fares are,
   each group has a color and each name in it a marker and dashes,
   and the legend is the same grid, with a row for each group, if it fits the chart's width.
-  A `Reference: <name>, <value>` line under a `Chart:` table, its `Reference` underlined as every label is,
+  A `Reference: <name>, <value>` line under a `Chart:` table or a chart linked from Sheets, its `Reference` underlined as every label is,
   draws a line across the plot at that value, and `Reference: <name>, <low>–<high>`, with an en dash, a line at each end of the range.
   Each reference is drawn in a color of its own, the next of the series' colors after the ones its series use.
   A chart can have any number of them, named in its legend after its series, which they give a chart of one series too.
@@ -762,6 +762,10 @@ so adding a field to a future publication is safe.
   Its values are in a table under it, as the sheet shows them and titled as the chart is,
   closed under `Data Table` on the page as a `Chart:` table's are;
   under charts side by side, their tables follow in order.
+  `Reference:` lines under it, before, between, or after its caption, `Credit:`, and `Source:` lines,
+  draw lines across it as they do under a `Chart:` table, and add nothing to its table of values.
+  Its alt text says them too, unless the picture has alt text of its own in Docs.
+  One under a chart that keeps the PNG, or under any other picture, is dropped with a warning.
   A series the chart turns value labels on for has each value written above its column or beside its point, in the color of its mark,
   and a chart that places them inside its columns, or labels them with other text, keeps the PNG with a warning.
   Labels along the bottom that would run into each other are slanted at 45°, reading up to the right,

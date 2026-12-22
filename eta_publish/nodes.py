@@ -424,7 +424,7 @@ class Unit:
 @dataclass(frozen=True)
 class Reference:
     """A value the values of a chart are held against, drawn across it: a line at one value,
-    or a range between two, as a `Reference:` line under the chart's table asks for."""
+    or a range between two, as a `Reference:` line under the chart asks for."""
 
     name: str
     """What the legend calls it."""
@@ -469,7 +469,7 @@ class Plot:
     a linked Sheets chart's own title, or the `Title:` line under a `Chart:` table."""
 
     references: tuple[Reference, ...] = ()
-    """The lines and ranges the `Reference:` lines under a `Chart:` table ask for,
+    """The lines and ranges the `Reference:` lines under the chart ask for,
     drawn across the plot along its value axis, in the unit of `unit`."""
 
     groups: tuple[str, ...] = ()
