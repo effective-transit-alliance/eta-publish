@@ -211,12 +211,7 @@ def draw_charts(doc: Document, outdir: Path, *, offline: bool = False) -> dict[s
     return written
 
 
-def fetch_pictures(
-    doc: Document,
-    *,
-    session: requests.Session | None = None,
-    recorded: Mapping[str, Recorded] | None = None,
-) -> dict[str, Fetched]:
+def fetch_pictures(doc: Document, *, session: requests.Session | None = None) -> dict[str, Fetched]:
     """What `download` fetches for each raster with a URI, by object id, writing nothing.
 
     For a build that has to know a picture's pixels before naming it,
@@ -224,9 +219,6 @@ def fetch_pictures(
     then hands these to `download` rather than fetching them twice.
     Nothing is warned about here, since naming parses the document again:
     `download` warns of each picture in the document it writes.
-
-    `recorded` is for a build from what is committed, by object id:
-    each picture is then the first copy of it that is what was recorded.
     """
     wanted = [
         image
@@ -237,8 +229,43 @@ def fetch_pictures(
     ]
     return {
         image.object_id: fetched
-        for image, fetched in _fetch_all(wanted, doc, session or _session(), recorded=recorded)
+        for image, fetched in _fetch_all(wanted, doc, session or _session())
     }
+
+
+def fetch_committed(
+    doc: Document, recorded: Mapping[str, Recorded], *, session: requests.Session | None = None
+) -> dict[str, Fetched]:
+    """`fetch_pictures` for a build from what is committed, whose pictures `recorded` has,
+    by object id.
+
+    A picture that is out of date is no reason to hold back the rest of the page,
+    let alone the rest of the site, so any copy of it does.
+    Raises only over those there is no copy of at all, naming every one.
+    """
+    http = session or _session()
+    wanted = [image for image in doc.images if image.plot is None and image.vector is None]
+    fetched: dict[str, Fetched] = {}
+    lost: list[str] = []
+    with ThreadPoolExecutor(max_workers=MAX_AT_ONCE) as pool:
+        started = {
+            image.object_id: pool.submit(
+                _fetch_committed,
+                image,
+                _archived_uri(image, doc),
+                http,
+                recorded.get(image.object_id),
+            )
+            for image in wanted
+        }
+        for image in wanted:
+            try:
+                fetched[image.object_id] = started[image.object_id].result()
+            except (FetchFailed, OSError, ValueError) as e:
+                lost.append(f"image `{image.filename}` (`{image.object_id}`): {e}")
+    if lost:
+        raise ValueError(f"there is no copy to publish of {'; '.join(lost)}")
+    return fetched
 
 
 USER_AGENT = "eta-publish (https://www.etany.org)"
@@ -258,6 +285,7 @@ def download(
     session: requests.Session | None = None,
     offline: bool = False,
     fetched: Mapping[str, Fetched] | None = None,
+    kept: Mapping[str, Path] | None = None,
 ) -> dict[str, Path]:
     """Fetch every image in `doc`, returning object id to written path.
 
@@ -277,6 +305,9 @@ def download(
     has to be the order the document is in, whatever order the network answers.
 
     `fetched` is what `fetch_pictures` already got, by object id, which is not fetched again.
+
+    `kept` is for a build from what is committed: where the cache has each SVG as it was
+    committed, by object id, for one that cannot be downloaded.
 
     Placements of one picture have one filename (see `image_filenames`),
     and the file is written once, from the first of them in the document.
@@ -349,7 +380,7 @@ def download(
         if image.plot is not None:
             continue
         if image.vector is not None and _fetch_vector(
-            image, outdir, doc, written, http, online=not offline
+            image, outdir, doc, written, http, online=not offline, kept=kept
         ):
             continue
         if image.live_uri and not offline:
@@ -486,7 +517,6 @@ def _fetch_all(
     doc: Document,
     http: requests.Session,
     fetched: Mapping[str, Fetched] | None = None,
-    recorded: Mapping[str, Recorded] | None = None,
 ) -> Iterator[tuple[Image, Fetched]]:
     """Each image with what came back for it, in the order `wanted` is in.
     An image `fetched` has, by object id, is not fetched again.
@@ -498,13 +528,10 @@ def _fetch_all(
     if not wanted:
         return
     had = dict[str, Fetched]() if fetched is None else fetched
-    was = dict[str, Recorded]() if recorded is None else recorded
     asked = [image for image in wanted if image.object_id not in had]
     with ThreadPoolExecutor(max_workers=max(1, min(len(asked), MAX_AT_ONCE))) as pool:
         started = {
-            image.object_id: pool.submit(
-                _fetch_image, image, _archived_uri(image, doc), http, was.get(image.object_id)
-            )
+            image.object_id: pool.submit(_fetch_image, image, _archived_uri(image, doc), http)
             for image in asked
         }
         for image in wanted:
@@ -519,9 +546,7 @@ def _archived_uri(image: Image, doc: Document) -> str:
     return "" if capture is None else wayback_url(*capture, modifier=UNREWRITTEN)
 
 
-def _fetch_image(
-    image: Image, archived_uri: str, http: requests.Session, recorded: Recorded | None
-) -> Fetched:
+def _fetch_image(image: Image, archived_uri: str, http: requests.Session) -> Fetched:
     """The copy of `image` to publish: its source, its source's archived copy,
     then the document's copy, which is the same picture, only possibly smaller or older.
 
@@ -535,16 +560,10 @@ def _fetch_image(
     A source that is a JPEG is published as one, whatever type the document's copy is:
     a photo as a PNG is several times the size and shows nothing more.
     Any other is published in the type the document's copy has.
-
-    With `recorded`, the first of them that is the picture recorded, or the one the cache kept,
-    and a source in the type recorded:
-    the file behind a link can change, and what was reviewed is what is published.
-    Where none is, the first there is, for `check_pixels` to refuse by name.
     """
     if not image.live_uri:
         return _pasted(image, http)
     failure = ""
-    changed: list[Fetched] = []
     chosen: Fetched | None = None
     for origin, uri in ((Origin.SOURCE, image.live_uri), (Origin.ARCHIVE, archived_uri)):
         if not uri:
@@ -554,49 +573,31 @@ def _fetch_image(
         except (FetchFailed, OSError, ValueError) as e:
             failure = failure or str(e)
             continue
-        got = replace(got, origin=origin)
-        if recorded is None or _is_recorded(image, got, recorded):
-            chosen = got
-            break
-        failure = failure or "it is not the file the last build published"
-        changed.append(got)
+        chosen = replace(got, origin=origin)
+        break
     pasted: Fetched | None = None
     if bool(image.source_uri):
         try:
             pasted = _pasted(image, http)
         except requests.RequestException:
             # Only a check where there is a picture to publish already.
-            if chosen is None and not changed and recorded is None:
+            if chosen is None:
                 raise
-    if chosen is None and recorded is not None:
-        if pasted is not None and _is_recorded(image, pasted, recorded):
-            chosen = pasted
-        else:
-            chosen = _kept(recorded)
-    if chosen is not None and recorded is not None:
-        # Published as it was recorded, so recorded the same again.
-        chosen = replace(chosen, source_sha256=recorded.source_sha256)
     if chosen is None:
-        chosen = next(iter([*changed, *([pasted] if pasted is not None else [])]), None)
-    if chosen is None:
-        raise ValueError(
-            f"image {image.filename} ({image.object_id}) could not be had from its source "
-            f"{image.live_uri} ({failure}), and the document has no copy of it"
-        )
-    if chosen.origin in (Origin.DOCUMENT, Origin.CACHE):
-        # One recorded with no source was the document's copy, so it stands in for nothing.
-        was_pasted = recorded is not None and not recorded.source_sha256
-        return replace(chosen, live_failure="" if was_pasted else failure)
+        if pasted is None:
+            raise ValueError(
+                f"image `{image.filename}` (`{image.object_id}`) could not be had from its source "
+                f"`{image.live_uri}` ({failure}), and the document has no copy of it"
+            )
+        return replace(pasted, live_failure=failure)
     same = pasted is None or _same_pixels(pasted.body, chosen.body)
-    if recorded is None and pasted is not None and not image.live_is_ours:
+    if pasted is not None and not image.live_is_ours:
         if not same:
             return replace(pasted, stale=True)
         if _larger(pasted.body, chosen.body):
             return replace(pasted, source_smaller=True)
     wanted = chosen.content_type
-    if recorded is not None:
-        wanted = recorded.content_type
-    elif pasted is not None and wanted != "image/jpeg":
+    if pasted is not None and wanted != "image/jpeg":
         wanted = pasted.content_type
     return replace(
         chosen,
@@ -605,6 +606,84 @@ def _fetch_image(
         live_failure=failure,
         stale=not same,
     )
+
+
+def _fetch_committed(
+    image: Image, archived_uri: str, http: requests.Session, recorded: Recorded | None
+) -> Fetched:
+    """The copy of `image` to publish in a build from what is committed.
+
+    What its link gives, though the file there may have changed since `recorded`:
+    the build warns that it has.
+    Where the link gives nothing, the first of its archived copy, the document's copy,
+    and the one the cache kept that is the picture recorded.
+    Where none of them is, the archived copy or else the document's,
+    however much smaller or different, since any copy is better than none.
+    Raises where there is none.
+
+    One recorded from the document's copy rather than from its link,
+    being the larger or the only one there was, is looked for there first.
+    """
+    if recorded is None:
+        if not (image.live_uri or bool(image.source_uri)):
+            raise ValueError("it is gone from the document")
+        return _fetch_image(image, archived_uri, http)
+
+    was_linked = bool(recorded.source_sha256)
+    failure = ""
+    linked: Fetched | None = None
+    # The copies that are not the picture recorded, best first.
+    others: list[Fetched] = []
+    for origin, uri in ((Origin.SOURCE, image.live_uri), (Origin.ARCHIVE, archived_uri)):
+        if not uri:
+            continue
+        try:
+            got = _fetch_source(uri, image.live_file_id if origin is Origin.SOURCE else "", http)
+            same = _is_recorded(image, got, recorded)
+            got = replace(
+                got,
+                origin=origin,
+                content_type=recorded.content_type,
+                body=_as_type(got.body, recorded.content_type),
+                # Published as it was recorded, so recorded the same again.
+                source_sha256=recorded.source_sha256 if same else got.source_sha256,
+                live_failure=failure,
+            )
+        except (FetchFailed, OSError, ValueError) as e:
+            failure = failure or str(e)
+            continue
+        if same or (was_linked and origin is Origin.SOURCE):
+            return got
+        others.append(got)
+        if origin is Origin.SOURCE:
+            linked = got
+    # One recorded with no source was the document's copy, so it stands in for nothing.
+    failed = failure if was_linked else ""
+    lost = "it is gone from the document"
+    if bool(image.source_uri):
+        try:
+            pasted = _pasted(image, http)
+            if _is_recorded(image, pasted, recorded):
+                # Warned of as the build that was committed warned.
+                same = linked is None or _same_pixels(pasted.body, linked.body)
+                return replace(
+                    pasted,
+                    source_sha256=recorded.source_sha256,
+                    live_failure=failed,
+                    stale=not same,
+                    source_smaller=same
+                    and linked is not None
+                    and _larger(pasted.body, linked.body),
+                )
+            others.append(replace(pasted, live_failure=failure))
+        except (OSError, ValueError) as e:
+            lost = str(e)
+    kept = _kept(recorded)
+    if kept is not None:
+        return replace(kept, source_sha256=recorded.source_sha256, live_failure=failed)
+    if others:
+        return others[0]
+    raise ValueError(f"its source could not be had ({failure}), and {lost}" if failure else lost)
 
 
 def _pasted(image: Image, http: requests.Session) -> Fetched:
@@ -776,8 +855,11 @@ def _fetch_vector(
     written: dict[str, Path],
     http: requests.Session,
     online: bool,
+    kept: Mapping[str, Path] | None = None,
 ) -> bool:
     """Write the vector original, returning whether the image has one.
+
+    `kept` is as `download` takes it.
 
     The raster is never the fallback: it is in the doc only because Docs cannot
     place an SVG. An SVG that cannot be had is said, and the figure is published
@@ -822,14 +904,24 @@ def _fetch_vector(
             if not _is_svg(data):
                 raise FetchFailed("it is not an SVG")
         except (FetchFailed, OSError, requests.RequestException) as e:
+            copy = kept.get(image.object_id) if kept is not None else None
+            before = read_cached(copy) if copy is not None else None
+            if before is None:
+                doc.warn(
+                    Check.VECTOR_DOWNLOAD_FAILED,
+                    f"could not download the vector {{}} ({e}); "
+                    "the figure is published without a picture",
+                    Shown(vector.title or vector.uri),
+                )
+                doc.unpublished[image.object_id] = str(e)
+                return True
             doc.warn(
-                Check.VECTOR_DOWNLOAD_FAILED,
+                Check.VECTOR_COPY_KEPT,
                 f"could not download the vector {{}} ({e}); "
-                "the figure is published without a picture",
+                f"{INSTEAD[Origin.CACHE]} is published instead",
                 Shown(vector.title or vector.uri),
             )
-            doc.unpublished[image.object_id] = str(e)
-            return True
+            data = before
         original.parent.mkdir(parents=True, exist_ok=True)
         replace_bytes(original, data)
 

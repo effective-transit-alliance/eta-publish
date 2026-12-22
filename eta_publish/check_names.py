@@ -103,12 +103,14 @@ class Check(StrEnum):
     URL_UNDER_BRIEFS = "url-under-briefs"
 
     # Pictures: `images.py`.
+    IMAGE_CHANGED = "image-changed"
     IMAGE_DIFFERS_FROM_SOURCE = "image-differs-from-source"
     IMAGE_SOURCE_DOWNLOAD_FAILED = "image-source-download-failed"
     IMAGE_SOURCE_SMALLER = "image-source-smaller"
     IMAGE_SOURCE_UNLIKE = "image-source-unlike"
     IMAGE_URIS_MISSING = "image-uris-missing"
     IMAGE_WITHOUT_URI = "image-without-uri"
+    VECTOR_COPY_KEPT = "vector-copy-kept"
     VECTOR_COPY_MISSING = "vector-copy-missing"
     VECTOR_DOWNLOAD_FAILED = "vector-download-failed"
     VECTOR_CROP_FAILED = "vector-crop-failed"

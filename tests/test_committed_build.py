@@ -10,16 +10,18 @@ from pathlib import Path
 
 import pytest
 import requests
+import typer
 from docs_json import CARD_FILE, drafted, image, linked_field, para, rich
 from paths import HOSTS
 from PIL import Image as Pillow
 from PIL.PngImagePlugin import PngInfo
+from test_committed_site import differ_only_in_picture_warnings
 
 from eta_publish.build import IMAGES_JSON
 from eta_publish.docs_json import JsonObject
 from eta_publish.embeds import EMBEDS_JSON
 from eta_publish.naming import UNPUBLISHED_DIR
-from eta_publish.publish import Suggestions, publish
+from eta_publish.publish import Suggestions, publication_outcome, publish
 from eta_publish.site import Publication, Site
 
 URL = "https://docs.google.com/document/d/abc/edit?tab=t.1"
@@ -161,29 +163,103 @@ def test_the_committed_text_is_built_with_the_same_pictures_encoded_differently(
     assert (dest / IMAGES_JSON).read_bytes() == recorded
 
 
+def _said(site: Site, about: str) -> list[str]:
+    """The warnings of the one publication `site` built that say `about`,
+    in a build a deploy goes out from."""
+    assert site.failed == []
+    publication_outcome(site, deploying=True)
+    (built,) = site.built
+    return [said for said in map(str, built.doc.warnings) if about in said]
+
+
 @pytest.mark.parametrize("change", ["repainted", "removed"])
-def test_a_picture_changed_since_the_commit_fails_its_publication_by_name(
+def test_a_pasted_picture_changed_since_the_commit_is_published_as_the_cache_kept_it(
     committed: tuple[Path, Live], change: str
 ) -> None:
-    """A deploy that published it would publish a picture nobody reviewed."""
     dest, live = committed
     recorded = (dest / IMAGES_JSON).read_bytes()
     file = json.loads(recorded)["io.map"]["file"]
+    page = (dest / "report.html").read_text()
     if change == "repainted":
         live.pictures[MAP_URI] = png((160, 160, 20))
     else:
         del live.document["inlineObjects"]["io.map"]
 
+    assert _said(deploy(dest.parents[2]), "has changed since") == []
+
+    assert (dest / "report.html").read_text() == page
+    assert (dest / IMAGES_JSON).read_bytes() == recorded
+    assert (dest / "images" / file).read_bytes() == png((20, 90, 160))
+
+
+def test_a_pasted_picture_with_no_other_copy_is_published_as_it_is_now_with_a_warning(
+    empty_build_cache: Path, committed: tuple[Path, Live]
+) -> None:
+    dest, live = committed
+    file = json.loads((dest / IMAGES_JSON).read_bytes())["io.map"]["file"]
+    live.pictures[MAP_URI] = png((160, 160, 20))
+    _forget(empty_build_cache)
+
+    assert len(_said(deploy(dest.parents[2]), "has changed since `site/` was committed")) == 1
+
+    assert (dest / "images" / file).read_bytes() == png((160, 160, 20))
+
+
+def test_every_picture_there_is_no_copy_of_is_named_in_the_failure(
+    empty_build_cache: Path, committed: tuple[Path, Live]
+) -> None:
+    dest, live = committed
+    live.document["inlineObjects"].clear()
+    live.pictures.clear()
+    _forget(empty_build_cache)
+
+    (failed,) = deploy(dest.parents[2]).failed
+
+    assert failed.error.startswith("there is no copy to publish of image ")
+    assert "(`io.card`): its source could not be had (404" in failed.error
+    assert "(`io.map`): it is gone from the document" in failed.error
+
+
+CHART = "https://files.invalid/chart.svg"
+DRAWN = b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 30"><path d="M0 0h9v9z"/></svg>'
+
+
+@pytest.mark.parametrize("now", ["kept", "nowhere", "redrawn"])
+def test_a_linked_svg_that_is_down_or_changed_stops_a_deploy_only_if_it_is_nowhere(
+    empty_build_cache: Path, committed: tuple[Path, Live], now: str
+) -> None:
+    dest, live = committed
+    line = linked_field("SVG", "chart.svg", CHART)
+    uris = {"io.card": CARD_URI, "io.map": MAP_URI}
+    live.document = response(COMMITTED, uris)
+    live.document["body"]["content"].append(line)
+    saved = response(COMMITTED, {})
+    saved["body"]["content"].append(line)
+    (dest / "doc.json").write_text(json.dumps(saved))
+    (dest / IMAGES_JSON).unlink()
+    live.pictures[CHART] = DRAWN
+    assert deploy(dest.parents[2]).failed == []
+    file = dest / "images" / "chart.svg"
+    before = file.read_bytes()
+
+    if now == "redrawn":
+        live.pictures[CHART] = DRAWN.replace(b"h9v9", b"h8v8")
+    else:
+        del live.pictures[CHART]
+    if now == "nowhere":
+        _forget(empty_build_cache)
     site = deploy(dest.parents[2])
 
-    assert [failed.error for failed in site.failed] == [
-        f"{IMAGES_JSON} records other pixels for {file} (io.map) than the document has now: "
-        "the document has changed since site/ was committed; rebuild site/ and commit it first"
-        if change == "repainted"
-        else "image io.map is in the committed doc.json and not an image in the document: "
-        "the document has changed since site/ was committed; rebuild site/ and commit it first"
-    ]
-    assert (dest / IMAGES_JSON).read_bytes() == recorded
+    if now == "nowhere":
+        with pytest.raises(typer.Exit):
+            publication_outcome(site, deploying=True)
+        return
+    about = {
+        "kept": "the copy kept from the last build is published instead",
+        "redrawn": "has changed since `site/` was committed",
+    }
+    assert len(_said(site, about[now])) == 1
+    assert (file.read_bytes() == before) == (now == "kept")
 
 
 def test_an_embed_with_no_record_is_not_looked_up_and_embeds_json_stays_as_committed(
@@ -253,10 +329,8 @@ def _forget(cache: Path) -> None:
     ("source", "archived", "kept", "instead"),
     [
         (ORIGINAL, None, False, ""),
-        (REPLACED, ORIGINAL, False, "its archived copy is published instead"),
         (None, ORIGINAL, False, "its archived copy is published instead"),
         (PAGE, PAGE, True, "the copy kept from the last build is published instead"),
-        (REPLACED, None, True, "the copy kept from the last build is published instead"),
     ],
 )
 def test_a_picture_gone_from_the_document_is_published_as_it_was_reviewed(
@@ -292,20 +366,60 @@ def test_a_picture_gone_from_the_document_is_published_as_it_was_reviewed(
     assert all(instead in w for w in said)
 
 
-@pytest.mark.parametrize("source", [None, REPLACED])
-def test_a_picture_that_is_nowhere_fails_its_publication_by_name(
-    sourced: tuple[Path, Live, Path], source: bytes | None
+@pytest.mark.parametrize("pasted", [True, False])
+def test_a_file_replaced_behind_its_link_is_published_with_a_warning(
+    sourced: tuple[Path, Live, Path], pasted: bool
+) -> None:
+    """Though its archived copy and the cache still have the one that was committed."""
+    dest, live, _ = sourced
+    live.pictures |= {SOURCE: REPLACED, CAPTURE: ORIGINAL}
+    if not pasted:
+        del live.document["inlineObjects"]["io.map"]
+
+    assert len(_said(deploy(dest.parents[2]), "has changed since `site/` was committed")) == 1
+
+    assert (dest / "images" / "map.png").read_bytes() == REPLACED
+
+
+SMALLER = png((20, 90, 160), size=(20, 15))
+
+
+@pytest.mark.parametrize(
+    ("archived", "instead"),
+    [
+        (REPLACED, "its archived copy is published instead"),
+        (None, "the copy in the document is published instead"),
+    ],
+)
+def test_any_copy_is_published_where_none_is_the_one_committed(
+    sourced: tuple[Path, Live, Path], archived: bytes | None, instead: str
 ) -> None:
     dest, live, cache = sourced
-    del live.document["inlineObjects"]["io.map"]
     del live.pictures[SOURCE]
-    if source is not None:
-        live.pictures[SOURCE] = source
+    live.pictures[MAP_URI] = SMALLER
+    if archived is not None:
+        live.pictures[CAPTURE] = archived
+    _forget(cache)
+
+    site = deploy(dest.parents[2])
+
+    assert len(_said(site, instead)) == 1
+    assert len(_said(site, "has changed since `site/` was committed")) == 1
+    assert (dest / "images" / "map.png").read_bytes() == (archived or SMALLER)
+
+
+def test_a_sourced_picture_that_is_nowhere_fails_its_publication_by_name(
+    sourced: tuple[Path, Live, Path],
+) -> None:
+    dest, live, cache = sourced
+    del live.pictures[SOURCE]
+    del live.document["inlineObjects"]["io.map"]
     _forget(cache)
 
     (failed,) = deploy(dest.parents[2]).failed
 
-    assert "map.png (io.map)" in failed.error or "image map (io.map)" in failed.error
+    assert "image `map` (`io.map`)" in failed.error
+    assert "404" in failed.error
 
 
 def test_a_jpeg_source_is_the_same_jpeg_in_every_build_from_what_is_committed(
@@ -376,7 +490,7 @@ def test_a_picture_recorded_from_the_document_stays_the_documents(
 def test_a_larger_copy_in_the_document_is_published_over_the_same_picture_at_its_source(
     committed: tuple[Path, Live],
 ) -> None:
-    """In the build that records it, with a warning, and then from what it recorded."""
+    """With the same warning in the build that records it and in the deploy."""
     dest, live = committed
     with Pillow.open(io.BytesIO(photo())) as gradient:
         small = io.BytesIO()
@@ -387,9 +501,31 @@ def test_a_larger_copy_in_the_document_is_published_over_the_same_picture_at_its
     (dest / "doc.json").write_text(json.dumps(response(COMMITTED, {}, source=SOURCE)))
     (dest / IMAGES_JSON).unlink()
 
-    for warned in (True, False):
+    pages = []
+    for _ in range(2):
         site = deploy(dest.parents[2])
-        assert site.failed == []
         assert (dest / "images" / "map.png").read_bytes() == larger
-        said = [w for built in site.built for w in map(str, built.doc.warnings) if SOURCE in w]
-        assert ["is larger in the document than its source" in w for w in said] == [True] * warned
+        assert len(_said(site, "is larger in the document than its source")) == 1
+        pages.append((dest / "report.html").read_text())
+    assert pages[0] == pages[1]
+
+
+@pytest.mark.parametrize("suffix", ["html", "partial.html", "md", "typ"])
+def test_a_page_may_differ_from_an_offline_builds_in_a_warning_about_a_picture_and_no_more(
+    committed: tuple[Path, Live], suffix: str
+) -> None:
+    dest, live = committed
+    live.document = response(COMMITTED, {"io.card": CARD_URI, "io.map": MAP_URI}, source=SOURCE)
+    (dest / "doc.json").write_text(json.dumps(response(COMMITTED, {}, source=SOURCE)))
+    (dest / IMAGES_JSON).unlink()
+    live.pictures[SOURCE] = REPLACED
+    page = dest / f"report.{suffix}"
+    assert deploy(dest.parents[2]).failed == []
+    online = page.read_text()
+    assert deploy(dest.parents[2], offline=True).failed == []
+    offline = page.read_text()
+
+    assert online != offline
+    assert differ_only_in_picture_warnings(online, offline)
+    assert not differ_only_in_picture_warnings(online.replace(COMMITTED, LIVE), offline)
+    assert not differ_only_in_picture_warnings(offline.replace(COMMITTED, LIVE), offline)
