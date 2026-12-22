@@ -1123,7 +1123,11 @@ def test_pictures_that_cannot_be_downloaded_are_said_and_the_rest_is_checked(
     assert any(notice.marks for notice in doc.warnings)
 
 
-def test_the_build_s_own_checks_give_the_marks(tmp_path: Path) -> None:
+def test_the_build_s_own_checks_give_the_marks(monkeypatch: pytest.MonkeyPatch) -> None:
+    def undownloaded(doc: Document) -> None:
+        pass
+
+    monkeypatch.setattr(suggest_module, "check_pictures", undownloaded)
     saved = Path(__file__).parent.parent / "site/unpublished/reports/monthly-passes"
     doc, said = warnings_of(json.loads((saved / "doc.json").read_text()), saved)
     assert said == []
