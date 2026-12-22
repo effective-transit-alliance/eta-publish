@@ -21,6 +21,8 @@ import json
 import os
 from collections.abc import Iterator, Mapping
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass, replace
+from enum import Enum
 from glob import escape
 from importlib.metadata import version as distribution_version
 from pathlib import Path
@@ -30,10 +32,18 @@ lazy from xml.parsers import expat
 
 import requests
 lazy from PIL import Image as Pillow
-lazy from PIL import ImageChops, ImageStat
+lazy from PIL import ImageChops, ImageOps, ImageStat, UnidentifiedImageError
 lazy from PIL.features import version as library_version
 
-from .build_cache import CacheKind, cache_bytes, cache_file, cached_path, code_hash, link_cached
+from .build_cache import (
+    CacheKind,
+    cache_bytes,
+    cache_file,
+    cached_path,
+    code_hash,
+    link_cached,
+    read_cached,
+)
 from .charts import chart_svg
 from .check_names import Check
 from .naming import (
@@ -48,9 +58,18 @@ from .naming import (
     web_href,
     web_widths,
 )
-from .nodes import Crop, Document, Image, Shown
+from .nodes import (
+    UNREWRITTEN,
+    Crop,
+    Document,
+    Image,
+    Shown,
+    document_url,
+    snapshot_of,
+    wayback_url,
+)
 lazy from .branding import credited_to_eta, draw_svg, drawn_chart_is_eta, with_logo
-lazy from .build import IMAGES_JSON
+lazy from .build import IMAGES_JSON, pixels_sha256
 lazy from .dark import with_dark_mode
 lazy from .fetch import FetchFailed, download_drive_file
 
@@ -63,10 +82,60 @@ EXTENSIONS = {
 }
 
 
-type Fetched = tuple[str, bytes, str, bool]
-"""What `_fetch_image` got for a picture: its content type, its bytes,
-why its live source could not be had, if it could not,
-and whether the document's copy is out of date with it."""
+TYPES = {
+    "PNG": "image/png",
+    "JPEG": "image/jpeg",
+    # A JPEG with more pictures after the first, as phones write.
+    "MPO": "image/jpeg",
+    "GIF": "image/gif",
+    "WEBP": "image/webp",
+}
+"""The type of each format Pillow reads that a page can show.
+
+Read off the bytes, since servers call a picture `text/plain` or `image/jpg`."""
+
+
+class Origin(Enum):
+    """Which copy of a picture is published."""
+
+    SOURCE = "source"
+    ARCHIVE = "archive"
+    CACHE = "cache"
+    DOCUMENT = "document"
+
+
+@dataclass(frozen=True)
+class Fetched:
+    """What `_fetch_image` got for a picture."""
+
+    content_type: str
+    body: bytes
+
+    origin: Origin = Origin.DOCUMENT
+
+    source_sha256: str = ""
+    """The hash of the source file `body` was made from, as downloaded."""
+
+    live_failure: str = ""
+    """Why its source is not what is published, if it is not."""
+
+    stale: bool = False
+    """Whether the document's copy is not the picture its source is."""
+
+    source_smaller: bool = False
+    """Whether this is the document's copy because its source is the same picture, only smaller."""
+
+
+@dataclass(frozen=True)
+class Recorded:
+    """What `images.json` says a picture was when it was last published."""
+
+    content_type: str
+    pixels_sha256: str
+    source_sha256: str
+
+    kept: Path
+    """Where the cache keeps the picture as it was published, crop and all."""
 
 
 MAX_AT_ONCE = 8
@@ -142,7 +211,12 @@ def draw_charts(doc: Document, outdir: Path, *, offline: bool = False) -> dict[s
     return written
 
 
-def fetch_pictures(doc: Document, *, session: requests.Session | None = None) -> dict[str, Fetched]:
+def fetch_pictures(
+    doc: Document,
+    *,
+    session: requests.Session | None = None,
+    recorded: Mapping[str, Recorded] | None = None,
+) -> dict[str, Fetched]:
     """What `download` fetches for each raster with a URI, by object id, writing nothing.
 
     For a build that has to know a picture's pixels before naming it,
@@ -150,18 +224,31 @@ def fetch_pictures(doc: Document, *, session: requests.Session | None = None) ->
     then hands these to `download` rather than fetching them twice.
     Nothing is warned about here, since naming parses the document again:
     `download` warns of each picture in the document it writes.
+
+    `recorded` is for a build from what is committed, by object id:
+    each picture is then the first copy of it that is what was recorded.
     """
-    wanted: list[tuple[Image, str]] = []
-    for image in doc.images:
-        uri = image.live_uri or image.source_uri
-        if image.plot is None and image.vector is None and bool(uri):
-            wanted.append((image, uri))
+    wanted = [
+        image
+        for image in doc.images
+        if image.plot is None
+        and image.vector is None
+        and (image.live_uri or bool(image.source_uri))
+    ]
     return {
-        image.object_id: (content_type, body, live_failure, stale)
-        for image, content_type, body, live_failure, stale in _fetch_all(
-            wanted, session or requests.Session()
-        )
+        image.object_id: fetched
+        for image, fetched in _fetch_all(wanted, doc, session or _session(), recorded=recorded)
     }
+
+
+USER_AGENT = "eta-publish (https://www.etany.org)"
+"""Said to every host, since Wikimedia refuses the one `requests` has by default."""
+
+
+def _session() -> requests.Session:
+    http = requests.Session()
+    http.headers["User-Agent"] = USER_AGENT
+    return http
 
 
 def download(
@@ -195,7 +282,7 @@ def download(
     and the file is written once, from the first of them in the document.
     """
     outdir.mkdir(parents=True, exist_ok=True)
-    http = session or requests.Session()
+    http = session or _session()
     written: dict[str, Path] = {}
 
     # A saved response carries no URIs, because they expire and are not
@@ -256,7 +343,7 @@ def download(
     # against, which is a build from a saved response, because a `contentUri`
     # is never saved.
     written.update(draw_charts(doc, outdir, offline=offline))
-    wanted: list[tuple[Image, str]] = []
+    wanted: list[Image] = []
     written_as: dict[str, Path] = {}
     for image in doc.images:
         if image.plot is not None:
@@ -267,12 +354,10 @@ def download(
             continue
         if image.live_uri and not offline:
             # From where the file is kept, with the document's copy to fall back on.
-            wanted.append((image, image.live_uri))
+            wanted.append(image)
             continue
         if bool(image.source_uri):
-            # Carried along rather than read again where it is used:
-            # only here is it known not to be `None`.
-            wanted.append((image, image.source_uri))
+            wanted.append(image)
             continue
         existing = next(iter(outdir.glob(f"{escape(image.filename)}.*")), None)
         if existing is None:
@@ -283,8 +368,9 @@ def download(
         written[image.object_id] = existing
         doc.image_files[image.object_id] = existing.name
 
-    for image, content_type, body, live_failure, stale in _fetch_all(wanted, http, fetched):
-        _said_of_source(image, live_failure, stale, doc)
+    for image, got in _fetch_all(wanted, doc, http, fetched):
+        _said_of_source(image, got, doc)
+        content_type = got.content_type
         extension = EXTENSIONS.get(content_type)
         if extension is None:
             # Refused rather than saved under a bare stem.
@@ -296,7 +382,9 @@ def download(
                 f"which is not an image type this knows how to name; "
                 f"expected one of {', '.join(sorted(EXTENSIONS))}"
             )
-        data = crop_to(image, body, doc)
+        data = as_published(image, got, doc)
+        if got.source_sha256:
+            doc.image_sources[image.object_id] = got.source_sha256
         dest = written_as.get(image.filename)
         if dest is None:
             dest = outdir / f"{image.filename}{extension}"
@@ -332,19 +420,37 @@ def check_pictures(doc: Document, *, session: requests.Session | None = None) ->
     So only the rasters either is about are fetched, one with a live source or a crop,
     and nothing else is.
     """
-    wanted: list[tuple[Image, str]] = []
-    for image in doc.images:
-        uri = image.live_uri or image.source_uri
-        if image.vector is None and (image.live_uri or image.crop.trims) and bool(uri):
-            wanted.append((image, uri))
-    for image, _, body, live_failure, stale in _fetch_all(wanted, session or requests.Session()):
-        _said_of_source(image, live_failure, stale, doc)
-        crop_to(image, body, doc)
+    wanted = [
+        image
+        for image in doc.images
+        if image.vector is None
+        and (image.live_uri or (image.crop.trims and bool(image.source_uri)))
+    ]
+    for image, got in _fetch_all(wanted, doc, session or _session()):
+        _said_of_source(image, got, doc)
+        as_published(image, got, doc)
 
 
-def _said_of_source(image: Image, live_failure: str, stale: bool, doc: Document) -> None:
-    """What `_fetch_image` found about an image's live source, as warnings."""
-    if stale:
+INSTEAD = {
+    Origin.ARCHIVE: "its archived copy",
+    Origin.CACHE: "the copy kept from the last build",
+    Origin.DOCUMENT: "the copy in the document",
+}
+
+
+def _said_of_source(image: Image, got: Fetched, doc: Document) -> None:
+    """What `_fetch_image` found about an image's source, as warnings."""
+    if got.stale and got.origin is Origin.DOCUMENT:
+        doc.warn(
+            Check.IMAGE_SOURCE_UNLIKE,
+            "image {} differs from its source {}, so the copy in the document is published; "
+            "link the file it is a copy of, or paste that file and crop it in the document",
+            Shown(image.filename),
+            Shown(image.live_uri),
+            marks=[image.location],
+            about=image.filename,
+        )
+    elif got.stale:
         doc.warn(
             Check.IMAGE_DIFFERS_FROM_SOURCE,
             "image {} differs from its source {}, which is what publishes; "
@@ -354,23 +460,34 @@ def _said_of_source(image: Image, live_failure: str, stale: bool, doc: Document)
             marks=[image.location],
             about=image.filename,
         )
-    if live_failure:
+    if got.source_smaller:
+        doc.warn(
+            Check.IMAGE_SOURCE_SMALLER,
+            "image {} is larger in the document than its source {}, "
+            "so the copy in the document is published; link the full-size file",
+            Shown(image.filename),
+            Shown(image.live_uri),
+            marks=[image.location],
+            about=image.filename,
+        )
+    if got.live_failure and got.origin in INSTEAD:
         doc.warn(
             Check.IMAGE_SOURCE_DOWNLOAD_FAILED,
-            f"could not download image {{}} from its source ({live_failure}); "
-            "the copy in the document is published instead",
+            f"could not publish image {{}} from its source {{}} ({got.live_failure}); "
+            f"{INSTEAD[got.origin]} is published instead",
+            Shown(image.filename),
             Shown(image.live_uri),
         )
 
 
 def _fetch_all(
-    wanted: list[tuple[Image, str]],
+    wanted: list[Image],
+    doc: Document,
     http: requests.Session,
     fetched: Mapping[str, Fetched] | None = None,
-) -> Iterator[tuple[Image, str, bytes, str, bool]]:
-    """Each image with what came back for it, in the order `wanted` is in,
-    why its live source could not be had, if it could not,
-    and whether the document's copy is out of date with it.
+    recorded: Mapping[str, Recorded] | None = None,
+) -> Iterator[tuple[Image, Fetched]]:
+    """Each image with what came back for it, in the order `wanted` is in.
     An image `fetched` has, by object id, is not fetched again.
 
     The requests overlap; what is yielded does not.
@@ -380,52 +497,192 @@ def _fetch_all(
     if not wanted:
         return
     had = dict[str, Fetched]() if fetched is None else fetched
-    asked = [(image, uri) for image, uri in wanted if image.object_id not in had]
+    was = dict[str, Recorded]() if recorded is None else recorded
+    asked = [image for image in wanted if image.object_id not in had]
     with ThreadPoolExecutor(max_workers=max(1, min(len(asked), MAX_AT_ONCE))) as pool:
         started = {
-            image.object_id: pool.submit(_fetch_image, image, uri, http) for image, uri in asked
-        }
-        for image, _ in wanted:
-            fetching = started.get(image.object_id)
-            content_type, body, live_failure, stale = (
-                had[image.object_id] if fetching is None else fetching.result()
+            image.object_id: pool.submit(
+                _fetch_image, image, _archived_uri(image, doc), http, was.get(image.object_id)
             )
-            yield image, content_type, body, live_failure, stale
+            for image in asked
+        }
+        for image in wanted:
+            fetching = started.get(image.object_id)
+            yield image, had[image.object_id] if fetching is None else fetching.result()
 
 
-def _fetch_image(image: Image, uri: str, http: requests.Session) -> tuple[str, bytes, str, bool]:
-    """`_fetch_one`, falling back from a live source to the document's copy.
+def _archived_uri(image: Image, doc: Document) -> str:
+    """Where the capture `doc` has of `image`'s source serves the file itself, if it has one."""
+    archived = doc.archives.get(document_url(image.live_uri))
+    capture = snapshot_of(archived.snapshot) if archived is not None else None
+    return "" if capture is None else wayback_url(*capture, modifier=UNREWRITTEN)
 
-    Unlike an SVG, a raster has a real fallback: the document's copy is the same
-    picture, only possibly older, which is better than a figure with no picture.
 
-    Last, whether the live source differs from the document's copy of the same type,
-    which is the document showing its editors an outdated picture.
-    Compared by pixels, within a type: a copy of another type was converted on the way in,
-    so its bytes could never match.
+def _fetch_image(
+    image: Image, archived_uri: str, http: requests.Session, recorded: Recorded | None
+) -> Fetched:
+    """The copy of `image` to publish: its source, its source's archived copy,
+    then the document's copy, which is the same picture, only possibly smaller or older.
+
+    Unless the source is in one of our repos,
+    it is published only as a better copy of the same picture:
+    where the document's copy is another picture, or the same one and larger,
+    that is the one published.
+    A link may be to the page a picture was cut from,
+    or to a smaller file than the one that was pasted.
+
+    A source that is a JPEG is published as one, whatever type the document's copy is:
+    a photo as a PNG is several times the size and shows nothing more.
+    Any other is published in the type the document's copy has.
+
+    With `recorded`, the first of them that is the picture recorded, or the one the cache kept,
+    and a source in the type recorded:
+    the file behind a link can change, and what was reviewed is what is published.
+    Where none is, the first there is, for `check_pixels` to refuse by name.
     """
-    if uri != image.live_uri:
-        return (*_fetch_one(uri, http), "", False)
+    if not image.live_uri:
+        return _pasted(image, http)
+    failure = ""
+    changed: list[Fetched] = []
+    chosen: Fetched | None = None
+    for origin, uri in ((Origin.SOURCE, image.live_uri), (Origin.ARCHIVE, archived_uri)):
+        if not uri:
+            continue
+        try:
+            got = _fetch_source(uri, image.live_file_id if origin is Origin.SOURCE else "", http)
+        except (FetchFailed, OSError, ValueError) as e:
+            failure = failure or str(e)
+            continue
+        got = replace(got, origin=origin)
+        if recorded is None or _is_recorded(image, got, recorded):
+            chosen = got
+            break
+        failure = failure or "it is not the file the last build published"
+        changed.append(got)
+    pasted: Fetched | None = None
+    if bool(image.source_uri):
+        try:
+            pasted = _pasted(image, http)
+        except requests.RequestException:
+            # Only a check where there is a picture to publish already.
+            if chosen is None and not changed and recorded is None:
+                raise
+    if chosen is None and recorded is not None:
+        if pasted is not None and _is_recorded(image, pasted, recorded):
+            chosen = pasted
+        else:
+            chosen = _kept(recorded)
+    if chosen is not None and recorded is not None:
+        # Published as it was recorded, so recorded the same again.
+        chosen = replace(chosen, source_sha256=recorded.source_sha256)
+    if chosen is None:
+        chosen = next(iter([*changed, *([pasted] if pasted is not None else [])]), None)
+    if chosen is None:
+        raise ValueError(
+            f"image {image.filename} ({image.object_id}) could not be had from its source "
+            f"{image.live_uri} ({failure}), and the document has no copy of it"
+        )
+    if chosen.origin in (Origin.DOCUMENT, Origin.CACHE):
+        # One recorded with no source was the document's copy, so it stands in for nothing.
+        was_pasted = recorded is not None and not recorded.source_sha256
+        return replace(chosen, live_failure="" if was_pasted else failure)
+    same = pasted is None or _same_pixels(pasted.body, chosen.body)
+    if recorded is None and pasted is not None and not image.live_is_ours:
+        if not same:
+            return replace(pasted, stale=True)
+        if _larger(pasted.body, chosen.body):
+            return replace(pasted, source_smaller=True)
+    wanted = chosen.content_type
+    if recorded is not None:
+        wanted = recorded.content_type
+    elif pasted is not None and wanted != "image/jpeg":
+        wanted = pasted.content_type
+    return replace(
+        chosen,
+        content_type=wanted,
+        body=_as_type(chosen.body, wanted),
+        live_failure=failure,
+        stale=not same,
+    )
+
+
+def _pasted(image: Image, http: requests.Session) -> Fetched:
+    """The copy of `image` in the document."""
+    return Fetched(*_fetch_one(image.source_uri or "", http))
+
+
+def _kept(recorded: Recorded) -> Fetched | None:
+    """The picture as it was last published, if the cache has it."""
+    body = read_cached(recorded.kept)
+    return None if body is None else Fetched(recorded.content_type, body, Origin.CACHE)
+
+
+def _is_recorded(image: Image, got: Fetched, recorded: Recorded) -> bool:
+    """Whether `got` is what `recorded` was published from, or shows the same once published."""
+    if got.source_sha256 and got.source_sha256 == recorded.source_sha256:
+        return True
+    body = got.body
+    if got.source_sha256:
+        body = _as_type(body, recorded.content_type)
+    # What the crop warns of is said by `download`, into the document it writes.
+    published = as_published(image, replace(got, body=body), Document())
+    return pixels_sha256(published) == recorded.pixels_sha256
+
+
+def as_published(image: Image, got: Fetched, doc: Document) -> bytes:
+    """The file `image` is published as: `got`, cropped as the document crops it."""
+    if got.origin is Origin.CACHE:
+        return got.body
+    if got.origin is Origin.DOCUMENT:
+        return crop_to(image, got.body, doc)
+    return crop_to(image, got.body, doc, quality=SOURCE_QUALITY)
+
+
+def _fetch_source(uri: str, file_id: str, http: requests.Session) -> Fetched:
+    """The picture at `uri`, or in the Drive file `file_id`, refusing anything that is not one.
+
+    A link to a page about a picture answers `200` too, with HTML,
+    so what it is is read off the bytes, all of which have to decode.
+    """
+    data = download_drive_file(file_id) if file_id else _fetch_one(uri, http)[1]
     try:
-        content_type, body = _fetch_one(uri, http)
-        # `raw.githubusercontent.com` serves most files as `text/plain`,
-        # so the type is read off the name when the server does not give an image one.
-        if content_type not in EXTENSIONS:
-            content_type = _type_by_name(uri)
-        if content_type not in EXTENSIONS:
-            raise ValueError("it is not an image type this knows how to name")
-    except (OSError, ValueError, requests.RequestException) as e:
-        if not bool(image.source_uri):
-            raise
-        return (*_fetch_one(image.source_uri, http), str(e), False)
-    if not bool(image.source_uri):
-        return content_type, body, "", False
-    try:
-        pasted_type, pasted = _fetch_one(image.source_uri, http)
-    except requests.RequestException:
-        # Only a check; the picture to publish is already in hand.
-        return content_type, body, "", False
-    return content_type, body, "", pasted_type == content_type and not _same_pixels(pasted, body)
+        with Pillow.open(io.BytesIO(data)) as opened:
+            opened.load()
+            content_type = TYPES.get(opened.format or "")
+    except UnidentifiedImageError as e:
+        raise ValueError("it is not a picture") from e
+    except Pillow.DecompressionBombError as e:
+        raise ValueError("it is too large a picture to publish") from e
+    if content_type is None:
+        raise ValueError(f"it is a {opened.format}, which a page cannot show")
+    return Fetched(content_type, data, source_sha256=hashlib.sha256(data).hexdigest())
+
+
+ORIENTATION = 0x0112
+"""The EXIF tag for which way up a photo is shown."""
+
+SOURCE_QUALITY = 95
+"""What a source that has to be encoded again is encoded at."""
+
+
+def _as_type(data: bytes, content_type: str) -> bytes:
+    """`data` as a `content_type`, upright: unchanged where it already is, as nearly all are.
+
+    Docs turns a photo upright and drops the tag that says to,
+    so the document's crop is of the upright picture,
+    and so is everything made from the file after this.
+    """
+    with Pillow.open(io.BytesIO(data)) as opened:
+        as_it_is = TYPES.get(opened.format or "") == content_type
+        if as_it_is and opened.getexif().get(ORIENTATION, 1) == 1:
+            return data
+        picture = ImageOps.exif_transpose(opened)
+        if picture.mode == "CMYK" or content_type == "image/jpeg":
+            picture = picture.convert("RGB")
+        out = io.BytesIO()
+        extension = EXTENSIONS[content_type]
+        picture.save(out, Pillow.registered_extensions()[extension], quality=SOURCE_QUALITY)
+        return out.getvalue()
 
 
 SAME_PICTURE = 8
@@ -452,7 +709,8 @@ def _same_pixels(pasted: bytes, live: bytes) -> bool:
     if pasted == live:
         return True
     try:
-        with Pillow.open(io.BytesIO(pasted)) as first, Pillow.open(io.BytesIO(live)) as second:
+        with Pillow.open(io.BytesIO(pasted)) as first, Pillow.open(io.BytesIO(live)) as tagged:
+            second = ImageOps.exif_transpose(tagged)
             if first.width * first.height <= second.width * second.height:
                 small, large = first, second
             else:
@@ -469,12 +727,13 @@ def _same_pixels(pasted: bytes, live: bytes) -> bool:
         return True
 
 
-def _type_by_name(uri: str) -> str:
-    suffix = Path(uri.split("?", 1)[0]).suffix.lower()
-    return next(
-        (t for t, ext in EXTENSIONS.items() if ext == suffix or (ext, suffix) == (".jpg", ".jpeg")),
-        "",
-    )
+def _larger(pasted: bytes, live: bytes) -> bool:
+    """Whether the document's copy has more pixels than the live file."""
+    try:
+        with Pillow.open(io.BytesIO(pasted)) as first, Pillow.open(io.BytesIO(live)) as second:
+            return first.width * first.height > second.width * second.height
+    except OSError:
+        return False
 
 
 def _fetch_one(uri: str, http: requests.Session) -> tuple[str, bytes]:
@@ -752,8 +1011,16 @@ def is_animated(data: bytes) -> bool:
     return False
 
 
-def crop_to(image: Image, data: bytes, doc: Document) -> bytes:
-    """Trim `data` to the image's crop, returning it unchanged if there is none."""
+DOCUMENT_QUALITY = 75
+"""What a cropped copy from the document is encoded at, if it is a JPEG.
+
+A picture is recorded by its pixels, so changing this makes every one of them another picture."""
+
+
+def crop_to(image: Image, data: bytes, doc: Document, *, quality: int = DOCUMENT_QUALITY) -> bytes:
+    """Trim `data` to the image's crop, returning it unchanged if there is none.
+
+    `quality` is what a JPEG is encoded at again."""
     if not image.crop.trims:
         return data
 
@@ -772,7 +1039,10 @@ def crop_to(image: Image, data: bytes, doc: Document) -> bytes:
             trimmed = opened.crop(box)
             buffer = io.BytesIO()
             # Keep the format it arrived in, so the extension stays honest.
-            trimmed.save(buffer, format=opened.format)
+            if TYPES.get(opened.format or "") == "image/jpeg":
+                trimmed.save(buffer, format=opened.format, quality=quality)
+            else:
+                trimmed.save(buffer, format=opened.format)
             return buffer.getvalue()
     except OSError as e:
         doc.warn(

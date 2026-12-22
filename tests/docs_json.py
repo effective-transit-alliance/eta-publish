@@ -77,6 +77,13 @@ A test changes it with `header(...)`: a value replaces one, and `None` leaves on
 HEADLINE = "A Draft About Tunnels"
 
 
+def linked_field(name: str, value: str, url: str) -> JsonObject:
+    """`Name: value`, with the value linked to `url`, or a field with no value."""
+    if not value:
+        return field(f"{name}: ")
+    return rich((name, {"underline": True}), ": ", (value, {"link": {"url": url}}))
+
+
 def header(changes: dict[str, str | None] | None = None) -> list[JsonObject]:
     """The `Header` section and the headline that ends it, with `changes` made to `HEADER`."""
     fields = {**HEADER, **(changes or {})}
