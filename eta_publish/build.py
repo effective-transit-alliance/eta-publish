@@ -95,6 +95,7 @@ lazy from .images import (
     as_published,
     download,
     draw_charts,
+    fetch_committed,
     fetch_pictures,
     is_animated,
     original_name,
@@ -144,7 +145,8 @@ class BuildOptions:
     not whatever the documents say by the time it runs.
     The images are not committed, and the URIs to download them from expire,
     so each document is fetched for those alone, matched to the saved response by object id;
-    a picture whose pixels are not the ones `images.json` records fails its publication.
+    a picture that is not the one `images.json` records is only warned of,
+    and one there is no copy of anywhere fails its publication.
     Nothing is asked that would change what is committed:
     the record of the archive, the staff page's names, and `embeds.json`
     stand as the last build left them,
@@ -445,6 +447,18 @@ def keep_pictures(doc: Document, dest: Path) -> None:
     for file, kept in _recorded_pictures(doc, dest):
         if not is_cached(kept):
             cache_file(kept, file)
+
+
+def kept_vectors(doc: Document, dest: Path) -> dict[str, Path]:
+    """Where the cache has the SVG `images.json` in `dest` records for each figure of one,
+    by object id, for those it has."""
+    digests = recorded_digests(dest)
+    kept = {
+        image.object_id: cached_path(PICTURE_KIND, digests[image.object_id], ".svg")
+        for image in doc.images
+        if image.vector is not None and image.object_id in digests
+    }
+    return {object_id: path for object_id, path in kept.items() if is_cached(path)}
 
 
 def restore_pictures(doc: Document, dest: Path) -> None:
@@ -798,12 +812,12 @@ def with_content_uris(saved: JsonObject, live: JsonObject) -> JsonObject:
     """`saved` with each image's `contentUri` taken from `live`, the same document fetched now.
 
     Matched by object id, which names a slot in the document rather than what is in it,
-    so the picture there may have changed: `check_pixels` is what says whether it has.
+    so the picture there may have changed: `images.fetch_committed` compares it.
     Nothing else is taken, so the response saved afterwards is `saved` again, byte for byte.
 
     An image `saved` has and `live` does not, or has as something other than an image,
     was taken out or replaced after `saved` was, and is left with no `contentUri`:
-    `require_somewhere` refuses it unless it has a file of its own.
+    `images.fetch_committed` finds another copy of it, if there is one.
     """
     filled = dict(saved)
     for collection, properties_key in OBJECT_PROPERTIES.items():
@@ -839,21 +853,6 @@ def with_content_uris(saved: JsonObject, live: JsonObject) -> JsonObject:
                 },
             }
     return filled
-
-
-def require_somewhere(doc: Document) -> None:
-    """Refuse a picture gone from the document that has no file of its own to be had from.
-
-    One with a source or an SVG is had from there, and one drawn from a table is drawn.
-    """
-    for image in doc.images:
-        if not (bool(image.source_uri) or image.live_uri or image.vector or image.plot):
-            raise ValueError(
-                f"image {image.object_id} is in the committed {DOC_JSON} "
-                "and not an image in the document: "
-                "the document has changed since site/ was committed; "
-                "rebuild site/ and commit it first"
-            )
 
 
 def recorded_pictures(directory: Path) -> dict[str, Recorded]:
@@ -896,29 +895,38 @@ def recorded_pixels(directory: Path) -> dict[str, str]:
     }
 
 
-def check_pixels(recorded: dict[str, str], written: dict[str, Path]) -> None:
-    """Refuse each picture `written` whose pixels are not the ones `recorded` for it.
+def recorded_digests(directory: Path) -> dict[str, str]:
+    """The hash `images.json` in `directory` records for each picture, by object id:
+    of a raster's pixels, or of an SVG's bytes."""
+    index = directory / IMAGES_JSON
+    if not index.exists():
+        return {}
+    recorded: dict[str, JsonObject] = json.loads(index.read_text())
+    return {
+        object_id: json_str(entry.get("pixels_sha256") or entry["sha256"])
+        for object_id, entry in recorded.items()
+        if "pixels_sha256" in entry or "sha256" in entry
+    }
 
-    By pixels, never bytes: Docs re-encodes a picture from one download to the next,
-    which changes every byte and not one pixel (see `_digest`).
-    Only what was both recorded and downloaded is compared;
-    anything else that differs is a difference in `images.json`,
-    which the comparison with what is committed turns up.
+
+def warn_of_changed(doc: Document, committed: dict[str, str], now: dict[str, str]) -> None:
+    """Warn of each picture that is not the one `committed`, in a build from what is committed.
+
+    Warned of rather than refused: a picture out of date is no reason
+    to hold back the rest of the page, let alone the rest of the site.
+    A raster by its pixels, never its bytes: Docs re-encodes a picture from one download
+    to the next, which changes every byte and not one pixel (see `_digest`).
     """
-    code = _found_code()
-    changed = []
-    for object_id, path in sorted(written.items()):
-        if object_id not in recorded:
+    for image in doc.images:
+        if image.plot is not None or image.object_id in doc.unpublished:
             continue
-        found = _find(path) if path.suffix == ".svg" else _found_fields(path, code)
-        if found.get("pixels_sha256") != recorded[object_id]:
-            changed.append(f"{path.name} ({object_id})")
-    if changed:
-        raise ValueError(
-            f"{IMAGES_JSON} records other pixels for {', '.join(changed)} "
-            "than the document has now: "
-            "the document has changed since site/ was committed; rebuild site/ and commit it first"
-        )
+        if committed.get(image.object_id, now.get(image.object_id)) != now.get(image.object_id):
+            doc.warn(
+                Check.IMAGE_CHANGED,
+                "image {} has changed since `site/` was committed, and is published as it is now; "
+                "rebuild `site/` and commit it",
+                Shown(image.filename),
+            )
 
 
 # The stylesheets and the script every publication page shares, and the formatter
@@ -1450,9 +1458,11 @@ def build_one(
     if previous is not None and previous.is_dir():
         carry_over(previous, dest, doc)
     # What the pictures were when the saved response was, read before this build records its own.
-    recorded = (
-        recorded_pictures(previous) if images_from is not None and previous is not None else {}
-    )
+    recorded: dict[str, Recorded] = {}
+    digests: dict[str, str] = {}
+    if images_from is not None and previous is not None:
+        recorded = recorded_pictures(previous)
+        digests = recorded_digests(previous)
     # What the pictures were when the last build wrote them, which is what names them
     # in a build that does not download them: see `parse`.
     known = recorded_pixels(dest)
@@ -1465,8 +1475,6 @@ def build_one(
         doc = parse(document, known)
         if verify is not None:
             verify(doc)
-    if refetched:
-        require_somewhere(doc)
     # Only a reused response: a fetched one has the URIs to download from.
     reused = cached is not None and '"contentUri"' not in json.dumps(document)
     # A figure downloaded from its own source is still checked against the document's copy,
@@ -1490,7 +1498,7 @@ def build_one(
         console.step("downloading the images")
         # For the archived copies of the pictures' sources.
         read_archive_index(dest, doc)
-        fetched = fetch_pictures(doc, recorded=recorded)
+        fetched = fetch_pictures(doc) if images_from is None else fetch_committed(doc, recorded)
         # Hashed as `images.json` will record them: cropped, as they are written.
         # The crop warns into a document of its own, as `download` warns into this one.
         now = {
@@ -1533,13 +1541,15 @@ def build_one(
                 )
                 restore_pictures(doc, dest)
             written_images = download(
-                doc, dest / IMAGE_DIR, offline=options.offline, fetched=fetched
-            )
-            check_pixels(
-                {object_id: was.pixels_sha256 for object_id, was in recorded.items()},
-                written_images,
+                doc,
+                dest / IMAGE_DIR,
+                offline=options.offline,
+                fetched=fetched,
+                kept=None if images_from is None else kept_vectors(doc, dest),
             )
             write_image_index(dest, written_images, doc.unpublished, doc.image_sources)
+            if images_from is not None:
+                warn_of_changed(doc, digests, recorded_digests(dest))
             keep_pictures(doc, dest)
             # Not recorded in `images.json`: that file is committed, and a
             # JPEG encoder is not byte-stable between versions, so a Pillow

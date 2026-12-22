@@ -1214,17 +1214,20 @@ and cannot be recovered from what is:
 the `contentUri` values in a saved `doc.json` are signed and short-lived,
 and are already `403` the next day.
 Each image is matched to the committed `doc.json` by its object id.
-A picture with a source is published from the first of these that is the picture `images.json` records:
-its source, the source's archived copy, the document's copy,
+A picture with a source is published from its source, even where the file behind the link has changed since,
+or else from the first of these that is the picture `images.json` records:
+the source's archived copy, the document's copy,
 and the copy the last build kept in `~/.cache/eta-publish`.
+One with no source, or whose copy in the document was published for being the larger,
+is looked for there first, and in the kept copy.
+Where no copy is the picture recorded, any other is published:
+the source's archived copy, or else the document's, however much smaller or different.
 A source is published in the type of the file recorded there.
 The `source_sha256` recorded there is the hash of the source file as it was downloaded,
 which says whether the file behind the link has changed since.
-So a picture replaced in the document, or a source that is down or changed,
-fails nothing while another copy is the one that was reviewed.
-A publication fails if none is, or if an image with no source is gone from the document,
-or if its decoded pixels differ from the `pixels_sha256` in the committed `images.json`,
-since that picture is not the one that was reviewed.
+A picture whose decoded pixels differ from the `pixels_sha256` in the committed `images.json`
+is only warned about; one there is no copy of anywhere fails.
+An SVG is treated the same, except that the picture in the document never stands in for it.
 Pixels rather than bytes, because Docs re-encodes a picture between downloads.
 The archive, the staff page, and the embeds are not asked about either,
 since their answers would change committed pages;
@@ -1316,15 +1319,16 @@ so neither ever needs Google credentials or the network.
 `pytest` also rebuilds all of `site/` with `eta-publish all --offline --no-images --into`,
 in the background while the rest of the suite runs,
 and fails if that differs from what is staged,
+except in a warning about a picture's source, which only a build that downloads the pictures can give,
 so a change to the code is committed with the pages it now writes.
 It fetches nothing and needs no images, credentials, or network,
 so it runs the same in CI as on a machine that has built the site.
 
 The Pages workflow runs `scripts/check-committed-site.sh` before it deploys:
-it builds the committed text with the documents' images,
-and fails if an image changed since the commit or if `site/` then differs.
-Run locally, it needs credentials and the network,
-and when it fails, the rebuilt files are left in the working tree, which is what to read.
+it first runs that test,
+and then builds the committed text with the documents' images, which is what is deployed.
+What differs then is only from pictures that have changed since the commit, and is only warned about.
+Run locally, it needs credentials and the network.
 
 `site/unpublished/` is every publication, drafts included, committed:
 a publication at its published path with its `doc.json` and everything emitted from it,
