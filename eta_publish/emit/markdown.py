@@ -220,7 +220,7 @@ class MarkdownEmitter(Emitter):
         which is the field. This is the credit, in the order it publishes in,
         each name on ETA's staff page linked to its entry there, as the page links it.
         """
-        names = doc.contributors
+        names = doc.credits
         if not names:
             return ""
         listed = "\n".join(f"- {self.credited(name)}" for name in names)

@@ -36,6 +36,13 @@ from .archive import (
     uncounted,
     write_archive_index,
 )
+from .board_meeting import (
+    RECORDING_JSON,
+    look_up_recording,
+    place_comments,
+    read_recording,
+    write_recording,
+)
 from .build_cache import (
     CacheKind,
     cache_bytes,
@@ -87,6 +94,8 @@ from .nodes import Document, Shown, SourceFinding, Span
 from .parse import parse, read_review
 from .style import style
 lazy from .assets import read
+lazy from .board_meeting_card import write_board_meeting_card
+lazy from .board_meeting_hero import SPEAKERS, write_speakers
 lazy from .fetch import FetchFailed, drive_file_name, fetch, live_document
 lazy from .fonts import fonts, woff2s
 lazy from .images import (
@@ -303,7 +312,7 @@ def carry_over(previous: Path, dest: Path, doc: Document) -> None:
         return
     dest.mkdir(parents=True, exist_ok=True)
     media: list[str] = []
-    for record in (DOC_JSON, IMAGES_JSON, ARCHIVES_JSON, EMBEDS_JSON):
+    for record in (DOC_JSON, IMAGES_JSON, ARCHIVES_JSON, EMBEDS_JSON, RECORDING_JSON):
         if not (previous / record).is_file():
             continue
         shutil.copyfile(previous / record, dest / record)
@@ -1596,6 +1605,8 @@ def build_one(
         json.dumps(without_content_uris(document), indent=2, sort_keys=True)
     )
 
+    written_images: dict[str, Path] = {}
+    moving: dict[str, list[Path]] = {}
     if doc.images:
         if options.images:
             console.step("reusing the images" if options.offline else "writing the images")
@@ -1653,6 +1664,12 @@ def build_one(
     # A build from what is committed looks up none, since a lookup that found
     # something new would change `embeds.json` and so what was reviewed; it
     # still downloads the videos the record names, which are not committed.
+    # Before the embeds, which each comment's part of the meeting's video is one of.
+    read_recording(doc, dest)
+    if not options.offline and not options.committed:
+        look_up_recording(doc)
+    write_recording(doc, dest)
+    place_comments(doc)
     read_embed_index(dest, doc)
     if not options.offline:
         if not options.committed:
@@ -1660,6 +1677,13 @@ def build_one(
             look_up(doc)
         if options.images:
             download_embeds(doc, dest, hosted=f"{options.unpublished_url}/{path}")
+    # After the embeds, whose pictures it is made of.
+    speakers = write_speakers(doc, dest)
+    if speakers is not None and options.images:
+        # Again with it too, since each removes the copies of what it is not given.
+        written_images[SPEAKERS] = speakers
+        write_print_copies(written_images, dest / PRINT_DIR)
+        write_web_copies(written_images, dest / IMAGE_DIR, moving)
     write_frames(doc, dest)
     write_captions(doc, dest)
     write_embed_index(dest, doc)
@@ -1692,6 +1716,7 @@ def build_one(
     # Before the pages and the PDF are written, so a font that cannot be got
     # fails the publication rather than leaving either set in another font.
     fonts_dir = fonts(options.offline)
+    write_board_meeting_card(doc, dest / IMAGE_DIR, fonts_dir, draw=options.images)
     write_assets(outdir, doc, fonts_dir)
     write_posters(doc, dest / PRINT_DIR)
     console.step("writing the outputs")

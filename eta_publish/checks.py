@@ -15,6 +15,7 @@ from dataclasses import replace
 from difflib import SequenceMatcher
 from itertools import groupby, zip_longest
 
+from .board_meeting import PHOTO
 from .branding import credited_to_eta
 from .check_names import Check
 from .nodes import (
@@ -46,6 +47,8 @@ from .nodes import (
     utf16_length,
 )
 from .parse import (
+    BOARD_FIELDS,
+    BOARD_REQUIRED_FIELDS,
     CREDIT_LABEL,
     HEADER_FIELDS,
     KNOWN_FIELDS,
@@ -99,8 +102,9 @@ def check(doc: Document, *, suggest_header_fields: bool = False) -> None:
         return
 
     _check_header_order(doc, suggest=suggest_header_fields)
+    _check_board_fields(doc)
 
-    for field in REQUIRED_FIELDS:
+    for field in required_fields(doc):
         if field not in doc.meta:
             if not suggest_header_fields:
                 _warn_missing_header_fields(doc, [field], doc.header)
@@ -154,6 +158,26 @@ def check(doc: Document, *, suggest_header_fields: bool = False) -> None:
         )
 
 
+def required_fields(doc: Document) -> tuple[str, ...]:
+    """The `Header` fields `doc` is warned about lacking."""
+    return REQUIRED_FIELDS if doc.board is None else BOARD_REQUIRED_FIELDS
+
+
+def _check_board_fields(doc: Document) -> None:
+    """A field a board meeting's public comments do not use, most likely from a report's header."""
+    if doc.board is None:
+        return
+    for field in doc.header_lines:
+        if field in KNOWN_FIELDS and field not in BOARD_FIELDS:
+            doc.warn(
+                Check.BOARD_FIELD_UNUSED,
+                "public comments at a board meeting have no {} line; take it out",
+                Shown(f"{field}:"),
+                marks=[doc.header_line(field)],
+                about=field,
+            )
+
+
 def _check_header_order(doc: Document, *, suggest: bool) -> None:
     """Keep matching runs in place when suggesting a reorder."""
     present = {field: line for field, line in doc.header_lines.items() if field in KNOWN_FIELDS}
@@ -167,7 +191,7 @@ def _check_header_order(doc: Document, *, suggest: bool) -> None:
         }
     written = list(present)
     canonical = [field for field in HEADER_FIELDS if field in present]
-    missing = [field for field in REQUIRED_FIELDS if field not in present] if suggest else []
+    missing = [field for field in required_fields(doc) if field not in present] if suggest else []
     if written != canonical:
         matched = SequenceMatcher(None, written, canonical).get_matching_blocks()
         stationary = {
@@ -509,7 +533,7 @@ def _check_figures(doc: Document) -> None:
     which nothing in the document shows anybody.
     """
     for block, after in zip_longest(doc.blocks, doc.blocks[1:]):
-        if not isinstance(block, Figure):
+        if not isinstance(block, Figure) or block.image.object_id == PHOTO:
             continue
         named = Shown(block.image.filename)
         here = block.image.location

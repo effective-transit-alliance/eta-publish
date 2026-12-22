@@ -303,8 +303,9 @@ def _prose(doc: Document) -> Iterator[Prose]:
     A finding that would run from the end of one line into the start of the next,
     such as a number and the unit after it, is not seen.
     """
-    for key in doc.meta:
-        for number, line in enumerate(doc.header_lines[key].lines):
+    # Not `meta`, which for a board meeting holds a summary nobody wrote.
+    for written in doc.header_lines.values():
+        for number, line in enumerate(written.lines):
             yield _header_value(list(line), keyed=not number)
     yield Prose(plain_text(doc.subtitle), doc.subtitle)
     for run, _ in doc.text_runs():

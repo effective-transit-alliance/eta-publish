@@ -74,7 +74,17 @@ def squarespace_name(stem: str) -> str:
     return f"{stem}.{SQUARESPACE}.html"
 
 
-KIND_DIRS = {"reports": Kind.REPORT, "statements": Kind.STATEMENT}
+BOARD_COMMENTS = "mta-board-public-comment"
+"""The directory of the public comments at each MTA Board meeting, which are statements.
+
+Not in `/statements/`, which is a blog on Squarespace, and nothing but its posts can be under it:
+these are pages, as the reports are."""
+
+KIND_DIRS = {
+    "reports": Kind.REPORT,
+    "statements": Kind.STATEMENT,
+    BOARD_COMMENTS: Kind.STATEMENT,
+}
 """The first directory of a `URL:` path, and the kind of publication it says a document is."""
 
 BRIEFS = "briefs"

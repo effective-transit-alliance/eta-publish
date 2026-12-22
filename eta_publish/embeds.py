@@ -12,16 +12,19 @@ it had. The thumbnail and a Drive video are files, rebuilt like the images.
 import hashlib
 import json
 import re
+import subprocess
 from collections import defaultdict
 from collections.abc import Mapping
 from pathlib import Path
+from secrets import token_hex
 from typing import Any
 from urllib.parse import quote
 
 import requests
 lazy from yt_dlp import YoutubeDL
 
-from . import console
+from . import clips, console
+from .build_cache import cached_path, link_cached
 from .check_names import Check
 from .docs_json import JsonObject
 from .json_values import json_str
@@ -33,12 +36,14 @@ from .nodes import (
     Card,
     Cue,
     Document,
+    DriveClip,
     Embed,
     Location,
     Mark,
     Platform,
     Replace,
     Shown,
+    SpokenComment,
 )
 lazy from .fetch import download_drive_file, drive_file_type
 
@@ -55,7 +60,9 @@ deleted, never was, or made private."""
 PAGES_FILE_LIMIT = 100_000_000
 """The largest file GitHub Pages will publish."""
 
-_RECORDED = frozenset({"file", "sha256", "captions", "captions_automatic"})
+_RECORDED = frozenset(
+    {"file", "sha256", "frame", "clip", "clip_end", "captions", "captions_automatic"}
+)
 """What `embeds.json` records about an embed beside its card."""
 
 
@@ -71,6 +78,10 @@ def read_embed_index(dest: Path, doc: Document) -> None:
             doc.media_files.setdefault(url, entry["file"])
         if entry.get("sha256"):
             doc.media_hashes.setdefault(url, entry["sha256"])
+        if entry.get("frame"):
+            doc.media_frames.add(url)
+        if entry.get("clip"):
+            doc.media_clips.setdefault(url, DriveClip(entry["clip"], entry["clip_end"]))
         if entry.get("captions"):
             captions = Captions(entry["captions"], bool(entry.get("captions_automatic")))
             doc.media_captions.setdefault(url, captions)
@@ -93,6 +104,11 @@ def write_embed_index(dest: Path, doc: Document) -> None:
             entry["file"] = doc.media_files[embed.url]
         if sha256 := doc.media_hashes.get(embed.url, ""):
             entry["sha256"] = sha256
+        if embed.url in doc.media_frames:
+            entry["frame"] = True
+        if clip := doc.media_clips.get(embed.url):
+            entry["clip"] = clip.file_id
+            entry["clip_end"] = clip.end
         if captions := doc.media_captions.get(embed.url):
             entry["captions"] = captions.file
             if captions.automatic:
@@ -308,6 +324,7 @@ def download(
     """
     http = http or requests.Session()
     stems = _stems(doc.embeds)
+    given = {c.embed.url: c for c in doc.comments if c.embed is not None}
     for embed in doc.embeds:
         card = doc.cards.get(embed.url)
         if card is None or card.error:
@@ -325,6 +342,9 @@ def download(
                 file = _copied(embed, stem, dest / folder, doc)
             elif embed.platform is Platform.DRIVE and is_video(card):
                 file = _video(embed, card, stem, dest / folder, doc)
+            elif embed.url in given and embed.platform is Platform.YOUTUBE:
+                file = _frame(doc, given[embed.url], embed, stem, dest / folder)
+                doc.media_frames.add(embed.url)
             elif embed.platform is not Platform.DRIVE and card.thumbnail:
                 file = _thumbnail(embed, card, stem, dest / folder, http)
             else:
@@ -348,6 +368,24 @@ def download(
             if embed.audio:
                 doc.media_files.pop(embed.url, None)
                 doc.media_hashes.pop(embed.url, None)
+            doc.media_frames.discard(embed.url)
+            if embed.url in given and card.thumbnail:
+                try:
+                    file = _thumbnail(embed, card, stem, dest / folder, http)
+                except Exception:  # Warned about below, as the frame is.
+                    pass
+                else:
+                    doc.media_files[embed.url] = file
+                    doc.media_hashes[embed.url] = sha256_file(dest / folder / file)
+                    doc.warn(
+                        Check.EMBED_FRAME_FAILED,
+                        "could not take a picture of who is speaking from {} ({}), "
+                        "so it shows the whole video's",
+                        Shown(embed.url),
+                        str(e),
+                        marks=[embed.location],
+                    )
+                    continue
             doc.warn(
                 Check.EMBED_DOWNLOAD_FAILED,
                 "could not download what {} shows ({})",
@@ -462,6 +500,43 @@ def _stems(embeds: list[Embed]) -> dict[str, str]:
         else:
             stems[embed.url] = name
     return stems
+
+
+FRAME_AFTER = 2
+"""How many seconds into a public comment its picture is from.
+
+The MTA's camera is often still on the board's table when a comment starts."""
+
+
+def _frame(doc: Document, comment: SpokenComment, embed: Embed, stem: str, outdir: Path) -> str:
+    """A frame of who is speaking, from just after `embed` starts.
+
+    YouTube's own picture is one for the whole meeting, so every comment's would be the same.
+    """
+    name = f"{stem}.jpg"
+    kept = cached_path("images/frames", f"{embed.key} {embed.start or 0} {FRAME_AFTER}", ".jpg")
+    # Its clip is still wanted where nothing has saved it for the builds that can't get one.
+    if not clips.wants_upload(doc, embed) and link_cached(kept, outdir / name):
+        return name
+    video = clips.clip(doc, comment, embed)
+    kept.parent.mkdir(parents=True, exist_ok=True)
+    partial = kept.with_name(f"{token_hex(8)}.part.jpg")
+    command = ["ffmpeg", "-y", "-loglevel", "error", "-ss", str(FRAME_AFTER), "-i", str(video)]
+    try:
+        taken = subprocess.run(
+            [*command, "-frames:v", "1", "-q:v", "3", str(partial)],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        # Past the end of the video it says nothing is wrong, and writes nothing.
+        if taken.returncode != 0 or not partial.exists():
+            raise ValueError(taken.stderr.strip() or "the video ends before its frame")
+        partial.replace(kept)
+    finally:
+        partial.unlink(missing_ok=True)
+    link_cached(kept, outdir / name)
+    return name
 
 
 def _thumbnail(embed: Embed, card: Card, stem: str, outdir: Path, http: requests.Session) -> str:

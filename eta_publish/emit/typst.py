@@ -206,7 +206,7 @@ class TypstEmitter(Emitter):
         A name on ETA's staff page is content linking to its entry there, as the page links it;
         any other is a plain string, which the template lists the same way.
         """
-        return "".join(f"{self.credited(name)}, " for name in doc.contributors)
+        return "".join(f"{self.credited(name)}, " for name in doc.credits)
 
     def credited(self, name: str) -> str:
         """One contributor as an element of that array."""

@@ -9,6 +9,7 @@ __pycache__/
 # OAuth client secret and token; never commit these.
 client_secret*.json
 token.json
+upload-token.json
 
 # Scratch output directories from ad-hoc runs.
 /out*/

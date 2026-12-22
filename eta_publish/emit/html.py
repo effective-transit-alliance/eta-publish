@@ -21,6 +21,7 @@ from htpy._types import Renderable
 from markupsafe import Markup
 
 from ..assets import read
+from ..board_meeting import clock_text
 from ..naming import (
     ASSET_DIR,
     CAPTIONS_LANGUAGE,
@@ -388,7 +389,8 @@ def player_url(node: Embed, card: Card) -> str:
     match node.platform:
         case Platform.YOUTUBE:
             start = f"&start={node.start}" if node.start else ""
-            return f"https://www.youtube-nocookie.com/embed/{node.key}?autoplay=1{start}"
+            end = f"&end={node.end}" if node.end is not None else ""
+            return f"https://www.youtube-nocookie.com/embed/{node.key}?autoplay=1{start}{end}"
         case Platform.X:
             return f"https://platform.twitter.com/embed/Tweet.html?id={node.key}&dnt=true"
         case Platform.BLUESKY:
@@ -682,7 +684,7 @@ class HtmlEmitter(Emitter):
 
         A name on ETA's staff page links to its entry there, see `about_us_url`.
         """
-        names = doc.contributors
+        names = doc.credits
         if not names:
             return ""
         return markup(
@@ -811,7 +813,7 @@ class HtmlEmitter(Emitter):
             sections.append(Heading(level=2, anchor="footnotes", content=[Text("Footnotes")]))
         if doc.sources:
             sections.append(Heading(level=2, anchor="sources", content=[Text("Sources")]))
-        if doc.contributors:
+        if doc.credits:
             sections.append(Heading(level=2, anchor="contributors", content=[Text("Contributors")]))
         return sections
 
@@ -1363,6 +1365,8 @@ class HtmlEmitter(Emitter):
                 fetchpriority="high" if hero else None,
             )
         verb = "Play on" if node.platform is Platform.YOUTUBE else "View on"
+        # How long the part that plays is, since the card's title is the whole video's.
+        length = "" if node.end is None else f" ({clock_text(node.end - node.start)})"
         card_contents = [
             picture,
             # A post's own line breaks as `br`, since the formatter that lays
@@ -1370,7 +1374,7 @@ class HtmlEmitter(Emitter):
             tag.span(class_="embed-text")[joined(htpy.br, card.text.split("\n"))],
             tag.span(class_="embed-meta")[
                 tag.span(class_="embed-author")[card.author],
-                tag.span(class_="embed-play")[f"{verb} {where}"],
+                tag.span(class_="embed-play")[f"{verb} {where}{length}"],
             ],
         ]
         card_link = (

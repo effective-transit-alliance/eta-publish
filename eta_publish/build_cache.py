@@ -3,6 +3,7 @@ kept by what it is made from.
 
 What the image index finds in each picture, each picture's copies for the page and for the PDF,
 each animated SVG's GIF and MP4,
+each public comment's part of a video and the frame shown for it,
 each chart drawn from a table, the `woff2` the pages load from each font, and the PDFs,
 in the `CacheKind` folders under `build_cache_dir`:
 one file each, named by a hash of everything it is made from,
@@ -60,6 +61,8 @@ CacheKind = Literal[
     "images/web",
     "images/print",
     "images/motion",
+    "images/frames",
+    "videos/clips",
     "charts",
     "woff2",
     "pdfs",

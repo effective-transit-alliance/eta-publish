@@ -919,6 +919,12 @@ class Embed:
     start: int = 0
     """Where a YouTube link asks to start, in seconds, from its `t=`."""
 
+    end: int | None = None
+    """Where a YouTube video stops, in seconds, from a comment's `Time:` or `Clip:` line."""
+
+    cited: bool = True
+    """Whether it is one of the publication's sources, which a comment's own video is not."""
+
     audio: bool = False
     """An `Audio:` line, including a Drive recording."""
 
@@ -1038,7 +1044,80 @@ VIDEO_TYPES = {"video/mp4": ".mp4", "video/webm": ".webm", "video/quicktime": ".
 records one, and refusing it would only send somebody off to convert it."""
 
 
-Block = Paragraph | Heading | List | Figure | Table | Chart | Embed
+@dataclass(frozen=True)
+class Stretch:
+    """From one time to another, in seconds, or on from the first where there is no `end`."""
+
+    start: int
+    end: int | None = None
+
+
+@dataclass
+class SpokenComment:
+    """Who gave a public comment and when, from the lines under its heading.
+
+    What they said is the paragraphs after it, as any section's are."""
+
+    speaker: str = ""
+    """The `Speaker:` line."""
+
+    time: Stretch | None = None
+    """The `Time:` line, in seconds since midnight in New York."""
+
+    clip: Stretch | None = None
+    """The `Clip:` line, in seconds into the video."""
+
+    embed: Embed | None = None
+    """The comment being given: the `Video:` line's, or else its stretch of the meeting's."""
+
+    topic: list[Inline] = field(default_factory=list)
+    """The heading it is under."""
+
+    location: Location | None = field(default=None, compare=False, repr=False)
+    """The first of its lines."""
+
+
+@dataclass(frozen=True)
+class Recording:
+    """A YouTube video of a board meeting, as `recording.json` records it."""
+
+    key: str
+    title: str
+    length: int
+    """In seconds."""
+
+    started: str
+    """When its stream started, in ISO 8601, or empty for a video that was never one."""
+
+    ended: str
+
+
+@dataclass(frozen=True)
+class DriveClip:
+    """A public comment's part of a video, saved in Drive, as `embeds.json` records it."""
+
+    file_id: str
+    end: int
+    """Where in the video it ends, in seconds. It starts where the embed's URL does."""
+
+
+@dataclass
+class BoardMeeting:
+    """The MTA Board meeting a statement's public comments were given at."""
+
+    day: date
+    photo: Image | None = None
+    """The boardroom, for the social title card, and for the page where nothing else opens it."""
+
+    video: Embed | None = None
+    """The header's `Video:` line, or `None` to find the video by `day`."""
+
+    recording: Recording | None = None
+    failure: str = ""
+    """Why the last lookup of the video failed, if it did."""
+
+
+Block = Paragraph | Heading | List | Figure | Table | Chart | Embed | SpokenComment
 
 
 # ---- document ------------------------------------------------------
@@ -1561,6 +1640,9 @@ class Document:
     as `Digging Out of a Very Deep Hole:` over `Saving Billions on 125th Street`.
     `title` is then the two together, since that is the publication's name."""
 
+    doc_id: str = ""
+    """The Google Doc's id."""
+
     file_title: str = ""
     """What the document is called in Drive, which is not what it is called here.
 
@@ -1611,6 +1693,9 @@ class Document:
     header_lines: dict[str, HeaderLine] = field(default_factory=dict)
     """Where each of `meta`'s lines is, by the same keys:
     the line a key's value was read from, which is the later of two with one key."""
+
+    board: BoardMeeting | None = None
+    """The board meeting this is the public comments of, if its `URL:` line says it is one's."""
 
     blocks: list[Block] = field(default_factory=list)
     footnotes: list[Footnote] = field(default_factory=list)
@@ -1718,6 +1803,13 @@ class Document:
     Recorded in `embeds.json`, as `images.json` records each picture's:
     the files are not committed, so this is what says one has changed."""
 
+    media_frames: set[str] = field(default_factory=set)
+    """The URLs of the embeds whose file in `media_files` is a frame of who is speaking,
+    and not the platform's own picture. Recorded in `embeds.json`."""
+
+    media_clips: dict[str, DriveClip] = field(default_factory=dict)
+    """Embed URL to its clip in Drive, for each public comment that has one: see `clips.py`."""
+
     media_captions: dict[str, Captions] = field(default_factory=dict)
     """Embed URL to the captions its copied video came with, under `VIDEO_DIR`.
 
@@ -1783,10 +1875,21 @@ class Document:
 
         Sorted, because `etany.org` credits contributors alphabetically
         and the field they are typed into is in whoever-was-added-when order.
+
+        A board meeting's are whoever spoke, in the order they did.
         """
+        if self.board is not None:
+            return list(dict.fromkeys(c.speaker for c in self.comments if c.speaker))
         names = self.meta.get("Public Contributors", "")
         listed = [_named(name) for name in names.split(",")]
         return sorted((name for name in listed if name), key=_by_surname)
+
+    @property
+    def credits(self) -> list[str]:
+        """The contributors the publication lists at its end.
+
+        None for a board meeting's comments, each under the name of who gave it."""
+        return [] if self.board is not None else self.contributors
 
     @property
     def project_managers(self) -> list[str]:
@@ -1808,7 +1911,11 @@ class Document:
 
         Anything that does not parse as a date is published exactly as written:
         guessing would be worse than showing what the header says.
+
+        A board meeting with no such date yet is dated by the meeting.
         """
+        if self.board is not None and not self.meta.get("Publish Due Date", ""):
+            return _long_date(self.board.day.isoformat())
         return _long_date(self.meta.get("Publish Due Date", ""))
 
     @property
@@ -1879,6 +1986,8 @@ class Document:
         seen: dict[str, Image] = {}
         if self.card is not None:
             seen[self.card.object_id] = self.card
+        if self.board is not None and self.board.photo is not None:
+            seen[self.board.photo.object_id] = self.board.photo
         for block in self._every_block():
             for image in _images_in(block):
                 seen.setdefault(image.object_id, image)
@@ -1955,6 +2064,11 @@ class Document:
         it is a picture of the title rather than a figure of the publication.
         """
         return [b for b in self._every_block() if isinstance(b, Figure)]
+
+    @property
+    def comments(self) -> list[SpokenComment]:
+        """Every public comment given at `board`, in order."""
+        return [b for b in self.blocks if isinstance(b, SpokenComment)]
 
     @property
     def charts(self) -> list[Chart]:
@@ -2204,6 +2318,8 @@ def _walk(blocks: list[Block]) -> Iterator[Block]:
         if isinstance(block, Chart):
             # Its figure and its table, whose cells are as much the document as any table's.
             yield from _walk([block.figure, block.table])
+        if isinstance(block, SpokenComment) and block.embed is not None:
+            yield block.embed
         if isinstance(block, Table):
             for row in block.rows:
                 for cell in row:
@@ -2440,7 +2556,7 @@ def _links_in(block: Block) -> list[str]:
         case Embed():
             # A copied video is served from the publication, so its download URL
             # is not a source the published page points readers to.
-            return [] if block.copy or block.audio else [block.url]
+            return [] if block.copy or block.audio or not block.cited else [block.url]
     return []
 
 
