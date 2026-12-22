@@ -2,11 +2,6 @@
 
 October 21, 2026
 
-**Warnings**
-
-- style: a footnote should come after the punctuation beside it: `...X route has a radius of 465 ft[28], so generous that any train ca...`
-- style: a footnote should come after the punctuation beside it: `...bway has a radius of 100±10 ft[29], with the old South Ferry loop...`
-
 ![A new artistic rendering of the IBX at New Utrecht Av. It appears to show a high-level platform on the far-side platform, although this is not yet confirmed. The station still lacks any platform screen doors (PSDs).](images/IBX_NU_Side_Platform_Crop_2026_0825.original.jpg)\
 A new artistic rendering of the IBX at New Utrecht Av. It appears to show a high-level platform on the far-side platform, although this is not yet confirmed. The station still lacks any platform screen doors (PSDs).\
 Credit: MTA, [via Gothamist](<https://gothamist.com/news/new-renderings-of-the-mtas-ibx-project-serving-brooklyn-queens-are-out>)<sup>\[1\]</sup>
@@ -229,8 +224,8 @@ Prior to the complete grade separation of the corridor, trains would have needed
 These factors might have justified light rail vehicles (LRVs) designed for this purpose.
 The All Faiths Tunnel removes the need for street running.
 However, the MTA is still claiming that LRVs are required in order to “[travel through tight curves](<https://ibx.mta.info/about/>)<sup>\[58\]</sup>.”
-Yet the tightest curve on the IBX route has a [radius of 465 ft](<https://www.mta.info/document/114891#page=992>)<sup>\[7\]</sup>[^28], so generous that any train can fit.
-The tightest curve on the NYC subway has a radius of [100±10 ft](<https://www.mta.info/document/172206#page=6>)<sup>\[59\]</sup>[^29], with the [old South Ferry loop being 111 ft](<https://www.nycsubway.org/wiki/Chapter_03._General_Arrangement_for_Construction#:~:text=150-,South%20Ferry%20loop,-111>)<sup>\[60\]</sup>.
+Yet the tightest curve on the IBX route has a [radius of 465 ft](<https://www.mta.info/document/114891#page=992>)<sup>\[7\]</sup>,[^28] so generous that any train can fit.
+The tightest curve on the NYC subway has a radius of [100±10 ft](<https://www.mta.info/document/172206#page=6>)<sup>\[59\]</sup>,[^29] with the [old South Ferry loop being 111 ft](<https://www.nycsubway.org/wiki/Chapter_03._General_Arrangement_for_Construction#:~:text=150-,South%20Ferry%20loop,-111>)<sup>\[60\]</sup>.
 Even the Metro in Washington, DC, designed to avoid the squeal of the tight curves of the oldest sections of the NYC Subway, has a [minimum curve radius of 225 ft](<https://www.wmata.com/business/procurement/solicitations/documents/General%20Design%20Criteria%20-%208K%202017%2001%2024.pdf#page=4>)<sup>\[8\]</sup>, less than half of that of the IBX.
 The only tight curves were the [100 ft street-running curves](<https://www.mta.info/document/114891#page=1014>)<sup>\[61\]</sup>[^30] that have since been removed with the All Faiths tunnel.
 

@@ -11,10 +11,6 @@
   warnings: (
     [3 comment threads still open on this tab],
     [#raw("SEO Description:") is 398 characters, over the 300 a search result shows:#quote(block: true)[A 125 St subway should be a slam dunk. But at \$7.7B and with stations more than 100 ft underground, it would be the most expensive subway in the world, and cost riders more than 5 minutes every trip before ever stepping on a train. By using international best practices & building more shallowly, how#strike[ever, NY would not only be able to build more for less, but would also save riders time every day.]]],
-    [style: a footnote should come after the punctuation beside it: #raw("...utes to reach the 4/5/6 trains[4]. Given that it only takes arou...")],
-    [style: a footnote should come after the punctuation beside it: #raw("... 105% and 120% of train length[7]. For the 600 ft trains used on...")],
-    [style: a footnote should come after the punctuation beside it: #raw("... required for slack protection[12]. Some recent underground exten...")],
-    [style: a footnote should come after the punctuation beside it: #raw("...ase 1 soft costs were only 17%[14]. Simply reducing SAS West’s so...")],
   ),
   hero: [
 #figure(
@@ -137,7 +133,7 @@ While the MTA #link("https://bsky.app/profile/ndhapple.bsky.social/post/3mquejjk
 In no small part because of this complex, deep design, GCM wound up wildly over budget, exploding from #link("https://www.newsday.com/long-island/east-side-access-tour-1.18020231")[\$4.3 to \$11 billion and more than 14 years behind schedule]#super[#link(<src25>)[\[25\]]].
 More importantly for the final project, GCM’s depth has significantly impacted its utility to travelers.
 The terminal has never lived up to ridership expectations, in large part because #link("https://www.thelirrtoday.com/2026/01/esa-hasnt-reduced-travel-times.html")[most riders don’t see any major time improvement from traveling to GCM]#super[#link(<src26>)[\[26\]]] compared with using Penn Station or Hunterspoint Avenue and the 7 train.
-At a normal walking pace, it takes 8 minutes to travel from GCM’s lower mezzanine to GCT’s Main Concourse, and 10 minutes to reach the 4/5/6 trains#footnote[This was measured by ETA.].
+At a normal walking pace, it takes 8 minutes to travel from GCM’s lower mezzanine to GCT’s Main Concourse, and 10 minutes to reach the 4/5/6 trains.#footnote[This was measured by ETA.]
 Given that it only takes around 15 minutes to travel between Penn Station and Grand Central by subway, it’s easy to see why many riders have stuck with their traditional station.
 
 In both projects, massively oversized stations built deep underground caused a massive explosion in costs.
@@ -348,7 +344,7 @@ They can also significantly lower station costs by isolating platform air from t
 == Station Length and Mezzanines
 
 One of the largest drivers of cost inflation on SAS Phase 1 was the construction of stations far longer than the trains they serve.
-Underground construction is phenomenally expensive, and as a result, international best practice is usually to build stations that are as short as practicable, generally between #link("https://transitcosts.com/wp-content/uploads/TCP_Final_Report.pdf#page=36")[105% and 120% of train length]#super[#link(<src72>)[\[72\]]]#footnote[Odenplan station on the Stockholm City Tunnel is #link("https://transitcosts.com/wp-content/uploads/Sweden_Case_Study.pdf#page=40")[117%]#super[#link(<src106>)[\[106\]]] as long as the longest trains that serve it.].
+Underground construction is phenomenally expensive, and as a result, international best practice is usually to build stations that are as short as practicable, generally between #link("https://transitcosts.com/wp-content/uploads/TCP_Final_Report.pdf#page=36")[105% and 120% of train length]#super[#link(<src72>)[\[72\]]].#footnote[Odenplan station on the Stockholm City Tunnel is #link("https://transitcosts.com/wp-content/uploads/Sweden_Case_Study.pdf#page=40")[117%]#super[#link(<src106>)[\[106\]]] as long as the longest trains that serve it.]
 For the 600 ft trains used on the SAS, that would be around 620–660 ft. In contrast, the shortest station on SAS Phase 1 was 86 St at #link("https://transitcosts.com/wp-content/uploads/TCP_Final_Report.pdf#page=370")[969 ft]#super[#link(<src73>)[\[73\]]] (162% of train length), and 96 St was a mammoth #link("https://transitcosts.com/wp-content/uploads/TCP_Final_Report.pdf#page=370")[1,591 ft]#super[#link(<src73>)[\[73\]]] (265% of train length).
 None of this extra space is accessible to passengers.
 Instead, as a general rule, most of it is deeply underutilized back-of-house space for MTA employees.
@@ -521,7 +517,7 @@ More storage tail tracks means fewer deadheading trains all the way from Coney I
 
 But tunneling underground storage tracks in Manhattan is very expensive, and so these tail tracks must be subject to a rigorous cost-benefit analysis.
 While storage for two trains is reasonable, the MTA should not insist that storage for six trains is required a priori without a cost-benefit analysis.
-If tail tracks are built shallow and cheaply, they can be valuable as storage space, but plenty of subway and metro lines run 30 trains per hour (tph) without tail tracks longer than the minimum required for slack protection#footnote[To run around 20 tph, no tail tracks are needed at all. For example, 8 Av on the L runs 22 tph with zero tail tracks. Slack protection tail tracks (1) are very short and usually needed for 30+ tph, and reversing tail tracks (2) are not needed for 30+ tph, but very often used.].
+If tail tracks are built shallow and cheaply, they can be valuable as storage space, but plenty of subway and metro lines run 30 trains per hour (tph) without tail tracks longer than the minimum required for slack protection.#footnote[To run around 20 tph, no tail tracks are needed at all. For example, 8 Av on the L runs 22 tph with zero tail tracks. Slack protection tail tracks (1) are very short and usually needed for 30+ tph, and reversing tail tracks (2) are not needed for 30+ tph, but very often used.]
 Some recent underground extensions within city centers have had shorter tail tracks, used just for overrun purposes; for example, the U5 extension in Berlin has only about one train length’s worth of tail tracks on the western (typically outbound) track.
 The elevated Chuo Line (Rapid) in Tokyo has had a #link("https://www.mlit.go.jp/common/001382429.pdf")[peak throughput of 30 tph]#super[#link(<src89>)[\[89\]]], with tail tracks around 90 ft long, a fraction of the length of one train.
 
@@ -559,7 +555,7 @@ Moreover, construction of the Lenox Av station will likely require temporarily c
 A huge amount of the SAS West costs comes from soft costs.
 Soft costs are generally defined as those attributable to design, planning, project management, land acquisition, and contingency, as opposed to hard costs, which are the physical infrastructure costs.
 For SAS West, #link("https://www.mta.info/document/196361#page=36")[soft costs]#super[#link(<src90>)[\[90\]]] are a whopping #link("https://www.mta.info/document/196361#page=36")[43%]#super[#link(<src90>)[\[90\]]] of total costs.
-By contrast, Phase 2 soft costs are projected to be #link("https://media.discordapp.net/attachments/1299887947335602177/1465474065421828273/Screenshot_2026-01-26_at_5.23.25_PM.png?ex=69793c94&is=6977eb14&hm=09f30fcd5aa50cbdcea00cf5c1c9586fe26c6d454275dbd35942a7febdac7a58")[38%]#super[#link(<src91>)[\[91\]]] and Phase 1 soft costs were only #link("https://transitcosts.com/transit-costs-study-final-report/#:~:text=Subway%2C%20it%20was-,21%25,-.%20Moreover%2C%20this%20is")[17%]#super[#link(<src92>)[\[92\]]]#footnote[Reported as #link("https://transitcosts.com/transit-costs-study-final-report/#:~:text=Subway%2C%20it%20was-,21%25,-.%20Moreover%2C%20this%20is")[21% of the hard costs]#super[#link(<src92>)[\[92\]]], which maps to 17% of the total cost. 21% \* 100/(100 + 21) = 17%.].
+By contrast, Phase 2 soft costs are projected to be #link("https://media.discordapp.net/attachments/1299887947335602177/1465474065421828273/Screenshot_2026-01-26_at_5.23.25_PM.png?ex=69793c94&is=6977eb14&hm=09f30fcd5aa50cbdcea00cf5c1c9586fe26c6d454275dbd35942a7febdac7a58")[38%]#super[#link(<src91>)[\[91\]]] and Phase 1 soft costs were only #link("https://transitcosts.com/transit-costs-study-final-report/#:~:text=Subway%2C%20it%20was-,21%25,-.%20Moreover%2C%20this%20is")[17%]#super[#link(<src92>)[\[92\]]].#footnote[Reported as #link("https://transitcosts.com/transit-costs-study-final-report/#:~:text=Subway%2C%20it%20was-,21%25,-.%20Moreover%2C%20this%20is")[21% of the hard costs]#super[#link(<src92>)[\[92\]]], which maps to 17% of the total cost. 21% \* 100/(100 + 21) = 17%.]
 Simply reducing SAS West’s soft cost percentage to that of Phase 1 would save \$1.4 billion.#footnote[Projected cost of \$7.7 billion \* (1.17/1.43) = \$6.3 billion, or a \$1.4 billion savings.]
 
 Internationally, this is an absurd figure.

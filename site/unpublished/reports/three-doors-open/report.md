@@ -7,7 +7,6 @@ December 17, 2026
 **Warnings**
 
 - 2 comment threads still open on this tab
-- style: a footnote should come after the punctuation beside it: `... on local buses to 45% in 2025[6], that the published figures ar...`
 
 ![A third door, like the one on this bus in Singapore, can speed service and improve passenger flow.](images/52579353189_4baca20653_b.jpg)\
 A third door, like the one on this bus in Singapore, can speed service and improve passenger flow.\
@@ -146,7 +145,7 @@ Despite the malus, because the time comes from only the larger of the two figure
 
 Per the 2019 National Transit Database, [buses on New York City Transit (NYCT)](<https://www.transit.dot.gov/sites/fta.dot.gov/files/transit_agency_profile_doc/2019/20008.pdf>)<sup>\[11\]</sup> and the technically separate [MTA Bus Company](<https://www.transit.dot.gov/sites/fta.dot.gov/files/transit_agency_profile_doc/2019/20188.pdf>)<sup>\[12\]</sup> averaged 53.5 boardings per revenue hour.
 This includes SBS, which has prepayment and longer stop spacing, but not NYCT’s express buses, which have just one door and premium fares and are designed for point-to-point service from outlying neighborhoods to the Manhattan core.
-Figures from 2019 are used because, during the pandemic and the recovery, [fare evasion rose so much](<https://www.osc.ny.gov/files/reports/osdc/2026/pdf/2026-mta-july-plan-report.pdf>)<sup>\[13\]</sup>, from [24% in 2019](<https://data.ny.gov/resource/uv5h-dfhp.json?$select=avg(fare_evasion)&$where=spatial_grain=%27system%27%20and%20time_grain=%27quarterly%27%20and%20quarter%20like%20%272019%25%27%20and%20trip_type=%27Local%27>)<sup>\[14\]</sup>[^5] on local buses to [45% in 2025](<https://data.ny.gov/resource/uv5h-dfhp.json?$select=avg(fare_evasion)&$where=spatial_grain=%27system%27%20and%20time_grain=%27quarterly%27%20and%20quarter%20like%20%272025%25%27%20and%20trip_type=%27Local%27>)<sup>\[15\]</sup>[^6], that the published figures are no longer reliable indicators of actual ridership.
+Figures from 2019 are used because, during the pandemic and the recovery, [fare evasion rose so much](<https://www.osc.ny.gov/files/reports/osdc/2026/pdf/2026-mta-july-plan-report.pdf>)<sup>\[13\]</sup>, from [24% in 2019](<https://data.ny.gov/resource/uv5h-dfhp.json?$select=avg(fare_evasion)&$where=spatial_grain=%27system%27%20and%20time_grain=%27quarterly%27%20and%20quarter%20like%20%272019%25%27%20and%20trip_type=%27Local%27>)<sup>\[14\]</sup>[^5] on local buses to [45% in 2025](<https://data.ny.gov/resource/uv5h-dfhp.json?$select=avg(fare_evasion)&$where=spatial_grain=%27system%27%20and%20time_grain=%27quarterly%27%20and%20quarter%20like%20%272025%25%27%20and%20trip_type=%27Local%27>)<sup>\[15\]</sup>,[^6] that the published figures are no longer reliable indicators of actual ridership.
 
 Moving from two-door, two-channel buses to three-door, six-channel buses saves 1.4–1.5 seconds per passenger if there is already prepayment or 1.7–1.8 if there isn’t. Moving from three-door, three-channel articulated buses to four-door, eight-channel buses saves 0.9 seconds per passenger if there is already prepayment or 1.2–1.4 seconds if there isn’t. A large majority of NYCT’s fleet is standard-length.
 Systemwide, one can expect to save 70–90 seconds per service hour, or 1.9–2.5% of the total travel time.[^7]

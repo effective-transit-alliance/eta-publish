@@ -9756,6 +9756,19 @@
                         },
                         {
                             "endIndex": 11163,
+                            "startIndex": 11162,
+                            "textRun": {
+                                "content": ",",
+                                "textStyle": {
+                                    "fontSize": {
+                                        "magnitude": 12,
+                                        "unit": "PT"
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "endIndex": 11164,
                             "footnoteReference": {
                                 "footnoteId": "kix.73q4n7da64a9",
                                 "footnoteNumber": "7",
@@ -9766,20 +9779,7 @@
                                     }
                                 }
                             },
-                            "startIndex": 11162
-                        },
-                        {
-                            "endIndex": 11164,
-                            "startIndex": 11163,
-                            "textRun": {
-                                "content": ",",
-                                "textStyle": {
-                                    "fontSize": {
-                                        "magnitude": 12,
-                                        "unit": "PT"
-                                    }
-                                }
-                            }
+                            "startIndex": 11163
                         },
                         {
                             "endIndex": 11247,
@@ -14581,7 +14581,7 @@
             }
         }
     },
-    "modifiedTime": "2026-12-22T08:03:17.887Z",
+    "modifiedTime": "2026-12-22T09:08:45.183Z",
     "namedRanges": {},
     "namedStyles": {
         "styles": [
