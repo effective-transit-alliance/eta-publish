@@ -238,6 +238,10 @@
     text-decoration: none;
 }
 .eta-report .embed-frame {
+    /* Squarespace lays a frame in its Embed block over the whole of it,
+       as if the block were one video: over the masthead, when it is the hero. */
+    /* biome-ignore lint/complexity/noImportantStyles: the site's own rule is more specific than any selector here. */
+    position: static !important;
     display: block;
     width: 100%;
     border: 0;

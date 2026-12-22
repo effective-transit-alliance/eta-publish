@@ -12,8 +12,10 @@ from typing import cast, override
 import pytest
 import requests
 from paths import HOST
+from playwright.sync_api import Route, sync_playwright
 from test_conventions import build, field, image, para
 
+from eta_publish.assets import read
 from eta_publish.build import write_frames
 from eta_publish.docs_json import JsonObject
 from eta_publish.embeds import (
@@ -44,6 +46,7 @@ from eta_publish.nodes import (
     Platform,
     Text,
 )
+from eta_publish.squarespace import squarespace_page
 
 
 def linked(*runs: tuple[str, str | None], underline: str = "") -> JsonObject:
@@ -830,3 +833,44 @@ def test_a_post_or_a_video_that_will_not_play_is_not_a_hero(url: str, card: Card
         doc.cards[url] = card
     assert doc.hero is None
     assert doc.body == doc.blocks
+
+
+def test_a_playing_short_stays_in_its_place_on_squarespace() -> None:
+    """Squarespace's Embed block lays every frame in it over the whole of the block."""
+    url = "https://www.youtube.com/shorts/abc"
+    doc = _opening_with(url, Card(author="Someone", text="A title"), {url: "embed-1.jpg"})
+    fragment = HtmlEmitter(image_base="images", site_url=HOST).emit(doc)
+    html = squarespace_page(fragment, "Title", HOST).replace(
+        "</head>",
+        "<style>.sqs-block .embed-block-wrapper:not(.some-provider) iframe"
+        "{position:absolute;top:0;left:0;width:100%;height:100%}</style></head>",
+    )
+
+    def serve(route: Route) -> None:
+        name = route.request.url.rpartition("/")[2]
+        if name == "":
+            route.fulfill(body=html, content_type="text/html")
+        elif name == "publication.css":
+            route.fulfill(body=read(name), content_type="text/css")
+        elif name == "publication.js":
+            route.fulfill(body=read(name), content_type="text/javascript")
+        else:
+            route.abort()
+
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        page = browser.new_page(viewport={"width": 1440, "height": 900})
+        page.route("**/*", serve)
+        page.goto(f"{HOST}/")
+        page.locator(".embed-card .embed-play").click()
+        figure = page.locator(".embed").bounding_box()
+        player = page.locator(".embed-frame").bounding_box()
+        browser.close()
+    assert figure is not None
+    assert player is not None
+    assert (player["x"], player["y"], player["width"]) == (
+        figure["x"],
+        figure["y"],
+        figure["width"],
+    )
+    assert player["height"] == pytest.approx(player["width"] * 16 / 9, abs=1)
