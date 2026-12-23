@@ -128,6 +128,10 @@ and apart from one another with any of the common kinds of color blindness."""
 MARKERS = ("o", "s", "^", "D", "v", "P")
 """A line's marker for each series, so a series is told apart by more than its color."""
 
+type Dashes = LineStyleType
+"""How a line is dashed, as an alias so `Look`, which `dataclass` reads the types of as it is made,
+does not load Matplotlib for a build whose charts are all in the cache."""
+
 DASHES: tuple[LineStyleType, ...] = ("solid", (3, (3, 1.5)), (0, (1, 1)))
 """How the lines of each series of a group are dashed, where a chart's series are a grid:
 as many as `SERIES_COLORS` leaves for two groups or more."""
@@ -1303,7 +1307,7 @@ class Look:
 
     color: str
     marker: str
-    dashes: LineStyleType = "solid"
+    dashes: Dashes = "solid"
 
 
 def _grid(plot: Plot) -> tuple[list[str], list[str]] | None:

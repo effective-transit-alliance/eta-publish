@@ -16,11 +16,11 @@ from json import dumps
 from pathlib import Path
 from threading import Lock
 
-import requests
 from fontTools import version as fonttools_version
 from fontTools.ttLib import TTFont
 from platformdirs import user_cache_path
-from requests import RequestException
+lazy import requests
+lazy from requests import RequestException
 
 from . import PACKAGE_NAME
 from .build_cache import cache_bytes, cached_path, code_hash, read_cached

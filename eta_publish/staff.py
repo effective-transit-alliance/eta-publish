@@ -11,7 +11,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from typing import override
 
-import requests
+lazy import requests
 
 from . import console
 from .json_values import json_list, json_str

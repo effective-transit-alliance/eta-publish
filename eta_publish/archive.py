@@ -34,10 +34,10 @@ from threading import Lock, Semaphore, local
 from urllib.parse import quote, unquote, urljoin, urlsplit
 
 import platformdirs
-import requests
-from pypdf import PdfReader
-from pypdf.errors import PyPdfError
-from requests.adapters import HTTPAdapter
+lazy import requests
+lazy from pypdf import PdfReader
+lazy from pypdf.errors import PyPdfError
+lazy from requests.adapters import HTTPAdapter
 
 from . import PACKAGE_NAME, repository
 from .check_names import Check

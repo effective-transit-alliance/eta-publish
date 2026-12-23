@@ -30,7 +30,7 @@ lazy import shutil
 lazy from xml.etree import ElementTree
 lazy from xml.parsers import expat
 
-import requests
+lazy import requests
 lazy from PIL import Image as Pillow
 lazy from PIL import ImageChops, ImageOps, ImageStat, UnidentifiedImageError
 lazy from PIL.features import version as library_version

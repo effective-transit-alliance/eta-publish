@@ -17,7 +17,7 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-import requests
+lazy import requests
 lazy from yt_dlp import YoutubeDL
 
 from . import console

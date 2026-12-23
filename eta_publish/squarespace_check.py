@@ -21,8 +21,8 @@ from html.parser import HTMLParser
 from typing import override
 from urllib.parse import urlsplit
 
-import requests
 from rich.text import Text
+lazy import requests
 
 from . import console
 from .console import Linked
