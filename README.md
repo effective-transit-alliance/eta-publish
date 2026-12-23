@@ -1293,6 +1293,7 @@ None of it is committed, and a build with none of it writes the same files, only
 The files a build downloads are kept there too, in `downloads/`, as `eta_publish/downloads.py` says,
 and one is downloaded again only once it may have changed:
 a document's picture once the document is edited, a Drive file once Drive gives another hash for it,
+the export of a spreadsheet a chart is linked from once Drive gives it another version or Sheets another chart,
 and any other once its host says it has changed, or where its host can't say.
 
 The pictures themselves are kept there too, in `images/recorded/`, each under the hash `images.json` records for it.

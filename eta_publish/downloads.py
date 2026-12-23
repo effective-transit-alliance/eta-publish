@@ -5,8 +5,9 @@ since nothing in a document says that a picture, or the file behind a link, has 
 Where there is something else to ask, only that is asked, and the file is read from the cache:
 
 - a picture in a document by whether the document was edited (`keep_pictures_of`),
-- a file behind a link by the `ETag` its host gave it, or when it last changed (`linked_file`), and
-- a Drive file by its hash, which Drive knows (`fetch.download_drive_file`).
+- a file behind a link by the `ETag` its host gave it, or when it last changed (`linked_file`),
+- a Drive file by its hash, which Drive knows (`fetch.download_drive_file`), and
+- a spreadsheet's export by its version, which Drive knows, and its charts (`fetch._read_export`).
 
 Each file is kept once in `build_cache_dir`, by its own hash.
 """

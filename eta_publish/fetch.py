@@ -26,7 +26,7 @@ import json
 import os
 import re
 from collections.abc import Callable, Generator, Iterator
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import Future, ThreadPoolExecutor
 from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
 from functools import cache, partial
@@ -1044,12 +1044,9 @@ def _spreadsheet_charts(
 ) -> dict[str, LinkedChart]:
     """`linked_charts` for the charts `linked` from one spreadsheet."""
     charts: dict[str, LinkedChart] = {}
-    # Asked for before the charts that say whether it is wanted, where the last build wanted it.
-    early = (
-        pool.submit(_read_export, spreadsheet_id)
-        if any(_was_exported(previous.get(object_id)) for object_id, _ in linked)
-        else None
-    )
+    # Read before the charts and the export, so an edit made between them
+    # reads as changed next time rather than as current.
+    version = pool.submit(_version, spreadsheet_id)
     try:
         book = spreadsheet_charts(spreadsheet_id)
     except Exception as e:
@@ -1060,7 +1057,7 @@ def _spreadsheet_charts(
         return charts
     values = partial(formatted_values, spreadsheet_id)
     hidden = partial(hidden_dimensions, spreadsheet_id)
-    export = cache(partial(_read_export, spreadsheet_id)) if early is None else early.result
+    export = cache(partial(_read_export, spreadsheet_id, book, version))
     for object_id, chart_id in linked:
         exported = partial(_export_for, export, spreadsheet_id, chart_id, object_id, previous)
         try:
@@ -1070,15 +1067,45 @@ def _spreadsheet_charts(
     return charts
 
 
-def _was_exported(record: object) -> bool:
-    """Whether the last build matched the chart `record` is of to one in the export."""
-    return isinstance(record, dict) and bool(record.get("exported"))
+def _version(file_id: str) -> str:
+    """The number Drive gives a file another of with each change to it, or nothing if it won't say.
 
-
-def _read_export(spreadsheet_id: str) -> list[ExportedChart] | Exception:
-    """The charts in the spreadsheet's `.xlsx` export, or why they could not be read."""
+    It moves within a minute or two of an edit to a spreadsheet,
+    mostly sooner than `modifiedTime`, and not when a formula is only calculated again.
+    """
     try:
-        return exported_charts(spreadsheet_export(spreadsheet_id))
+        return str(_drive_file(file_id, "version").get("version", ""))
+    except Exception:
+        # Broad on purpose, as `modified_time`'s is: not knowing is a reason to export it.
+        return ""
+
+
+def _read_export(
+    spreadsheet_id: str, book: object, version: Future[str]
+) -> list[ExportedChart] | Exception:
+    """The charts in the spreadsheet's `.xlsx` export, or why they could not be read.
+
+    Exporting one can take Drive many seconds, so the last export stands
+    while the spreadsheet is the same `version` and Sheets says the same of its charts, `book`.
+    `book` is never late, as `version` is, and has every chart's ranges and colors,
+    so only a series' name can be out of date, and only for those minutes.
+    """
+    try:
+        name = f"export:{spreadsheet_id}"
+        said = {
+            "version": version.result(),
+            "charts": hashlib.sha256(json.dumps(book, sort_keys=True).encode()).hexdigest(),
+        }
+        last = recall(name)
+        if said["version"] and said.items() <= last.items():
+            kept = kept_file(last["sha256"])
+            if kept is not None:
+                return exported_charts(kept)
+        data = spreadsheet_export(spreadsheet_id)
+        charts = exported_charts(data)
+        if said["version"]:
+            remember(name, sha256=keep_file(data), **said)
+        return charts
     except Exception as e:
         # Broad, as the spreadsheet's own is: the chart is drawn either way, named by its cells.
         return e
