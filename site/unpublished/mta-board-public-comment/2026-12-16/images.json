@@ -1,0 +1,10 @@
+{
+    "board.photo": {
+        "file": "mta_boardroom.jpg",
+        "flatness": 0.02,
+        "height": 1438,
+        "pixels_sha256": "fcf4ffaba5fafb27daae6cff375eb05a39f94e7fc4ac5a58ef385c91c1d303d8",
+        "source_sha256": "613734cf801a476a9fac0aefdb891871529e3d866aeaf71623087d61ca32b225",
+        "width": 2160
+    }
+}

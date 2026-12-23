@@ -83,6 +83,7 @@ from .naming import (
     LIVE_SITE,
     PRINT_DIR,
     VIDEO_DIR,
+    avatar_name,
     link_or_copy,
     partial_name,
     replace_bytes,
@@ -299,8 +300,8 @@ def carry_over(previous: Path, dest: Path, doc: Document) -> None:
     The records, which say what no saved response can: what each image was
     written as, what the archive and each platform said. And the files they
     name, which are not committed and so are only on disk: the images, the
-    downloaded SVGs this document still links, and the embeds' thumbnails and
-    videos. Those are hard-linked rather than copied, which is 50 MB a build
+    downloaded SVGs this document still links, and the embeds' thumbnails,
+    videos, and channels' pictures. Those are hard-linked rather than copied, which is 50 MB a build
     does not copy; every write to one goes through `replace_bytes`, which puts
     a new file in its place and leaves the last build's copy alone.
     The records are copied, since each is rewritten.
@@ -324,6 +325,8 @@ def carry_over(previous: Path, dest: Path, doc: Document) -> None:
             continue
         files = [entry["file"] for entry in entries.values() if entry.get("file")]
         media += [f"{folder}/{name}" for name in files for folder in (IMAGE_DIR, VIDEO_DIR)]
+        avatars = {entry["avatar"] for entry in entries.values() if entry.get("avatar")}
+        media += [f"{IMAGE_DIR}/{avatar_name(avatar)}" for avatar in sorted(avatars)]
     media += [f"{IMAGE_DIR}/{original_name(image)}" for image in doc.images if image.vector]
     for name in media:
         if (previous / name).is_file():

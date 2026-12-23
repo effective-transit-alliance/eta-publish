@@ -37,7 +37,14 @@ from eta_publish.build_cache import build_cache_dir
 from eta_publish.check_names import Check
 from eta_publish.docs_json import JsonObject
 from eta_publish.emit.html import banner_markup, publication_page
-from eta_publish.naming import ASSET_DIR, IMAGE_DIR, PRINT_DIR, UNPUBLISHED_DIR, WEB_DIR
+from eta_publish.naming import (
+    ASSET_DIR,
+    IMAGE_DIR,
+    PRINT_DIR,
+    UNPUBLISHED_DIR,
+    WEB_DIR,
+    avatar_name,
+)
 from eta_publish.nodes import Document, Image
 from eta_publish.parse import parse
 from eta_publish.site import (
@@ -1313,6 +1320,26 @@ def test_a_build_elsewhere_carries_over_only_what_the_publication_still_uses(
 
     carried = {p.relative_to(tmp_path / "next").as_posix() for p in (tmp_path / "next").rglob("*")}
     assert carried == {"doc.json", IMAGES_JSON, "images", "images/sas-west-036.png"}
+
+
+def test_a_video_s_picture_and_its_channel_s_are_carried_over(tmp_path: Path) -> None:
+    """A live page links both, and an offline build cannot download either again."""
+    from eta_publish.build import carry_over
+
+    avatar = "https://yt3.googleusercontent.com/abc=s160"
+    last = tmp_path / "last"
+    (last / IMAGE_DIR).mkdir(parents=True)
+    card = {"author": "MTA Live", "avatar": avatar, "file": "embed-1.jpg"}
+    (last / "embeds.json").write_text(
+        json.dumps({f"https://www.youtube.com/watch?v={key}": card for key in ("abc", "def")})
+    )
+    names = {"embed-1.jpg", avatar_name(avatar)}
+    for name in {*names, avatar_name("https://yt3.googleusercontent.com/old")}:
+        (last / IMAGE_DIR / name).write_bytes(b"a picture")
+
+    carry_over(last, tmp_path / "next", parse(FIXTURE))
+
+    assert {p.name for p in (tmp_path / "next" / IMAGE_DIR).iterdir()} == names
 
 
 def test_a_carried_over_image_is_linked_and_replacing_it_leaves_the_last_build_alone(
