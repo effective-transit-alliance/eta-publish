@@ -22,7 +22,7 @@ from secrets import token_hex
 from typing import Any, override
 from urllib.parse import quote
 
-import requests
+lazy import requests
 lazy from yt_dlp import YoutubeDL
 
 from . import clips, console

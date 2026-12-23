@@ -8,6 +8,7 @@ Then the same document fetched again, as Drive says it is unedited,
 while Sheets has edited some charts and cannot answer for others.
 """
 
+import copy
 import json
 from io import BytesIO
 from itertools import takewhile
@@ -29,7 +30,7 @@ from eta_publish.docs_json import JsonObject
 from eta_publish.emit.html import HtmlEmitter
 from eta_publish.emit.markdown import MarkdownEmitter
 from eta_publish.emit.typst import TypstEmitter
-from eta_publish.fetch import RESPONSE_FORMAT, fetch
+from eta_publish.fetch import RESPONSE_FORMAT, fetch, linked_charts
 from eta_publish.nodes import Document, Figure, Paragraph, Plot, Reference, Text
 from eta_publish.parse import parse
 
@@ -1095,3 +1096,55 @@ def test_the_average_of_a_linked_charts_one_series_is_computed(
     [warning] = [str(w) for w in doc.warnings if w.check is Check.REFERENCE_UNREADABLE]
     assert "`City | Pass Ratio | Average`" in warning
     assert "needs a chart of one series, and this one has `2`" in warning
+
+
+@pytest.mark.usefixtures("empty_build_cache")
+def test_a_spreadsheet_is_exported_again_only_once_it_changes(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    version = ["4"]
+    book = [BOOK]
+    exports: list[str] = []
+
+    def drive_file(file_id: str, fields: str) -> dict[str, object]:
+        if not version[0]:
+            raise TimeoutError("timed out")
+        return {"version": version[0]}
+
+    def charts_now(spreadsheet_id: str) -> object:
+        return book[0]
+
+    def export(spreadsheet_id: str) -> bytes:
+        exports.append(version[0])
+        return spreadsheet_export(spreadsheet_id)
+
+    monkeypatch.setattr("eta_publish.fetch._drive_file", drive_file)
+    monkeypatch.setattr("eta_publish.fetch.spreadsheet_charts", charts_now)
+    monkeypatch.setattr("eta_publish.fetch.formatted_values", formatted_values)
+    monkeypatch.setattr("eta_publish.fetch.hidden_dimensions", hidden_dimensions)
+    monkeypatch.setattr("eta_publish.fetch.spreadsheet_export", export)
+
+    def read() -> str:
+        """The name of a series that only the export says."""
+        charts = linked_charts({COSTS: [("io.fares", LINKED["io.fares"][1])]}, {})
+        [name] = charts["io.fares"]["names"]
+        return name
+
+    assert [read(), read()] == ["Fare in dollars", "Fare in dollars"]
+    assert exports == ["4"]
+    # An edit Drive has the number of.
+    version[0] = "5"
+    fares = [chart.replace("Fare in dollars", "Fare") for chart in EXPORTED_CHARTS]
+    monkeypatch.setattr("test_linked_charts.EXPORTED_CHARTS", fares)
+    assert [read(), read()] == ["Fare", "Fare"]
+    assert exports == ["4", "5"]
+    # And one to a chart that it doesn't yet.
+    edited: JsonObject = copy.deepcopy(BOOK)
+    edited["sheets"][0]["charts"][0]["spec"]["title"] = "Renamed"
+    book[0] = edited
+    assert [read(), read()] == ["Fare", "Fare"]
+    assert exports == ["4", "5", "5"]
+    # Exported every time while Drive can't say.
+    version[0] = ""
+    assert [read(), read()] == ["Fare", "Fare"]
+    assert exports == ["4", "5", "5", "", ""]

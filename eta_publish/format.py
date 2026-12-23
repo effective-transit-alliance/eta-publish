@@ -4,7 +4,7 @@ The emitter's job is what the page says; this is where it sits on the line.
 What is emitted is committed and read as a diff, and a paragraph on one line
 reports a corrected word as a changed paragraph.
 
-One entry point, `tree`, over the finished output directory.
+Two entry points, `tree` and then `lint`, each over the finished output directory.
 
 `biome` rather than a formatter written here: whether a line break is safe
 in HTML is a question about which elements are inline, and getting it wrong
@@ -118,7 +118,7 @@ class LintFailed(RuntimeError):
 
 
 def tree(root: Path) -> None:
-    """Lay out and check everything under `root` that `biome` reads.
+    """Lay out everything under `root` that `biome` reads, for `lint` to check.
 
     One run over the whole build rather than one per file: `biome` spends
     about 30ms opening a workspace before it has looked at a file, and 20ms
@@ -167,6 +167,10 @@ def tree(root: Path) -> None:
     )
     if result.returncode != 0:
         raise RuntimeError(f"`biome format` failed:\n{result.stderr.strip()}")
+
+
+def lint(root: Path) -> None:
+    """Check everything under `root` that `biome` reads, which is not the `.min` copies."""
     result = subprocess.run(
         [biome(), "lint", "--error-on-warnings", root],
         cwd=ROOT,

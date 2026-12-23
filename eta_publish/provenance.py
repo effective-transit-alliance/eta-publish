@@ -16,7 +16,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from urllib.parse import quote
 
-from requests import RequestException, Session
+lazy from requests import RequestException, Session
 
 from .console import for_stream, warning, write
 from .emit.html import Piece, joined, tag

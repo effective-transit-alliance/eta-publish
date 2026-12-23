@@ -2,6 +2,7 @@
 kept by what it is made from.
 
 What the image index finds in each picture, each picture's copies for the page and for the PDF,
+each picture cropped, encoded again, or given the logo, what comparing one with its source found,
 each animated SVG's GIF and MP4,
 each public comment's part of a video and the frame shown for it,
 each chart drawn from a table, the `woff2` the pages load from each font, and the PDFs,
@@ -21,7 +22,8 @@ and a link in a build's directory keeps what it was linked to.
 
 Each file says when it was last used by its modification time,
 which every build that uses it sets,
-and `prune_build_cache` removes the files no build has used for `UNUSED_LIFETIME`.
+and `prune_build_cache` removes the files no build has used for `UNUSED_LIFETIME`,
+or for a PDF, which is large, `PDF_LIFETIME`.
 Not anything a build didn't use: another build may be using it.
 
 Never committed, and not a record of anything:
@@ -29,11 +31,15 @@ a build with none of it makes the same bytes, only more slowly.
 
 Except the pictures themselves, in `images/recorded/`, which an offline build can't make:
 see `build.keep_pictures`.
+And the files a build downloaded, in `downloads/`, which it asks after before it uses them again:
+see `downloads`.
 """
 
 from collections.abc import Callable
 from datetime import timedelta
+from functools import cache
 from hashlib import sha256
+from importlib.metadata import version
 from inspect import getsource
 from os import environ, link, replace, utime
 from pathlib import Path
@@ -63,6 +69,9 @@ CacheKind = Literal[
     "images/motion",
     "images/frames",
     "images/avatars",
+    "images/checked",
+    "images/edited",
+    "downloads",
     "videos/clips",
     "charts",
     "woff2",
@@ -81,8 +90,17 @@ UNUSED_LIFETIME = timedelta(days=7)
 A week, as the archive lookups' answers are kept,
 and as GitHub keeps a cache no run restores, so CI never keeps one longer.
 Every build uses all of what its publications make, so this is only what a build no longer makes:
-a picture replaced or taken out, a PDF compiled from what changed since,
+a picture replaced or taken out,
 and what a branch made that nothing has built for a week.
+"""
+
+PDF_LIFETIME = timedelta(days=1)
+"""How long a PDF in `pdfs/` no build uses is kept.
+
+Shorter than `UNUSED_LIFETIME`, since each has every picture of its publication in it:
+an edit to one, or to the code that sets them, makes new ones of tens of megabytes,
+which within a week are most of the cache, and most of what CI spends restoring and saving it.
+One made again takes a second or two.
 """
 
 PICTURE_LIFETIME = timedelta(days=90)
@@ -92,6 +110,12 @@ Longer than `UNUSED_LIFETIME`, since nothing can make it again:
 once it is replaced in the document, this may be the only copy
 of what a branch that has not been built for a while still records.
 """
+
+LIFETIMES: dict[CacheKind, timedelta] = {
+    "images/recorded": PICTURE_LIFETIME,
+    "pdfs": PDF_LIFETIME,
+}
+"""How long an unused file is kept in each folder that is not `UNUSED_LIFETIME`."""
 
 
 def build_cache_dir() -> Path:
@@ -105,10 +129,17 @@ def build_cache_dir() -> Path:
     return user_cache_path(PACKAGE_NAME)
 
 
+@cache
 def code_hash(*functions: Callable[..., object]) -> str:
     """A hash of the source of `functions`, so editing any of them makes what they made again."""
     source = "".join(getsource(function) for function in functions)
     return sha256(source.encode()).hexdigest()
+
+
+@cache
+def distribution_version(name: str) -> str:
+    """The version of the package `name` installed, which its metadata is only read for once."""
+    return version(name)
 
 
 def cached_path(kind: CacheKind, key: str, suffix: str) -> Path:
@@ -140,6 +171,16 @@ def read_cached(kept: Path) -> bytes | None:
         return kept.read_bytes()
     except FileNotFoundError:
         return None
+
+
+def made_once(kind: CacheKind, key: str, suffix: str, make: Callable[[], bytes]) -> bytes:
+    """What `make` makes from what `key` says, as some build already made it if one did."""
+    kept = cached_path(kind, key, suffix)
+    data = read_cached(kept)
+    if data is None:
+        data = make()
+        cache_bytes(kept, data)
+    return data
 
 
 def cache_bytes(kept: Path, data: bytes) -> None:
@@ -178,7 +219,7 @@ def cache_file(kept: Path, source: Path) -> None:
 
 def prune_build_cache() -> None:
     """Remove every file in the `CacheKind` folders no build has used for `UNUSED_LIFETIME`,
-    or for `PICTURE_LIFETIME` in `images/recorded/`.
+    or for what `LIFETIMES` says of its folder.
 
     Also what a build stopped partway left of a file it was putting in place.
     A file removed as a build reaches for it is one that build makes again.
@@ -186,7 +227,7 @@ def prune_build_cache() -> None:
     """
     now = time()
     for kind in get_args(CacheKind):
-        lifetime = PICTURE_LIFETIME if kind == "images/recorded" else UNUSED_LIFETIME
+        lifetime = LIFETIMES.get(kind, UNUSED_LIFETIME)
         cutoff = now - lifetime.total_seconds()
         folder = build_cache_dir() / kind
         if not folder.is_dir():

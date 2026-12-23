@@ -164,7 +164,8 @@ Both are modes of `scripts/drafts-commit.sh`, and only the build check is a hook
 **On push, in CI:** `.github/workflows/drafts.yml` here starts `eta-drafts`'s `sync.yml` with the branch.
 It finds the code commits on the branch with no drafts commit yet,
 from the pin of the drafts branch's last commit, with `scripts/drafts-commit.sh missing`,
-and sets up with the oldest's own build setup.
+and sets up with the oldest's own build setup,
+without the build cache, Chromium, Typst, and Google sign-in, which its offline builds don't use.
 A job can set up only once, so it makes the drafts commits, each with its own commit's code,
 for the oldest and the ones after it up to the first whose build setup differs, 100 at most,
 then starts another run for the rest, and once there are none left, the deploy.

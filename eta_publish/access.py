@@ -9,7 +9,7 @@ so every other field the policy holds is sent back exactly as it was read.
 
 from typing import TypedDict
 
-from requests import RequestException, Session
+lazy from requests import RequestException, Session
 
 from .json_values import json_list, json_object, json_str
 from .preview import ACCOUNT_ID, token

@@ -49,10 +49,12 @@ from .embeds import check_embeds, read_embed_index
 from .fetch import (
     SERVICE_ACCOUNT,
     WRITE_SCOPES,
+    chart_references,
     iter_tabs,
     linked_charts,
     parse_ref,
     saved_charts,
+    saved_response,
     select_tab,
     service_account_credentials,
     tab_id,
@@ -1156,8 +1158,8 @@ def read_linked_charts(document: JsonObject, records: Path | None) -> None:
     from the response and the document as Docs answers has none.
     The records the last build saved in `records` stand for a chart Sheets could not answer for.
     """
-    saved = records / DOC_JSON if records is not None else None
-    charts = linked_charts(document, saved_charts(saved) if saved is not None else {})
+    saved = saved_response(records / DOC_JSON) if records is not None else {}
+    charts = linked_charts(chart_references(document), saved_charts(saved))
     if charts:
         document[LINKED_CHARTS] = charts
 

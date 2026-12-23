@@ -19,18 +19,17 @@ import hashlib
 import io
 import json
 import os
-from collections.abc import Iterator, Mapping
+from collections.abc import Callable, Iterator, Mapping
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, replace
 from enum import Enum
 from glob import escape
-from importlib.metadata import version as distribution_version
 from pathlib import Path
 lazy import shutil
 lazy from xml.etree import ElementTree
 lazy from xml.parsers import expat
 
-import requests
+lazy import requests
 lazy from PIL import Image as Pillow
 lazy from PIL import ImageChops, ImageOps, ImageStat, UnidentifiedImageError
 lazy from PIL.features import version as library_version
@@ -41,11 +40,14 @@ from .build_cache import (
     cache_file,
     cached_path,
     code_hash,
+    distribution_version,
     link_cached,
+    made_once,
     read_cached,
 )
 from .charts import chart_svg
 from .check_names import Check
+from .downloads import document_picture, linked_file
 from .naming import (
     PNG_SIDE,
     WEB_DIR,
@@ -65,6 +67,7 @@ from .nodes import (
     Image,
     Shown,
     SourceFinding,
+    Vector,
     document_url,
     snapshot_of,
     wayback_url,
@@ -303,13 +306,14 @@ def download(
 ) -> dict[str, Path]:
     """Fetch every image in `doc`, returning object id to written path.
 
-    An image with a URI is always fetched, never taken from disk.
-    Nothing available says whether the file already there is still the picture
-    the document holds: the Docs object id survives a replacement unchanged,
+    An image with a URI is always fetched, never taken from `outdir`.
+    Nothing in the document says whether the file already there is still the picture
+    it holds: the Docs object id survives a replacement unchanged,
     the `ETag` is the constant `"v0"` for every image, there is no
     `Last-Modified`, and a blob inside a document is not a Drive file and so
-    has no checksum to ask for. The bytes are the only authority there is,
-    and having them means fetching them.
+    has no checksum to ask for.
+    What does is whether the document was edited, and where it was not,
+    the URI is of the copy the cache kept (see `downloads.keep_pictures_of`).
 
     A file on disk is used only where there is no URI to check it against,
     which is a build from a saved response: those expire and are not saved.
@@ -339,54 +343,7 @@ def download(
     # downloads nothing and wants nothing.
     missing: list[str] = []
 
-    # Why every image with a URI is fetched again, every time, and never
-    # taken from the copy already on disk.
-    #
-    # There is no way to ask whether the picture changed. Not one of the
-    # things that usually answers this answers it here, and each fails in a
-    # way that looks like it works:
-    #
-    # The Docs object id does not change. `kix.2b6311sni148` was replaced
-    # with an entirely different picture, 219589 bytes becoming 382683, and
-    # came back under the same id, with no id added or removed anywhere in
-    # the document. The id names a slot in the document, not what is in it.
-    #
-    # The `ETag` is the literal string `"v0"` for every image in the
-    # document, so a conditional request is worse than none: asking for one
-    # image with a different image's `ETag` returns `304 Not Modified` and an
-    # empty body. `If-None-Match` here would publication "unchanged" for a picture
-    # that had been replaced.
-    #
-    # There is no `Last-Modified`, no `Content-MD5`, no `Digest`, and no
-    # `x-goog-hash`. The only content-derived header is `Content-Length`,
-    # which a `HEAD` will give without the body, and which a same-sized
-    # replacement slips straight past.
-    #
-    # `Cache-Control: private, max-age=86400` is not permission to keep the
-    # file for a day. It describes how long a cache may reuse a response it
-    # already holds, which is a different question from whether the picture
-    # is still the picture, and a different question again from how long the
-    # URL keeps working: Google documents `contentUri` as having a default
-    # lifetime of 30 minutes.
-    #
-    # Drive has all of this, and cannot help. `files.get` gives
-    # `md5Checksum`, `sha1Checksum`, `sha256Checksum` and `modifiedTime` for
-    # a file in Drive. An image pasted into a document is not a file in
-    # Drive: it is a blob inside the document, with no id to ask about. The
-    # document itself is a native Google file and has no checksums either.
-    # `_fetch_vector` is the exception that proves it, because a linked chart
-    # really is a Drive file.
-    #
-    # What Google offers instead is a content-addressed URL: the `AD_4nX...`
-    # in a `contentUri` is stable across fetches of an unchanged image, which
-    # is why the `ETag` can afford to be a constant. Whether it changes when
-    # the bytes change is untested, and until it is tested it is not something
-    # to skip a download on.
-    #
-    # So the bytes are the only authority, and having them means fetching
-    # them. A file on disk is used only where there is no URI to check it
-    # against, which is a build from a saved response, because a `contentUri`
-    # is never saved.
+    vectors: dict[str, bytes | Exception] = {} if offline else _download_vectors(doc, http)
     wanted: list[Image] = []
     reused: list[Image] = []
     written_as: dict[str, Path] = {}
@@ -394,7 +351,7 @@ def download(
         if image.plot is not None:
             continue
         if image.vector is not None and _fetch_vector(
-            image, outdir, doc, written, http, online=not offline, kept=kept
+            image, outdir, doc, written, None if offline else vectors[image.vector.uri], kept=kept
         ):
             continue
         if image.live_uri and not offline:
@@ -736,7 +693,7 @@ def _fetch_committed(
 
 def _pasted(image: Image, http: requests.Session) -> Fetched:
     """The copy of `image` in the document."""
-    return Fetched(*_fetch_one(image.source_uri or "", http))
+    return Fetched(*document_picture(image.source_uri or "", http))
 
 
 def _kept(recorded: Recorded) -> Fetched | None:
@@ -772,7 +729,35 @@ def _fetch_source(uri: str, file_id: str, http: requests.Session) -> Fetched:
     A link to a page about a picture answers `200` too, with HTML,
     so what it is is read off the bytes, all of which have to decode.
     """
-    data = download_drive_file(file_id) if file_id else _fetch_one(uri, http)[1]
+    data = download_drive_file(file_id) if file_id else linked_file(uri, http)
+    digest = hashlib.sha256(data).hexdigest()
+    # Only a picture that decodes is kept, so one that does not says why again each time.
+    key = json.dumps(["type", digest, *_made_by(_picture_type)])
+    content_type = made_once(CHECKED_KIND, key, ".txt", lambda: _picture_type(data).encode())
+    return Fetched(content_type.decode(), data, source_sha256=digest)
+
+
+CHECKED_KIND: CacheKind = "images/checked"
+"""The folder in `build_cache_dir` what decoding a source found is kept in:
+the type of one that decodes, and whether it is the document's picture (see `_same_pixels`)."""
+
+EDITED_KIND: CacheKind = "images/edited"
+"""The folder in `build_cache_dir` a picture cropped, or encoded as another type, is kept in."""
+
+
+def _made_by(*functions: Callable[..., object]) -> tuple[str | None, ...]:
+    """What a picture is decoded and encoded by: Pillow, its libraries, and `functions`,
+    as a key in `build_cache_dir` names them."""
+    libraries = ("jpg", "libjpeg_turbo", "zlib", "webp")
+    return (
+        Pillow.__version__,
+        *(library_version(library) for library in libraries),
+        code_hash(*functions),
+    )
+
+
+def _picture_type(data: bytes) -> str:
+    """The type of the picture `data` is, all of which has to decode."""
     try:
         with Pillow.open(io.BytesIO(data)) as opened:
             opened.load()
@@ -783,7 +768,7 @@ def _fetch_source(uri: str, file_id: str, http: requests.Session) -> Fetched:
         raise ValueError("it is too large a picture to publish") from e
     if content_type is None:
         raise ValueError(f"it is a {opened.format}, which a page cannot show")
-    return Fetched(content_type, data, source_sha256=hashlib.sha256(data).hexdigest())
+    return content_type
 
 
 ORIENTATION = 0x0112
@@ -800,10 +785,29 @@ def _as_type(data: bytes, content_type: str) -> bytes:
     so the document's crop is of the upright picture,
     and so is everything made from the file after this.
     """
+    digest = hashlib.sha256(data).hexdigest()
+    # Remembered, since a PNG has to be decoded to say which way up it is.
+    asked = json.dumps(["is", digest, content_type, *_made_by(_is_type)])
+    is_type = made_once(
+        CHECKED_KIND, asked, ".txt", lambda: b"yes" if _is_type(data, content_type) else b"no"
+    )
+    if is_type == b"yes":
+        return data
+    key = json.dumps([digest, content_type, SOURCE_QUALITY, *_made_by(_encoded_as)])
+    extension = EXTENSIONS[content_type]
+    return made_once(EDITED_KIND, key, extension, lambda: _encoded_as(data, content_type))
+
+
+def _is_type(data: bytes, content_type: str) -> bool:
+    """Whether `data` is a `content_type` already, and upright."""
     with Pillow.open(io.BytesIO(data)) as opened:
-        as_it_is = TYPES.get(opened.format or "") == content_type
-        if as_it_is and opened.getexif().get(ORIENTATION, 1) == 1:
-            return data
+        is_type = TYPES.get(opened.format or "") == content_type
+        return is_type and bool(opened.getexif().get(ORIENTATION, 1) == 1)
+
+
+def _encoded_as(data: bytes, content_type: str) -> bytes:
+    """`data` encoded again as a `content_type`, upright."""
+    with Pillow.open(io.BytesIO(data)) as opened:
         picture = ImageOps.exif_transpose(opened)
         if picture.mode == "CMYK" or content_type == "image/jpeg":
             picture = picture.convert("RGB")
@@ -836,6 +840,16 @@ def _same_pixels(pasted: bytes, live: bytes) -> bool:
     """
     if pasted == live:
         return True
+    digests = [hashlib.sha256(data).hexdigest() for data in (pasted, live)]
+    key = json.dumps(["same", *digests, SAME_PICTURE, ASPECT_SLACK, *_made_by(_compared)])
+    found = made_once(
+        CHECKED_KIND, key, ".txt", lambda: b"same" if _compared(pasted, live) else b"different"
+    )
+    return found == b"same"
+
+
+def _compared(pasted: bytes, live: bytes) -> bool:
+    """`_same_pixels` of two files that differ, by decoding them."""
     try:
         with Pillow.open(io.BytesIO(pasted)) as first, Pillow.open(io.BytesIO(live)) as tagged:
             second = ImageOps.exif_transpose(tagged)
@@ -864,21 +878,6 @@ def _larger(pasted: bytes, live: bytes) -> bool:
         return False
 
 
-def _fetch_one(uri: str, http: requests.Session) -> tuple[str, bytes]:
-    """One image's content type and bytes, as the server gave them.
-
-    The content type is read here rather than guessed from the source line:
-    a Docs `inlineObject` says nothing about what kind of file it is.
-    """
-    response = http.get(uri, timeout=60)
-    response.raise_for_status()
-    content = response.content
-    # `None` only for a response whose body was streamed away, which this one is not.
-    if not isinstance(content, bytes):
-        raise ValueError(f"{uri} gave no body")
-    return response.headers.get("content-type", "").split(";")[0].strip(), content
-
-
 ORIGINALS = ".vectors"
 """Where each SVG is kept as it was downloaded, under the images.
 
@@ -896,17 +895,43 @@ def original_name(image: Image) -> str:
     return f"{ORIGINALS}/{key}.svg"
 
 
+def _download_vectors(doc: Document, http: requests.Session) -> dict[str, bytes | Exception]:
+    """What each SVG `doc` links came down as, or why it did not, by its address."""
+
+    def get(vector: Vector) -> bytes | Exception:
+        try:
+            if vector.file_id:
+                data = download_drive_file(vector.file_id)
+            else:
+                data = linked_file(vector.uri, http)
+            if not _is_svg(data):
+                raise FetchFailed("it is not an SVG")
+        except (FetchFailed, OSError, ValueError) as e:
+            return e
+        return data
+
+    vectors = {
+        image.vector.uri: image.vector
+        for image in doc.images
+        if image.vector is not None and image.plot is None
+    }
+    if not vectors:
+        return {}
+    with ThreadPoolExecutor(max_workers=min(len(vectors), MAX_AT_ONCE)) as pool:
+        return dict(zip(vectors, pool.map(get, vectors.values()), strict=True))
+
+
 def _fetch_vector(
     image: Image,
     outdir: Path,
     doc: Document,
     written: dict[str, Path],
-    http: requests.Session,
-    online: bool,
+    downloaded: bytes | Exception | None,
     kept: Mapping[str, Path] | None = None,
 ) -> bool:
     """Write the vector original, returning whether the image has one.
 
+    `downloaded` is what `_download_vectors` got for it, or `None` in a build that asks nothing.
     `kept` is as `download` takes it.
 
     The raster is never the fallback: it is in the doc only because Docs cannot
@@ -924,15 +949,14 @@ def _fetch_vector(
         # so it is the original: an offline build has no other copy to work from.
         original.parent.mkdir(parents=True, exist_ok=True)
         replace_bytes(original, dest.read_bytes())
-    # Downloaded again on every build that can, like the rasters, and for the
-    # same reason: nothing says whether the copy here is still the picture.
+    # Asked for again on every build that can, whether or not the document was edited.
     # A Drive file keeps its id when it is replaced, and a link to a branch,
     # like a `raw.githubusercontent.com/.../refs/heads/main/...`, keeps its URL
     # when the branch moves, and neither is an edit to the document, so a
     # build that reuses its saved response still has to ask.
     # The copy is for an `--offline` build, which asks nothing,
     # not even for a vector it has no copy of.
-    if not online and not original.exists():
+    if downloaded is None and not original.exists():
         doc.warn(
             Check.VECTOR_COPY_MISSING,
             "no copy of the vector {} to build offline from; "
@@ -941,17 +965,10 @@ def _fetch_vector(
         )
         doc.unpublished[image.object_id] = "no copy to build offline from"
         return True
-    if online:
-        try:
-            if vector.file_id:
-                data = download_drive_file(vector.file_id)
-            else:
-                response = http.get(vector.uri, timeout=60)
-                response.raise_for_status()
-                data = response.content
-            if not _is_svg(data):
-                raise FetchFailed("it is not an SVG")
-        except (FetchFailed, OSError, requests.RequestException) as e:
+    if downloaded is not None:
+        data = downloaded
+        if isinstance(data, Exception):
+            e = data
             copy = kept.get(image.object_id) if kept is not None else None
             before = read_cached(copy) if copy is not None else None
             if before is None:
@@ -1177,14 +1194,9 @@ def crop_to(image: Image, data: bytes, doc: Document, *, quality: int = DOCUMENT
                     about=image.object_id,
                 )
                 return data
-            trimmed = opened.crop(box)
-            buffer = io.BytesIO()
-            # Keep the format it arrived in, so the extension stays honest.
-            if TYPES.get(opened.format or "") == "image/jpeg":
-                trimmed.save(buffer, format=opened.format, quality=quality)
-            else:
-                trimmed.save(buffer, format=opened.format)
-            return buffer.getvalue()
+        digest = hashlib.sha256(data).hexdigest()
+        key = json.dumps([digest, box, quality, *_made_by(_cropped)])
+        return made_once(EDITED_KIND, key, "", lambda: _cropped(data, box, quality))
     except OSError as e:
         doc.warn(
             Check.IMAGE_CROP_FAILED,
@@ -1192,6 +1204,18 @@ def crop_to(image: Image, data: bytes, doc: Document, *, quality: int = DOCUMENT
             Shown(image.object_id),
         )
         return data
+
+
+def _cropped(data: bytes, box: tuple[int, int, int, int], quality: int) -> bytes:
+    """`data` cut to `box`, in the format it is in, so the extension stays honest."""
+    with Pillow.open(io.BytesIO(data)) as opened:
+        trimmed = opened.crop(box)
+        buffer = io.BytesIO()
+        if TYPES.get(opened.format or "") == "image/jpeg":
+            trimmed.save(buffer, format=opened.format, quality=quality)
+        else:
+            trimmed.save(buffer, format=opened.format)
+        return buffer.getvalue()
 
 
 PRINT_QUALITY = 85

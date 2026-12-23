@@ -37,7 +37,6 @@ from dataclasses import dataclass, replace
 from decimal import ROUND_HALF_UP, Decimal
 from hashlib import sha256
 from html import escape
-from importlib.metadata import version as distribution_version
 from io import BytesIO
 from itertools import count, groupby, pairwise, product, takewhile
 from json import dumps
@@ -78,7 +77,14 @@ lazy from matplotlib.typing import LineStyleType, RcKeyType
 lazy from PIL import Image as Pillow
 lazy from PIL import ImageStat
 
-from .build_cache import CacheKind, cache_bytes, cached_path, code_hash, read_cached
+from .build_cache import (
+    CacheKind,
+    cache_bytes,
+    cached_path,
+    code_hash,
+    distribution_version,
+    read_cached,
+)
 from .nodes import (
     Block,
     ChartKind,
@@ -127,6 +133,10 @@ and apart from one another with any of the common kinds of color blindness."""
 
 MARKERS = ("o", "s", "^", "D", "v", "P")
 """A line's marker for each series, so a series is told apart by more than its color."""
+
+type Dashes = LineStyleType
+"""How a line is dashed, as an alias so `Look`, which `dataclass` reads the types of as it is made,
+does not load Matplotlib for a build whose charts are all in the cache."""
 
 DASHES: tuple[LineStyleType, ...] = ("solid", (3, (3, 1.5)), (0, (1, 1)))
 """How the lines of each series of a group are dashed, where a chart's series are a grid:
@@ -1303,7 +1313,7 @@ class Look:
 
     color: str
     marker: str
-    dashes: LineStyleType = "solid"
+    dashes: Dashes = "solid"
 
 
 def _grid(plot: Plot) -> tuple[list[str], list[str]] | None:

@@ -25,12 +25,16 @@ import hashlib
 import json
 import os
 import re
-from collections.abc import Callable, Iterator
-from concurrent.futures import ThreadPoolExecutor
+from collections.abc import Callable, Generator, Iterator
+from concurrent.futures import Future, ThreadPoolExecutor
+from contextlib import contextmanager
+from datetime import UTC, datetime, timedelta
 from functools import cache, partial
 from pathlib import Path
+from queue import Empty, LifoQueue
 from threading import Lock
-from typing import TypedDict
+from time import monotonic
+from typing import Protocol, TypedDict, cast
 from urllib.parse import parse_qs, urlparse
 lazy import subprocess
 
@@ -39,15 +43,17 @@ lazy from google.auth.credentials import Credentials
 lazy from google.auth.exceptions import DefaultCredentialsError, RefreshError, TransportError
 lazy from google.auth.transport.requests import AuthorizedSession, Request
 lazy from google.oauth2.credentials import Credentials as UserCredentials
+lazy from google_auth_httplib2 import AuthorizedHttp
 lazy from google_auth_oauthlib.flow import InstalledAppFlow
 lazy from googleapiclient.discovery import build
 lazy from googleapiclient.errors import HttpError
-lazy from googleapiclient.http import MediaFileUpload
+lazy from googleapiclient.http import HttpRequest, MediaFileUpload, build_http
 lazy from httplib2 import HttpLib2Error
 
 from . import console
 from .docs_json import JsonObject
-from .json_values import json_str
+from .downloads import keep_file, kept_file, recall, remember, sha256_of_md5
+from .json_values import json_object, json_str
 from .linked_charts import (
     LINKED_CHARTS,
     ExportedChart,
@@ -532,19 +538,140 @@ def _granted_scopes(token: Path) -> set[str]:
         return set()
 
 
+class _Documents(Protocol):
+    """What makes the Docs API's requests about documents, of which a build makes only this one.
+
+    `build` makes each client's methods at runtime from the API's description,
+    so no static type has them but these."""
+
+    def get(
+        self, *, documentId: str, includeTabsContent: bool, suggestionsViewMode: str
+    ) -> HttpRequest: ...
+
+
+class _Values(Protocol):
+    """What makes the Sheets API's requests about the values in a spreadsheet's cells."""
+
+    def batchGet(
+        self, *, spreadsheetId: str, ranges: list[str], valueRenderOption: str, majorDimension: str
+    ) -> HttpRequest: ...
+
+
+class _Spreadsheets(Protocol):
+    """What makes the Sheets API's requests about spreadsheets."""
+
+    def get(self, *, spreadsheetId: str, fields: str, ranges: list[str] = ...) -> HttpRequest: ...
+
+    def values(self) -> _Values: ...
+
+
+class _Files(Protocol):
+    """What makes the Drive API's requests about files."""
+
+    def get(self, *, fileId: str, fields: str) -> HttpRequest: ...
+
+    def get_media(self, *, fileId: str) -> HttpRequest: ...
+
+    def export(self, *, fileId: str, mimeType: str) -> HttpRequest: ...
+
+
+class _Comments(Protocol):
+    """What makes the Drive API's requests about the comments on a file."""
+
+    def list(
+        self,
+        *,
+        fileId: str,
+        startModifiedTime: str,
+        includeDeleted: bool,
+        pageSize: int,
+        fields: str,
+    ) -> HttpRequest: ...
+
+
+_MAKING_CLIENTS = Lock()
+"""Held while a client is made, so threads that want the same one at once make it once."""
+
+
+def _client(api: str, version: str, collection: str) -> object:
+    """What makes the requests of one `collection` of a Google API, such as Drive's `files`.
+
+    Made once a process: `build` writes its methods, and their documentation,
+    from the API's description, in tens of milliseconds that hold the interpreter's lock,
+    and a collection's again each time it is asked for by name.
+
+    It only makes requests, which any thread may do at once. `_answer` sends them.
+    """
+    with _MAKING_CLIENTS:
+        return _made_client(api, version, collection)
+
+
+@cache
+def _made_client(api: str, version: str, collection: str) -> object:
+    # Never sends anything itself, so it is made with no sign-in.
+    made: object = getattr(build(api, version, http=build_http()), collection)()
+    return made
+
+
+def _documents() -> _Documents:
+    return cast(_Documents, _client("docs", "v1", "documents"))
+
+
+def _spreadsheets() -> _Spreadsheets:
+    return cast(_Spreadsheets, _client("sheets", "v4", "spreadsheets"))
+
+
+def _files() -> _Files:
+    return cast(_Files, _client("drive", "v3", "files"))
+
+
+IDLE_LIFETIME = timedelta(minutes=1)
+"""How long a connection to Google is kept unused.
+
+Less than the 4 minutes Google keeps one,
+since `httplib2` fails a request sent on a connection the server has closed."""
+
+_IDLE: LifoQueue[tuple[float, Credentials, AuthorizedHttp]] = LifoQueue()
+"""The connections no request is using: when each was last used, and who it is signed in as."""
+
+
+@contextmanager
+def _connection() -> Generator[AuthorizedHttp]:
+    """An open connection to Google for one request, which no other has until it is done.
+
+    `httplib2`'s can't be shared by two threads at once,
+    but each can be used again, by any thread, which saves opening another for every request.
+    One a request failed on is not used again.
+    """
+    credentials = _credentials()
+    connection: AuthorizedHttp | None = None
+    while connection is None:
+        try:
+            used, whose, idle = _IDLE.get_nowait()
+        except Empty:
+            connection = AuthorizedHttp(credentials, http=build_http())
+        else:
+            if whose is credentials and monotonic() - used < IDLE_LIFETIME.total_seconds():
+                connection = idle
+    yield connection
+    _IDLE.put((monotonic(), credentials, connection))
+
+
+def _answer(request: HttpRequest) -> object:
+    """What Google answers `request`."""
+    with _connection() as connection:
+        return request.execute(http=connection)
+
+
 def fetch_document(doc_id: str, suggestions: str = "rejected") -> JsonObject:
     """The whole document, every tab included, suggestions resolved."""
-    service = build("docs", "v1", credentials=_credentials())
-    # `build` returns a `Resource` whose methods are generated at runtime
-    # from the API's discovery document, so no static type knows about `documents`.
-    documents = service.documents()  # pyrefly: ignore[missing-attribute]
-    request = documents.get(
+    request = _documents().get(
         documentId=doc_id,
         includeTabsContent=True,
         suggestionsViewMode=SUGGESTIONS[suggestions],
     )
     try:
-        return request.execute()
+        return json_object(_answer(request))
     except Exception as e:
         raise FetchFailed(_explain(e)) from e
 
@@ -664,9 +791,7 @@ def modified_time(doc_id: str) -> str | None:
     and not something it may decide against.
     """
     try:
-        service = build("drive", "v3", credentials=_credentials())
-        files = service.files()  # pyrefly: ignore[missing-attribute]
-        modified = files.get(fileId=doc_id, fields="modifiedTime").execute().get("modifiedTime")
+        modified = _drive_file(doc_id, "modifiedTime").get("modifiedTime")
         return modified if isinstance(modified, str) else None
     except Exception as e:
         # Broad on purpose, and building the client is inside it:
@@ -687,41 +812,34 @@ def modified_time(doc_id: str) -> str | None:
         return None
 
 
-def unchanged(doc_id: str, cached: Path, suggestions: str) -> JsonObject | None:
-    """The saved response, if it is of this document as this build wants it.
+def is_current(saved: JsonObject, edited: str | None, suggestions: str) -> bool:
+    """Whether the response `saved` is of its document as this build wants it.
 
     Three questions, and a no to any of them is a fetch.
-    Whether the document has been edited since, which Drive answers.
+    Whether the document has been edited since: `edited` is when Drive says it last was.
     Whether it was saved with the suggestions resolved the way this run
     resolves them, which `modifiedTime` cannot see and the response itself says.
     And whether it is the shape a build writes today,
     because a response saved before a key was added is missing that key,
     and no amount of asking Drive would turn that up.
 
-    `None` for a saved response that is missing, unreadable, or was written
+    Never one that was missing, unreadable, or written
     before a build recorded what it is of: all reasons to fetch.
     """
-    try:
-        document = json.loads(cached.read_text())
-    except OSError, ValueError:
-        return None
-    if not isinstance(document, dict):
-        return None
-    was = document.get("modifiedTime")
-    if not was or document.get("suggestions") != suggestions:
-        return None
-    if document.get("format") != RESPONSE_FORMAT:
-        # Written by an older version of this code, in a shape it no longer
+    return bool(
+        edited
+        and saved.get("modifiedTime") == edited
+        and saved.get("suggestions") == suggestions
+        # Otherwise written by an older version of this code, in a shape it no longer
         # writes. The document did not change; what a build makes of it did.
-        return None
-    return document if was == modified_time(doc_id) else None
+        and saved.get("format") == RESPONSE_FORMAT
+    )
 
 
 def fetch(
     ref: str,
     tab: str | None = None,
     suggestions: str = "rejected",
-    comments: bool = True,
     cached: Path | None = None,
 ) -> JsonObject:
     doc_id, url_tab = parse_ref(ref)
@@ -729,33 +847,39 @@ def fetch(
     ambient = _ambient_credentials() is not None
     # The questions about a document overlap, because none of them waits on
     # another's answer and each is most of a second to Google and back.
-    # Two workers: the comments and the suggestions, alongside the document
+    # Two workers: the charts and the suggestions, alongside the document
     # this thread asks for itself.
     with ThreadPoolExecutor(max_workers=2) as pool:
-        # Not asked when the caller said not to, and a key left out is a key
-        # `carry_over_review` fills in from the last build that did ask,
-        # which is the same shape as being unable to ask.
-        counting = (
-            pool.submit(open_comments_on_tab, doc_id, wanted) if comments and not ambient else None
-        )
-        document = unchanged(doc_id, cached, suggestions) if cached is not None else None
+        # Asked whether or not the document was edited: editing the sheet does not edit it.
+        # Of the charts the last build saw, before knowing whether the document has others now,
+        # which it seldom does.
+        saved = saved_response(cached) if cached is not None else {}
+        expected = chart_references(saved)
+        previous = saved_charts(saved)
+        reading = console.submit(pool, linked_charts, expected, previous) if expected else None
+        # Read before the document, so one edited while it was being fetched
+        # reads as changed next time rather than as current.
+        edited = modified_time(doc_id)
         # Not asked again about a document that has not been edited:
         # proposing, accepting, or rejecting a suggestion is editing it,
         # so the count in the response being reused is still the count.
         suggesting = None
-        if document is None:
+        if is_current(saved, edited, suggestions):
+            document = saved
+        else:
             if not ambient:
                 suggesting = pool.submit(open_suggestions, doc_id, wanted)
             document = select_tab(fetch_document(doc_id, suggestions), wanted)
-            # What this response is of, so the next build can tell whether it is
-            # the one it wants. Read after the fetch, so a document edited while
-            # it was in flight reads as changed next time rather than as current.
+            # What this response is of, so the next build can tell whether it is the one it wants.
             document["suggestions"] = suggestions
-            current = modified_time(doc_id)
-            if bool(current):
-                document["modifiedTime"] = current
-        # Asked whether or not the document was edited: editing the sheet does not edit it.
-        charts = linked_charts(document, saved_charts(cached) if cached is not None else {})
+            if bool(edited):
+                document["modifiedTime"] = edited
+        references = chart_references(document)
+        charts = (
+            reading.result()
+            if reading is not None and references == expected
+            else linked_charts(references, previous)
+        )
         if charts:
             document[LINKED_CHARTS] = charts
         else:
@@ -784,11 +908,64 @@ def fetch(
             suggested = suggesting.result()
             if suggested is not None:
                 document["openSuggestions"] = suggested
-        if counting is not None:
-            open_threads = counting.result()
-            if open_threads is not None:
-                document["openComments"] = open_threads
     return document
+
+
+def open_comments(ref: str) -> int | None:
+    """How many comment threads are open on the tab `ref` names, or `None` if that cannot be read.
+
+    Asked apart from `fetch`, since it takes longer than everything `fetch` asks,
+    and nothing a build does with the document before checking it waits on the answer.
+
+    Not asked by a service account, which `fetch` says.
+
+    Nor of a document nobody has edited or commented on since the last count, which still stands.
+    """
+    if _ambient_credentials() is not None:
+        return None
+    doc_id, tab = parse_ref(ref)
+    name = f"comments:{doc_id} {tab or ''}"
+    counted = recall(name)
+    began = datetime.now(UTC)
+    try:
+        edited = str(_drive_file(doc_id, "modifiedTime").get("modifiedTime", ""))
+        stands = (
+            bool(edited)
+            and counted.get("edited") == edited
+            and not _commented_since(doc_id, counted["began"])
+        )
+    except Exception:
+        # Broad on purpose, as `modified_time`'s is: not knowing is a reason to count them.
+        edited = ""
+        stands = False
+    if stands:
+        return int(counted["open"])
+    threads = open_comments_on_tab(doc_id, tab)
+    if threads is not None and edited:
+        since = (began - COMMENT_LAG).isoformat(timespec="seconds").replace("+00:00", "Z")
+        remember(name, open=str(threads), edited=edited, began=since)
+    return threads
+
+
+COMMENT_LAG = timedelta(minutes=5)
+"""How long before a count a comment may have been made and not be in it,
+as the export may not have it yet."""
+
+
+def _commented_since(doc_id: str, since: str) -> bool:
+    """Whether a comment on the document was made, answered, resolved, or deleted after `since`.
+
+    Each of those moves the comment's `modifiedTime`.
+    """
+    comments = cast(_Comments, _client("drive", "v3", "comments"))
+    request = comments.list(
+        fileId=doc_id,
+        startModifiedTime=since,
+        includeDeleted=True,
+        pageSize=1,
+        fields="comments(id)",
+    )
+    return bool(json_object(_answer(request))["comments"])
 
 
 def live_document(ref: str, suggestions: str) -> JsonObject:
@@ -801,21 +978,38 @@ def live_document(ref: str, suggestions: str) -> JsonObject:
     return select_tab(fetch_document(doc_id, suggestions), tab)
 
 
-def saved_charts(cached: Path) -> JsonObject:
-    """The records of linked charts the last build saved in `cached`, by the inline object's id.
-
-    Empty where there is no saved response, or it is unreadable or has none.
-    """
+def saved_response(cached: Path) -> JsonObject:
+    """The response the last build saved in `cached`, or an empty one if it cannot be read."""
     try:
         saved = json.loads(cached.read_text())
     except OSError, ValueError:
         return {}
-    records = saved.get(LINKED_CHARTS) if isinstance(saved, dict) else None
+    return saved if isinstance(saved, dict) else {}
+
+
+def saved_charts(saved: JsonObject) -> JsonObject:
+    """The records of linked charts in the response `saved`, by the inline object's id."""
+    records = saved.get(LINKED_CHARTS)
     return records if isinstance(records, dict) else {}
 
 
-def linked_charts(document: JsonObject, previous: JsonObject) -> dict[str, LinkedChart]:
-    """What Sheets says of each chart the document links from it, by the inline object's id.
+type ChartReferences = dict[str, list[tuple[str, int]]]
+"""The charts linked from each spreadsheet, by its id: each inline object's id, and the chart's."""
+
+
+def chart_references(document: JsonObject) -> ChartReferences:
+    """Every chart `document` links from Sheets."""
+    wanted: ChartReferences = {}
+    for object_id, inline in sorted(document.get("inlineObjects", {}).items()):
+        embedded = inline.get("inlineObjectProperties", {}).get("embeddedObject", {})
+        reference = chart_reference(embedded)
+        if reference is not None:
+            wanted.setdefault(reference[0], []).append((object_id, reference[1]))
+    return wanted
+
+
+def linked_charts(wanted: ChartReferences, previous: JsonObject) -> dict[str, LinkedChart]:
+    """What Sheets says of each of the charts `wanted`, by the inline object's id.
 
     A chart that cannot be read is recorded as such, saying why,
     rather than failing the fetch: the document still has its picture of it.
@@ -831,40 +1025,87 @@ def linked_charts(document: JsonObject, previous: JsonObject) -> dict[str, Linke
     Where it cannot be read in a way that may pass, each chart is matched
     to the chart in the export the last build matched it to, as `previous` saved it.
     """
-    wanted: dict[str, list[tuple[str, int]]] = {}
-    for object_id, inline in sorted(document.get("inlineObjects", {}).items()):
-        embedded = inline.get("inlineObjectProperties", {}).get("embeddedObject", {})
-        reference = chart_reference(embedded)
-        if reference is not None:
-            wanted.setdefault(reference[0], []).append((object_id, reference[1]))
+    if not wanted:
+        return {}
+    # Each spreadsheet at once, and its export with it.
+    with ThreadPoolExecutor(max_workers=2 * len(wanted)) as pool:
+        reading = [
+            console.submit(pool, _spreadsheet_charts, spreadsheet_id, linked, previous, pool)
+            for spreadsheet_id, linked in wanted.items()
+        ]
+        return {object_id: chart for read in reading for object_id, chart in read.result().items()}
+
+
+def _spreadsheet_charts(
+    spreadsheet_id: str,
+    linked: list[tuple[str, int]],
+    previous: JsonObject,
+    pool: ThreadPoolExecutor,
+) -> dict[str, LinkedChart]:
+    """`linked_charts` for the charts `linked` from one spreadsheet."""
     charts: dict[str, LinkedChart] = {}
-    for spreadsheet_id, linked in wanted.items():
-        try:
-            book = spreadsheet_charts(spreadsheet_id)
-        except Exception as e:
-            # Broad on purpose, as `modified_time`'s is: every way of not reading it
-            # is the same answer, a chart drawn from nothing, which keeps its picture.
-            for object_id, chart_id in linked:
-                charts[object_id] = _unread(e, spreadsheet_id, chart_id, object_id, previous)
-            continue
-        values = partial(formatted_values, spreadsheet_id)
-        hidden = partial(hidden_dimensions, spreadsheet_id)
-        export = cache(partial(_read_export, spreadsheet_id))
+    # Read before the charts and the export, so an edit made between them
+    # reads as changed next time rather than as current.
+    version = pool.submit(_version, spreadsheet_id)
+    try:
+        book = spreadsheet_charts(spreadsheet_id)
+    except Exception as e:
+        # Broad on purpose, as `modified_time`'s is: every way of not reading it
+        # is the same answer, a chart drawn from nothing, which keeps its picture.
         for object_id, chart_id in linked:
-            exported = partial(_export_for, export, spreadsheet_id, chart_id, object_id, previous)
-            try:
-                charts[object_id] = read_chart(
-                    spreadsheet_id, chart_id, book, values, hidden, exported
-                )
-            except Exception as e:
-                charts[object_id] = _unread(e, spreadsheet_id, chart_id, object_id, previous)
+            charts[object_id] = _unread(e, spreadsheet_id, chart_id, object_id, previous)
+        return charts
+    values = partial(formatted_values, spreadsheet_id)
+    hidden = partial(hidden_dimensions, spreadsheet_id)
+    export = cache(partial(_read_export, spreadsheet_id, book, version))
+    for object_id, chart_id in linked:
+        exported = partial(_export_for, export, spreadsheet_id, chart_id, object_id, previous)
+        try:
+            charts[object_id] = read_chart(spreadsheet_id, chart_id, book, values, hidden, exported)
+        except Exception as e:
+            charts[object_id] = _unread(e, spreadsheet_id, chart_id, object_id, previous)
     return charts
 
 
-def _read_export(spreadsheet_id: str) -> list[ExportedChart] | Exception:
-    """The charts in the spreadsheet's `.xlsx` export, or why they could not be read."""
+def _version(file_id: str) -> str:
+    """The number Drive gives a file another of with each change to it, or nothing if it won't say.
+
+    It moves within a minute or two of an edit to a spreadsheet,
+    mostly sooner than `modifiedTime`, and not when a formula is only calculated again.
+    """
     try:
-        return exported_charts(spreadsheet_export(spreadsheet_id))
+        return str(_drive_file(file_id, "version").get("version", ""))
+    except Exception:
+        # Broad on purpose, as `modified_time`'s is: not knowing is a reason to export it.
+        return ""
+
+
+def _read_export(
+    spreadsheet_id: str, book: object, version: Future[str]
+) -> list[ExportedChart] | Exception:
+    """The charts in the spreadsheet's `.xlsx` export, or why they could not be read.
+
+    Exporting one can take Drive many seconds, so the last export stands
+    while the spreadsheet is the same `version` and Sheets says the same of its charts, `book`.
+    `book` is never late, as `version` is, and has every chart's ranges and colors,
+    so only a series' name can be out of date, and only for those minutes.
+    """
+    try:
+        name = f"export:{spreadsheet_id}"
+        said = {
+            "version": version.result(),
+            "charts": hashlib.sha256(json.dumps(book, sort_keys=True).encode()).hexdigest(),
+        }
+        last = recall(name)
+        if said["version"] and said.items() <= last.items():
+            kept = kept_file(last["sha256"])
+            if kept is not None:
+                return exported_charts(kept)
+        data = spreadsheet_export(spreadsheet_id)
+        charts = exported_charts(data)
+        if said["version"]:
+            remember(name, sha256=keep_file(data), **said)
+        return charts
     except Exception as e:
         # Broad, as the spreadsheet's own is: the chart is drawn either way, named by its cells.
         return e
@@ -964,10 +1205,9 @@ def spreadsheet_charts(spreadsheet_id: str) -> object:
 
     With `drive.readonly`, which covers reading a spreadsheet, so no new consent.
     """
-    service = build("sheets", "v4", credentials=_credentials())
-    spreadsheets = service.spreadsheets()  # pyrefly: ignore[missing-attribute]
     fields = "sheets(properties(sheetId,title),charts(chartId,spec))"
-    return spreadsheets.get(spreadsheetId=spreadsheet_id, fields=fields).execute()
+    request = _spreadsheets().get(spreadsheetId=spreadsheet_id, fields=fields)
+    return _answer(request)
 
 
 def formatted_values(spreadsheet_id: str, ranges: list[str]) -> object:
@@ -977,15 +1217,17 @@ def formatted_values(spreadsheet_id: str, ranges: list[str]) -> object:
     `batchGet` rather than `spreadsheets.get` with its grid data,
     which would carry every cell's formatting as well, for the values alone.
     """
-    service = build("sheets", "v4", credentials=_credentials())
-    spreadsheets = service.spreadsheets()  # pyrefly: ignore[missing-attribute]
-    request = spreadsheets.values().batchGet(
-        spreadsheetId=spreadsheet_id,
-        ranges=ranges,
-        valueRenderOption="FORMATTED_VALUE",
-        majorDimension="ROWS",
+    request = (
+        _spreadsheets()
+        .values()
+        .batchGet(
+            spreadsheetId=spreadsheet_id,
+            ranges=ranges,
+            valueRenderOption="FORMATTED_VALUE",
+            majorDimension="ROWS",
+        )
     )
-    return request.execute()
+    return _answer(request)
 
 
 def hidden_dimensions(spreadsheet_id: str, ranges: list[str]) -> object:
@@ -993,13 +1235,12 @@ def hidden_dimensions(spreadsheet_id: str, ranges: list[str]) -> object:
 
     The field mask asks for nothing but that, so no cell comes back with it.
     """
-    service = build("sheets", "v4", credentials=_credentials())
-    spreadsheets = service.spreadsheets()  # pyrefly: ignore[missing-attribute]
     fields = (
         "sheets(properties(sheetId),data(startRow,startColumn,"
         "rowMetadata(hiddenByUser,hiddenByFilter),columnMetadata(hiddenByUser,hiddenByFilter)))"
     )
-    return spreadsheets.get(spreadsheetId=spreadsheet_id, ranges=ranges, fields=fields).execute()
+    request = _spreadsheets().get(spreadsheetId=spreadsheet_id, ranges=ranges, fields=fields)
+    return _answer(request)
 
 
 XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
@@ -1012,22 +1253,28 @@ def spreadsheet_export(spreadsheet_id: str) -> bytes:
     Read for its charts, which name their series where the Sheets API does not.
     With `drive.readonly`, as the spreadsheet's own reads are.
     """
-    service = build("drive", "v3", credentials=_credentials())
-    files = service.files()  # pyrefly: ignore[missing-attribute]
-    content = files.export(fileId=spreadsheet_id, mimeType=XLSX).execute()
+    request = _files().export(fileId=spreadsheet_id, mimeType=XLSX)
+    content = _answer(request)
     if not isinstance(content, bytes):
         raise ValueError(f"expected a file's bytes, not {type(content).__name__}")
     return content
 
 
 def download_drive_file(file_id: str) -> bytes:
-    """The raw bytes of a Drive file, for vectors the document links."""
-    service = build("drive", "v3", credentials=_credentials())
-    files = service.files()  # pyrefly: ignore[missing-attribute]
+    """The raw bytes of a Drive file, downloaded only if no build has one that hashes the same."""
     try:
-        content = files.get_media(fileId=file_id).execute()
+        # A file uploaded long enough ago has only the MD5.
+        sums = _drive_file(file_id, "sha256Checksum,md5Checksum")
+        md5 = str(sums.get("md5Checksum", ""))
+        digest = str(sums.get("sha256Checksum") or sha256_of_md5(md5))
+        kept = kept_file(digest)
+        if kept is not None:
+            return kept
+        request = _files().get_media(fileId=file_id)
+        content = _answer(request)
         if not isinstance(content, bytes):
             raise ValueError(f"expected a file's bytes, not {type(content).__name__}")
+        keep_file(content, md5=md5)
         return content
     except Exception as e:
         raise FetchFailed(_explain(e)) from e
@@ -1049,9 +1296,13 @@ def drive_file_name(file_id: str) -> str:
 
 def _drive_file_field(file_id: str, field: str) -> str:
     """One `field` of what Drive knows about a file."""
-    service = build("drive", "v3", credentials=_credentials())
-    files = service.files()  # pyrefly: ignore[missing-attribute]
     try:
-        return json_str(files.get(fileId=file_id, fields=field).execute()[field])
+        return json_str(_drive_file(file_id, field)[field])
     except Exception as e:
         raise FetchFailed(_explain(e)) from e
+
+
+def _drive_file(file_id: str, fields: str) -> dict[str, object]:
+    """What Drive knows about a file, only `fields` of it."""
+    request = _files().get(fileId=file_id, fields=fields)
+    return json_object(_answer(request))
