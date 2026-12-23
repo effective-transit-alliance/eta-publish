@@ -193,8 +193,11 @@ def describe(doc: Document) -> None:
         )
         doc.blocks.insert(0, opening)
     topics = [comment.topic for comment in doc.comments if comment.topic]
+    day = doc.board.day
+    meeting_date = f"{day:%B} {day.day}, {day.year}"
     if not doc.title:
-        doc.headline = [Text(f"{BOARD_TITLE}: " if topics else BOARD_TITLE)]
+        heading = f"{BOARD_TITLE} ({meeting_date})"
+        doc.headline = [Text(f"{heading}: " if topics else heading)]
         for n, topic in enumerate(topics):
             if n:
                 last = n == len(topics) - 1
@@ -202,9 +205,11 @@ def describe(doc: Document) -> None:
                 doc.headline.append(Text(f"{comma} and " if last else ", "))
             doc.headline += topic
         doc.title = plain_text(with_bullets(doc.headline))
-    day = doc.board.day
+    elif meeting_date not in doc.title:
+        doc.headline.append(Text(f" ({meeting_date})"))
+        doc.title += f" ({meeting_date})"
     about = listed([plain_text(with_bullets(topic)) for topic in topics])
-    summary = f"ETA's public comments at the {day:%B} {day.day}, {day.year} MTA Board meeting"
+    summary = f"ETA's public comments at the {meeting_date} MTA Board meeting"
     summary = summary.replace("'", "\u2019") + (f" on {about}." if about else ".")
     for field in ("Short", "SEO Description"):
         if not doc.meta.get(field, "").strip():

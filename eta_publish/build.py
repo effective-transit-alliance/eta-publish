@@ -60,6 +60,7 @@ from .embeds import (
     EMBEDS_JSON,
     check_embeds,
     look_up,
+    name_saved_comment_previews,
     read_embed_index,
     write_captions,
     write_embed_index,
@@ -1680,6 +1681,8 @@ def build_one(
             look_up(doc)
         if options.images:
             download_embeds(doc, dest, hosted=f"{options.unpublished_url}/{path}")
+    if options.images:
+        name_saved_comment_previews(doc, dest)
     # After the embeds, whose pictures it is made of.
     speakers = write_speakers(doc, dest)
     if speakers is not None and options.images:

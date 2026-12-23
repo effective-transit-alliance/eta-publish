@@ -420,8 +420,10 @@ def download(
     """
     http = http or requests.Session()
     _download_avatars(doc, dest / IMAGE_DIR, http)
-    stems = _stems(doc.embeds)
     given = {c.embed.url: c for c in doc.comments if c.embed is not None}
+    previews = _comment_preview_names(doc)
+    stems = _stems(doc.embeds, previews)
+    old_stems = _stems(doc.embeds) if previews else {}
     for embed in doc.embeds:
         card = doc.cards.get(embed.url)
         if card is None or card.error:
@@ -453,6 +455,18 @@ def download(
             if bool(kept) and (
                 _is_recorded(dest / folder / kept, sha256)
                 or _fetch_served(dest / folder / kept, served, sha256, http)
+                or (
+                    hosted
+                    and embed.url in previews
+                    and kept == f"{stem}{Path(kept).suffix}"
+                    and old_stems[embed.url] != stem
+                    and _fetch_served(
+                        dest / folder / kept,
+                        f"{hosted}/{folder}/{old_stems[embed.url]}{Path(kept).suffix}",
+                        sha256,
+                        http,
+                    )
+                )
             ):
                 console.write(
                     console.note(
@@ -575,13 +589,18 @@ def _vtt_text(text: str) -> str:
     return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
-def _stems(embeds: list[Embed]) -> dict[str, str]:
-    """A file stem for each embed: its `Video:` link's text, or a hash of its URL.
+def _stems(embeds: list[Embed], previews: Mapping[str, str] | None = None) -> dict[str, str]:
+    """A file stem from the speaker, the `Video:` link's text, or a hash of the URL.
 
     Two embeds whose links read alike both carry the hash too,
     decided knowing all of them, so which comes first renames neither.
     """
-    names = {embed.url: media_stem(embed.name) for embed in embeds}
+    names = {
+        embed.url: media_stem(
+            embed.name if previews is None else previews.get(embed.url, embed.name)
+        )
+        for embed in embeds
+    }
     claimants: dict[str, set[str]] = defaultdict(set)
     for url, name in names.items():
         if name:
@@ -597,6 +616,34 @@ def _stems(embeds: list[Embed]) -> dict[str, str]:
         else:
             stems[embed.url] = name
     return stems
+
+
+def _comment_preview_names(doc: Document) -> dict[str, str]:
+    return {
+        embed.url: f"{comment.speaker} - MTA Board Public Comment"
+        for comment in doc.comments
+        if comment.speaker
+        and (embed := comment.embed) is not None
+        and embed.platform is Platform.YOUTUBE
+        and not (embed.audio or embed.copy)
+    }
+
+
+def name_saved_comment_previews(doc: Document, dest: Path) -> None:
+    """Give verified local previews their new names without fetching them again."""
+    previews = _comment_preview_names(doc)
+    if not previews:
+        return
+    stems = _stems(doc.embeds, previews)
+    for url in previews.keys() & doc.media_files.keys():
+        old = dest / IMAGE_DIR / doc.media_files[url]
+        name = f"{stems[url]}{old.suffix}"
+        if (
+            old.name != name
+            and _is_recorded(old, doc.media_hashes.get(url))
+            and link_cached(old, old.with_name(name))
+        ):
+            doc.media_files[url] = name
 
 
 FRAME_AFTER = 2

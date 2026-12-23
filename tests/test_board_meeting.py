@@ -120,7 +120,7 @@ def test_a_meetings_comments_are_published_from_its_date_and_their_times(tmp_pat
     assert (
         markdown
         == """\
-# MTA Board Meeting Public Comment: OPTO on the G, Costs, and DeKalb
+# MTA Board Meeting Public Comment (December 16, 2026): OPTO on the G, Costs, and DeKalb
 
 December 22, 2026
 
@@ -157,6 +157,10 @@ Hi.
 """
     )
     page = (dest / "statement.html").read_text()
+    assert (
+        'content="MTA Board Meeting Public Comment (December 16, 2026): '
+        'OPTO on the G, Costs, and DeKalb"' in page
+    )
     assert "images/mta_boardroom.jpg" in page
     assert "embed/meeting?autoplay=1&amp;start=1219&amp;end=1300" in page
     assert "embed/extra?autoplay=1&amp;start=190&amp;end=309" in page
@@ -335,6 +339,7 @@ def test_a_comments_preview_is_a_frame_from_just_after_it_starts(
         doc.media_clips[url] = before
     download(doc, tmp_path)
     download(doc, tmp_path)
+    assert doc.media_files[url] == "Blair_Lorenzo_-_MTA_Board_Public_Comment.jpg"
     shown = Pillow.open(tmp_path / IMAGE_DIR / doc.media_files[url]).convert("RGB")
     red, green, blue = shown.resize((1, 1)).tobytes()
     assert blue > 200
