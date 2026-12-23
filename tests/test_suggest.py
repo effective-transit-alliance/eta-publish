@@ -32,6 +32,7 @@ from eta_publish.docs_json import JsonObject
 from eta_publish.nodes import (
     Document,
     Edit,
+    HeadingLink,
     Link,
     Listed,
     Location,
@@ -463,6 +464,32 @@ def test_a_style_fix_is_suggested_and_kept() -> None:
         ("link,underline", {"underline": True}),
     ]
     again_changes_nothing(docs, *notices)
+
+
+def test_a_section_in_italics_is_suggested_as_one_link_to_its_heading_and_kept() -> None:
+    docs = FakeDocs(BODY)
+    notice = warned(
+        fixed(docs, HeadingLink(docs.at("last"), "h.last")), check=Check.SECTION_NAMED_IN_ITALICS
+    )
+    log = StringIO()
+    write(run(docs, notice, apply=False), False, Console(file=log, width=200))
+    assert "→ suggest linking `last` to its heading and taking the italics off\n" in log.getvalue()
+    run(docs, notice)
+    assert len(docs.open_suggestions()) == 1
+    ((request,), suggested) = docs.batches[-1]
+    assert suggested
+    assert request["updateTextStyle"]["textStyle"] == {
+        "link": {"heading": {"id": "h.last", "tabId": TAB}},
+        "italic": False,
+    }
+    assert request["updateTextStyle"]["fields"] == "link,italic"
+    again_changes_nothing(docs, notice)
+    # The heading was deleted and written again, so its id is another one.
+    moved = warned(
+        fixed(docs, HeadingLink(docs.at("last"), "h.new")), check=Check.SECTION_NAMED_IN_ITALICS
+    )
+    assert sorted(step.verb for step in run(docs, moved).steps) == [Verb.CREATE, Verb.DELETE]
+    again_changes_nothing(docs, moved)
 
 
 def test_an_old_label_unlink_suggestion_is_replaced_with_an_underlined_unlink() -> None:

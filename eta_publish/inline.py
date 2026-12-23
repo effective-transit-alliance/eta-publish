@@ -17,7 +17,7 @@ from dataclasses import dataclass, field, replace
 from enum import StrEnum
 
 from .docs_json import JsonObject
-from .nodes import Edit, Link, ParagraphStyle, Replace, Underline, utf16_length
+from .nodes import Edit, HeadingLink, Link, ParagraphStyle, Replace, Underline, utf16_length
 
 PLACEHOLDER = "\0"
 """What stands for a unit of the document that is not text: a table's edge, a chip, an image."""
@@ -283,6 +283,7 @@ class Kind(StrEnum):
     UNDERLINE = "underline"
     LINK = "link"
     UNLINK_AND_UNDERLINE = "unlink-and-underline"
+    HEADING_LINK = "heading-link"
     STYLE = "style"
 
 
@@ -330,6 +331,8 @@ def wanted_change(edit: Edit, seen: dict[str | None, Units]) -> Change:
         case Link(url=url):
             kind = Kind.LINK if url else Kind.UNLINK_AND_UNDERLINE
             return Change(kind, where.segment_id, where.start, where.end, url)
+        case HeadingLink(heading_id=heading_id):
+            return Change(Kind.HEADING_LINK, where.segment_id, where.start, where.end, heading_id)
         case ParagraphStyle(style=named):
             units = seen.get(where.segment_id)
             paragraph = units.paragraph_at(where.start) if units else None
@@ -398,6 +401,7 @@ def suggested_changes(lives: dict[str | None, Live], ids: set[str]) -> dict[str,
         underlined: dict[str, list[tuple[int, int, str | bool]]] = defaultdict(list)
         linked: dict[str, list[tuple[int, int, str | bool]]] = defaultdict(list)
         unlinked_and_underlined: dict[str, list[tuple[int, int, str | bool]]] = defaultdict(list)
+        heading_linked: dict[str, list[tuple[int, int, str | bool]]] = defaultdict(list)
         restyled: set[str] = set()
         for start, end, sid, named in live.units.restyled_paragraphs:
             if sid in ids:
@@ -418,7 +422,13 @@ def suggested_changes(lives: dict[str | None, Live], ids: set[str]) -> dict[str,
                 state = change.get("textStyleSuggestionState", {})
                 style = change.get("textStyle", {})
                 if state.get("linkSuggested"):
-                    url = str(style.get("link", {}).get("url", ""))
+                    link = style.get("link", {})
+                    # `headingId` is how Docs says it of a document with a single tab.
+                    heading_id = link.get("heading", {}).get("id") or link.get("headingId")
+                    if heading_id and state.get("italicSuggested") and not style.get("italic"):
+                        heading_linked[sid].append((piece.start, piece.end, str(heading_id)))
+                        continue
+                    url = str(link.get("url", ""))
                     if not url and state.get("underlineSuggested") and style.get("underline"):
                         unlinked_and_underlined[sid].append((piece.start, piece.end, ""))
                         continue
@@ -457,6 +467,7 @@ def suggested_changes(lives: dict[str | None, Live], ids: set[str]) -> dict[str,
                 (Kind.UNDERLINE, underlined),
                 (Kind.LINK, linked),
                 (Kind.UNLINK_AND_UNDERLINE, unlinked_and_underlined),
+                (Kind.HEADING_LINK, heading_linked),
             ):
                 for s, e, value in _styled(spans.get(sid, []), at):
                     found[sid].append(Change(kind, segment, at[s], at[e], value))

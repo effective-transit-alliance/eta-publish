@@ -19,6 +19,7 @@ from eta_publish.nodes import (
     Figure,
     FootnoteRef,
     Heading,
+    HeadingLink,
     Inline,
     Link,
     List,
@@ -704,6 +705,54 @@ def test_a_late_figure_source_can_move_with_its_label_and_link(chip_label: str |
             underlines=((0, 6),),
         ),
     )
+
+
+def test_a_section_named_in_italics_is_warned_about_with_the_link_to_its_heading() -> None:
+    """In the body and in a footnote, over a name part of which is bold and one with a bullet,
+    and without the space beside a name that is in italics too.
+    Not emphasis, nor a link to the heading already, nor a heading in italics."""
+    italic: JsonObject = {"italic": True}
+    title = _para(1, "Headline\n", style="TITLE")
+    named = _para(
+        _end(title),
+        "🚇 See ",
+        ("Tail ", italic),
+        ("Tracks ", {**italic, "bold": True}),
+        "and ",
+        ("The [7]", italic),
+        ", ",
+        ("slowly", italic),
+        ", as ",
+        ("Tail Tracks", {"link": {"heading": {"id": "h.tail", "tabId": TAB}}}),
+        ".\n",
+    )
+    tail = _para(_end(named), ("Tail Tracks", italic), "\n", style="HEADING_2")
+    tail["paragraph"]["paragraphStyle"]["headingId"] = "h.tail"
+    seven = _para(_end(tail), "The [7]\n", style="HEADING_2")
+    seven["paragraph"]["paragraphStyle"]["headingId"] = "h.seven"
+    note = _para(0, "As in ", ("tail tracks", italic), ".\n")
+    cited = _para(_end(seven), "Cited.")
+    at = _end(cited)
+    cited["paragraph"]["elements"].append(
+        {"startIndex": at, "endIndex": at + 1, "footnoteReference": {"footnoteId": "fn.1"}}
+    )
+    cited["endIndex"] = at + 1
+    doc = parse(_doc(title, named, tail, seven, cited, footnotes={"fn.1": {"content": [note]}}))
+    check(doc)
+
+    (warning,) = [w for w in doc.warnings if w.check is Check.SECTION_NAMED_IN_ITALICS]
+    assert str(warning) == (
+        "3 sections named in italics rather than linked; "
+        "link each to its heading in the doc, without the italics:\n"
+        "- `Tail Tracks`\n- `The 7`\n- `tail tracks`"
+    )
+    start = _end(title) + utf16_length("🚇 See ")
+    second = start + len("Tail Tracks and ")
+    assert [mark.fix for mark in warning.marks] == [
+        (HeadingLink(Location(TAB, None, start, start + len("Tail Tracks")), "h.tail"),),
+        (HeadingLink(Location(TAB, None, second, second + len("The [7]")), "h.seven"),),
+        (HeadingLink(Location(TAB, "fn.1", 6, 17), "h.tail"),),
+    ]
 
 
 @pytest.mark.parametrize(("before", "after"), [("ETA, ", ""), ("", ", ETA"), ("", " (ETA)")])

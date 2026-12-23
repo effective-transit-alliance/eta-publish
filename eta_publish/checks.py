@@ -23,6 +23,7 @@ from .nodes import (
     Document,
     Figure,
     HeaderLine,
+    HeadingLink,
     Inline,
     Link,
     Listed,
@@ -94,6 +95,7 @@ def check(doc: Document, *, suggest_header_fields: bool = False) -> None:
     _check_tracked(doc)
     _check_bare_urls(doc)
     _check_url_text(doc)
+    _check_italic_sections(doc)
     _check_stray_fields(doc)
 
     if not doc.meta:
@@ -881,6 +883,57 @@ def _check_url_text(doc: Document) -> None:
         each=("this link shows its URL as its text; give it words in the doc:{}", (Listed(),)),
         marks=marks,
     )
+
+
+def _check_italic_sections(doc: Document) -> None:
+    """Which sections the document names in italics rather than linking.
+
+    The build links each by its name, so it is published as it would be linked in Docs,
+    until the heading or the name is reworded and the two no longer match,
+    and nobody reading the document can click it.
+
+    A chart named in italics is left alone, since Docs cannot link to one,
+    and so is a heading, where the name in italics is most likely its own.
+
+    One warning for all of them, like `_check_tracked`.
+    """
+    named: list[str] = []
+    marks: list[Mark] = []
+    for runs, place in doc.text_runs():
+        if place is Where.HEADING:
+            continue
+        for heading_id, linked in groupby(runs, key=_italic_heading_id):
+            if not heading_id:
+                continue
+            texts = list(linked)
+            text = plain_text(texts)
+            name = text.strip()
+            named.append(name)
+            # Without any space around the name that is in italics too.
+            start = text.index(name)
+            where = locate(texts, start, start + len(name))
+            if where is not None:
+                fix = (HeadingLink(where, heading_id),)
+                marks.append(Mark(where, fix=fix, text=(Shown(name),), subject=name))
+    if not named:
+        return
+    doc.warn(
+        Check.SECTION_NAMED_IN_ITALICS,
+        f"{plural(len(named), 'section')} named in italics rather than linked; "
+        f"link {'it' if len(named) == 1 else 'each'} to its heading in the doc, "
+        "without the italics:{}",
+        Listed(*((Shown(name),) for name in named)),
+        each=(
+            "this names a section in italics rather than linking it; "
+            "link it to its heading in the doc, without the italics:{}",
+            (Listed(),),
+        ),
+        marks=marks,
+    )
+
+
+def _italic_heading_id(run: Inline) -> str:
+    return run.italic_heading_id if isinstance(run, Text) else ""
 
 
 def _href(run: Inline) -> str | None:
