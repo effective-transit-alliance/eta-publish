@@ -919,7 +919,8 @@ Each comment is a `Heading 1` with its lines directly under it, their labels und
   The MTA posts some comments apart, as `Additional Public Comments`,
   with nothing to say when each was given.
 
-The headline is `MTA Board Meeting Public Comment:` and the comments' headings, unless there is a `Title`.
+The headline uses `MTA Board Meeting Public Comment` and the comments' headings, unless there is a `Title`.
+The meeting date appears in the headline and in the page's search and social titles.
 `Short:` and `SEO Description:` say the same in a sentence, unless they are written.
 The social title card is drawn, with the logo, a photo of the boardroom, and the headline,
 unless there is a `Social Title Card:` line.
@@ -935,7 +936,8 @@ YouTube says when its stream started, so a comment's `Time:` says where in it th
 That is right to within about 15 seconds of a clock,
 and exact for a `Time:` worked out from the video's own start.
 A video missing part of its stream is warned about, since its times can be further off.
-Each comment's preview is a frame from two seconds after it starts, which shows who is speaking,
+Each comment's preview file is named for its speaker.
+It shows a frame from two seconds after the comment starts,
 or YouTube's one picture for the whole meeting, with a warning, if a frame can't be had.
 YouTube refuses every download from GitHub's servers, so CI can't take one from there:
 a build on your own machine downloads each comment's part of the video,

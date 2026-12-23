@@ -1,8 +1,8 @@
 #import "template.typ": capped_image, publication, route_bullet, video_warning
 
 #show: publication.with(
-  title: "MTA Board Meeting Public Comment: OPTO, Cost-Cutting, and Deinterlining DeKalb",
-  headline: [MTA Board Meeting Public Comment: OPTO, Cost-Cutting, and Deinterlining DeKalb],
+  title: "MTA Board Meeting Public Comment (December 16, 2026): OPTO, Cost-Cutting, and Deinterlining DeKalb",
+  headline: [MTA Board Meeting Public Comment (December 16, 2026): OPTO, Cost-Cutting, and Deinterlining DeKalb],
   subtitle: none,
   phase: "",
   dateline: "December 22, 2026",
