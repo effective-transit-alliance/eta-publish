@@ -28,10 +28,12 @@ import os
 import sys
 import time
 from collections.abc import Callable, Generator, Sequence
+from concurrent.futures import Future, ThreadPoolExecutor
 from contextlib import contextmanager, suppress
-from contextvars import ContextVar
+from contextvars import ContextVar, copy_context
 from dataclasses import dataclass
 from datetime import timedelta
+from functools import partial
 from pathlib import Path
 from threading import Event, Lock, RLock, Thread
 from typing import IO, override
@@ -171,6 +173,13 @@ def about(name: str) -> Generator[None]:
         _ABOUT.reset(token)
         with _WATCHING_LOCK:
             _BUSY.remove(name)
+
+
+def submit[**P, T](
+    pool: ThreadPoolExecutor, ask: Callable[P, T], *args: P.args, **kwargs: P.kwargs
+) -> Future[T]:
+    """Run `ask` in `pool`, with what it writes attributed as this thread's is."""
+    return pool.submit(partial(copy_context().run, ask, *args, **kwargs))
 
 
 _STEP: ContextVar[Callable[[str], None] | None] = ContextVar("step", default=None)

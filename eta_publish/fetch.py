@@ -833,16 +833,22 @@ def fetch(
     ambient = _ambient_credentials() is not None
     # The questions about a document overlap, because none of them waits on
     # another's answer and each is most of a second to Google and back.
-    # Two workers: the comments and the suggestions, alongside the document
+    # Three workers: the charts, the comments, and the suggestions, alongside the document
     # this thread asks for itself.
-    with ThreadPoolExecutor(max_workers=2) as pool:
+    with ThreadPoolExecutor(max_workers=3) as pool:
         # Not asked when the caller said not to, and a key left out is a key
         # `carry_over_review` fills in from the last build that did ask,
         # which is the same shape as being unable to ask.
         counting = (
             pool.submit(open_comments_on_tab, doc_id, wanted) if comments and not ambient else None
         )
+        # Asked whether or not the document was edited: editing the sheet does not edit it.
+        # Of the charts the last build saw, before knowing whether the document has others now,
+        # which it seldom does.
         saved = saved_response(cached) if cached is not None else {}
+        expected = chart_references(saved)
+        previous = saved_charts(saved)
+        reading = console.submit(pool, linked_charts, expected, previous) if expected else None
         # Read before the document, so one edited while it was being fetched
         # reads as changed next time rather than as current.
         edited = modified_time(doc_id)
@@ -860,8 +866,12 @@ def fetch(
             document["suggestions"] = suggestions
             if bool(edited):
                 document["modifiedTime"] = edited
-        # Asked whether or not the document was edited: editing the sheet does not edit it.
-        charts = linked_charts(document, saved_charts(saved))
+        references = chart_references(document)
+        charts = (
+            reading.result()
+            if reading is not None and references == expected
+            else linked_charts(references, previous)
+        )
         if charts:
             document[LINKED_CHARTS] = charts
         else:
@@ -922,8 +932,23 @@ def saved_charts(saved: JsonObject) -> JsonObject:
     return records if isinstance(records, dict) else {}
 
 
-def linked_charts(document: JsonObject, previous: JsonObject) -> dict[str, LinkedChart]:
-    """What Sheets says of each chart the document links from it, by the inline object's id.
+type ChartReferences = dict[str, list[tuple[str, int]]]
+"""The charts linked from each spreadsheet, by its id: each inline object's id, and the chart's."""
+
+
+def chart_references(document: JsonObject) -> ChartReferences:
+    """Every chart `document` links from Sheets."""
+    wanted: ChartReferences = {}
+    for object_id, inline in sorted(document.get("inlineObjects", {}).items()):
+        embedded = inline.get("inlineObjectProperties", {}).get("embeddedObject", {})
+        reference = chart_reference(embedded)
+        if reference is not None:
+            wanted.setdefault(reference[0], []).append((object_id, reference[1]))
+    return wanted
+
+
+def linked_charts(wanted: ChartReferences, previous: JsonObject) -> dict[str, LinkedChart]:
+    """What Sheets says of each of the charts `wanted`, by the inline object's id.
 
     A chart that cannot be read is recorded as such, saying why,
     rather than failing the fetch: the document still has its picture of it.
@@ -939,34 +964,54 @@ def linked_charts(document: JsonObject, previous: JsonObject) -> dict[str, Linke
     Where it cannot be read in a way that may pass, each chart is matched
     to the chart in the export the last build matched it to, as `previous` saved it.
     """
-    wanted: dict[str, list[tuple[str, int]]] = {}
-    for object_id, inline in sorted(document.get("inlineObjects", {}).items()):
-        embedded = inline.get("inlineObjectProperties", {}).get("embeddedObject", {})
-        reference = chart_reference(embedded)
-        if reference is not None:
-            wanted.setdefault(reference[0], []).append((object_id, reference[1]))
+    if not wanted:
+        return {}
+    # Each spreadsheet at once, and its export with it.
+    with ThreadPoolExecutor(max_workers=2 * len(wanted)) as pool:
+        reading = [
+            console.submit(pool, _spreadsheet_charts, spreadsheet_id, linked, previous, pool)
+            for spreadsheet_id, linked in wanted.items()
+        ]
+        return {object_id: chart for read in reading for object_id, chart in read.result().items()}
+
+
+def _spreadsheet_charts(
+    spreadsheet_id: str,
+    linked: list[tuple[str, int]],
+    previous: JsonObject,
+    pool: ThreadPoolExecutor,
+) -> dict[str, LinkedChart]:
+    """`linked_charts` for the charts `linked` from one spreadsheet."""
     charts: dict[str, LinkedChart] = {}
-    for spreadsheet_id, linked in wanted.items():
-        try:
-            book = spreadsheet_charts(spreadsheet_id)
-        except Exception as e:
-            # Broad on purpose, as `modified_time`'s is: every way of not reading it
-            # is the same answer, a chart drawn from nothing, which keeps its picture.
-            for object_id, chart_id in linked:
-                charts[object_id] = _unread(e, spreadsheet_id, chart_id, object_id, previous)
-            continue
-        values = partial(formatted_values, spreadsheet_id)
-        hidden = partial(hidden_dimensions, spreadsheet_id)
-        export = cache(partial(_read_export, spreadsheet_id))
+    # Asked for before the charts that say whether it is wanted, where the last build wanted it.
+    early = (
+        pool.submit(_read_export, spreadsheet_id)
+        if any(_was_exported(previous.get(object_id)) for object_id, _ in linked)
+        else None
+    )
+    try:
+        book = spreadsheet_charts(spreadsheet_id)
+    except Exception as e:
+        # Broad on purpose, as `modified_time`'s is: every way of not reading it
+        # is the same answer, a chart drawn from nothing, which keeps its picture.
         for object_id, chart_id in linked:
-            exported = partial(_export_for, export, spreadsheet_id, chart_id, object_id, previous)
-            try:
-                charts[object_id] = read_chart(
-                    spreadsheet_id, chart_id, book, values, hidden, exported
-                )
-            except Exception as e:
-                charts[object_id] = _unread(e, spreadsheet_id, chart_id, object_id, previous)
+            charts[object_id] = _unread(e, spreadsheet_id, chart_id, object_id, previous)
+        return charts
+    values = partial(formatted_values, spreadsheet_id)
+    hidden = partial(hidden_dimensions, spreadsheet_id)
+    export = cache(partial(_read_export, spreadsheet_id)) if early is None else early.result
+    for object_id, chart_id in linked:
+        exported = partial(_export_for, export, spreadsheet_id, chart_id, object_id, previous)
+        try:
+            charts[object_id] = read_chart(spreadsheet_id, chart_id, book, values, hidden, exported)
+        except Exception as e:
+            charts[object_id] = _unread(e, spreadsheet_id, chart_id, object_id, previous)
     return charts
+
+
+def _was_exported(record: object) -> bool:
+    """Whether the last build matched the chart `record` is of to one in the export."""
+    return isinstance(record, dict) and bool(record.get("exported"))
 
 
 def _read_export(spreadsheet_id: str) -> list[ExportedChart] | Exception:
