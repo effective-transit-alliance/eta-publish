@@ -28,7 +28,7 @@ import re
 from collections.abc import Callable, Generator, Iterator
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from functools import cache, partial
 from pathlib import Path
 from queue import Empty, LifoQueue
@@ -52,7 +52,7 @@ lazy from httplib2 import HttpLib2Error
 
 from . import console
 from .docs_json import JsonObject
-from .downloads import keep_file, kept_file, sha256_of_md5
+from .downloads import keep_file, kept_file, recall, remember, sha256_of_md5
 from .json_values import json_object, json_str
 from .linked_charts import (
     LINKED_CHARTS,
@@ -575,6 +575,20 @@ class _Files(Protocol):
     def export(self, *, fileId: str, mimeType: str) -> HttpRequest: ...
 
 
+class _Comments(Protocol):
+    """What makes the Drive API's requests about the comments on a file."""
+
+    def list(
+        self,
+        *,
+        fileId: str,
+        startModifiedTime: str,
+        includeDeleted: bool,
+        pageSize: int,
+        fields: str,
+    ) -> HttpRequest: ...
+
+
 _MAKING_CLIENTS = Lock()
 """Held while a client is made, so threads that want the same one at once make it once."""
 
@@ -826,7 +840,6 @@ def fetch(
     ref: str,
     tab: str | None = None,
     suggestions: str = "rejected",
-    comments: bool = True,
     cached: Path | None = None,
 ) -> JsonObject:
     doc_id, url_tab = parse_ref(ref)
@@ -834,15 +847,9 @@ def fetch(
     ambient = _ambient_credentials() is not None
     # The questions about a document overlap, because none of them waits on
     # another's answer and each is most of a second to Google and back.
-    # Three workers: the charts, the comments, and the suggestions, alongside the document
+    # Two workers: the charts and the suggestions, alongside the document
     # this thread asks for itself.
-    with ThreadPoolExecutor(max_workers=3) as pool:
-        # Not asked when the caller said not to, and a key left out is a key
-        # `carry_over_review` fills in from the last build that did ask,
-        # which is the same shape as being unable to ask.
-        counting = (
-            pool.submit(open_comments_on_tab, doc_id, wanted) if comments and not ambient else None
-        )
+    with ThreadPoolExecutor(max_workers=2) as pool:
         # Asked whether or not the document was edited: editing the sheet does not edit it.
         # Of the charts the last build saw, before knowing whether the document has others now,
         # which it seldom does.
@@ -901,11 +908,64 @@ def fetch(
             suggested = suggesting.result()
             if suggested is not None:
                 document["openSuggestions"] = suggested
-        if counting is not None:
-            open_threads = counting.result()
-            if open_threads is not None:
-                document["openComments"] = open_threads
     return document
+
+
+def open_comments(ref: str) -> int | None:
+    """How many comment threads are open on the tab `ref` names, or `None` if that cannot be read.
+
+    Asked apart from `fetch`, since it takes longer than everything `fetch` asks,
+    and nothing a build does with the document before checking it waits on the answer.
+
+    Not asked by a service account, which `fetch` says.
+
+    Nor of a document nobody has edited or commented on since the last count, which still stands.
+    """
+    if _ambient_credentials() is not None:
+        return None
+    doc_id, tab = parse_ref(ref)
+    name = f"comments:{doc_id} {tab or ''}"
+    counted = recall(name)
+    began = datetime.now(UTC)
+    try:
+        edited = str(_drive_file(doc_id, "modifiedTime").get("modifiedTime", ""))
+        stands = (
+            bool(edited)
+            and counted.get("edited") == edited
+            and not _commented_since(doc_id, counted["began"])
+        )
+    except Exception:
+        # Broad on purpose, as `modified_time`'s is: not knowing is a reason to count them.
+        edited = ""
+        stands = False
+    if stands:
+        return int(counted["open"])
+    threads = open_comments_on_tab(doc_id, tab)
+    if threads is not None and edited:
+        since = (began - COMMENT_LAG).isoformat(timespec="seconds").replace("+00:00", "Z")
+        remember(name, open=str(threads), edited=edited, began=since)
+    return threads
+
+
+COMMENT_LAG = timedelta(minutes=5)
+"""How long before a count a comment may have been made and not be in it,
+as the export may not have it yet."""
+
+
+def _commented_since(doc_id: str, since: str) -> bool:
+    """Whether a comment on the document was made, answered, resolved, or deleted after `since`.
+
+    Each of those moves the comment's `modifiedTime`.
+    """
+    comments = cast(_Comments, _client("drive", "v3", "comments"))
+    request = comments.list(
+        fileId=doc_id,
+        startModifiedTime=since,
+        includeDeleted=True,
+        pageSize=1,
+        fields="comments(id)",
+    )
+    return bool(json_object(_answer(request))["comments"])
 
 
 def live_document(ref: str, suggestions: str) -> JsonObject:

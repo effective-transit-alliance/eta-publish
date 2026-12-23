@@ -6,7 +6,7 @@ import io
 import json
 import threading
 from collections.abc import Callable, Iterator, Mapping
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import Future, ThreadPoolExecutor
 from contextlib import suppress
 from dataclasses import dataclass, field, replace
 from pathlib import Path, PurePosixPath
@@ -100,7 +100,7 @@ from .style import style
 lazy from .assets import read
 lazy from .board_meeting_card import write_board_meeting_card
 lazy from .board_meeting_hero import SPEAKERS, write_speakers
-lazy from .fetch import FetchFailed, drive_file_name, fetch, live_document
+lazy from .fetch import FetchFailed, drive_file_name, fetch, live_document, open_comments
 lazy from .fonts import fonts, woff2s
 lazy from .images import (
     EXTENSIONS,
@@ -239,7 +239,6 @@ IMAGES_JSON = "images.json"
 def load(
     ref: str,
     suggestions: str = "rejected",
-    comments: bool = True,
     cached: Path | None = None,
 ) -> JsonObject:
     """Resolve a reference to the document it names.
@@ -260,7 +259,7 @@ def load(
     if path.is_file():
         return json.loads(path.read_text())
 
-    return fetch(ref, suggestions=suggestions, comments=comments, cached=cached)
+    return fetch(ref, suggestions=suggestions, cached=cached)
 
 
 REVIEW_KEYS = ("openSuggestions", "openComments")
@@ -1545,7 +1544,13 @@ def build_one(
         if options.offline or images_from is not None
         else "fetching the document"
     )
-    document = load(ref, options.suggestions, options.comments, cached)
+    # Counted while the rest is built, up to the checks, which are the first to use it.
+    counting: Future[int | None] | None = None
+    if options.comments and not options.offline and images_from is None and not Path(ref).exists():
+        aside = ThreadPoolExecutor(max_workers=1)
+        counting = aside.submit(open_comments, ref)
+        aside.shutdown(wait=False)
+    document = load(ref, options.suggestions, cached)
     console.step("parsing")
     doc = parse(document)
     if verify is not None:
@@ -1607,7 +1612,7 @@ def build_one(
         document = (
             with_content_uris(document, uris)
             if uris is not None
-            else load(ref, options.suggestions, options.comments)
+            else load(ref, options.suggestions)
         )
         doc = parse(document, known, names)
         if verify is not None:
@@ -1645,6 +1650,14 @@ def build_one(
                 verify(doc)
     dest.mkdir(parents=True, exist_ok=True)
 
+    # Not asked when the caller said not to, and a key left out is a key
+    # `carry_over_review` fills in from the last build that did ask,
+    # which is the same shape as being unable to ask.
+    if counting is not None:
+        console.step("counting the open comments")
+        threads = counting.result()
+        if threads is not None:
+            document["openComments"] = threads
     # Before the checks, which warn about what it says,
     # and before the response is written, which is what the next build reads.
     carry_over_review(document, dest / DOC_JSON)

@@ -1,11 +1,12 @@
 """A build downloads again only what changed: a picture in the document, a file behind a link,
-and a file in Drive.
+a file in Drive, and the count of open comments.
 
 Through `publish`, as `eta-publish` reaches it, with fakes of the Docs API and of each host.
 """
 
 import copy
 import hashlib
+import json
 from pathlib import Path
 
 import pytest
@@ -113,14 +114,14 @@ class Hosts:
         return answer
 
 
-def build(root: Path) -> Site:
+def build(root: Path, *, comments: bool = False) -> Site:
     return publish(
         [Publication(url=URL)],
         root,
         Suggestions.REJECTED,
         split=False,
         images=True,
-        comments=False,
+        comments=comments,
         archive=False,
         whole=True,
         hosts=HOSTS,
@@ -191,9 +192,29 @@ def test_a_document_edited_while_it_is_fetched_is_fetched_again(
         return read
 
     monkeypatch.setattr("eta_publish.fetch.select_tab", edited_after)
-    document = fetch.fetch(URL, comments=False)
+    document = fetch.fetch(URL)
     assert document["modifiedTime"] == before
     assert not fetch.is_current(document, hosts.edited, "rejected")
+
+
+def test_comments_are_counted_unless_told_not_to(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """And the last count stands where they are not."""
+    Hosts(monkeypatch)
+    asked: list[str] = []
+
+    def seven(ref: str) -> int:
+        asked.append(ref)
+        return 7
+
+    monkeypatch.setattr("eta_publish.build.open_comments", seven)
+    root = tmp_path / "site"
+    assert build(root, comments=True).failed == []
+    assert json.loads(written(root)["doc.json"])["openComments"] == 7
+    assert build(root).failed == []
+    assert json.loads(written(root)["doc.json"])["openComments"] == 7
+    assert asked == [URL]
 
 
 @pytest.mark.parametrize("named", ["sha256Checksum", "md5Checksum"])
@@ -223,3 +244,32 @@ def test_a_drive_file_is_downloaded_again_only_once_it_hashes_to_something_else(
     file[0] = b"two"
     assert [fetch.download_drive_file("id") for _ in range(2)] == [b"two", b"two"]
     assert sent == [b"one", b"two"]
+
+
+def test_comments_are_counted_again_only_once_someone_edits_or_comments(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    edited = ["2026-12-01T00:00:00Z"]
+    commented = [False]
+    counts = iter([4, 5, 6])
+
+    def drive_file(file_id: str, fields: str) -> dict[str, object]:
+        return {"modifiedTime": edited[0]}
+
+    def commented_since(doc_id: str, since: str) -> bool:
+        return commented[0]
+
+    def counted(doc_id: str, tab: str | None) -> int:
+        return next(counts)
+
+    monkeypatch.setattr("eta_publish.fetch._ambient_credentials", lambda: None)
+    monkeypatch.setattr("eta_publish.fetch._drive_file", drive_file)
+    monkeypatch.setattr("eta_publish.fetch._commented_since", commented_since)
+    monkeypatch.setattr("eta_publish.fetch.open_comments_on_tab", counted)
+    assert [fetch.open_comments(URL) for _ in range(2)] == [4, 4]
+    commented[0] = True
+    assert fetch.open_comments(URL) == 5
+    commented[0] = False
+    assert fetch.open_comments(URL) == 5
+    edited[0] = "2026-12-02T00:00:00Z"
+    assert [fetch.open_comments(URL) for _ in range(2)] == [6, 6]

@@ -148,7 +148,7 @@ def test_a_service_account_is_not_asked_about_the_review(monkeypatch: pytest.Mon
 
     document = fetch.fetch("https://docs.google.com/document/d/abc/edit")
     assert "openSuggestions" not in document
-    assert "openComments" not in document
+    assert fetch.open_comments("https://docs.google.com/document/d/abc/edit") is None
 
 
 def test_keeping_the_last_counts_is_said_out_loud(
@@ -175,43 +175,11 @@ def test_keeping_the_last_counts_is_said_out_loud(
     assert "not asking about suggestions or comments" in capsys.readouterr().err
 
 
-def test_comments_can_be_left_unasked(monkeypatch: pytest.MonkeyPatch) -> None:
-    """The export is the slowest thing a build does, and the key it would set
-    is one `carry_over_review` fills in from the last build that did ask."""
-    import eta_publish.fetch as fetch
-
-    def boom(*args: object, **kwargs: object) -> None:
-        raise AssertionError("the comment export was asked for anyway")
-
-    def whole_document(doc_id: str, suggestions: str = "rejected") -> JsonObject:
-        return {"tabs": []}
-
-    def one_tab(document: JsonObject, wanted: str | None) -> JsonObject:
-        return {"body": {}}
-
-    def three_open(doc_id: str, tab: str | None = None) -> int:
-        return 3
-
-    monkeypatch.setattr(fetch, "_ambient_credentials", lambda: None)
-    monkeypatch.setattr(fetch, "fetch_document", whole_document)
-    monkeypatch.setattr(fetch, "select_tab", one_tab)
-    # `fetch` asks Drive when the document was last edited,
-    # which is a call to Drive and not what any of this is about.
-    monkeypatch.setattr(fetch, "modified_time", unasked)
-    monkeypatch.setattr(fetch, "open_suggestions", three_open)
-    monkeypatch.setattr(fetch, "open_comments_on_tab", boom)
-
-    document = fetch.fetch("https://docs.google.com/document/d/abc/edit", comments=False)
-    assert document["openSuggestions"] == 3
-    assert "openComments" not in document
-
-
 def test_a_document_drive_says_is_unmoved_is_not_fetched_again(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     """Editing a document moves `modifiedTime`, and proposing, accepting, or
-    rejecting a suggestion is editing it, so neither is asked for again.
-    Commenting is not, so comments are counted every time."""
+    rejecting a suggestion is editing it, so neither is asked for again."""
     import eta_publish.fetch as fetch
 
     def boom(*args: object, **kwargs: object) -> None:
@@ -234,17 +202,12 @@ def test_a_document_drive_says_is_unmoved_is_not_fetched_again(
     def unmoved(doc_id: str) -> str:
         return "2026-09-01T01:10:14.243Z"
 
-    def four_threads(doc_id: str, tab: str | None) -> int:
-        return 4
-
     monkeypatch.setattr(fetch, "modified_time", unmoved)
     monkeypatch.setattr(fetch, "fetch_document", boom)
     monkeypatch.setattr(fetch, "open_suggestions", boom)
-    monkeypatch.setattr(fetch, "open_comments_on_tab", four_threads)
 
     document = fetch.fetch("https://docs.google.com/document/d/abc/edit", cached=saved)
     assert document["openSuggestions"] == 17
-    assert document["openComments"] == 4
 
 
 MATCHING = json.dumps({"modifiedTime": "now", "suggestions": "rejected", "format": RESPONSE_FORMAT})

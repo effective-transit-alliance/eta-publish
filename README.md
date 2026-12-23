@@ -215,7 +215,7 @@ uv run eta-publish logo
 # Every build without `--offline` does this first anyway.
 uv run eta-publish fonts
 
-# Without the slowest question a build asks, when the counts can wait.
+# Without asking how many comments are open, when the counts can wait.
 uv run eta-publish all --no-comments
 
 # Rebuild what is committed, from the responses saved beside it. No network.
@@ -1252,7 +1252,8 @@ the document and two more for its suggestions, and reuses the response saved
 beside the last build when the answer has not moved. Editing is what moves it,
 and proposing or resolving a suggestion is editing, so both are safe to reuse.
 The document's pictures are safe to reuse for the same reason, and are kept in `~/.cache/eta-publish`.
-Commenting is not editing, so comments are counted every time.
+Commenting is not editing, so Drive is also asked whether anyone has commented since the last count,
+and the comments are counted again only if someone has.
 Nor is editing a spreadsheet a chart is linked from, so those charts are read every time too.
 A saved response also records how it read the document's suggestions
 and which shape a build wrote it in, and a build reuses only what it would
@@ -1260,7 +1261,7 @@ have written itself: changing either is a change Drive cannot see,
 since the document did not move, the code did.
 
 Beyond that, a rebuild that has to be quicker still has two ways to be:
-`--no-comments` skips the text export, which costs more than fetching the
+`--no-comments` skips the text export that counts the comments, which costs more than fetching the
 document does and answers a question that changes slowly, leaving the last
 count standing; `--offline` skips the network altogether and rebuilds each
 publication from the `doc.json` saved beside its outputs, which is the whole of a

@@ -113,7 +113,7 @@ SourceBrackets = Annotated[
 ]
 Comments = Annotated[
     bool,
-    Option(help="ask how many comment threads are open; the slowest thing a build does"),
+    Option(help="ask how many comment threads are open"),
 ]
 """The options the commands that build share, spelled once,
 so commands that build the same way offer the same switches."""
