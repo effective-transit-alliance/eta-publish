@@ -370,6 +370,7 @@ def _no_biome(monkeypatch: pytest.MonkeyPatch) -> None:
         pass
 
     monkeypatch.setattr("eta_publish.format.tree", unformatted)
+    monkeypatch.setattr("eta_publish.format.lint", unformatted)
 
 
 @pytest.fixture

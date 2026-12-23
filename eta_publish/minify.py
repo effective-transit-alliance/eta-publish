@@ -62,6 +62,11 @@ def assets(directory: Path) -> list[Path]:
     return [directory / f for name in names for f in (name, f"{name}.map")]
 
 
+def minhtml() -> str:
+    """The `minhtml` that `mise.toml` pins."""
+    return pinned("github:wilsonzlin/minify-html", "minhtml")
+
+
 def page(source: Path, asset_base: str, linked: tuple[str, ...] = FRAGMENT_ASSETS) -> Path:
     """Write `source` minified beside it, linking the `.min` copies of `linked` at `asset_base`.
 
@@ -81,7 +86,7 @@ def page(source: Path, asset_base: str, linked: tuple[str, ...] = FRAGMENT_ASSET
     dest = source.with_name(min_name(source.name))
     _run(
         [
-            pinned("github:wilsonzlin/minify-html", "minhtml"),
+            minhtml(),
             # Neither is the one to leave out, for a fragment that is pasted into a page
             # that has its own `<html>` and `<head>`, or anywhere else.
             "--keep-closing-tags",

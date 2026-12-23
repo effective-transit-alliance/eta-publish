@@ -9,6 +9,7 @@ import os
 import shutil
 import tempfile
 from collections.abc import Sequence
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from enum import StrEnum
 from pathlib import Path
@@ -263,10 +264,13 @@ def write_site(
     """
     outdir = root / UNPUBLISHED_DIR
     staff = read_staff(read_from / UNPUBLISHED_DIR)
-    if not options.offline and not options.committed:
-        staff = look_up(staff)
-    if not options.offline:
-        check_copy()
+    # Each waits on a page of its own.
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        checking = None if options.offline else pool.submit(check_copy)
+        if not options.offline and not options.committed:
+            staff = look_up(staff)
+        if checking is not None:
+            checking.result()
     options = replace(options, staff=staff)
     site = build_site(
         publications, outdir, options, read_from=read_from / UNPUBLISHED_DIR, beside=beside
@@ -297,30 +301,11 @@ def write_site(
     format.tree(outdir)
 
     # After the formatting, which `minify` starts from and `biome` would undo.
-    minify.page(outdir / "index.html", "", linked=())
-    if site.built:
-        minify.assets(outdir / ASSET_DIR)
-    for built in site.built:
-        kind = publication_kind(built.doc)
-        minify.page(
-            outdir / built.path / f"{kind}.html", asset_base(built.path), linked=minify.PAGE_ASSETS
-        )
-        # `report.partial.html` or `statement.partial.html`, its `--split` pieces,
-        # and the published copy of each.
-        # Not a fragment carrying its stylesheet and script, which links no `.min` ones.
-        if not options.embed_assets:
-            for page in sorted((outdir / built.path).glob(f"{kind}*.{PARTIAL}.html")):
-                published = page.name.split(".")[1] == UNWARNED
-                url = options.published_url if published else options.unpublished_url
-                minify.page(page, f"{url}/{ASSET_DIR}")
-        # `report.squarespace.html`, on the preview host only, linking what its fragment does.
-        squarespace = outdir / built.path / squarespace_name(kind)
-        if squarespace.exists():
-            minify.page(
-                squarespace,
-                f"{options.unpublished_url}/{ASSET_DIR}",
-                linked=() if options.embed_assets else minify.FRAGMENT_ASSETS,
-            )
+    # Checked meanwhile, since neither reads what the other writes.
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        linting = pool.submit(format.lint, outdir)
+        _minify(site, outdir, options)
+        linting.result()
 
     for built in site.built:
         index_links(outdir / built.path, publication_kind(built.doc))
@@ -334,6 +319,40 @@ def write_site(
         elif publication.exists():
             check_code_block_size(built.doc, publication)
     return site
+
+
+def _minify(site: Site, outdir: Path, options: BuildOptions) -> None:
+    """Write the `.min` copy of every page and shared asset of `site`, in `outdir`.
+
+    Many at once, since each is a program of its own to run.
+    """
+    pages: list[tuple[Path, str, tuple[str, ...]]] = [(outdir / "index.html", "", ())]
+    for built in site.built:
+        kind = publication_kind(built.doc)
+        directory = outdir / built.path
+        pages.append((directory / f"{kind}.html", asset_base(built.path), minify.PAGE_ASSETS))
+        # `report.partial.html` or `statement.partial.html`, its `--split` pieces,
+        # and the published copy of each.
+        # Not a fragment carrying its stylesheet and script, which links no `.min` ones.
+        if not options.embed_assets:
+            for page in sorted(directory.glob(f"{kind}*.{PARTIAL}.html")):
+                published = page.name.split(".")[1] == UNWARNED
+                url = options.published_url if published else options.unpublished_url
+                pages.append((page, f"{url}/{ASSET_DIR}", minify.FRAGMENT_ASSETS))
+        # `report.squarespace.html`, on the preview host only, linking what its fragment does.
+        squarespace = directory / squarespace_name(kind)
+        if squarespace.exists():
+            linked = () if options.embed_assets else minify.FRAGMENT_ASSETS
+            pages.append((squarespace, f"{options.unpublished_url}/{ASSET_DIR}", linked))
+    # Found before the threads that run it, each of which would otherwise look for it.
+    minify.minhtml()
+    with ThreadPoolExecutor(max_workers=os.cpu_count()) as pool:
+        assets = pool.submit(minify.assets, outdir / ASSET_DIR) if site.built else None
+        minified = [pool.submit(minify.page, *page) for page in pages]
+        for done in minified:
+            done.result()
+        if assets is not None:
+            assets.result()
 
 
 def index_links(directory: Path, kind: str) -> None:
