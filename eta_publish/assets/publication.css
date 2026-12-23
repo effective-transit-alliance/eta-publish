@@ -170,6 +170,25 @@
 .eta-report .link-mark::before {
     content: "#";
 }
+/* A heading's is as large as fits the page's margin, which is 20px on a small
+   phone and beside the headline is only 3% of the window.
+   At the heading's own size and distance it was cut off by the window's edge.
+   It is centered on the heading's first line, since at the foot of letters
+   so much larger it looked dropped.
+   `:where`, so that a printed page still hides it, as the rule below says. */
+.eta-report :where(h1, h2, h3, h4) > .link-mark {
+    left: auto;
+    right: 100%;
+    display: flex;
+    align-items: center;
+    height: 1lh;
+    margin-top: 0;
+    padding: 0 0.4rem 0 1rem;
+}
+.eta-report :where(h1, h2, h3, h4) > .link-mark::before {
+    font-size: min(1em, max(1.1rem, 2.2vw));
+    line-height: 1;
+}
 .eta-report .link-mark:focus-visible {
     opacity: 0.45;
 }
