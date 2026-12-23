@@ -1,5 +1,6 @@
 """Subway routes in brackets, `[7]`, as route bullets, from the document to every format."""
 
+import re
 import shutil
 from pathlib import Path
 
@@ -120,6 +121,12 @@ def test_a_page_draws_each_route_in_a_line_no_taller_than_the_rest(built: Path, 
     assert ["N", "rgb(246, 188, 38)", "rgb(0, 0, 0)", 1] in bullets
     assert link == "the G timetable"
     assert contents == ["7"]
+
+
+def test_a_link_with_a_route_in_it_is_one_citation_of_its_source(built: Path) -> None:
+    page = (built / "report.html").read_text()
+    assert re.findall(r'id="(srcref1-\d+)"', page) == ["srcref1-1"]
+    assert re.findall(r'href="#(srcref1-\d+)"', page) == ["srcref1-1"]
 
 
 @needs_typst

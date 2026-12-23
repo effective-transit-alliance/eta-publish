@@ -2567,7 +2567,9 @@ def _links_in(block: Block) -> list[str]:
 
 
 def _hrefs(content: list[Inline]) -> list[str]:
-    return [i.href for i in content if isinstance(i, Text) and bool(i.href)]
+    """Each link's href, once for a link with route bullets in it, as it is drawn."""
+    firsts = [run[0] if isinstance(run, tuple) else run for run in bullet_runs(content)]
+    return [i.href for i in firsts if isinstance(i, Text) and bool(i.href)]
 
 
 def _images_in(block: Block) -> list[Image]:
