@@ -27,6 +27,7 @@ from ..naming import (
     IMAGE_DIR,
     VIDEO_DIR,
     WEB_FORMATS,
+    Kind,
     about_us_url,
     avatar_name,
     column_letters,
@@ -36,6 +37,7 @@ from ..naming import (
     media_address,
     media_fragment,
     motion_href,
+    path_kind,
     png_href,
     video_frame_name,
     warning_poster_name,
@@ -648,7 +650,11 @@ class HtmlEmitter(Emitter):
         side by side, the stylesheet moves them under both.
         In the fragment as well as the page, so that a publication pasted into the
         live site with warnings still on it says so at the top.
+
+        Only a report's is on the navy band: any other kind's is `plain`.
+        That is the kind marked, so the reports pasted into the live site before keep their band.
         """
+        report = (path_kind(doc.slug) or Kind.REPORT) is Kind.REPORT
         text = tag.div(class_="masthead-text")[
             Markup(self.publication_title(doc)),
             Markup(self.standfirst(doc)),
@@ -657,7 +663,7 @@ class HtmlEmitter(Emitter):
         ]
         hero = self.blocks([doc.hero] if doc.hero is not None else [])
         return markup(
-            tag.div(class_="masthead")[
+            tag.div(class_="masthead" if report else "masthead plain")[
                 "\n",
                 Markup(self.overline(doc)),
                 text,

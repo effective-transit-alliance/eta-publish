@@ -21,7 +21,7 @@
         --link: #a8bbe3;
     }
 }
-/* The masthead's band is the window's width, which counts a scrollbar the
+/* A report's masthead has a band the window's width, which counts a scrollbar the
    page does not have room for. */
 html {
     overflow-x: clip;
@@ -137,7 +137,7 @@ a {
 }
 /* The header bar is across the window as the kind banner is, in the near-black
    etany.org's own header is, at a third of its height and with none of its
-   navigation. It starts at the top of the window, as the masthead's band did,
+   navigation. It starts at the top of the window,
    unless something is above it: the banner, or a draft's phase on a page with
    none. Not fixed, so it scrolls away, and not printed. */
 .site-header {

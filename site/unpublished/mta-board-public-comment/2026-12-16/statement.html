@@ -42,9 +42,10 @@
 <style>
 /* Which kind of publication a preview page is: a band across the top
    of the window, in the kind's own color, its text across the window's width too,
-   as the masthead's under it is, rather than held to the body's column,
+   as a report's masthead under it is, rather than held to the body's column,
    at the body's own `1.25rem` from each edge.
-   No margin under it, since what is under it is the masthead's band.
+   No margin under it, since what is under it is the site's header or the masthead,
+   which has its own padding.
    The margin is `page.css`'s `body` turned inside out:
    `50%` is half the body's width, and `50vw` half the window's. */
 .kind-banner {
@@ -135,7 +136,7 @@
     ></header
 >
 <div class="eta-report no-source-brackets">
-    <div class="masthead">
+    <div class="masthead plain">
         <p class="overline"
             ><span>MTA Board Meeting Public Comment</span> <span>December 2026</span></p
         >

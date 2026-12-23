@@ -431,7 +431,7 @@
     flex: 0 0 100%;
     margin: 0 0 1rem;
     padding-bottom: 0.5rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.4);
+    border-bottom: 1px solid color-mix(in srgb, currentColor 40%, transparent);
     font-size: clamp(1.3rem, 0.9rem + 1.5vw, 2.25rem);
     line-height: 1.2;
 }
@@ -549,14 +549,19 @@
         min-width: 0;
     }
 }
-/* On the site's own navy, across the whole window, as the site's title
+/* A report's is on the site's own navy, across the whole window, as the site's title
    sections are, with the wave they end in where it turns to the page.
+   Any other kind's is `plain`, in the page's own colors with nothing behind it.
+   `:where`, so that being a report's makes no rule here outrank another.
    The navy is drawn behind the masthead rather than on it, because the
    masthead is only as wide as its text: the band is the window's width,
    centred on the masthead, which is centred on the page.
    The wave is a mask rather than a shape in the page's color,
    so it ends in whatever the page is: white on the site, dark in dark mode. */
 .eta-report .masthead {
+    padding: 2.5rem 0 1.5rem;
+}
+.eta-report .masthead:where(:not(.plain)) {
     --navy: #253551;
     --wave: clamp(2rem, 5.5vw, 4.5rem);
     position: relative;
@@ -564,7 +569,7 @@
     color: #fff;
     padding: 2.5rem 0 calc(1.5rem + var(--wave));
 }
-.eta-report .masthead::before {
+.eta-report .masthead:where(:not(.plain))::before {
     content: "";
     position: absolute;
     z-index: -1;
@@ -581,13 +586,13 @@
 }
 /* White by name, not by inheritance: the site's theme colors its headings
    and links itself, which on the navy left the headline all but invisible. */
-.eta-report .masthead :is(h1, a, figcaption) {
+.eta-report .masthead:where(:not(.plain)) :is(h1, a, figcaption) {
     color: #fff;
 }
 /* The headline's swoosh is in the theme's highlight color, which on the
    site's white sections is this same navy. White, as on the site's own navy
    title sections, whose `bright` theme sets it so. */
-.eta-report .masthead {
+.eta-report .masthead:where(:not(.plain)) {
     --text-highlight-color: #fff;
 }
 /* Coloured, unlike everything else here, and the loudest thing on the page:
@@ -1115,7 +1120,9 @@ html:has(.eta-report .lightbox[open]) {
 }
 /* The section's top padding, which left a white bar between the site's
    header and the masthead's navy, where the site's own title sections
-   start right under the header. Only in the section holding a masthead. */
+   start right under the header. A `plain` masthead has padding of its own
+   above it, so it needs none of the section's either.
+   Only in the section holding a masthead. */
 .page-section:has(.eta-report > .masthead) > .content-wrapper {
     /* biome-ignore lint/complexity/noImportantStyles: the site's own rule is more specific than any selector here. */
     padding-top: 0 !important;
@@ -1124,7 +1131,9 @@ html:has(.eta-report .lightbox[open]) {
    itself to clear it, and that padding is white: Firefox shows it for a
    moment when scrolling up fast. The navy reaches up behind the header,
    only in the first section, where there is nothing above it to cover. */
-.page-section:first-child:has(.eta-report > .masthead) .eta-report .masthead::before {
+.page-section:first-child:has(.eta-report > .masthead)
+    .eta-report
+    .masthead:where(:not(.plain))::before {
     top: -100vh;
 }
 .fluid-engine:has(> .fe-block:only-child .eta-report) {
