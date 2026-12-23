@@ -1062,7 +1062,22 @@
                                 "content": "Station Depth",
                                 "textStyle": {
                                     "bold": true,
-                                    "italic": true
+                                    "foregroundColor": {
+                                        "color": {
+                                            "rgbColor": {
+                                                "blue": 0.8,
+                                                "green": 0.33333334,
+                                                "red": 0.06666667
+                                            }
+                                        }
+                                    },
+                                    "link": {
+                                        "heading": {
+                                            "id": "h.a8d84kubz8p",
+                                            "tabId": "t.ul3yzv5xed4w"
+                                        }
+                                    },
+                                    "underline": true
                                 }
                             }
                         },
@@ -6545,7 +6560,22 @@
                             "textRun": {
                                 "content": "SAS Phase 2 Tail Tracks",
                                 "textStyle": {
-                                    "italic": true
+                                    "foregroundColor": {
+                                        "color": {
+                                            "rgbColor": {
+                                                "blue": 0.8,
+                                                "green": 0.33333334,
+                                                "red": 0.06666667
+                                            }
+                                        }
+                                    },
+                                    "link": {
+                                        "heading": {
+                                            "id": "h.gkimkqbxo530",
+                                            "tabId": "t.ul3yzv5xed4w"
+                                        }
+                                    },
+                                    "underline": true
                                 }
                             }
                         },
@@ -13541,7 +13571,22 @@
                             "textRun": {
                                 "content": "Appendix A",
                                 "textStyle": {
-                                    "italic": true
+                                    "foregroundColor": {
+                                        "color": {
+                                            "rgbColor": {
+                                                "blue": 0.8,
+                                                "green": 0.33333334,
+                                                "red": 0.06666667
+                                            }
+                                        }
+                                    },
+                                    "link": {
+                                        "heading": {
+                                            "id": "h.hum44y8czgbi",
+                                            "tabId": "t.ul3yzv5xed4w"
+                                        }
+                                    },
+                                    "underline": true
                                 }
                             }
                         },
@@ -18320,7 +18365,22 @@
                                             "magnitude": 10,
                                             "unit": "PT"
                                         },
-                                        "italic": true
+                                        "foregroundColor": {
+                                            "color": {
+                                                "rgbColor": {
+                                                    "blue": 0.8,
+                                                    "green": 0.33333334,
+                                                    "red": 0.06666667
+                                                }
+                                            }
+                                        },
+                                        "link": {
+                                            "heading": {
+                                                "id": "h.a8d84kubz8p",
+                                                "tabId": "t.ul3yzv5xed4w"
+                                            }
+                                        },
+                                        "underline": true
                                     }
                                 }
                             },
@@ -20684,7 +20744,7 @@
             }
         }
     },
-    "modifiedTime": "2026-12-22T09:08:16.835Z",
+    "modifiedTime": "2026-12-23T00:30:17.480Z",
     "namedRanges": {},
     "namedStyles": {
         "styles": [

@@ -1565,7 +1565,22 @@
                             "textRun": {
                                 "content": "Rolling Stock",
                                 "textStyle": {
-                                    "italic": true
+                                    "foregroundColor": {
+                                        "color": {
+                                            "rgbColor": {
+                                                "blue": 0.8,
+                                                "green": 0.33333334,
+                                                "red": 0.06666667
+                                            }
+                                        }
+                                    },
+                                    "link": {
+                                        "heading": {
+                                            "id": "h.q1ye8wl5ax2k",
+                                            "tabId": "t.nfnx93uo764a"
+                                        }
+                                    },
+                                    "underline": true
                                 }
                             }
                         },
@@ -11660,7 +11675,7 @@
             }
         }
     },
-    "modifiedTime": "2026-12-22T09:08:58.483Z",
+    "modifiedTime": "2026-12-23T00:27:53.025Z",
     "namedRanges": {},
     "namedStyles": {
         "styles": [
