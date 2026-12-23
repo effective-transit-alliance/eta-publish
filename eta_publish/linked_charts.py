@@ -44,6 +44,7 @@ from zipfile import BadZipFile, ZipFile
 from .charts import SERIES_COLORS, VALUE_LABEL_PLACEMENTS, Unplottable, number
 from .docs_json import JsonObject
 from .json_values import json_list, json_number, json_object, json_str
+from .naming import column_letters
 from .nodes import Block, ChartKind, Labels, Paragraph, Plot, Series, Shown, Table, Text, Unit
 from .routes import spoken
 
@@ -556,8 +557,8 @@ class _Cells:
     def a1(self) -> str:
         """Its cells in A1 notation, as `'Sheet2'!B1:B2`, as `batchGet` is asked for them."""
         quoted = "'" + self.sheet.replace("'", "''") + "'"
-        first = f"{_column(self.first_column)}{self.first_row + 1}"
-        last = f"{_column(self.last_column)}{self.last_row + 1}"
+        first = f"{column_letters(self.first_column)}{self.first_row + 1}"
+        last = f"{column_letters(self.last_column)}{self.last_row + 1}"
         return f"{quoted}!{first}" if first == last else f"{quoted}!{first}:{last}"
 
 
@@ -772,23 +773,15 @@ def _span(grid: dict[str, object], name: str) -> int | None:
 def _a1(sheet: str, grid: dict[str, object]) -> str:
     """`grid` in A1 notation, as `'Sheet2'!A1:G1`, which is how `batchGet` is asked for it."""
     first_row = int(json_number(grid.get("startRowIndex", 0))) + 1
-    first_column = _column(int(json_number(grid.get("startColumnIndex", 0))))
+    first_column = column_letters(int(json_number(grid.get("startColumnIndex", 0))))
     last_row = str(int(json_number(grid["endRowIndex"]))) if "endRowIndex" in grid else ""
     last_column = (
-        _column(int(json_number(grid["endColumnIndex"])) - 1) if "endColumnIndex" in grid else ""
+        column_letters(int(json_number(grid["endColumnIndex"])) - 1)
+        if "endColumnIndex" in grid
+        else ""
     )
     quoted = "'" + sheet.replace("'", "''") + "'"
     return f"{quoted}!{first_column}{first_row}:{last_column}{last_row}"
-
-
-def _column(index: int) -> str:
-    """The letters of the column at `index`, from 0: `A`, ..., `Z`, `AA`, and on."""
-    letters = ""
-    index += 1
-    while index:
-        index, rest = divmod(index - 1, 26)
-        letters = chr(ord("A") + rest) + letters
-    return letters
 
 
 def saved_chart(value: object) -> LinkedChart:
