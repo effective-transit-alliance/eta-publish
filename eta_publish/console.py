@@ -729,10 +729,10 @@ def promoted(
     saved: tuple[Path, Path] | None,
     console: Console,
 ) -> Group:
-    """What `eta-publish publish` moved.
+    """What `eta-publish publish` copied.
 
     Every value back, as `added` gives them,
-    and what was saved for it, moved or not there to move,
+    and what was saved for it, copied or not there to copy,
     since an offline build of the public list needs it.
     """
     heading = Text()
@@ -743,7 +743,7 @@ def promoted(
                 Shown(name),
                 ", tab ",
                 Shown(tab),
-                f": moved from {drafts} to {public} as ",
+                f": copied from {drafts} to {public} as ",
                 Shown(published),
             ),
             console,
@@ -751,10 +751,10 @@ def promoted(
     )
     if saved is None:
         moved = note(
-            "nothing saved for it under {} to move", Shown(f"{drafts.parent}/"), console=console
+            "nothing saved for it under {} to copy", Shown(f"{drafts.parent}/"), console=console
         )
     else:
-        moved = note("moved {} to {}", Shown(str(saved[0])), Shown(str(saved[1])), console=console)
+        moved = note("copied {} to {}", Shown(str(saved[0])), Shown(str(saved[1])), console=console)
     return Group(heading, moved)
 
 

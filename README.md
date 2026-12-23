@@ -200,10 +200,10 @@ uv run eta-publish add <google-doc-url>
 # Or to the public list, `publications.toml`, on purpose.
 uv run eta-publish add <google-doc-url> -p publications.toml
 
-# Move a draft from `drafts/publications.toml` into `publications.toml`, once it is out,
+# Copy a draft from `drafts/publications.toml` into `publications.toml`, once it is out,
 # by its name or its URL, with what its last build saved, as `automated` unless `--as manual`,
 # and rebuild it there from its document.
-# Commit both repositories after, or have `--commit` do it.
+# Commit it after, or have `--commit` do it. Merging that takes it out of the drafts.
 uv run eta-publish publish <name>
 uv run eta-publish publish <name> --commit
 
@@ -367,11 +367,11 @@ and `draft` until it is out.
 It is required, and `add` writes `draft`.
 
 Once a draft is out, `eta-publish publish <name>`
-moves its entry from `drafts/publications.toml` to the end of `publications.toml`,
+copies its entry from `drafts/publications.toml` to the end of `publications.toml`,
 in its own table, with its comments and fields, and `published` set to `automated`,
 since new publications should be automated, or to `manual` with `--as manual`.
 The draft can be named by its `name`, in any case, or by its URL.
-What the draft's last build saved for it moves too,
+What the draft's last build saved for it is copied too,
 from `drafts/site/unpublished/` to the same path in `site/unpublished/`:
 its `doc.json`, which an `--offline` build is built from,
 and the `images.json`, `archives.json`, and `embeds.json` every build reads back.
@@ -382,21 +382,20 @@ Then it builds that publication into `site/` from its document, as `all` does, a
 so no other document's changes come with it.
 The gitignored `site/unpublished/index.html` lists only that one until the next `uv run eta-publish all`.
 It refuses to build at a path another publication in `publications.toml` was last built at.
-If the build fails, the draft has moved all the same,
+If the build fails, the draft is in `publications.toml` all the same,
 and the command says how to rebuild it.
-Commit in `drafts/` after, and then here,
-since `scripts/drafts-commit.sh head`, making this commit's drafts commit, refuses a `drafts/` with changes not committed.
 
-`--commit` makes those two commits, on whichever branches are checked out, and pushes neither:
-in `drafts/`, the entry and the directory taken out of it,
-then here, `publications.toml` and the publication's directories in `site/unpublished/` and `site/published/`.
-It ends with the commands to push them, `drafts/` first,
-so that the drafts site never has the publication as both a draft and published, which it refuses to build.
+Nothing changes in `drafts/`.
+The draft is taken out of it by the drafts commit for the commit made here (see [`docs/drafts.md`](docs/drafts.md)),
+so merging a pull request with that commit is all it takes to publish.
+
+`--commit` makes that commit, on the branch checked out, and doesn't push it:
+`publications.toml` and the publication's directories in `site/unpublished/` and `site/published/`.
 Anything else changed, staged, or untracked stays as it was,
 and what else the build changed under `site/`, such as `staff.json`, is named to commit apart.
-It is refused before anything moves if what it would commit has uncommitted changes already.
+It is refused before anything changes if what it would commit has uncommitted changes already.
 If the build fails, it commits nothing.
-If a hook refuses one of the commits, it says what is left to commit,
+If a hook refuses the commit, it says what is left to commit,
 with a command that commits only what it left staged.
 
 Putting a publication on the list is the act that says it is ready:

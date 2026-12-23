@@ -432,13 +432,13 @@ def add_publication(url: str, path: Path = PUBLICATIONS) -> Publication:
 
 @dataclass(frozen=True)
 class Promoted:
-    """A draft `publish_draft` moved into the public list, and what was saved for it."""
+    """A draft `publish_draft` put in the public list, and what was saved for it."""
 
     publication: Publication
     """Its entry as the public list now has it."""
 
     saved: tuple[Path, Path] | None
-    """Where what its last build saved was, and where it is now: `None` if nothing was."""
+    """Where what its last build saved is, and where it is copied to: `None` if nothing was."""
 
 
 def entry_lines(lines: list[str], header: int) -> tuple[int, int]:
@@ -504,10 +504,12 @@ def publish_draft(
     public: Path = PUBLICATIONS,
     check: Callable[[Promoted], None] | None = None,
 ) -> Promoted:
-    """Move the draft `ref` names from `drafts` into `public`, as `published` says it is out.
+    """Copy the draft `ref` names from `drafts` into `public`, as `published` says it is out.
+
+    It stays in `drafts` until `take_out_published` takes it out, for the commit made of this.
 
     `ref` is its `name`, in any case, or its URL, as `one` takes either.
-    The entry moves whole, in its own table,
+    The entry is copied whole, in its own table,
     with its comments and any field this does not read, only `published` rewritten.
     Refused if the drafts' list does not have it, has more than one by that name,
     or the public list already has its document, as `add` refuses that.
@@ -519,9 +521,9 @@ def publish_draft(
     and the next build there would ask the archive about every source again.
     Refused if something is at that path already, as a publication there would be.
 
-    Both lists are read and checked before either is written,
+    Both lists are read and checked before anything is written,
     so a refusal leaves everything as it was.
-    `check` is given what will move before anything does, and refuses it by raising `ValueError`.
+    `check` is given what will be copied before anything is, and refuses it by raising `ValueError`.
     """
     if published is Published.DRAFT:
         raise ValueError(f"{ref}: a draft moved into `{public}` is published, so not `draft`")
@@ -542,16 +544,13 @@ def publish_draft(
     public_listed = load_publications(public)
     refuse_listed(url, public_listed, public)
 
-    rest, entry = take_entry(drafts.read_text(), url)
+    _, entry = without_entry(drafts, draft)
     entry = republished(entry, published)
     promoted = Publication(
         url=draft.url, name=draft.name, tab=draft.tab, published=published, kind=draft.kind
     )
     public_text = public.read_text().rstrip("\n") + "\n\n" + entry
-    # The text edits checked against what they were meant to do,
-    # so a list laid out some way `take_entry` did not expect is refused rather than mangled.
-    if publications_in(rest, drafts) != [p for p in listed if p != draft]:
-        raise ValueError(f"{drafts}: could not take the entry for {url} out of it cleanly")
+    # Checked as `without_entry` checks what it takes out.
     if publications_in(public_text, public) != [*public_listed, promoted]:
         raise ValueError(f"{public}: could not add the entry for {url} to it cleanly")
 
@@ -561,7 +560,9 @@ def publish_draft(
     if saved is not None:
         destination = public.parent / SITE / UNPUBLISHED_DIR / saved.relative_to(built)
         if destination.exists():
-            raise ValueError(f"`{destination}` is there already, so `{saved}` cannot move to it")
+            raise ValueError(
+                f"`{destination}` is there already, so `{saved}` cannot be copied to it"
+            )
         moved = (saved, destination)
 
     result = Promoted(promoted, moved)
@@ -569,11 +570,37 @@ def publish_draft(
         check(result)
 
     public.write_text(public_text)
-    drafts.write_text(rest)
     if moved is not None:
-        moved[1].parent.mkdir(parents=True, exist_ok=True)
-        shutil.move(moved[0], moved[1])
+        shutil.copytree(moved[0], moved[1], symlinks=True)
     return result
+
+
+def without_entry(path: Path, publication: Publication) -> tuple[str, str]:
+    """The list at `path` without the entry for `publication`, and that entry, both as text.
+
+    Checked against what it was meant to do,
+    so a list laid out some way `take_entry` did not expect is refused rather than mangled.
+    """
+    url = canonical(publication.url)
+    rest, entry = take_entry(path.read_text(), url)
+    if publications_in(rest, path) != [p for p in load_publications(path) if p != publication]:
+        raise ValueError(f"{path}: could not take the entry for {url} out of it cleanly")
+    return rest, entry
+
+
+def take_out_published(
+    drafts: Path = DRAFTS / PUBLICATIONS, public: Path = PUBLICATIONS
+) -> list[Publication]:
+    """Take each document `public` lists out of the list `drafts`, and return them.
+
+    Only its entry: the next build of the drafts removes what the last one wrote for it.
+    """
+    out = {canonical(p.url) for p in load_publications(public)}
+    published = [p for p in load_publications(drafts) if canonical(p.url) in out]
+    for publication in published:
+        rest, _ = without_entry(drafts, publication)
+        drafts.write_text(rest)
+    return published
 
 
 def saved_responses(outdir: Path) -> dict[tuple[str, str], Path]:
