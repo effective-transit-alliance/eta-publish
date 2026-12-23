@@ -166,6 +166,8 @@
     dir: ttb,
     block(width: 100%)[
       #set align(left)
+      // Justified, a headline's few words to a line are spread far apart.
+      #set par(justify: false)
       // Filled rather than outlined, and labelled: this says the publication is a
       // draft, and a reader who misses it reads a draft as published.
       #if phase != "" [
