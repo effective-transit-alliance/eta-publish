@@ -1,12 +1,11 @@
-"""Publish a draft: move it into the public list, and rebuild it there.
+"""Publish a draft: put it in the public list, and rebuild it there.
 
 `eta-publish publish` is the command, and `docs/drafts.md` says where it fits.
-`site.publish_draft` moves the draft's entry and what was saved for it,
+`site.publish_draft` copies the draft's entry and what was saved for it,
 and this builds it from its document, as `eta-publish all` would,
-then says which commits are left to make, one in `drafts/`, then one here,
-or with `--commit` makes them, and says how to push them.
-In that order because `scripts/drafts-commit.sh head`, making this repository's drafts commit,
-refuses a `drafts/` with changes not committed.
+then says what is left to commit, or with `--commit` commits it.
+Nothing changes in `drafts/`: the drafts commit for that commit takes the draft out there,
+which `scripts/drafts-commit.sh` makes, so merging the commit is all it takes to publish.
 """
 
 import shlex
@@ -41,18 +40,18 @@ from .site import (
 
 
 def promote(draft: str, published: Published, *, commit: bool) -> None:
-    """Move `draft` into the public list as `published`, rebuild it, commit both repositories
-    if `commit`, and say what is left to do.
+    """Put `draft` in the public list as `published`, rebuild it, commit that if `commit`,
+    and say what is left to do.
 
     Said as each is done, so what was done is on screen whatever stops the rest.
-    Refused, with nothing moved, as a bad argument.
-    Exits non-zero if it did not build, and then commits nothing, or if a commit was not made.
+    Refused, with nothing changed, as a bad argument.
+    Exits non-zero if it did not build, and then commits nothing, or if its commit was not made.
     Another publication's live page missing a picture on this machine, which a build also says,
-    exits non-zero too, but stops no commit: the pictures are in neither.
+    exits non-zero too, but does not stop the commit: the pictures are not in it.
     """
     env = repo_env()
     try:
-        # Read first, so a list with no `[site]` to build for is refused before the move.
+        # Read first, so a list with no `[site]` to build for is refused before anything changes.
         hosts = load_hosts(PUBLICATIONS)
         promoted = publish_draft(
             draft, published, check=partial(refuse_uncommitted, env) if commit else None
@@ -101,12 +100,14 @@ def promote(draft: str, published: Published, *, commit: bool) -> None:
         for path, held in differing(HERE, env).items()
         if before.get(path, "") != held and not any(path.is_relative_to(p) for p in here)
     ]
-    made = commit and commit_both(env, promoted, built, here, log)
+    made = commit and commit_here(env, promoted, built, here, log)
     if not commit:
-        steps_left(promoted, here, log)
+        commit_step("commit in {}: ", HERE, here, log)
         console.write(
-            console.note("{} would have made both commits", Shown("--commit"), console=log), log
+            console.note("{} would have made the commit", Shown("--commit"), console=log), log
         )
+    if made or not commit:
+        still_a_draft(log)
     if also:
         commit_step("the rebuild changed other files in {}, to commit apart: ", HERE, also, log)
     if commit and not made:
@@ -134,7 +135,7 @@ def rebuild(publication: Publication, hosts: Hosts) -> Site:
 
 
 def refuse_uncommitted(env: dict[str, str], promoted: Promoted) -> None:
-    """Refuse to commit over changes not committed yet, which the commits would take in with theirs.
+    """Refuse to commit over changes not committed yet, which the commit would take in with its own.
 
     Whether staged, not staged, or untracked.
     A draft with nothing saved has no path until it is built, so here only the list is checked:
@@ -144,136 +145,87 @@ def refuse_uncommitted(env: dict[str, str], promoted: Promoted) -> None:
     if promoted.saved is not None:
         path = promoted.saved[1].relative_to(SITE / UNPUBLISHED_DIR)
         here += [SITE / half / path for half in (UNPUBLISHED_DIR, PUBLISHED_DIR)]
-    for repo, paths in ((DRAFTS, drafts_paths(promoted)), (HERE, here)):
-        status = git(
-            repo,
-            env,
-            "status",
-            "--porcelain",
-            "--no-renames",
-            "--untracked-files=all",
-            "-z",
-            "--",
-            *map(str, paths),
-        ).stdout
-        # Each entry is two letters of status, a space, and a path from the top of the repository.
-        found = [f"`{repo / entry[3:]}`" for entry in status.split("\0") if entry]
-        if found:
-            raise ValueError(
-                f"`--commit` would commit changes that were there already: {', '.join(found)}; "
-                "commit or stash them first, or leave `--commit` out"
-            )
+    status = git(
+        HERE,
+        env,
+        "status",
+        "--porcelain",
+        "--no-renames",
+        "--untracked-files=all",
+        "-z",
+        "--",
+        *map(str, here),
+    ).stdout
+    # Each entry is two letters of status, a space, and a path from the top of the repository.
+    found = [f"`{entry[3:]}`" for entry in status.split("\0") if entry]
+    if found:
+        raise ValueError(
+            f"`--commit` would commit changes that were there already: {', '.join(found)}; "
+            "commit or stash them first, or leave `--commit` out"
+        )
 
 
-def commit_both(
+def commit_here(
     env: dict[str, str], promoted: Promoted, built: Built, here: list[Path], log: Console
 ) -> bool:
-    """Commit in `drafts/`, then here, and say what is left: whether both were made.
-
-    The second is not tried without the first.
-    """
+    """Commit the publication, and say what is left if a hook refuses it: whether it was made."""
     name = promoted.publication.name
-    published = promoted.publication.published
-    moved = "its entry" if promoted.saved is None else "its entry, and what its last build saved,"
-    drafts_message = (
-        f"Take out {name}, published at `{built.path}`\n\n"
-        f"`eta-publish publish` moved {moved}\n"
-        f"to `eta-publish`'s `{PUBLICATIONS}`, as `{published}`.\n"
-    )
-    here_message = (
+    message = (
         f"Publish {name}, at `{built.path}`\n\n"
-        f"`eta-publish publish` moved its entry from `{DRAFTS / PUBLICATIONS}`,\n"
-        f"as `{published}`, and rebuilt it from its document.\n"
+        f"`eta-publish publish` copied its entry from `{DRAFTS / PUBLICATIONS}`,\n"
+        f"as `{promoted.publication.published}`, and rebuilt it from its document.\n"
     )
-    if not commit_in(DRAFTS, env, drafts_paths(promoted), drafts_message, log):
-        commit_staged(DRAFTS, drafts_paths(promoted), log)
-        commit_step("then commit in {}: ", HERE, here, log)
-        return False
-    if not commit_in(HERE, env, here, here_message, log):
-        commit_staged(HERE, here, log)
-        return False
-    push_steps(log)
-    return True
-
-
-def push_steps(log: Console) -> None:
-    """Say how to push both commits, and in which order, since `--commit` pushes neither.
-
-    `drafts/` first, or the drafts site would have it as a draft and as published, which is refused.
-    Pulled before that, since CI adds commits there after every push here.
-    """
-    in_drafts = ["git", "-C", str(DRAFTS)]
-    console.write(
-        console.note(
-            "neither commit is pushed; push in {} first: {}, then {}",
-            Shown(f"{DRAFTS}/"),
-            Shown(shlex.join([*in_drafts, "pull", "--rebase"])),
-            Shown(shlex.join([*in_drafts, "push"])),
-            console=log,
-        ),
-        log,
-    )
-    console.write(
-        console.note("then push here, which makes it public: {}", Shown("git push"), console=log),
-        log,
-    )
-
-
-def commit_in(
-    repo: Path, env: dict[str, str], paths: list[Path], message: str, log: Console
-) -> bool:
-    """Commit what changed at and under `paths` in `repo`, and say so, or say why it was refused."""
-    named = "this repository" if repo == HERE else f"`{repo}/`"
     try:
-        made = commit_only(repo, env, changed_files(repo, env, paths), message)
+        made = commit_only(HERE, env, changed_files(HERE, env, here), message)
     except CalledProcessError as e:
-        console.write(console.failed(f"not committed in {named}", str(e.stderr).strip()), log)
+        console.write(console.failed("not committed", str(e.stderr).strip()), log)
+        command = shlex.join(["git", "commit", "--", *map(str, here)])
+        # The command and not only the paths,
+        # since a bare `git commit` takes all else that is staged.
+        console.write(
+            console.note(
+                "it is staged: once what is wrong is fixed, commit only it with {}",
+                Shown(command),
+                console=log,
+            ),
+            log,
+        )
         return False
-    console.write(Text(f"committed in {named}: {made}"), log)
+    console.write(Text(f"committed: {made}"), log)
+    console.write(
+        console.note(
+            "it is not pushed: merging it into {} publishes it", Shown("main"), console=log
+        ),
+        log,
+    )
     return True
 
 
-def commit_staged(repo: Path, paths: list[Path], log: Console) -> None:
-    """Say how to commit what `commit_in` could not, which it left staged.
-
-    The command and not only the paths, since a bare `git commit` takes all else that is staged.
-    """
-    at = [] if repo == HERE else ["-C", str(repo)]
-    command = shlex.join(["git", *at, "commit", "--", *map(str, paths)])
+def still_a_draft(log: Console) -> None:
+    """Say when the draft leaves `drafts/`, since nothing here takes it out."""
     console.write(
         console.note(
-            "it is staged: once what is wrong is fixed, commit only it with {}",
-            Shown(command),
+            "it is in {} until the commit's drafts commit takes it out, "
+            "which CI makes once it is pushed, or {} makes here",
+            Shown(f"{DRAFTS}/"),
+            Shown("scripts/drafts-commit.sh head"),
             console=log,
         ),
         log,
     )
-
-
-def steps_left(promoted: Promoted, here: list[Path], log: Console) -> None:
-    """Say that both commits are left, and in which order."""
-    commit_step("commit in {} first: ", DRAFTS, drafts_paths(promoted), log)
-    commit_step("then commit in {}: ", HERE, here, log)
-
-
-def drafts_paths(promoted: Promoted) -> list[Path]:
-    """What publishing changed in `drafts/`: the list, and the directory moved out of it."""
-    moved = [] if promoted.saved is None else [promoted.saved[0].relative_to(DRAFTS)]
-    return [PUBLICATIONS, *moved]
 
 
 def not_built(promoted: Promoted, log: Console) -> None:
-    """Say what is left when the draft moved and then did not build."""
+    """Say what is left when the draft is in the public list and then did not build."""
     console.write(
         console.warning(
-            "moved, but its build failed, so nothing is committed: "
+            "listed, but its build failed, so nothing is committed: "
             "once what is wrong is fixed, rebuild it with {}",
             Shown(f'uv run eta-publish one "{promoted.publication.name}"'),
             console=log,
         ),
         log,
     )
-    commit_step("then commit in {}: ", DRAFTS, drafts_paths(promoted), log)
     console.write(
         console.note(
             "then commit here: {}, and its directories in {} and {}",

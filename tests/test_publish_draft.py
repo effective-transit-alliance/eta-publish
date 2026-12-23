@@ -1,7 +1,7 @@
-"""`eta-publish publish`: a draft moved into the public list, and rebuilt there.
+"""`eta-publish publish`: a draft copied into the public list, and rebuilt there.
 
 Laid out as a checkout is, with a clone of `eta-drafts` in `drafts/`, each a repository made here,
-since the command works on both lists where they are.
+since the command reads both lists where they are.
 The rebuild is the real one, but from what was saved for the draft rather than from its document.
 """
 
@@ -141,7 +141,7 @@ def unchanged(tmp_path: Path) -> bool:
     ).read_text() == DRAFTS
 
 
-def test_publish_moves_the_entry_whole(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_publish_copies_the_entry_whole(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """In its own table, with its comments and fields, and only `published` changed.
 
     To `automated` with no `--as`, since new publications should be automated.
@@ -157,18 +157,38 @@ def test_publish_moves_the_entry_whole(tmp_path: Path, monkeypatch: pytest.Monke
         f'[[report]]\nname = "{NAME}"\ntab = "Draft 2"\nurl = "{URL}"\n'
         '# kept with it\npublished = "automated"\nnote = "a field nothing reads"\n'
     )
-    assert (tmp_path / "drafts" / "publications.toml").read_text() == (
+    assert (tmp_path / "drafts" / "publications.toml").read_text() == DRAFTS
+    assert result.stdout == ""
+
+
+def test_take_out_takes_only_what_is_published_out_of_the_drafts(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """With its comments, and naming it, for the drafts commit's message."""
+    checkout(tmp_path, monkeypatch)
+    drafts = tmp_path / "drafts" / "publications.toml"
+
+    def take_out() -> str:
+        result = CliRunner().invoke(app, ["drafts", "take-out"])
+        assert result.exit_code == 0, result.output
+        return result.stdout
+
+    assert take_out() == ""
+    assert drafts.read_text() == DRAFTS
+    assert publish(NAME).exit_code == 0
+    assert take_out() == f"{NAME}\n"
+    assert drafts.read_text() == (
         f"# The drafts.\n{SITE}\n"
         '[[statement]]\nname = "Other"\ntab = "Tab 1"\n'
         'url = "https://docs.google.com/document/d/other/edit?tab=t.0"\npublished = "draft"\n'
     )
-    assert result.stdout == ""
+    assert take_out() == ""
 
 
 def test_publish_rebuilds_the_draft_in_the_public_site(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """What was saved for it moves, it is built there, and what is left is the two commits.
+    """What was saved for it is copied, it is built there, and what is left is the commit.
 
     What only another publication writes stays, as it does when `all` builds both:
     a warning's poster, which the live page of the one with the video links.
@@ -181,7 +201,8 @@ def test_publish_rebuilds_the_draft_in_the_public_site(
 
     result = publish(NAME)
     assert result.exit_code == 0, result.output
-    assert not built.exists()
+    assert (built / "doc.json").is_file()
+    assert git(tmp_path / "drafts", "status", "--porcelain") == ""
     assert (unpublished / SLUG / "doc.json").is_file()
     page = (unpublished / SLUG / "report.html").read_text()
     assert "Automatically Published" in page
@@ -189,11 +210,11 @@ def test_publish_rebuilds_the_draft_in_the_public_site(
     assert poster.read_text() == "<svg/>\n"
     assert git(tmp_path, "diff", "--name-only") == "publications.toml"
 
-    moved = f"site/{UNPUBLISHED_DIR}/{SLUG}"
-    assert f"commit in `drafts/` first: `publications.toml`, `{moved}`\n" in result.stderr
+    copied = f"site/{UNPUBLISHED_DIR}/{SLUG}"
     assert (
-        f"commit in this repository: `publications.toml`, `{moved}`, `site/published/{SLUG}`\n"
+        f"commit in this repository: `publications.toml`, `{copied}`, `site/published/{SLUG}`\n"
     ) in result.stderr
+    assert "until the commit's drafts commit takes it out" in result.stderr
 
 
 def test_publish_as_manual_writes_nothing_to_paste(
@@ -233,7 +254,7 @@ def test_publish_never_builds_over_another_publication(
     result = publish(NAME)
     assert result.exit_code == 1
     assert f"are both at `/{SLUG}`" in result.stderr
-    assert "moved, but its build failed, so nothing is committed" in result.stderr
+    assert "listed, but its build failed, so nothing is committed" in result.stderr
     assert json.loads(live.read_text())["documentId"] == "live"
 
 
@@ -260,23 +281,16 @@ def subjects(repo: Path) -> list[str]:
     return git(repo, "log", "--format=%s").splitlines()
 
 
-def test_publish_commit_commits_both_repositories_and_nothing_else(
+def test_publish_commit_commits_the_publication_and_nothing_else(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """`drafts/` first, then here, each on the branch checked out, by whoever runs it."""
-    built = checkout(tmp_path, monkeypatch)
-    drafts = tmp_path / "drafts"
-    left = [f"site/{UNPUBLISHED_DIR}/{SLUG}/{p.name}" for p in sorted(built.iterdir())]
-    for repo in (tmp_path, drafts):
-        others_work(repo)
-        git(repo, "switch", "--quiet", "-c", "publishing")
+    """On the branch checked out, by whoever runs it, with nothing done in `drafts/`."""
+    checkout(tmp_path, monkeypatch)
+    others_work(tmp_path)
+    git(tmp_path, "switch", "--quiet", "-c", "publishing")
 
     result = publish(NAME, "--commit")
     assert result.exit_code == 0, result.output
-
-    changed = git(drafts, "show", "--format=", "--name-status", "--no-renames").splitlines()
-    assert changed == ["M\tpublications.toml", *(f"D\t{path}" for path in left)]
-    assert subjects(drafts)[0] == f"Take out {NAME}, published at `{SLUG}`"
 
     committed = git(tmp_path, "show", "--format=", "--name-only").splitlines()
     assert committed[0] == "publications.toml"
@@ -286,18 +300,16 @@ def test_publish_commit_commits_both_repositories_and_nothing_else(
     assert f"site/published/{SLUG}/report.partial.html" in committed
     assert subjects(tmp_path)[0] == f"Publish {NAME}, at `{SLUG}`"
 
-    for repo in (tmp_path, drafts):
-        assert others(repo) == OTHERS_WORK
-        assert git(repo, "branch", "--show-current") == "publishing"
-        assert git(repo, "log", "-1", "--format=%an") == "t"
-    assert len(git(drafts, "status", "--porcelain").splitlines()) == len(OTHERS_WORK)
+    assert others(tmp_path) == OTHERS_WORK
+    assert git(tmp_path, "branch", "--show-current") == "publishing"
+    assert git(tmp_path, "log", "-1", "--format=%an") == "t"
+    assert git(tmp_path / "drafts", "status", "--porcelain") == ""
+    assert subjects(tmp_path / "drafts") == ["Start"]
     # What every page shares is not the publication's own, so it is said and left.
     assert "to commit apart" in result.stderr
     assert f"`site/{UNPUBLISHED_DIR}/staff.json`" in result.stderr
-    assert "commit in `drafts/` first" not in result.stderr
-    # `drafts/` is pushed first, so that it is never both a draft and published.
-    steps = ["`git -C drafts pull --rebase`", "`git -C drafts push`", "`git push`"]
-    assert sorted(steps, key=result.stderr.index) == steps
+    assert "merging it into `main` publishes it" in result.stderr
+    assert "until the commit's drafts commit takes it out" in result.stderr
 
 
 @pytest.mark.parametrize(
@@ -305,16 +317,14 @@ def test_publish_commit_commits_both_repositories_and_nothing_else(
     [
         ("publications.toml", False),
         ("publications.toml", True),
-        ("drafts/publications.toml", False),
-        (f"drafts/site/{UNPUBLISHED_DIR}/{SLUG}/notes.md", False),
         (f"site/published/{SLUG}/report.md", False),
     ],
 )
 def test_publish_commit_refuses_what_it_commits_having_changes(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, changed: str, staged: bool
 ) -> None:
-    """Before anything moves, since its commits would take them in."""
-    built = checkout(tmp_path, monkeypatch)
+    """Before anything changes, since its commit would take them in."""
+    checkout(tmp_path, monkeypatch)
     path = tmp_path / changed
     text = (path.read_text() if path.exists() else "") + "# the user's\n"
     write(path, text)
@@ -324,9 +334,8 @@ def test_publish_commit_refuses_what_it_commits_having_changes(
     assert result.exit_code == 2
     assert f"`{changed}`" in result.output
     assert path.read_text() == text
-    assert (built / "doc.json").is_file()
-    assert NAME in (tmp_path / "drafts" / "publications.toml").read_text()
-    assert subjects(tmp_path) == subjects(tmp_path / "drafts") == ["Start"]
+    assert NAME not in (tmp_path / "publications.toml").read_text()
+    assert subjects(tmp_path) == ["Start"]
 
 
 def test_publish_commit_commits_nothing_when_the_build_fails(
@@ -335,21 +344,17 @@ def test_publish_commit_commits_nothing_when_the_build_fails(
     checkout(tmp_path, monkeypatch, saved=False)
     result = publish(NAME, "--commit")
     assert result.exit_code == 1
-    assert "moved, but its build failed, so nothing is committed" in result.stderr
+    assert "listed, but its build failed, so nothing is committed" in result.stderr
     assert load_publications(tmp_path / "publications.toml")[-1].name == NAME
-    assert subjects(tmp_path) == subjects(tmp_path / "drafts") == ["Start"]
+    assert subjects(tmp_path) == ["Start"]
 
 
-@pytest.mark.parametrize("refusing", ["drafts", "."])
 def test_publish_commit_says_what_is_left_when_a_hook_refuses(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, refusing: str
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """The second commit is not made without the first, and the first stays without the second."""
     checkout(tmp_path, monkeypatch)
-    drafts = tmp_path / "drafts"
-    for repo in (tmp_path, drafts):
-        others_work(repo)
-    hook = tmp_path / refusing / ".git" / "hooks" / "pre-commit"
+    others_work(tmp_path)
+    hook = tmp_path / ".git" / "hooks" / "pre-commit"
     write(hook, "#!/bin/sh\necho the hook says no\nexit 1\n")
     hook.chmod(0o755)
 
@@ -357,26 +362,15 @@ def test_publish_commit_says_what_is_left_when_a_hook_refuses(
     assert result.exit_code == 1
     assert "the hook says no" in result.stderr
     assert subjects(tmp_path)[0] == "The user's files"
-    in_drafts = f"git -C drafts commit -- publications.toml site/{UNPUBLISHED_DIR}/{SLUG}"
-    in_here = f"git commit -- publications.toml site/{UNPUBLISHED_DIR}/{SLUG} site/published/{SLUG}"
-    then_here = "then commit in this repository: `publications.toml`"
-    if refusing == "drafts":
-        assert subjects(drafts)[0] == "The user's files"
-        left = in_drafts
-        assert then_here in result.stderr
-    else:
-        assert subjects(drafts)[0].startswith("Take out")
-        left = in_here
-        assert in_drafts not in result.stderr
+    left = f"git commit -- publications.toml site/{UNPUBLISHED_DIR}/{SLUG} site/published/{SLUG}"
     assert f"commit only it with `{left}`\n" in result.stderr
 
     # The command it gives finishes the commit, and takes nothing else staged.
     hook.unlink()
     monkeypatch.setenv("GIT_EDITOR", "echo Finished >")
     git(tmp_path, *left.split()[1:])
-    assert subjects(tmp_path / refusing)[0] == "Finished"
-    for repo in (tmp_path, drafts):
-        assert others(repo) == OTHERS_WORK
+    assert subjects(tmp_path)[0] == "Finished"
+    assert others(tmp_path) == OTHERS_WORK
 
 
 def test_publish_by_url_as_copied(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -390,24 +384,23 @@ def test_publish_by_url_as_copied(tmp_path: Path, monkeypatch: pytest.MonkeyPatc
 def test_publish_says_what_is_left_when_the_build_fails(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """The entry has moved, so `publish` cannot be run again, and building it is what is left.
+    """The entry is there, so `publish` cannot be run again, and building it is what is left.
 
-    A draft never built has nothing to move, and nothing to build from with no network.
+    A draft never built has nothing to copy, and nothing to build from with no network.
     """
     checkout(tmp_path, monkeypatch, saved=False)
     result = publish(NAME)
     assert result.exit_code == 1
     assert load_publications(tmp_path / "publications.toml")[-1].name == NAME
     assert "nothing saved for it" in result.stderr
-    assert "moved, but its build failed, so nothing is committed" in result.stderr
+    assert "listed, but its build failed, so nothing is committed" in result.stderr
     assert f'rebuild it with `uv run eta-publish one "{NAME}"`' in result.stderr
-    assert "then commit in `drafts/`: `publications.toml`\n" in result.stderr
 
 
 def test_publish_refuses_to_publish_as_a_draft(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """A draft moved into the public list is out, so `draft` is not one of the ways it can be."""
+    """A draft put in the public list is out, so `draft` is not one of the ways it can be."""
     checkout(tmp_path, monkeypatch)
     result = publish(NAME, "--as", "draft")
     assert result.exit_code != 0

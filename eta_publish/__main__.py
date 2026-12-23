@@ -444,28 +444,27 @@ def publish_listed_draft(
         bool,
         Option(
             "--commit",
-            help="commit what it changed, in `drafts/`, and then here; it never pushes",
+            help="commit what it changed; it never pushes",
         ),
     ] = False,
 ) -> None:
-    """Move a draft from `drafts/publications.toml` into `publications.toml`, and rebuild it there.
+    """Copy a draft from `drafts/publications.toml` to `publications.toml`, and rebuild it there.
 
-    Its entry moves whole, `published` set to `--as`,
+    Its entry is copied whole, `published` set to `--as`,
     `automated` unless it says `manual`, since new publications should be automated,
     and what its last build saved beside it goes from `drafts/site/` to `site/`,
     so the public list builds it offline as it did the drafts.
 
     Then it is built from its document into `site/`, as `all` builds it, and nothing else is.
 
-    Both repositories are left to commit, `drafts/` first,
-    since `scripts/drafts-commit.sh head`, making this one's drafts commit,
-    needs `drafts/` committed.
-    `--commit` makes both commits, on whichever branches are checked out, with their hooks:
-    of the entry and the directory that left `drafts/`,
-    then of the entry and the publication's directories here,
-    and of nothing else, whatever else is changed or staged.
-    It is refused before anything moves if any of those has uncommitted changes.
+    That is left to commit, or `--commit` commits it, on the branch checked out, with its hooks:
+    the entry and the publication's directories, and nothing else,
+    whatever else is changed or staged.
+    It is refused before anything changes if any of those has uncommitted changes.
     If the build fails, nothing is committed.
+
+    `drafts/` is left as it is: the drafts commit for that commit takes the draft out of it,
+    so merging the commit is all it takes to publish.
     """
     promote(draft, Published(published), commit=commit)
 

@@ -15,8 +15,14 @@ SCRIPT = Path(__file__).parent.parent / "scripts" / "drafts-commit.sh"
 
 # A stand-in for `uv run eta-publish all ...`: it writes `HEAD`'s message into the site,
 # or wherever `--into` says, so a drafts commit's tree says which code it was built with.
+# And for `eta-publish drafts take-out`, which here takes out and names every line of the list.
 FAKE_UV = """#!/usr/bin/env bash
 set -euo pipefail
+if [[ "$*" == "run eta-publish drafts take-out" ]]; then
+    cat drafts/publications.toml
+    : > drafts/publications.toml
+    exit
+fi
 out=drafts/site
 while (($# > 0)); do
     if [[ $1 == --into ]]; then
@@ -121,6 +127,32 @@ def test_head_pins_the_commit_and_rebuilds_with_it(code: Path) -> None:
     trailers = git(drafts, "log", "-1", "--format=%(trailers:key=eta-publish-commit,valueonly)")
     assert trailers == second
     assert git(drafts, "status", "--porcelain") == ""
+
+
+def test_a_draft_the_code_publishes_is_taken_out_in_its_drafts_commit(code: Path) -> None:
+    """With code that has the command: an older commit's drafts commit leaves the list alone."""
+    drafts = code / "drafts"
+    (drafts / "publications.toml").write_text("The Hole\nIts Sequel\n")
+    git(drafts, "commit", "-am", "Add two drafts")
+    commit_code(code, "code 2")
+    assert run(code, "head").returncode == 0
+    assert (drafts / "publications.toml").read_text() == "The Hole\nIts Sequel\n"
+
+    (code / "eta_publish").mkdir()
+    (code / "eta_publish" / "drafts.py").write_text("def take_out() -> None:\n    pass\n")
+    git(code, "add", "eta_publish")
+    third = commit_code(code, "code 3")
+    result = run(code, "head")
+    assert result.returncode == 0, result.stderr
+    assert git(drafts, "show", "HEAD:publications.toml") == ""
+    assert git(drafts, "status", "--porcelain") == ""
+    assert git(drafts, "log", "-1", "--format=%b").endswith(
+        "\n\nThe Hole is published there, so it is taken out of the drafts.\n"
+        "Its Sequel is published there, so it is taken out of the drafts.\n\n"
+        f"eta-publish-commit: {third}"
+    )
+    trailers = git(drafts, "log", "-1", "--format=%(trailers:key=eta-publish-commit,valueonly)")
+    assert trailers == third
 
 
 def test_each_commit_gets_its_own(code: Path) -> None:

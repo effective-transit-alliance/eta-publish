@@ -227,16 +227,29 @@ build() {
     uv run eta-publish all "$drafts/publications.toml" -o "$drafts/site" "${into[@]}" --offline --no-images
 }
 
+# Takes each draft the code checked out lists as published out of the drafts' list, and names it.
+# So one commit publishes a draft, whichever branch it is on:
+# its drafts commit is the one that takes the draft out, and is never both.
+# Only with code that has the command, as with `fonts` in `build`.
+take_out() {
+    if [[ -f eta_publish/drafts.py && "$(<eta_publish/drafts.py)" == *"def take_out("* ]]; then
+        uv run eta-publish drafts take-out
+    fi
+}
+
 # Rebuilds the drafts with the code checked out, and commits them in `drafts/` pinning `HEAD`.
 commit() {
     local code
     local short
     local subject
+    local taken
+    local name
     code="$(git rev-parse HEAD)"
     short="$(git rev-parse --short=7 HEAD)"
     subject="$(git log -1 --format=%s HEAD)"
+    taken="$(take_out)"
     build
-    dgit add --all -- site
+    dgit add --all -- publications.toml site
     dgit update-index --add --cacheinfo "160000,$code,$pin_path"
     # Not `local`: the `trap` that removes it runs once the function has returned.
     # A `trap` rather than removing it after, since a failed commit exits first.
@@ -248,8 +261,14 @@ commit() {
 The drafts, rebuilt from their saved documents
 with https://github.com/effective-transit-alliance/eta-publish/commit/$code.
 
-$trailer: $code
 EOF
+    if [[ -n $taken ]]; then
+        while read -r name; do
+            echo "$name is published there, so it is taken out of the drafts."
+        done <<<"$taken" >>"$message"
+        echo >>"$message"
+    fi
+    echo "$trailer: $code" >>"$message"
     dgit commit --quiet --no-verify -F "$message"
     say "committed $(dgit log -1 --format='%h %s' HEAD) on \`$(dgit branch --show-current)\`"
 }

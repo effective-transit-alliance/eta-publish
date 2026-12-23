@@ -32,15 +32,18 @@ and refuses with no clone of `eta-drafts` there rather than adding it here;
 A manually published report becomes an automatically published one
 once its publishing is switched to the tool,
 by changing its `published` to `"automated"`, in one commit here.
-When a draft is published, it moves from `eta-drafts` into this repository,
+When a draft is published, it moves from `eta-drafts` into this repository, in one commit here,
 with `eta-publish publish <name>`, as `automated` unless `--as manual` says otherwise:
-its entry moves from `drafts/publications.toml` to `publications.toml`,
-and what its last build saved, `drafts/site/unpublished/<path>/`, moves to `site/unpublished/<path>/`,
+its entry is copied from `drafts/publications.toml` to `publications.toml`,
+and what its last build saved, `drafts/site/unpublished/<path>/`, is copied to `site/unpublished/<path>/`,
 so this repository's offline build has its `doc.json`.
 Then it's rebuilt there from its document, and no other publication is.
-Commit in `drafts/` first, and then here,
-since `scripts/drafts-commit.sh head`, making the code commit's drafts commit, refuses a `drafts/` with changes not committed.
-`--commit` makes both commits, in that order, of only what it moved and rebuilt, and never pushes.
+`--commit` commits only what it copied and rebuilt, and never pushes.
+The drafts commit for that commit takes the draft out of `eta-drafts`,
+on the branch's drafts site and then, once it's merged, on `main`'s,
+so merging its pull request does everything, and there's nothing to do in `drafts/`.
+Until the drafts commit is in `drafts/` too, `eta-publish all` there refuses the two at one path:
+`scripts/drafts-commit.sh head` makes it locally.
 
 The drafts already in this repository's history stay there:
 they've all been published since.
@@ -122,8 +125,10 @@ which `eta-publish` ignores. It's a separate repository with its own commits.
 
 Every commit to `eta-publish` gets a matching commit in `eta-drafts` that:
 
-- pins that `eta-publish` commit, and
-- rebuilds every draft with it, from the saved Docs data, without fetching anything,
+- pins that `eta-publish` commit,
+- takes out each draft that commit's `publications.toml` lists,
+  with `eta-publish drafts take-out`, saying so in its message, and
+- rebuilds every other draft with it, from the saved Docs data, without fetching anything,
   the same way `tests/test_committed_site.py` rebuilds this repository's site.
 
 So `eta-drafts`'s history shows exactly what each code commit did to each draft,
@@ -179,11 +184,6 @@ the code commit it pins is on GitHub,
 so `eta-publish` is pushed first.
 A `pre-push` hook in `drafts/` refuses to push a commit
 whose pinned code commit isn't on GitHub yet, and says so.
-Publishing a draft is the other way around:
-the commit taking it out of `drafts/` is pushed before the one adding it here,
-since a build refuses a draft at a path a publication here has.
-It moves no pin, so it can be.
-`eta-publish publish --commit` ends with the commands, in that order.
 
 Pulling new content from the Google Docs is its own step and its own commits in `drafts/`,
 which leaves the pin as it is.

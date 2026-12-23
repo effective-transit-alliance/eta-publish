@@ -3,6 +3,7 @@
     eta-publish drafts site     build the drafts site, every publication labeled with its kind
     eta-publish drafts preview  build the drafts site, and upload it as a preview of this commit
     eta-publish drafts deploy   the same from CI, for any branch, `main` included
+    eta-publish drafts take-out take what is published out of the drafts' list
 
 See `docs/drafts.md`.
 """
@@ -46,12 +47,25 @@ from .site import (
     clashes,
     load_hosts,
     load_publications,
+    take_out_published,
 )
 
 drafts = Typer(
     help="The drafts in `drafts/`, a clone of the private `eta-drafts`; see `docs/drafts.md`.",
     no_args_is_help=True,
 )
+
+
+@drafts.command()
+def take_out() -> None:
+    """Take each document `publications.toml` lists out of `drafts/publications.toml`.
+
+    `scripts/drafts-commit.sh` runs it before each drafts commit's build,
+    which then removes what the last one wrote for the draft.
+    Prints the name of each it takes out, one to a line.
+    """
+    for publication in take_out_published():
+        print(publication.name)
 
 
 Branch = Annotated[
