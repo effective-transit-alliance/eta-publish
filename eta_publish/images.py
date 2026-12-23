@@ -19,7 +19,7 @@ import hashlib
 import io
 import json
 import os
-from collections.abc import Iterator, Mapping
+from collections.abc import Callable, Iterator, Mapping
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, replace
 from enum import Enum
@@ -42,6 +42,7 @@ from .build_cache import (
     code_hash,
     distribution_version,
     link_cached,
+    made_once,
     read_cached,
 )
 from .charts import chart_svg
@@ -773,6 +774,34 @@ def _fetch_source(uri: str, file_id: str, http: requests.Session) -> Fetched:
     so what it is is read off the bytes, all of which have to decode.
     """
     data = download_drive_file(file_id) if file_id else _fetch_one(uri, http)[1]
+    digest = hashlib.sha256(data).hexdigest()
+    # Only a picture that decodes is kept, so one that does not says why again each time.
+    key = json.dumps(["type", digest, *_made_by(_picture_type)])
+    content_type = made_once(CHECKED_KIND, key, ".txt", lambda: _picture_type(data).encode())
+    return Fetched(content_type.decode(), data, source_sha256=digest)
+
+
+CHECKED_KIND: CacheKind = "images/checked"
+"""The folder in `build_cache_dir` what decoding a source found is kept in:
+the type of one that decodes, and whether it is the document's picture (see `_same_pixels`)."""
+
+EDITED_KIND: CacheKind = "images/edited"
+"""The folder in `build_cache_dir` a picture cropped, or encoded as another type, is kept in."""
+
+
+def _made_by(*functions: Callable[..., object]) -> tuple[str | None, ...]:
+    """What a picture is decoded and encoded by: Pillow, its libraries, and `functions`,
+    as a key in `build_cache_dir` names them."""
+    libraries = ("jpg", "libjpeg_turbo", "zlib", "webp")
+    return (
+        Pillow.__version__,
+        *(library_version(library) for library in libraries),
+        code_hash(*functions),
+    )
+
+
+def _picture_type(data: bytes) -> str:
+    """The type of the picture `data` is, all of which has to decode."""
     try:
         with Pillow.open(io.BytesIO(data)) as opened:
             opened.load()
@@ -783,7 +812,7 @@ def _fetch_source(uri: str, file_id: str, http: requests.Session) -> Fetched:
         raise ValueError("it is too large a picture to publish") from e
     if content_type is None:
         raise ValueError(f"it is a {opened.format}, which a page cannot show")
-    return Fetched(content_type, data, source_sha256=hashlib.sha256(data).hexdigest())
+    return content_type
 
 
 ORIENTATION = 0x0112
@@ -800,10 +829,29 @@ def _as_type(data: bytes, content_type: str) -> bytes:
     so the document's crop is of the upright picture,
     and so is everything made from the file after this.
     """
+    digest = hashlib.sha256(data).hexdigest()
+    # Remembered, since a PNG has to be decoded to say which way up it is.
+    asked = json.dumps(["is", digest, content_type, *_made_by(_is_type)])
+    is_type = made_once(
+        CHECKED_KIND, asked, ".txt", lambda: b"yes" if _is_type(data, content_type) else b"no"
+    )
+    if is_type == b"yes":
+        return data
+    key = json.dumps([digest, content_type, SOURCE_QUALITY, *_made_by(_encoded_as)])
+    extension = EXTENSIONS[content_type]
+    return made_once(EDITED_KIND, key, extension, lambda: _encoded_as(data, content_type))
+
+
+def _is_type(data: bytes, content_type: str) -> bool:
+    """Whether `data` is a `content_type` already, and upright."""
     with Pillow.open(io.BytesIO(data)) as opened:
-        as_it_is = TYPES.get(opened.format or "") == content_type
-        if as_it_is and opened.getexif().get(ORIENTATION, 1) == 1:
-            return data
+        is_type = TYPES.get(opened.format or "") == content_type
+        return is_type and bool(opened.getexif().get(ORIENTATION, 1) == 1)
+
+
+def _encoded_as(data: bytes, content_type: str) -> bytes:
+    """`data` encoded again as a `content_type`, upright."""
+    with Pillow.open(io.BytesIO(data)) as opened:
         picture = ImageOps.exif_transpose(opened)
         if picture.mode == "CMYK" or content_type == "image/jpeg":
             picture = picture.convert("RGB")
@@ -836,6 +884,16 @@ def _same_pixels(pasted: bytes, live: bytes) -> bool:
     """
     if pasted == live:
         return True
+    digests = [hashlib.sha256(data).hexdigest() for data in (pasted, live)]
+    key = json.dumps(["same", *digests, SAME_PICTURE, ASPECT_SLACK, *_made_by(_compared)])
+    found = made_once(
+        CHECKED_KIND, key, ".txt", lambda: b"same" if _compared(pasted, live) else b"different"
+    )
+    return found == b"same"
+
+
+def _compared(pasted: bytes, live: bytes) -> bool:
+    """`_same_pixels` of two files that differ, by decoding them."""
     try:
         with Pillow.open(io.BytesIO(pasted)) as first, Pillow.open(io.BytesIO(live)) as tagged:
             second = ImageOps.exif_transpose(tagged)
@@ -1177,14 +1235,9 @@ def crop_to(image: Image, data: bytes, doc: Document, *, quality: int = DOCUMENT
                     about=image.object_id,
                 )
                 return data
-            trimmed = opened.crop(box)
-            buffer = io.BytesIO()
-            # Keep the format it arrived in, so the extension stays honest.
-            if TYPES.get(opened.format or "") == "image/jpeg":
-                trimmed.save(buffer, format=opened.format, quality=quality)
-            else:
-                trimmed.save(buffer, format=opened.format)
-            return buffer.getvalue()
+        digest = hashlib.sha256(data).hexdigest()
+        key = json.dumps([digest, box, quality, *_made_by(_cropped)])
+        return made_once(EDITED_KIND, key, "", lambda: _cropped(data, box, quality))
     except OSError as e:
         doc.warn(
             Check.IMAGE_CROP_FAILED,
@@ -1192,6 +1245,18 @@ def crop_to(image: Image, data: bytes, doc: Document, *, quality: int = DOCUMENT
             Shown(image.object_id),
         )
         return data
+
+
+def _cropped(data: bytes, box: tuple[int, int, int, int], quality: int) -> bytes:
+    """`data` cut to `box`, in the format it is in, so the extension stays honest."""
+    with Pillow.open(io.BytesIO(data)) as opened:
+        trimmed = opened.crop(box)
+        buffer = io.BytesIO()
+        if TYPES.get(opened.format or "") == "image/jpeg":
+            trimmed.save(buffer, format=opened.format, quality=quality)
+        else:
+            trimmed.save(buffer, format=opened.format)
+        return buffer.getvalue()
 
 
 PRINT_QUALITY = 85

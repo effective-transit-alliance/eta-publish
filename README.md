@@ -1277,8 +1277,9 @@ so on a machine that has not downloaded them, every publication fails.
 `eta-publish fonts` downloads them without building anything.
 
 What a build makes from the pictures and the page fonts is kept in `~/.cache/eta-publish`, as `eta_publish/build_cache.py` says,
-in `images/found/`, `images/web/`, `images/print/`, `woff2/`, and `pdfs/`:
-what the image index finds in each picture, the page's and the PDF's copies of each, the `woff2` made from each page font, and the PDFs,
+in `images/found/`, `images/checked/`, `images/edited/`, `images/web/`, `images/print/`, `woff2/`, and `pdfs/`:
+what the image index finds in each picture, what comparing it with its source finds, the picture cropped or in another type,
+the page's and the PDF's copies of each, the `woff2` made from each page font, and the PDFs,
 each under a hash of everything it is made from, its sources' bytes and what made it.
 So a build links in whatever any build already made,
 whether its own last build, another publication's, or a drafts build,

@@ -20,17 +20,21 @@ and a logo over a title costs the title.
 """
 
 import io
+import json
 import re
 from collections import Counter
 from functools import cache
+from hashlib import sha256
 from html import escape
 
 lazy import resvg_py
 lazy from PIL import Image as Pillow
 
 from .assets import read
+from .build_cache import code_hash, distribution_version, made_once
 from .dark import LOGO_CLASS
-from .images import svg_size
+from .images import CHECKED_KIND, svg_size
+from .json_values import json_int, json_list
 from .nodes import Crop, Document, Figure, Image, plain_text
 
 LOGO_SHARE = 0.055
@@ -124,13 +128,7 @@ def with_logo(data: bytes, original: bytes, crop: Crop, description: str = "") -
     gap = side * GAP_SHARE
     # The logo, the gap, and `etany.org`, which descends no further than its size.
     corner = width * CORNER_HEIGHT_SHARE
-    drawn = _drawn(original, crop)
-    background = _background(drawn) if drawn is not None else None
-    clear = (
-        drawn is not None
-        and background is not None
-        and _clear(drawn, background, width - side - 2 * margin, corner)
-    )
+    background, clear = _corner(original, crop, width - side - 2 * margin, corner)
     grown = 0.0 if clear else corner
     # `-0` where nothing grew, which is a valid number and an odd one to read.
     top = -grown or 0.0
@@ -171,6 +169,45 @@ def with_logo(data: bytes, original: bytes, crop: Crop, description: str = "") -
     )
     closing = f"</svg>{placed}{site}{style}</svg>\n"
     return data[:start] + "".join(parts).encode() + chart + closing.encode()
+
+
+type Color = tuple[int, int, int, int]
+"""A color as its red, green, blue, and alpha."""
+
+
+def _corner(data: bytes, crop: Crop, left: float, bottom: float) -> tuple[Color | None, bool]:
+    """The background of `crop` of the chart `data`, if it can be drawn and has one,
+    and whether nothing else is right of `left` and above `bottom`.
+
+    Kept by what the chart is, since drawing it is nearly all the time placing a logo takes.
+    """
+    key = json.dumps(
+        [
+            "corner",
+            sha256(data).hexdigest(),
+            (crop.left, crop.right, crop.top, crop.bottom),
+            (left, bottom),
+            TOLERANCE,
+            _fonts_draw(),
+            distribution_version("resvg-py"),
+            Pillow.__version__,
+            code_hash(_drawn, svg_size, draw_svg, _background, _clear, _pixels),
+        ]
+    )
+
+    def look() -> bytes:
+        drawn = _drawn(data, crop)
+        background = _background(drawn) if drawn is not None else None
+        clear = (
+            drawn is not None and background is not None and _clear(drawn, background, left, bottom)
+        )
+        return json.dumps([background, clear]).encode()
+
+    background, clear = json_list(json.loads(made_once(CHECKED_KIND, key, ".json", look)))
+    if background is None:
+        return None, bool(clear)
+    red, green, blue, alpha = (json_int(channel) for channel in json_list(background))
+    return (red, green, blue, alpha), bool(clear)
 
 
 @cache
@@ -251,7 +288,7 @@ def _fonts_draw() -> bool:
         return False
 
 
-def _background(drawn: Pillow.Image) -> tuple[int, int, int, int] | None:
+def _background(drawn: Pillow.Image) -> Color | None:
     """The chart's background: the color most of its top row is.
 
     Not the corner pixel, which a background with rounded corners leaves transparent.
@@ -266,9 +303,7 @@ def _background(drawn: Pillow.Image) -> tuple[int, int, int, int] | None:
     return red, green, blue, alpha
 
 
-def _clear(
-    drawn: Pillow.Image, background: tuple[int, int, int, int], left: float, bottom: float
-) -> bool:
+def _clear(drawn: Pillow.Image, background: Color, left: float, bottom: float) -> bool:
     """Whether everything right of `left` and above `bottom` looks like `background`.
 
     Looks like: drawn over the background, as the page draws it over its own,

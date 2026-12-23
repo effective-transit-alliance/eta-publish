@@ -2,6 +2,7 @@
 kept by what it is made from.
 
 What the image index finds in each picture, each picture's copies for the page and for the PDF,
+each picture cropped, encoded again, or given the logo, what comparing one with its source found,
 each animated SVG's GIF and MP4,
 each public comment's part of a video and the frame shown for it,
 each chart drawn from a table, the `woff2` the pages load from each font, and the PDFs,
@@ -66,6 +67,8 @@ CacheKind = Literal[
     "images/motion",
     "images/frames",
     "images/avatars",
+    "images/checked",
+    "images/edited",
     "videos/clips",
     "charts",
     "woff2",
@@ -165,6 +168,16 @@ def read_cached(kept: Path) -> bytes | None:
         return kept.read_bytes()
     except FileNotFoundError:
         return None
+
+
+def made_once(kind: CacheKind, key: str, suffix: str, make: Callable[[], bytes]) -> bytes:
+    """What `make` makes from what `key` says, as some build already made it if one did."""
+    kept = cached_path(kind, key, suffix)
+    data = read_cached(kept)
+    if data is None:
+        data = make()
+        cache_bytes(kept, data)
+    return data
 
 
 def cache_bytes(kept: Path, data: bytes) -> None:
