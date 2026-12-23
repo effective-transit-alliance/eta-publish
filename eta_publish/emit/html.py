@@ -659,6 +659,7 @@ class HtmlEmitter(Emitter):
         return markup(
             tag.div(class_="masthead")[
                 "\n",
+                Markup(self.overline(doc)),
                 text,
                 "\n",
                 Markup(self.warnings(doc)) if doc.warnings else None,
@@ -666,6 +667,13 @@ class HtmlEmitter(Emitter):
                 "\n",
             ]
         )
+
+    def overline(self, doc: Document) -> str:
+        """What the publication is one of, across the top of both the headline and the hero."""
+        if doc.overline is None:
+            return ""
+        left, right = doc.overline
+        return markup(tag.p(class_="overline")[tag.span[left], " ", tag.span[right]]) + "\n"
 
     def publication_title(self, doc: Document) -> str:
         """The headline, which belongs to the fragment as it does the page."""

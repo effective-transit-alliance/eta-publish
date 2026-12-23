@@ -120,7 +120,9 @@ def test_a_meetings_comments_are_published_from_its_date_and_their_times(tmp_pat
     assert (
         markdown
         == """\
-# MTA Board Meeting Public Comment (December 16, 2026): OPTO on the G, Costs, and DeKalb
+MTA Board Meeting Public Comment, December 2026
+
+# OPTO on the G, Costs, and DeKalb
 
 December 22, 2026
 
@@ -158,9 +160,10 @@ Hi.
     )
     page = (dest / "statement.html").read_text()
     assert (
-        'content="MTA Board Meeting Public Comment (December 16, 2026): '
+        'content="MTA Board Meeting Public Comment (Dec 2026): '
         'OPTO on the G, Costs, and DeKalb"' in page
     )
+    assert "<span>MTA Board Meeting Public Comment</span> <span>December 2026</span>" in page
     assert "images/mta_boardroom.jpg" in page
     assert "embed/meeting?autoplay=1&amp;start=1219&amp;end=1300" in page
     assert "embed/extra?autoplay=1&amp;start=190&amp;end=309" in page
@@ -392,7 +395,7 @@ def test_a_long_headline_fits_the_card() -> None:
     room = io.BytesIO()
     Pillow.new("RGB", (900, 900), "black").save(room, "JPEG")
     topics = ", ".join(f"Deinterlining Junction Number {n}" for n in range(9))
-    doc = Document(title=f"MTA Board Meeting Public Comment: {topics}")
+    doc = Document(title=topics, overline=("MTA Board Meeting Public Comment", "December 2026"))
     doc.board = BoardMeeting(date(2026, 12, 16))
     drawn = Pillow.open(io.BytesIO(card(doc, room.getvalue(), fonts(offline=True) / "Yaldevi.ttf")))
     assert drawn.size == (1200, 628)

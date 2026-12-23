@@ -401,6 +401,25 @@
     -webkit-mask: var(--curve);
     mask: var(--curve);
 }
+/* What the publication is one of and when, at either end of a line above the
+   headline and the hero both. When is in bold, since it is what tells one
+   from the next. */
+.eta-report .overline {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0 1rem;
+    flex: 0 0 100%;
+    margin: 0 0 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.4);
+    font-size: clamp(1.3rem, 0.9rem + 1.5vw, 2.25rem);
+    line-height: 1.2;
+}
+.eta-report .overline span:last-child {
+    flex: none;
+    font-weight: 600;
+}
 .eta-report .dateline {
     font-size: 0.95rem;
     opacity: 0.75;

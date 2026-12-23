@@ -148,10 +148,15 @@ class TypstEmitter(Emitter):
         internal dates and channels, and this file is committed.
         """
         self._footnotes.clear()
+        overline = ""
+        if doc.overline is not None:
+            left, right = doc.overline
+            overline = f"  overline: ({string(left)}, {string(right)}),\n"
         header = (
             f"#show: publication.with(\n"
             f"  title: {string(doc.title)},\n"
             f"  headline: [{self.inlines(doc.headline) if doc.headline else escape(doc.title)}],\n"
+            f"{overline}"
             f"  subtitle: {f'[{self.inlines(doc.subtitle)}]' if doc.subtitle else 'none'},\n"
             f"  phase: {string(doc.phase)},\n"
             f"  dateline: {string(doc.dateline)},\n"

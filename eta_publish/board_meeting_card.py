@@ -1,7 +1,8 @@
 """The social title card of a board meeting's public comments, drawn rather than pasted.
 
 Laid out as ETA's own cards are: the logo on the left, a photo of the boardroom on the right,
-and the headline over both, on a shade that darkens toward it.
+and the headline over both, on a shade that darkens toward it,
+under the line the page has above its own.
 The headline is made of the comments' headings, so a card made by hand
 would be out of date whenever one is added or renamed.
 """
@@ -18,7 +19,8 @@ from .check_names import Check
 from .fonts import YALDEVI
 from .logo import LOGO
 from .naming import replace_bytes
-from .nodes import Document, Image
+from .nodes import Document, Image, plain_text
+from .parse import with_bullets
 
 OBJECT_ID = "board.card"
 
@@ -31,16 +33,17 @@ LOGO_SIDE = 533
 SHADE = (0, 11, 40, 78, 117, 152, 178, 179)
 """How dark the shade over the card is at even steps down it, out of 255."""
 
-TITLE_SIZE = 64
+TITLE_SIZE = 72
 TITLE_WEIGHT = 600
-TOPICS_SIZE = 56
-TOPICS_WEIGHT = 480
-ONE_LINE = 44
-"""The smallest the topics are set to fit on one line, before they are broken over more."""
+OVERLINE_SIZE = 46
+OVERLINE_WEIGHT = 480
+OVERLINE_GAP = 20
+"""How far the rule under the line above the headline is from each of them."""
 
 SMALLEST = 30
 LEADING = 1.2
-TEXT_WIDTH = SIZE[0] - 2 * 48
+MARGIN = 48
+TEXT_WIDTH = SIZE[0] - 2 * MARGIN
 TEXT_HEIGHT = 330
 """How much of the card the headline may cover, leaving the top of the logo and the photo clear."""
 BOTTOM = SIZE[1] - 24
@@ -97,27 +100,15 @@ def _wrapped(text: str, font: ImageFont.FreeTypeFont) -> list[str]:
     return broken(width)
 
 
-def _set(doc: Document, font: Path) -> list[tuple[str, ImageFont.FreeTypeFont]]:
-    """The headline's lines, as large as leaves the card's top clear:
-    up to its colon in bold, then the month, then what the comments are about."""
-    title, colon, topics = doc.title.partition(": ")
-    month = "" if doc.board is None else f"{doc.board.day:%b %Y}"
-    # The topics on one line, if they need not be much smaller for it.
-    size = TOPICS_SIZE
-    while size > ONE_LINE and _font(font, size, TOPICS_WEIGHT).getlength(topics) > TEXT_WIDTH:
-        size -= 1
-    if _font(font, size, TOPICS_WEIGHT).getlength(topics) > TEXT_WIDTH:
-        size = TOPICS_SIZE
-    scale = 1.0
+def _set(text: str, font: Path, height: int) -> tuple[list[str], ImageFont.FreeTypeFont]:
+    """`text`'s lines, as large as fits them in `height`."""
+    size = TITLE_SIZE
     while True:
-        bold = _font(font, round(TITLE_SIZE * scale), TITLE_WEIGHT)
-        plain = _font(font, round(size * scale), TOPICS_WEIGHT)
-        lines = [(line, bold) for line in _wrapped(title + colon.strip(), bold)]
-        lines += [(line, plain) for text in (month, topics) for line in _wrapped(text, plain)]
-        height = sum(each.size * LEADING for _, each in lines)
-        if height <= TEXT_HEIGHT or size * scale <= SMALLEST:
-            return lines
-        scale -= 0.05
+        bold = _font(font, size, TITLE_WEIGHT)
+        lines = _wrapped(text, bold)
+        if len(lines) * size * LEADING <= height or size <= SMALLEST:
+            return lines, bold
+        size -= 2
 
 
 def card(doc: Document, photo: bytes, font: Path) -> bytes:
@@ -134,15 +125,26 @@ def card(doc: Document, photo: bytes, font: Path) -> bytes:
     shade.putdata(SHADE)
     out.paste("black", (0, 0), shade.resize(SIZE, Pillow.Resampling.BILINEAR))
 
-    lines = _set(doc, font)
+    over = OVERLINE_SIZE + 2 * OVERLINE_GAP if doc.overline is not None else 0
+    headline = plain_text(with_bullets(doc.headline)) or doc.title
+    lines, bold = _set(headline, font, TEXT_HEIGHT - over)
     shadow = Pillow.new("L", SIZE)
     text = Pillow.new("L", SIZE)
-    y = BOTTOM - sum(each.size * LEADING for _, each in lines)
-    for line, each in lines:
-        y += each.size * LEADING
-        for layer, offset in ((shadow, 3), (text, 0)):
-            at = (SIZE[0] / 2 + offset, y - each.size * (LEADING - 1) + offset)
-            ImageDraw.Draw(layer).text(at, line, fill=255, font=each, anchor="ms")
+    top = BOTTOM - len(lines) * bold.size * LEADING
+    for layer, offset in ((shadow, 3), (text, 0)):
+        draw = ImageDraw.Draw(layer)
+        for n, line in enumerate(lines, 1):
+            at = (SIZE[0] / 2 + offset, top + (n * LEADING - (LEADING - 1)) * bold.size + offset)
+            draw.text(at, line, fill=255, font=bold, anchor="ms")
+        if doc.overline is not None:
+            left, right = doc.overline
+            small = _font(font, OVERLINE_SIZE, OVERLINE_WEIGHT)
+            small_bold = _font(font, OVERLINE_SIZE, TITLE_WEIGHT)
+            rule = top - OVERLINE_GAP + offset
+            start, end = MARGIN + offset, SIZE[0] - MARGIN + offset
+            draw.text((start, rule - OVERLINE_GAP), left, fill=255, font=small, anchor="ls")
+            draw.text((end, rule - OVERLINE_GAP), right, fill=255, font=small_bold, anchor="rs")
+            draw.line((start, rule, end, rule), fill=255, width=2)
     # Twice, so it is dark enough to read the headline over a bright photo.
     for _ in range(2):
         out.paste("black", (0, 0), shadow.filter(ImageFilter.GaussianBlur(4)))

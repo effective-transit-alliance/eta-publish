@@ -65,6 +65,8 @@
   title: "",
   // The same words with the document's formatting, for the title page.
   headline: none,
+  // What is set small above the headline, at the left and at the right.
+  overline: none,
   dateline: none,
   contributors: (),
   contributors_note: none,
@@ -164,6 +166,8 @@
     dir: ttb,
     block(width: 100%)[
       #set align(left)
+      // Justified, a headline's few words to a line are spread far apart.
+      #set par(justify: false)
       // Filled rather than outlined, and labelled: this says the publication is a
       // draft, and a reader who misses it reads a draft as published.
       #if phase != "" [
@@ -173,6 +177,19 @@
           inset: (x: 7pt, y: 5pt),
           below: 0.9em,
           text(size: 13pt, weight: "bold", fill: white)[Phase: #phase],
+        )
+      ]
+      #if overline != none [
+        #block(
+          width: 100%,
+          stroke: (bottom: 0.5pt + luma(60%)),
+          inset: (bottom: 5pt),
+          below: 16pt,
+          text(size: 16pt, grid(
+            columns: (1fr, auto),
+            column-gutter: 1em,
+            overline.at(0), strong(overline.at(1)),
+          )),
         )
       ]
       #text(size: 21pt, weight: "bold")[#if headline != none { headline } else { title }]

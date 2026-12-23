@@ -919,10 +919,12 @@ Each comment is a `Heading 1` with its lines directly under it, their labels und
   The MTA posts some comments apart, as `Additional Public Comments`,
   with nothing to say when each was given.
 
-The headline uses `MTA Board Meeting Public Comment` and the comments' headings, unless there is a `Title`.
-The meeting date appears in the headline and in the page's search and social titles.
+The headline is the comments' headings, unless there is a `Title`.
+Above it and the picture is a line with `MTA Board Meeting Public Comment` at the left
+and the meeting's month and year at the right.
+The page's search and social titles have all three.
 `Short:` and `SEO Description:` say the same in a sentence, unless they are written.
-The social title card is drawn, with the logo, a photo of the boardroom, and the headline,
+The social title card is drawn, with the logo, a photo of the boardroom, and the headline under that line,
 unless there is a `Social Title Card:` line.
 The page opens with everyone who spoke, up to four, side by side in the frames of their previews,
 with a caption naming them and the date,
