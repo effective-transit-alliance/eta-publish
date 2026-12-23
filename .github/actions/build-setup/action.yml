@@ -89,7 +89,8 @@ runs:
     # So a restored cache, a stale one, and a missing one all build the same bytes,
     # and `check-committed-site.sh` compares the same.
     # The pictures themselves are in it too (`images/recorded/`), but only an offline build reads them:
-    # every other build downloads them again.
+    # every other build reads a picture it has downloaded (`downloads/`)
+    # only where the document was not edited since, or where its host says it is still the same one.
     #
     # The key carries the run id so each run saves its own, and `restore-keys`
     # is what makes the previous one the starting point: a key that never

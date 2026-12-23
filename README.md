@@ -852,8 +852,9 @@ so adding a field to a future publication is safe.
   `eta-publish-ci@eta-publish.iam.gserviceaccount.com` as a viewer,
   or the deployed page keeps the PNG.
 - **A `Source:` line's file is the picture.**
-  The file a `Source:` line links is downloaded on every build in place of the copy pasted into the doc,
-  since Docs shrinks what is pasted, and a file that changes publishes without being pasted again.
+  The file a `Source:` line links is published in place of the copy pasted into the doc,
+  since Docs shrinks what is pasted, and a file that changes publishes without being pasted again:
+  every build asks its host for it, and downloads it unless the host says it is the one last downloaded.
   The doc's crop is still applied to it.
   A JPEG is published as a JPEG, even where Docs keeps its copy as a PNG,
   since a photo is several times the size as a PNG.
@@ -1250,7 +1251,8 @@ when the document was last edited, which takes half a second against two for
 the document and two more for its suggestions, and reuses the response saved
 beside the last build when the answer has not moved. Editing is what moves it,
 and proposing or resolving a suggestion is editing, so both are safe to reuse.
-Commenting is not, so comments are counted every time.
+The document's pictures are safe to reuse for the same reason, and are kept in `~/.cache/eta-publish`.
+Commenting is not editing, so comments are counted every time.
 Nor is editing a spreadsheet a chart is linked from, so those charts are read every time too.
 A saved response also records how it read the document's suggestions
 and which shape a build wrote it in, and a build reuses only what it would
@@ -1286,6 +1288,11 @@ whether its own last build, another publication's, or a drafts build,
 and makes only the rest.
 A file no build has used for a week is removed, or for a PDF, a day.
 None of it is committed, and a build with none of it writes the same files, only more slowly.
+
+The files a build downloads are kept there too, in `downloads/`, as `eta_publish/downloads.py` says,
+and one is downloaded again only once it may have changed:
+a document's picture once the document is edited, a Drive file once Drive gives another hash for it,
+and any other once its host says it has changed, or where its host can't say.
 
 The pictures themselves are kept there too, in `images/recorded/`, each under the hash `images.json` records for it.
 An offline build uses the ones its own branch's `images.json` records,

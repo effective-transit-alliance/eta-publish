@@ -31,6 +31,8 @@ a build with none of it makes the same bytes, only more slowly.
 
 Except the pictures themselves, in `images/recorded/`, which an offline build can't make:
 see `build.keep_pictures`.
+And the files a build downloaded, in `downloads/`, which it asks after before it uses them again:
+see `downloads`.
 """
 
 from collections.abc import Callable
@@ -69,6 +71,7 @@ CacheKind = Literal[
     "images/avatars",
     "images/checked",
     "images/edited",
+    "downloads",
     "videos/clips",
     "charts",
     "woff2",

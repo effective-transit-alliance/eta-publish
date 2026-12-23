@@ -52,6 +52,7 @@ lazy from httplib2 import HttpLib2Error
 
 from . import console
 from .docs_json import JsonObject
+from .downloads import keep_file, kept_file, sha256_of_md5
 from .json_values import json_object, json_str
 from .linked_charts import (
     LINKED_CHARTS,
@@ -1173,12 +1174,20 @@ def spreadsheet_export(spreadsheet_id: str) -> bytes:
 
 
 def download_drive_file(file_id: str) -> bytes:
-    """The raw bytes of a Drive file, for vectors the document links."""
+    """The raw bytes of a Drive file, downloaded only if no build has one that hashes the same."""
     try:
+        # A file uploaded long enough ago has only the MD5.
+        sums = _drive_file(file_id, "sha256Checksum,md5Checksum")
+        md5 = str(sums.get("md5Checksum", ""))
+        digest = str(sums.get("sha256Checksum") or sha256_of_md5(md5))
+        kept = kept_file(digest)
+        if kept is not None:
+            return kept
         request = _files().get_media(fileId=file_id)
         content = _answer(request)
         if not isinstance(content, bytes):
             raise ValueError(f"expected a file's bytes, not {type(content).__name__}")
+        keep_file(content, md5=md5)
         return content
     except Exception as e:
         raise FetchFailed(_explain(e)) from e

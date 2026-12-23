@@ -310,6 +310,20 @@ def _fresh_lookup_cache(
     monkeypatch.setenv(ARCHIVE_CACHE, str(tmp_path_factory.mktemp("cache") / "archive.json"))
 
 
+@pytest.fixture(autouse=True)
+def _own_downloads(
+    tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """What was downloaded, and what its hosts said of it, in a folder of the test's own.
+
+    Unlike the rest of the build cache, it is not what any build would make again:
+    a test's document and its pictures are at the addresses another test's are.
+    """
+    # In place of the folder's name in the cache, which an absolute path stands on its own beside.
+    downloads = tmp_path_factory.mktemp("downloads", numbered=True)
+    monkeypatch.setattr("eta_publish.downloads.DOWNLOAD_KIND", str(downloads))
+
+
 @pytest.fixture
 def empty_build_cache(
     tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch

@@ -57,6 +57,7 @@ from .build_cache import (
 from .check_names import Check
 from .checks import check, check_charts, check_described, check_pages, plural
 from .docs_json import JsonObject
+from .downloads import keep_pictures_of, kept_pictures_of
 from .embeds import (
     EMBEDS_JSON,
     check_embeds,
@@ -835,14 +836,29 @@ def _without_uri(embedded_object: JsonObject, properties_key: str) -> JsonObject
     }
 
 
-def with_content_uris(saved: JsonObject, live: JsonObject) -> JsonObject:
-    """`saved` with each image's `contentUri` taken from `live`, the same document fetched now.
+def content_uris(document: JsonObject) -> dict[str, str]:
+    """The `contentUri` of each image in `document`, by its object id."""
+    return {
+        object_id: uri
+        for collection, properties in OBJECT_PROPERTIES.items()
+        for object_id, embedded_object in document.get(collection, {}).items()
+        if (
+            uri := embedded_object.get(properties, {})
+            .get("embeddedObject", {})
+            .get("imageProperties", {})
+            .get("contentUri")
+        )
+    }
+
+
+def with_content_uris(saved: JsonObject, uris: Mapping[str, str]) -> JsonObject:
+    """`saved` with each image's `contentUri` taken from `uris`, those of the document as it is now.
 
     Matched by object id, which names a slot in the document rather than what is in it,
     so the picture there may have changed: `images.fetch_committed` compares it.
     Nothing else is taken, so the response saved afterwards is `saved` again, byte for byte.
 
-    An image `saved` has and `live` does not, or has as something other than an image,
+    An image in `saved` that `uris` has none for
     was taken out or replaced after `saved` was, and is left with no `contentUri`:
     `images.fetch_committed` finds another copy of it, if there is one.
     """
@@ -851,35 +867,40 @@ def with_content_uris(saved: JsonObject, live: JsonObject) -> JsonObject:
         objects = saved.get(collection)
         if not objects:
             continue
-        now = live.get(collection, {})
         filled[collection] = {}
         for object_id, embedded_object in objects.items():
             properties = embedded_object.get(properties_key, {})
             embedded = properties.get("embeddedObject", {})
-            if "imageProperties" not in embedded:
+            if "imageProperties" not in embedded or object_id not in uris:
                 filled[collection][object_id] = embedded_object
                 continue
-            live_image = (
-                now.get(object_id, {})
-                .get(properties_key, {})
-                .get("embeddedObject", {})
-                .get("imageProperties", {})
-            )
-            if "contentUri" not in live_image:
-                filled[collection][object_id] = embedded_object
-                continue
-            uri = live_image["contentUri"]
+            image_properties = {**embedded["imageProperties"], "contentUri": uris[object_id]}
             filled[collection][object_id] = {
                 **embedded_object,
                 properties_key: {
                     **properties,
-                    "embeddedObject": {
-                        **embedded,
-                        "imageProperties": {**embedded["imageProperties"], "contentUri": uri},
-                    },
+                    "embeddedObject": {**embedded, "imageProperties": image_properties},
                 },
             }
     return filled
+
+
+def _edition(document: JsonObject, suggestions: str) -> str:
+    """What `document` is of, which its images are the same for as long as it is:
+    the document, the tab, and the moment it was last edited."""
+    keys = ("documentId", "tabId", "modifiedTime")
+    return " ".join([*(str(document.get(key, "")) for key in keys), suggestions])
+
+
+def _downloaded(document: JsonObject, doc: Document) -> set[str]:
+    """The object id of each image in `document`, parsed as `doc`,
+    whose picture a build downloads from it, as it does no chart's or SVG's."""
+    pasted: set[str] = set()
+    for objects in OBJECT_PROPERTIES:
+        pasted.update(document.get(objects, {}))
+    return pasted & {
+        image.object_id for image in doc.images if image.plot is None and image.vector is None
+    }
 
 
 def recorded_pictures(directory: Path) -> dict[str, Recorded]:
@@ -1556,7 +1577,8 @@ def build_one(
     refetched = False
     if images_from is not None and options.images and doc.images:
         console.step("fetching the document for its images")
-        document = with_content_uris(document, live_document(images_from, options.suggestions))
+        live = live_document(images_from, options.suggestions)
+        document = with_content_uris(document, content_uris(live))
         refetched = True
     if refetched or known or names:
         doc = parse(document, known, names)
@@ -1573,8 +1595,20 @@ def build_one(
         and not options.offline
         and (checks_live or not has_its_figures(dest, doc))
     ):
-        console.step("fetching the document again for its images")
-        document = load(ref, options.suggestions, options.comments)
+        # The document was not edited, so neither were its pictures, which the cache may have.
+        kept_uris = kept_pictures_of(_edition(document, options.suggestions))
+        uris = kept_uris if _downloaded(document, doc) <= kept_uris.keys() else None
+        if uris is None:
+            console.step("fetching the document again for its images")
+            live = live_document(ref, options.suggestions)
+            # The same document still, unless it was edited in the moment since Drive was asked.
+            if all(document.get(key) == value for key, value in without_content_uris(live).items()):
+                uris = content_uris(live)
+        document = (
+            with_content_uris(document, uris)
+            if uris is not None
+            else load(ref, options.suggestions, options.comments)
+        )
         doc = parse(document, known, names)
         if verify is not None:
             verify(doc)
@@ -1585,7 +1619,16 @@ def build_one(
         console.step("downloading the images")
         # For the archived copies of the pictures' sources.
         read_archive_index(dest, doc)
-        fetched = fetch_pictures(doc) if images_from is None else fetch_committed(doc, recorded)
+        if images_from is None:
+            fetched = fetch_pictures(doc)
+            uris = content_uris(document)
+            wanted = _downloaded(document, doc) & uris.keys()
+            keep_pictures_of(
+                _edition(document, options.suggestions),
+                {object_id: uris[object_id] for object_id in sorted(wanted)},
+            )
+        else:
+            fetched = fetch_committed(doc, recorded)
         # Hashed as `images.json` will record them: cropped, as they are written.
         # The crop warns into a document of its own, as `download` warns into this one.
         now = {

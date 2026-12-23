@@ -47,6 +47,7 @@ from .build_cache import (
 )
 from .charts import chart_svg
 from .check_names import Check
+from .downloads import document_picture, linked_file
 from .naming import (
     PNG_SIDE,
     WEB_DIR,
@@ -305,13 +306,14 @@ def download(
 ) -> dict[str, Path]:
     """Fetch every image in `doc`, returning object id to written path.
 
-    An image with a URI is always fetched, never taken from disk.
-    Nothing available says whether the file already there is still the picture
-    the document holds: the Docs object id survives a replacement unchanged,
+    An image with a URI is always fetched, never taken from `outdir`.
+    Nothing in the document says whether the file already there is still the picture
+    it holds: the Docs object id survives a replacement unchanged,
     the `ETag` is the constant `"v0"` for every image, there is no
     `Last-Modified`, and a blob inside a document is not a Drive file and so
-    has no checksum to ask for. The bytes are the only authority there is,
-    and having them means fetching them.
+    has no checksum to ask for.
+    What does is whether the document was edited, and where it was not,
+    the URI is of the copy the cache kept (see `downloads.keep_pictures_of`).
 
     A file on disk is used only where there is no URI to check it against,
     which is a build from a saved response: those expire and are not saved.
@@ -341,54 +343,6 @@ def download(
     # downloads nothing and wants nothing.
     missing: list[str] = []
 
-    # Why every image with a URI is fetched again, every time, and never
-    # taken from the copy already on disk.
-    #
-    # There is no way to ask whether the picture changed. Not one of the
-    # things that usually answers this answers it here, and each fails in a
-    # way that looks like it works:
-    #
-    # The Docs object id does not change. `kix.2b6311sni148` was replaced
-    # with an entirely different picture, 219589 bytes becoming 382683, and
-    # came back under the same id, with no id added or removed anywhere in
-    # the document. The id names a slot in the document, not what is in it.
-    #
-    # The `ETag` is the literal string `"v0"` for every image in the
-    # document, so a conditional request is worse than none: asking for one
-    # image with a different image's `ETag` returns `304 Not Modified` and an
-    # empty body. `If-None-Match` here would publication "unchanged" for a picture
-    # that had been replaced.
-    #
-    # There is no `Last-Modified`, no `Content-MD5`, no `Digest`, and no
-    # `x-goog-hash`. The only content-derived header is `Content-Length`,
-    # which a `HEAD` will give without the body, and which a same-sized
-    # replacement slips straight past.
-    #
-    # `Cache-Control: private, max-age=86400` is not permission to keep the
-    # file for a day. It describes how long a cache may reuse a response it
-    # already holds, which is a different question from whether the picture
-    # is still the picture, and a different question again from how long the
-    # URL keeps working: Google documents `contentUri` as having a default
-    # lifetime of 30 minutes.
-    #
-    # Drive has all of this, and cannot help. `files.get` gives
-    # `md5Checksum`, `sha1Checksum`, `sha256Checksum` and `modifiedTime` for
-    # a file in Drive. An image pasted into a document is not a file in
-    # Drive: it is a blob inside the document, with no id to ask about. The
-    # document itself is a native Google file and has no checksums either.
-    # `_fetch_vector` is the exception that proves it, because a linked chart
-    # really is a Drive file.
-    #
-    # What Google offers instead is a content-addressed URL: the `AD_4nX...`
-    # in a `contentUri` is stable across fetches of an unchanged image, which
-    # is why the `ETag` can afford to be a constant. Whether it changes when
-    # the bytes change is untested, and until it is tested it is not something
-    # to skip a download on.
-    #
-    # So the bytes are the only authority, and having them means fetching
-    # them. A file on disk is used only where there is no URI to check it
-    # against, which is a build from a saved response, because a `contentUri`
-    # is never saved.
     vectors: dict[str, bytes | Exception] = {} if offline else _download_vectors(doc, http)
     wanted: list[Image] = []
     reused: list[Image] = []
@@ -739,7 +693,7 @@ def _fetch_committed(
 
 def _pasted(image: Image, http: requests.Session) -> Fetched:
     """The copy of `image` in the document."""
-    return Fetched(*_fetch_one(image.source_uri or "", http))
+    return Fetched(*document_picture(image.source_uri or "", http))
 
 
 def _kept(recorded: Recorded) -> Fetched | None:
@@ -775,7 +729,7 @@ def _fetch_source(uri: str, file_id: str, http: requests.Session) -> Fetched:
     A link to a page about a picture answers `200` too, with HTML,
     so what it is is read off the bytes, all of which have to decode.
     """
-    data = download_drive_file(file_id) if file_id else _fetch_one(uri, http)[1]
+    data = download_drive_file(file_id) if file_id else linked_file(uri, http)
     digest = hashlib.sha256(data).hexdigest()
     # Only a picture that decodes is kept, so one that does not says why again each time.
     key = json.dumps(["type", digest, *_made_by(_picture_type)])
@@ -924,21 +878,6 @@ def _larger(pasted: bytes, live: bytes) -> bool:
         return False
 
 
-def _fetch_one(uri: str, http: requests.Session) -> tuple[str, bytes]:
-    """One image's content type and bytes, as the server gave them.
-
-    The content type is read here rather than guessed from the source line:
-    a Docs `inlineObject` says nothing about what kind of file it is.
-    """
-    response = http.get(uri, timeout=60)
-    response.raise_for_status()
-    content = response.content
-    # `None` only for a response whose body was streamed away, which this one is not.
-    if not isinstance(content, bytes):
-        raise ValueError(f"{uri} gave no body")
-    return response.headers.get("content-type", "").split(";")[0].strip(), content
-
-
 ORIGINALS = ".vectors"
 """Where each SVG is kept as it was downloaded, under the images.
 
@@ -964,7 +903,7 @@ def _download_vectors(doc: Document, http: requests.Session) -> dict[str, bytes 
             if vector.file_id:
                 data = download_drive_file(vector.file_id)
             else:
-                data = _fetch_one(vector.uri, http)[1]
+                data = linked_file(vector.uri, http)
             if not _is_svg(data):
                 raise FetchFailed("it is not an SVG")
         except (FetchFailed, OSError, ValueError) as e:
@@ -1010,8 +949,7 @@ def _fetch_vector(
         # so it is the original: an offline build has no other copy to work from.
         original.parent.mkdir(parents=True, exist_ok=True)
         replace_bytes(original, dest.read_bytes())
-    # Downloaded again on every build that can, like the rasters, and for the
-    # same reason: nothing says whether the copy here is still the picture.
+    # Asked for again on every build that can, whether or not the document was edited.
     # A Drive file keeps its id when it is replaced, and a link to a branch,
     # like a `raw.githubusercontent.com/.../refs/heads/main/...`, keeps its URL
     # when the branch moves, and neither is an edit to the document, so a
