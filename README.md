@@ -920,7 +920,7 @@ Each comment is a `Heading 1` with its lines directly under it, their labels und
   with nothing to say when each was given.
 
 The headline uses `MTA Board Meeting Public Comment` and the comments' headings, unless there is a `Title`.
-The meeting date appears in the headline and in the page's search and social titles.
+The meeting month and year appear in the headline and in the page's search and social titles.
 `Short:` and `SEO Description:` say the same in a sentence, unless they are written.
 The social title card is drawn, with the logo, a photo of the boardroom, and the headline,
 unless there is a `Social Title Card:` line.

@@ -120,7 +120,7 @@ def test_a_meetings_comments_are_published_from_its_date_and_their_times(tmp_pat
     assert (
         markdown
         == """\
-# MTA Board Meeting Public Comment (December 16, 2026): OPTO on the G, Costs, and DeKalb
+# MTA Board Meeting Public Comment (Dec 2026): OPTO on the G, Costs, and DeKalb
 
 December 22, 2026
 
@@ -158,7 +158,7 @@ Hi.
     )
     page = (dest / "statement.html").read_text()
     assert (
-        'content="MTA Board Meeting Public Comment (December 16, 2026): '
+        'content="MTA Board Meeting Public Comment (Dec 2026): '
         'OPTO on the G, Costs, and DeKalb"' in page
     )
     assert "images/mta_boardroom.jpg" in page
