@@ -195,10 +195,7 @@ def describe(doc: Document) -> None:
     topics = [comment.topic for comment in doc.comments if comment.topic]
     day = doc.board.day
     meeting_date = f"{day:%B} {day.day}, {day.year}"
-    meeting_month = f"{day:%b %Y}"
     if not doc.title:
-        heading = f"{BOARD_TITLE} ({meeting_month})"
-        doc.headline = [Text(f"{heading}: " if topics else heading)]
         for n, topic in enumerate(topics):
             if n:
                 last = n == len(topics) - 1
@@ -206,9 +203,12 @@ def describe(doc: Document) -> None:
                 doc.headline.append(Text(f"{comma} and " if last else ", "))
             doc.headline += topic
         doc.title = plain_text(with_bullets(doc.headline))
-    elif meeting_month not in doc.title:
-        doc.headline.append(Text(f" ({meeting_month})"))
-        doc.title += f" ({meeting_month})"
+    meeting = f"{BOARD_TITLE} ({day:%b %Y})"
+    if doc.title:
+        doc.overline = (BOARD_TITLE, f"{day:%B %Y}")
+        doc.title = f"{meeting}: {doc.title}"
+    else:
+        doc.title = meeting
     about = listed([plain_text(with_bullets(topic)) for topic in topics])
     summary = f"ETA's public comments at the {meeting_date} MTA Board meeting"
     summary = summary.replace("'", "\u2019") + (f" on {about}." if about else ".")

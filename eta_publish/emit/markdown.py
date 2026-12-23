@@ -167,6 +167,9 @@ class MarkdownEmitter(Emitter):
         """
         if not doc.title:
             return ""
+        if doc.overline is not None:
+            # One line, since Markdown has no way to set half of it at the right.
+            return f"{escape(', '.join(doc.overline))}\n\n# {self.inlines(doc.headline)}"
         heading = f"# {escape(doc.title)}"
         # A subtitle that finishes the headline is already in `title`,
         # and a heading cannot end in the colon that splits them.

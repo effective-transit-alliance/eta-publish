@@ -2,7 +2,8 @@
 
 #show: publication.with(
   title: "MTA Board Meeting Public Comment (Dec 2026): OPTO, Cost-Cutting, and Deinterlining DeKalb",
-  headline: [MTA Board Meeting Public Comment (Dec 2026): OPTO, Cost-Cutting, and Deinterlining DeKalb],
+  headline: [OPTO, Cost-Cutting, and Deinterlining DeKalb],
+  overline: ("MTA Board Meeting Public Comment", "December 2026"),
   subtitle: none,
   phase: "",
   dateline: "December 22, 2026",

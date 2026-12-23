@@ -1632,6 +1632,12 @@ class Document:
     for where it is set as the headline. Empty when the headline is not from a
     `Title` paragraph, where `title` is all there is."""
 
+    overline: tuple[str, str] | None = None
+    """What is set small above the headline, at the left and at the right,
+    where the headline leaves out what the publication is one of:
+    `MTA Board Meeting Public Comment` and `December 2026`.
+    `title` has it too, for where the title is read on its own."""
+
     subtitle: list[Inline] = field(default_factory=list)
     """The `Subtitle`-styled paragraph under the headline, set under it as the standfirst.
 

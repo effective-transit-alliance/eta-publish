@@ -1,4 +1,6 @@
-# MTA Board Meeting Public Comment (Dec 2026): OPTO, Cost-Cutting, and Deinterlining DeKalb
+MTA Board Meeting Public Comment, December 2026
+
+# OPTO, Cost-Cutting, and Deinterlining DeKalb
 
 December 22, 2026
 
