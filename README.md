@@ -1283,7 +1283,7 @@ each under a hash of everything it is made from, its sources' bytes and what mad
 So a build links in whatever any build already made,
 whether its own last build, another publication's, or a drafts build,
 and makes only the rest.
-A file no build has used for a week is removed.
+A file no build has used for a week is removed, or for a PDF, a day.
 None of it is committed, and a build with none of it writes the same files, only more slowly.
 
 The pictures themselves are kept there too, in `images/recorded/`, each under the hash `images.json` records for it.

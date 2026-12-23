@@ -21,7 +21,8 @@ and a link in a build's directory keeps what it was linked to.
 
 Each file says when it was last used by its modification time,
 which every build that uses it sets,
-and `prune_build_cache` removes the files no build has used for `UNUSED_LIFETIME`.
+and `prune_build_cache` removes the files no build has used for `UNUSED_LIFETIME`,
+or for a PDF, which is large, `PDF_LIFETIME`.
 Not anything a build didn't use: another build may be using it.
 
 Never committed, and not a record of anything:
@@ -83,8 +84,17 @@ UNUSED_LIFETIME = timedelta(days=7)
 A week, as the archive lookups' answers are kept,
 and as GitHub keeps a cache no run restores, so CI never keeps one longer.
 Every build uses all of what its publications make, so this is only what a build no longer makes:
-a picture replaced or taken out, a PDF compiled from what changed since,
+a picture replaced or taken out,
 and what a branch made that nothing has built for a week.
+"""
+
+PDF_LIFETIME = timedelta(days=1)
+"""How long a PDF in `pdfs/` no build uses is kept.
+
+Shorter than `UNUSED_LIFETIME`, since each has every picture of its publication in it:
+an edit to one, or to the code that sets them, makes new ones of tens of megabytes,
+which within a week are most of the cache, and most of what CI spends restoring and saving it.
+One made again takes a second or two.
 """
 
 PICTURE_LIFETIME = timedelta(days=90)
@@ -94,6 +104,12 @@ Longer than `UNUSED_LIFETIME`, since nothing can make it again:
 once it is replaced in the document, this may be the only copy
 of what a branch that has not been built for a while still records.
 """
+
+LIFETIMES: dict[CacheKind, timedelta] = {
+    "images/recorded": PICTURE_LIFETIME,
+    "pdfs": PDF_LIFETIME,
+}
+"""How long an unused file is kept in each folder that is not `UNUSED_LIFETIME`."""
 
 
 def build_cache_dir() -> Path:
@@ -187,7 +203,7 @@ def cache_file(kept: Path, source: Path) -> None:
 
 def prune_build_cache() -> None:
     """Remove every file in the `CacheKind` folders no build has used for `UNUSED_LIFETIME`,
-    or for `PICTURE_LIFETIME` in `images/recorded/`.
+    or for what `LIFETIMES` says of its folder.
 
     Also what a build stopped partway left of a file it was putting in place.
     A file removed as a build reaches for it is one that build makes again.
@@ -195,7 +211,7 @@ def prune_build_cache() -> None:
     """
     now = time()
     for kind in get_args(CacheKind):
-        lifetime = PICTURE_LIFETIME if kind == "images/recorded" else UNUSED_LIFETIME
+        lifetime = LIFETIMES.get(kind, UNUSED_LIFETIME)
         cutoff = now - lifetime.total_seconds()
         folder = build_cache_dir() / kind
         if not folder.is_dir():
