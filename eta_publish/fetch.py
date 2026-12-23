@@ -797,34 +797,28 @@ def modified_time(doc_id: str) -> str | None:
         return None
 
 
-def unchanged(doc_id: str, cached: Path, suggestions: str) -> JsonObject | None:
-    """The saved response, if it is of this document as this build wants it.
+def is_current(saved: JsonObject, edited: str | None, suggestions: str) -> bool:
+    """Whether the response `saved` is of its document as this build wants it.
 
     Three questions, and a no to any of them is a fetch.
-    Whether the document has been edited since, which Drive answers.
+    Whether the document has been edited since: `edited` is when Drive says it last was.
     Whether it was saved with the suggestions resolved the way this run
     resolves them, which `modifiedTime` cannot see and the response itself says.
     And whether it is the shape a build writes today,
     because a response saved before a key was added is missing that key,
     and no amount of asking Drive would turn that up.
 
-    `None` for a saved response that is missing, unreadable, or was written
+    Never one that was missing, unreadable, or written
     before a build recorded what it is of: all reasons to fetch.
     """
-    try:
-        document = json.loads(cached.read_text())
-    except OSError, ValueError:
-        return None
-    if not isinstance(document, dict):
-        return None
-    was = document.get("modifiedTime")
-    if not was or document.get("suggestions") != suggestions:
-        return None
-    if document.get("format") != RESPONSE_FORMAT:
-        # Written by an older version of this code, in a shape it no longer
+    return bool(
+        edited
+        and saved.get("modifiedTime") == edited
+        and saved.get("suggestions") == suggestions
+        # Otherwise written by an older version of this code, in a shape it no longer
         # writes. The document did not change; what a build makes of it did.
-        return None
-    return document if was == modified_time(doc_id) else None
+        and saved.get("format") == RESPONSE_FORMAT
+    )
 
 
 def fetch(
@@ -848,24 +842,26 @@ def fetch(
         counting = (
             pool.submit(open_comments_on_tab, doc_id, wanted) if comments and not ambient else None
         )
-        document = unchanged(doc_id, cached, suggestions) if cached is not None else None
+        saved = saved_response(cached) if cached is not None else {}
+        # Read before the document, so one edited while it was being fetched
+        # reads as changed next time rather than as current.
+        edited = modified_time(doc_id)
         # Not asked again about a document that has not been edited:
         # proposing, accepting, or rejecting a suggestion is editing it,
         # so the count in the response being reused is still the count.
         suggesting = None
-        if document is None:
+        if is_current(saved, edited, suggestions):
+            document = saved
+        else:
             if not ambient:
                 suggesting = pool.submit(open_suggestions, doc_id, wanted)
             document = select_tab(fetch_document(doc_id, suggestions), wanted)
-            # What this response is of, so the next build can tell whether it is
-            # the one it wants. Read after the fetch, so a document edited while
-            # it was in flight reads as changed next time rather than as current.
+            # What this response is of, so the next build can tell whether it is the one it wants.
             document["suggestions"] = suggestions
-            current = modified_time(doc_id)
-            if bool(current):
-                document["modifiedTime"] = current
+            if bool(edited):
+                document["modifiedTime"] = edited
         # Asked whether or not the document was edited: editing the sheet does not edit it.
-        charts = linked_charts(document, saved_charts(cached) if cached is not None else {})
+        charts = linked_charts(document, saved_charts(saved))
         if charts:
             document[LINKED_CHARTS] = charts
         else:
@@ -911,16 +907,18 @@ def live_document(ref: str, suggestions: str) -> JsonObject:
     return select_tab(fetch_document(doc_id, suggestions), tab)
 
 
-def saved_charts(cached: Path) -> JsonObject:
-    """The records of linked charts the last build saved in `cached`, by the inline object's id.
-
-    Empty where there is no saved response, or it is unreadable or has none.
-    """
+def saved_response(cached: Path) -> JsonObject:
+    """The response the last build saved in `cached`, or an empty one if it cannot be read."""
     try:
         saved = json.loads(cached.read_text())
     except OSError, ValueError:
         return {}
-    records = saved.get(LINKED_CHARTS) if isinstance(saved, dict) else None
+    return saved if isinstance(saved, dict) else {}
+
+
+def saved_charts(saved: JsonObject) -> JsonObject:
+    """The records of linked charts in the response `saved`, by the inline object's id."""
+    records = saved.get(LINKED_CHARTS)
     return records if isinstance(records, dict) else {}
 
 

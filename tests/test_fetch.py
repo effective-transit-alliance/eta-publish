@@ -272,7 +272,7 @@ MATCHING = json.dumps({"modifiedTime": "now", "suggestions": "rejected", "format
     ],
 )
 def test_anything_short_of_a_match_is_a_reason_to_fetch(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, saved_text: str | None, current: str | None
+    tmp_path: Path, saved_text: str | None, current: str | None
 ) -> None:
     """Not knowing whether this is the document this run wants is a reason to fetch it,
     which is what this was trying to avoid and not something it may decide against."""
@@ -282,25 +282,17 @@ def test_anything_short_of_a_match_is_a_reason_to_fetch(
     if saved_text is not None:
         saved.write_text(saved_text)
 
-    def says(doc_id: str) -> str | None:
-        return current
-
-    monkeypatch.setattr(fetch, "modified_time", says)
-    assert fetch.unchanged("abc", saved, "rejected") is None
+    assert not fetch.is_current(fetch.saved_response(saved), current, "rejected")
 
 
-def test_a_match_on_both_is_reused(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_a_match_on_both_is_reused(tmp_path: Path) -> None:
     """The one case that does not fetch, beside the six that do."""
     import eta_publish.fetch as fetch
 
     saved = tmp_path / "doc.json"
     saved.write_text(MATCHING)
 
-    def now(doc_id: str) -> str:
-        return "now"
-
-    monkeypatch.setattr(fetch, "modified_time", now)
-    assert fetch.unchanged("abc", saved, "rejected") is not None
+    assert fetch.is_current(fetch.saved_response(saved), "now", "rejected")
 
 
 def test_a_selected_tab_says_where_it_came_from() -> None:
