@@ -21,8 +21,11 @@ inputs:
     default: .
   save-cache:
     description: >-
-      whether to save `~/.cache/eta-publish` once the job has succeeded, for the next run;
-      not for a job that adds nothing to it, as `eta-drafts`'s sync doesn't
+      whether to restore `~/.cache/eta-publish`, and save it once the job has succeeded, for the next run;
+      not for a job that only builds offline and without the pictures, as `eta-drafts`'s sync does,
+      which adds nothing to it and makes nothing it has faster than restoring it:
+      set up without it, a job has neither Chromium, nor Typst, nor a sign-in to Google either,
+      which such a build doesn't use
     required: false
     default: "true"
 
@@ -55,17 +58,20 @@ runs:
     # the libraries are not, since `apt` puts them outside any one folder.
     - name: Find the Playwright version
       id: playwright
+      if: inputs.save-cache == 'true'
       shell: bash
       working-directory: ${{ inputs.working-directory }}
       run: echo "version=$(uv run playwright --version)" >> "$GITHUB_OUTPUT"
 
     - name: Restore Chromium
+      if: inputs.save-cache == 'true'
       uses: actions/cache@v6
       with:
         path: ~/.cache/ms-playwright
         key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ steps.playwright.outputs.version }}
 
     - name: Install Chromium
+      if: inputs.save-cache == 'true'
       shell: bash
       working-directory: ${{ inputs.working-directory }}
       run: uv run playwright install --with-deps chromium-headless-shell
@@ -105,18 +111,10 @@ runs:
         key: eta-publish-cache-${{ github.run_id }}
         restore-keys: eta-publish-cache-
 
-    # Only restored, for a job that adds nothing to it, as `eta-drafts`'s sync,
-    # whose builds are offline and without the pictures, and which runs about a hundred times a day:
-    # each saving a copy of what it restored would fill the repository's 10 GB of caches,
-    # evicting the deploy's, and one that started before a deploy ended
-    # would save the older copy as the newest.
-    - name: Restore the cache
-      if: inputs.save-cache != 'true'
-      uses: actions/cache/restore@v6
-      with:
-        path: ~/.cache/eta-publish
-        key: eta-publish-cache-${{ github.run_id }}
-        restore-keys: eta-publish-cache-
+    # Not for `eta-drafts`'s sync, which runs about a hundred times a day:
+    # restoring it takes half a minute, and what an offline build without the pictures uses of it,
+    # the fonts and the charts, takes a second to make again.
+    # And each saving a copy would fill the repository's 10 GB of caches, evicting the deploy's.
 
     # Workload Identity Federation rather than a stored key:
     # the run trades the token GitHub signs for it for short-lived Google credentials,
@@ -129,6 +127,7 @@ runs:
     # It exports `$GOOGLE_APPLICATION_CREDENTIALS` naming that file to the steps after it,
     # which is what `eta-publish` looks for to sign in without a browser.
     - uses: google-github-actions/auth@v3
+      if: inputs.save-cache == 'true'
       with:
         workload_identity_provider: ${{ inputs.workload-identity-provider }}
         service_account: eta-publish-ci@eta-publish.iam.gserviceaccount.com
@@ -137,6 +136,7 @@ runs:
     # the PDF is a deliverable,
     # and a Typst release that changed layout would silently reflow it.
     - name: Install Typst
+      if: inputs.save-cache == 'true'
       shell: bash
       run: |
         version=0.15.1
