@@ -624,3 +624,13 @@ def media_address(file: str) -> str:
 def media_fragment(address: str) -> str:
     """A `media_address` as the `#` of a link, escaped as a URL's fragment is."""
     return "#" + quote(address, safe="/:")
+
+
+def column_letters(index: int) -> str:
+    """The letters of a spreadsheet's column at `index`, from 0: `A`, ..., `Z`, `AA`, and on."""
+    letters = ""
+    index += 1
+    while index:
+        index, rest = divmod(index - 1, 26)
+        letters = chr(ord("A") + rest) + letters
+    return letters

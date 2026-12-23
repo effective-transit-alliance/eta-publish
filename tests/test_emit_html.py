@@ -3,6 +3,7 @@
 import json
 import re
 from html.parser import HTMLParser
+from string import ascii_lowercase
 from typing import override
 
 import pytest
@@ -452,3 +453,11 @@ def test_source_brackets_are_out_of_the_text_by_default(doc: Document, out: str)
     assert 'id="srcref1-1"' in out
     shown = HtmlEmitter(inline_css=False, source_brackets=True, site_url=HOST).emit(doc)
     assert '<div class="eta-report">' in shown
+
+
+def test_a_source_has_a_way_back_to_each_citation_however_many_there_are() -> None:
+    doc = parse(drafted([rich("As ", ("cited", link("https://a.example/1")), ".")] * 28))
+    out = HtmlEmitter(site_url=HOST).emit(doc)
+    backs = re.findall(r'<a href="#(srcref1-\d+)" class="source-back"[^>]*>\u2191(\w+)</a>', out)
+    assert [back for back, _ in backs] == re.findall(r'id="(srcref1-\d+)"', out)
+    assert [mark for _, mark in backs] == [*ascii_lowercase, "aa", "ab"]

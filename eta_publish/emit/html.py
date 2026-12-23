@@ -11,7 +11,6 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from itertools import takewhile
 from pathlib import Path
-from string import ascii_lowercase
 from typing import cast, override
 from urllib.parse import quote
 
@@ -30,6 +29,7 @@ from ..naming import (
     WEB_FORMATS,
     about_us_url,
     avatar_name,
+    column_letters,
     content_anchor,
     has_png,
     has_web_copies,
@@ -936,10 +936,11 @@ class HtmlEmitter(Emitter):
         A source cited once gets a bare arrow, as a footnote does. One cited
         six times gets an arrow per citation, lettered, because an arrow that
         can only return to the first of six is wrong five times.
+        Past `z` the letters go on as a spreadsheet's columns do, `aa` and `ab`.
         """
         back: list[Piece] = []
         for use in range(1, uses + 1):
-            mark = "\u2191" if uses == 1 else f"\u2191{ascii_lowercase[use - 1]}"
+            mark = "\u2191" if uses == 1 else f"\u2191{column_letters(use - 1).lower()}"
             where = f"citation {use} of this source" if uses > 1 else "this source"
             back.extend(
                 [
