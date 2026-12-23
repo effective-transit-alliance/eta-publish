@@ -66,6 +66,7 @@ from .nodes import (
     Image,
     Shown,
     SourceFinding,
+    Vector,
     document_url,
     snapshot_of,
     wayback_url,
@@ -388,6 +389,7 @@ def download(
     # them. A file on disk is used only where there is no URI to check it
     # against, which is a build from a saved response, because a `contentUri`
     # is never saved.
+    vectors: dict[str, bytes | Exception] = {} if offline else _download_vectors(doc, http)
     wanted: list[Image] = []
     reused: list[Image] = []
     written_as: dict[str, Path] = {}
@@ -395,7 +397,7 @@ def download(
         if image.plot is not None:
             continue
         if image.vector is not None and _fetch_vector(
-            image, outdir, doc, written, http, online=not offline, kept=kept
+            image, outdir, doc, written, None if offline else vectors[image.vector.uri], kept=kept
         ):
             continue
         if image.live_uri and not offline:
@@ -954,17 +956,43 @@ def original_name(image: Image) -> str:
     return f"{ORIGINALS}/{key}.svg"
 
 
+def _download_vectors(doc: Document, http: requests.Session) -> dict[str, bytes | Exception]:
+    """What each SVG `doc` links came down as, or why it did not, by its address."""
+
+    def get(vector: Vector) -> bytes | Exception:
+        try:
+            if vector.file_id:
+                data = download_drive_file(vector.file_id)
+            else:
+                data = _fetch_one(vector.uri, http)[1]
+            if not _is_svg(data):
+                raise FetchFailed("it is not an SVG")
+        except (FetchFailed, OSError, ValueError) as e:
+            return e
+        return data
+
+    vectors = {
+        image.vector.uri: image.vector
+        for image in doc.images
+        if image.vector is not None and image.plot is None
+    }
+    if not vectors:
+        return {}
+    with ThreadPoolExecutor(max_workers=min(len(vectors), MAX_AT_ONCE)) as pool:
+        return dict(zip(vectors, pool.map(get, vectors.values()), strict=True))
+
+
 def _fetch_vector(
     image: Image,
     outdir: Path,
     doc: Document,
     written: dict[str, Path],
-    http: requests.Session,
-    online: bool,
+    downloaded: bytes | Exception | None,
     kept: Mapping[str, Path] | None = None,
 ) -> bool:
     """Write the vector original, returning whether the image has one.
 
+    `downloaded` is what `_download_vectors` got for it, or `None` in a build that asks nothing.
     `kept` is as `download` takes it.
 
     The raster is never the fallback: it is in the doc only because Docs cannot
@@ -990,7 +1018,7 @@ def _fetch_vector(
     # build that reuses its saved response still has to ask.
     # The copy is for an `--offline` build, which asks nothing,
     # not even for a vector it has no copy of.
-    if not online and not original.exists():
+    if downloaded is None and not original.exists():
         doc.warn(
             Check.VECTOR_COPY_MISSING,
             "no copy of the vector {} to build offline from; "
@@ -999,17 +1027,10 @@ def _fetch_vector(
         )
         doc.unpublished[image.object_id] = "no copy to build offline from"
         return True
-    if online:
-        try:
-            if vector.file_id:
-                data = download_drive_file(vector.file_id)
-            else:
-                response = http.get(vector.uri, timeout=60)
-                response.raise_for_status()
-                data = response.content
-            if not _is_svg(data):
-                raise FetchFailed("it is not an SVG")
-        except (FetchFailed, OSError, requests.RequestException) as e:
+    if downloaded is not None:
+        data = downloaded
+        if isinstance(data, Exception):
+            e = data
             copy = kept.get(image.object_id) if kept is not None else None
             before = read_cached(copy) if copy is not None else None
             if before is None:

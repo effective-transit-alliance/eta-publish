@@ -6,6 +6,7 @@ import io
 import json
 import threading
 from collections.abc import Callable, Iterator, Mapping
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import suppress
 from dataclasses import dataclass, field, replace
 from pathlib import Path, PurePosixPath
@@ -102,6 +103,7 @@ lazy from .fetch import FetchFailed, drive_file_name, fetch, live_document
 lazy from .fonts import fonts, woff2s
 lazy from .images import (
     EXTENSIONS,
+    MAX_AT_ONCE,
     Fetched,
     Recorded,
     as_published,
@@ -933,14 +935,20 @@ def asked_drive_names(unnamed: Document) -> dict[str, str]:
     `unnamed` is parsed without any of their names, so has no title for each.
     One Drive does not answer for is left out, since downloading it is what warns of that.
     """
-    names: dict[str, str] = {}
-    for image in unnamed.images:
-        vector = image.vector
-        if vector is None or not vector.file_id or vector.title or vector.file_id in names:
-            continue
+    vectors = [image.vector for image in unnamed.images if image.vector is not None]
+    # Once each, in the order the document has them.
+    asked = list(dict.fromkeys(v.file_id for v in vectors if v.file_id and not v.title))
+    if not asked:
+        return {}
+
+    def name(file_id: str) -> str | None:
         with suppress(FetchFailed):
-            names[vector.file_id] = drive_file_name(vector.file_id)
-    return names
+            return drive_file_name(file_id)
+        return None
+
+    with ThreadPoolExecutor(max_workers=min(len(asked), MAX_AT_ONCE)) as pool:
+        named = zip(asked, pool.map(name, asked), strict=True)
+        return {file_id: called for file_id, called in named if called is not None}
 
 
 def drive_files(doc: Document, names: Mapping[str, str]) -> dict[str, JsonObject]:
