@@ -64,5 +64,7 @@ jobs:
 
       # The `network` marker is deselected by default (see `pyproject.toml`),
       # so CI never needs Google credentials.
+      # As many tests at once as the runner has processors,
+      # each taking the next one as it finishes, since a few take as long as hundreds of others.
       - name: pytest
-        run: uv run pytest
+        run: uv run pytest -n auto --dist worksteal
