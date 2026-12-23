@@ -37,7 +37,6 @@ from dataclasses import dataclass, replace
 from decimal import ROUND_HALF_UP, Decimal
 from hashlib import sha256
 from html import escape
-from importlib.metadata import version as distribution_version
 from io import BytesIO
 from itertools import count, groupby, pairwise, product, takewhile
 from json import dumps
@@ -78,7 +77,14 @@ lazy from matplotlib.typing import LineStyleType, RcKeyType
 lazy from PIL import Image as Pillow
 lazy from PIL import ImageStat
 
-from .build_cache import CacheKind, cache_bytes, cached_path, code_hash, read_cached
+from .build_cache import (
+    CacheKind,
+    cache_bytes,
+    cached_path,
+    code_hash,
+    distribution_version,
+    read_cached,
+)
 from .nodes import (
     Block,
     ChartKind,

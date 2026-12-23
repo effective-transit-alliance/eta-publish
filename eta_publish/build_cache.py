@@ -33,7 +33,9 @@ see `build.keep_pictures`.
 
 from collections.abc import Callable
 from datetime import timedelta
+from functools import cache
 from hashlib import sha256
+from importlib.metadata import version
 from inspect import getsource
 from os import environ, link, replace, utime
 from pathlib import Path
@@ -105,10 +107,17 @@ def build_cache_dir() -> Path:
     return user_cache_path(PACKAGE_NAME)
 
 
+@cache
 def code_hash(*functions: Callable[..., object]) -> str:
     """A hash of the source of `functions`, so editing any of them makes what they made again."""
     source = "".join(getsource(function) for function in functions)
     return sha256(source.encode()).hexdigest()
+
+
+@cache
+def distribution_version(name: str) -> str:
+    """The version of the package `name` installed, which its metadata is only read for once."""
+    return version(name)
 
 
 def cached_path(kind: CacheKind, key: str, suffix: str) -> Path:

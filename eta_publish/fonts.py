@@ -10,7 +10,6 @@ kept in the build cache by what it is made from.
 
 from dataclasses import dataclass
 from hashlib import sha256
-from importlib.metadata import version as distribution_version
 from io import BytesIO
 from json import dumps
 from pathlib import Path
@@ -23,7 +22,7 @@ lazy import requests
 lazy from requests import RequestException
 
 from . import PACKAGE_NAME
-from .build_cache import cache_bytes, cached_path, code_hash, read_cached
+from .build_cache import cache_bytes, cached_path, code_hash, distribution_version, read_cached
 from .naming import replace_bytes
 
 

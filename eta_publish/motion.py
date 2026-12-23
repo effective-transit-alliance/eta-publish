@@ -15,7 +15,6 @@ import math
 import tempfile
 from base64 import b64decode
 from collections.abc import AsyncIterable, AsyncIterator
-from importlib.metadata import version as distribution_version
 from pathlib import Path
 from typing import TypedDict, cast
 lazy from asyncio import Queue, StreamWriter, TaskGroup, create_subprocess_exec
@@ -25,7 +24,14 @@ lazy from subprocess import CalledProcessError, run
 
 lazy from playwright.async_api import Browser, CDPSession, Page, Route, async_playwright
 
-from .build_cache import CacheKind, cache_file, cached_path, code_hash, link_cached
+from .build_cache import (
+    CacheKind,
+    cache_file,
+    cached_path,
+    code_hash,
+    distribution_version,
+    link_cached,
+)
 from .images import is_animated, svg_size
 from .naming import motion_href
 

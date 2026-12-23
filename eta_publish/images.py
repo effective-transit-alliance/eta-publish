@@ -24,7 +24,6 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, replace
 from enum import Enum
 from glob import escape
-from importlib.metadata import version as distribution_version
 from pathlib import Path
 lazy import shutil
 lazy from xml.etree import ElementTree
@@ -41,6 +40,7 @@ from .build_cache import (
     cache_file,
     cached_path,
     code_hash,
+    distribution_version,
     link_cached,
     read_cached,
 )
