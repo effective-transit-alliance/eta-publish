@@ -25,12 +25,16 @@ import hashlib
 import json
 import os
 import re
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Generator, Iterator
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
+from datetime import timedelta
 from functools import cache, partial
 from pathlib import Path
+from queue import Empty, LifoQueue
 from threading import Lock
-from typing import TypedDict
+from time import monotonic
+from typing import Protocol, TypedDict, cast
 from urllib.parse import parse_qs, urlparse
 lazy import subprocess
 
@@ -39,15 +43,16 @@ lazy from google.auth.credentials import Credentials
 lazy from google.auth.exceptions import DefaultCredentialsError, RefreshError, TransportError
 lazy from google.auth.transport.requests import AuthorizedSession, Request
 lazy from google.oauth2.credentials import Credentials as UserCredentials
+lazy from google_auth_httplib2 import AuthorizedHttp
 lazy from google_auth_oauthlib.flow import InstalledAppFlow
 lazy from googleapiclient.discovery import build
 lazy from googleapiclient.errors import HttpError
-lazy from googleapiclient.http import MediaFileUpload
+lazy from googleapiclient.http import HttpRequest, MediaFileUpload, build_http
 lazy from httplib2 import HttpLib2Error
 
 from . import console
 from .docs_json import JsonObject
-from .json_values import json_str
+from .json_values import json_object, json_str
 from .linked_charts import (
     LINKED_CHARTS,
     ExportedChart,
@@ -532,19 +537,126 @@ def _granted_scopes(token: Path) -> set[str]:
         return set()
 
 
+class _Documents(Protocol):
+    """What makes the Docs API's requests about documents, of which a build makes only this one.
+
+    `build` makes each client's methods at runtime from the API's description,
+    so no static type has them but these."""
+
+    def get(
+        self, *, documentId: str, includeTabsContent: bool, suggestionsViewMode: str
+    ) -> HttpRequest: ...
+
+
+class _Values(Protocol):
+    """What makes the Sheets API's requests about the values in a spreadsheet's cells."""
+
+    def batchGet(
+        self, *, spreadsheetId: str, ranges: list[str], valueRenderOption: str, majorDimension: str
+    ) -> HttpRequest: ...
+
+
+class _Spreadsheets(Protocol):
+    """What makes the Sheets API's requests about spreadsheets."""
+
+    def get(self, *, spreadsheetId: str, fields: str, ranges: list[str] = ...) -> HttpRequest: ...
+
+    def values(self) -> _Values: ...
+
+
+class _Files(Protocol):
+    """What makes the Drive API's requests about files."""
+
+    def get(self, *, fileId: str, fields: str) -> HttpRequest: ...
+
+    def get_media(self, *, fileId: str) -> HttpRequest: ...
+
+    def export(self, *, fileId: str, mimeType: str) -> HttpRequest: ...
+
+
+_MAKING_CLIENTS = Lock()
+"""Held while a client is made, so threads that want the same one at once make it once."""
+
+
+def _client(api: str, version: str, collection: str) -> object:
+    """What makes the requests of one `collection` of a Google API, such as Drive's `files`.
+
+    Made once a process: `build` writes its methods, and their documentation,
+    from the API's description, in tens of milliseconds that hold the interpreter's lock,
+    and a collection's again each time it is asked for by name.
+
+    It only makes requests, which any thread may do at once. `_answer` sends them.
+    """
+    with _MAKING_CLIENTS:
+        return _made_client(api, version, collection)
+
+
+@cache
+def _made_client(api: str, version: str, collection: str) -> object:
+    # Never sends anything itself, so it is made with no sign-in.
+    made: object = getattr(build(api, version, http=build_http()), collection)()
+    return made
+
+
+def _documents() -> _Documents:
+    return cast(_Documents, _client("docs", "v1", "documents"))
+
+
+def _spreadsheets() -> _Spreadsheets:
+    return cast(_Spreadsheets, _client("sheets", "v4", "spreadsheets"))
+
+
+def _files() -> _Files:
+    return cast(_Files, _client("drive", "v3", "files"))
+
+
+IDLE_LIFETIME = timedelta(minutes=1)
+"""How long a connection to Google is kept unused.
+
+Less than the 4 minutes Google keeps one,
+since `httplib2` fails a request sent on a connection the server has closed."""
+
+_IDLE: LifoQueue[tuple[float, Credentials, AuthorizedHttp]] = LifoQueue()
+"""The connections no request is using: when each was last used, and who it is signed in as."""
+
+
+@contextmanager
+def _connection() -> Generator[AuthorizedHttp]:
+    """An open connection to Google for one request, which no other has until it is done.
+
+    `httplib2`'s can't be shared by two threads at once,
+    but each can be used again, by any thread, which saves opening another for every request.
+    One a request failed on is not used again.
+    """
+    credentials = _credentials()
+    connection: AuthorizedHttp | None = None
+    while connection is None:
+        try:
+            used, whose, idle = _IDLE.get_nowait()
+        except Empty:
+            connection = AuthorizedHttp(credentials, http=build_http())
+        else:
+            if whose is credentials and monotonic() - used < IDLE_LIFETIME.total_seconds():
+                connection = idle
+    yield connection
+    _IDLE.put((monotonic(), credentials, connection))
+
+
+def _answer(request: HttpRequest) -> object:
+    """What Google answers `request`."""
+    with _connection() as connection:
+        return request.execute(http=connection)
+
+
 def fetch_document(doc_id: str, suggestions: str = "rejected") -> JsonObject:
     """The whole document, every tab included, suggestions resolved."""
-    service = build("docs", "v1", credentials=_credentials())
-    # `build` returns a `Resource` whose methods are generated at runtime
-    # from the API's discovery document, so no static type knows about `documents`.
-    documents = service.documents()  # pyrefly: ignore[missing-attribute]
-    request = documents.get(
+    request = _documents().get(
         documentId=doc_id,
         includeTabsContent=True,
         suggestionsViewMode=SUGGESTIONS[suggestions],
     )
     try:
-        return request.execute()
+        return json_object(_answer(request))
     except Exception as e:
         raise FetchFailed(_explain(e)) from e
 
@@ -664,9 +776,7 @@ def modified_time(doc_id: str) -> str | None:
     and not something it may decide against.
     """
     try:
-        service = build("drive", "v3", credentials=_credentials())
-        files = service.files()  # pyrefly: ignore[missing-attribute]
-        modified = files.get(fileId=doc_id, fields="modifiedTime").execute().get("modifiedTime")
+        modified = _drive_file(doc_id, "modifiedTime").get("modifiedTime")
         return modified if isinstance(modified, str) else None
     except Exception as e:
         # Broad on purpose, and building the client is inside it:
@@ -964,10 +1074,9 @@ def spreadsheet_charts(spreadsheet_id: str) -> object:
 
     With `drive.readonly`, which covers reading a spreadsheet, so no new consent.
     """
-    service = build("sheets", "v4", credentials=_credentials())
-    spreadsheets = service.spreadsheets()  # pyrefly: ignore[missing-attribute]
     fields = "sheets(properties(sheetId,title),charts(chartId,spec))"
-    return spreadsheets.get(spreadsheetId=spreadsheet_id, fields=fields).execute()
+    request = _spreadsheets().get(spreadsheetId=spreadsheet_id, fields=fields)
+    return _answer(request)
 
 
 def formatted_values(spreadsheet_id: str, ranges: list[str]) -> object:
@@ -977,15 +1086,17 @@ def formatted_values(spreadsheet_id: str, ranges: list[str]) -> object:
     `batchGet` rather than `spreadsheets.get` with its grid data,
     which would carry every cell's formatting as well, for the values alone.
     """
-    service = build("sheets", "v4", credentials=_credentials())
-    spreadsheets = service.spreadsheets()  # pyrefly: ignore[missing-attribute]
-    request = spreadsheets.values().batchGet(
-        spreadsheetId=spreadsheet_id,
-        ranges=ranges,
-        valueRenderOption="FORMATTED_VALUE",
-        majorDimension="ROWS",
+    request = (
+        _spreadsheets()
+        .values()
+        .batchGet(
+            spreadsheetId=spreadsheet_id,
+            ranges=ranges,
+            valueRenderOption="FORMATTED_VALUE",
+            majorDimension="ROWS",
+        )
     )
-    return request.execute()
+    return _answer(request)
 
 
 def hidden_dimensions(spreadsheet_id: str, ranges: list[str]) -> object:
@@ -993,13 +1104,12 @@ def hidden_dimensions(spreadsheet_id: str, ranges: list[str]) -> object:
 
     The field mask asks for nothing but that, so no cell comes back with it.
     """
-    service = build("sheets", "v4", credentials=_credentials())
-    spreadsheets = service.spreadsheets()  # pyrefly: ignore[missing-attribute]
     fields = (
         "sheets(properties(sheetId),data(startRow,startColumn,"
         "rowMetadata(hiddenByUser,hiddenByFilter),columnMetadata(hiddenByUser,hiddenByFilter)))"
     )
-    return spreadsheets.get(spreadsheetId=spreadsheet_id, ranges=ranges, fields=fields).execute()
+    request = _spreadsheets().get(spreadsheetId=spreadsheet_id, ranges=ranges, fields=fields)
+    return _answer(request)
 
 
 XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
@@ -1012,9 +1122,8 @@ def spreadsheet_export(spreadsheet_id: str) -> bytes:
     Read for its charts, which name their series where the Sheets API does not.
     With `drive.readonly`, as the spreadsheet's own reads are.
     """
-    service = build("drive", "v3", credentials=_credentials())
-    files = service.files()  # pyrefly: ignore[missing-attribute]
-    content = files.export(fileId=spreadsheet_id, mimeType=XLSX).execute()
+    request = _files().export(fileId=spreadsheet_id, mimeType=XLSX)
+    content = _answer(request)
     if not isinstance(content, bytes):
         raise ValueError(f"expected a file's bytes, not {type(content).__name__}")
     return content
@@ -1022,10 +1131,9 @@ def spreadsheet_export(spreadsheet_id: str) -> bytes:
 
 def download_drive_file(file_id: str) -> bytes:
     """The raw bytes of a Drive file, for vectors the document links."""
-    service = build("drive", "v3", credentials=_credentials())
-    files = service.files()  # pyrefly: ignore[missing-attribute]
     try:
-        content = files.get_media(fileId=file_id).execute()
+        request = _files().get_media(fileId=file_id)
+        content = _answer(request)
         if not isinstance(content, bytes):
             raise ValueError(f"expected a file's bytes, not {type(content).__name__}")
         return content
@@ -1049,9 +1157,13 @@ def drive_file_name(file_id: str) -> str:
 
 def _drive_file_field(file_id: str, field: str) -> str:
     """One `field` of what Drive knows about a file."""
-    service = build("drive", "v3", credentials=_credentials())
-    files = service.files()  # pyrefly: ignore[missing-attribute]
     try:
-        return json_str(files.get(fileId=file_id, fields=field).execute()[field])
+        return json_str(_drive_file(file_id, field)[field])
     except Exception as e:
         raise FetchFailed(_explain(e)) from e
+
+
+def _drive_file(file_id: str, fields: str) -> dict[str, object]:
+    """What Drive knows about a file, only `fields` of it."""
+    request = _files().get(fileId=file_id, fields=fields)
+    return json_object(_answer(request))

@@ -952,9 +952,9 @@ def build_site(
     and a site missing one publication beats no site at all.
 
     Several at a time, because nearly all of a build is waiting for a reply.
-    Each carries its own HTTP client the whole way down, which is not tidiness
-    but a requirement: the client under the Google libraries is `httplib2`,
-    and one shared across threads takes the interpreter down in the allocator
+    No two share a connection to Google at once, which is not tidiness
+    but a requirement (see `fetch._connection`): the client under the Google libraries
+    is `httplib2`, and one shared across threads takes the interpreter down in the allocator
     rather than raising anything.
 
     Reported in the order the list gives rather than the order they finish,
