@@ -1438,10 +1438,40 @@
                             }
                         },
                         {
-                            "endIndex": 5064,
+                            "endIndex": 4882,
                             "startIndex": 4877,
                             "textRun": {
-                                "content": " for over 400,000 daily riders through the junction, and for millions more riders who avoided downstream cascading delays. All at the cost of a relatively small number of one-seat rides.\n",
+                                "content": " for ",
+                                "textStyle": {}
+                            }
+                        },
+                        {
+                            "endIndex": 4907,
+                            "startIndex": 4882,
+                            "textRun": {
+                                "content": "over 400,000 daily riders",
+                                "textStyle": {
+                                    "foregroundColor": {
+                                        "color": {
+                                            "rgbColor": {
+                                                "blue": 0.8,
+                                                "green": 0.33333334,
+                                                "red": 0.06666667
+                                            }
+                                        }
+                                    },
+                                    "link": {
+                                        "url": "https://github.com/kkysen/mta-od-data/blob/main/src/mta_od_data/analyze/junctions.md#through-each-junction"
+                                    },
+                                    "underline": true
+                                }
+                            }
+                        },
+                        {
+                            "endIndex": 5064,
+                            "startIndex": 4907,
+                            "textRun": {
+                                "content": " through the junction, and for millions more riders who avoided downstream cascading delays. All at the cost of a relatively small number of one-seat rides.\n",
                                 "textStyle": {}
                             }
                         }
@@ -1568,10 +1598,40 @@
                             }
                         },
                         {
-                            "endIndex": 5522,
+                            "endIndex": 5433,
                             "startIndex": 5424,
                             "textRun": {
-                                "content": " for its 300,000 daily riders. But it wasn\u2019t before the [F]/[M] swap, and it won\u2019t be for DeKalb.\n",
+                                "content": " for its ",
+                                "textStyle": {}
+                            }
+                        },
+                        {
+                            "endIndex": 5453,
+                            "startIndex": 5433,
+                            "textRun": {
+                                "content": "300,000 daily riders",
+                                "textStyle": {
+                                    "foregroundColor": {
+                                        "color": {
+                                            "rgbColor": {
+                                                "blue": 0.8,
+                                                "green": 0.33333334,
+                                                "red": 0.06666667
+                                            }
+                                        }
+                                    },
+                                    "link": {
+                                        "url": "https://github.com/kkysen/mta-od-data/blob/main/src/mta_od_data/analyze/junctions.md#through-each-junction"
+                                    },
+                                    "underline": true
+                                }
+                            }
+                        },
+                        {
+                            "endIndex": 5522,
+                            "startIndex": 5453,
+                            "textRun": {
+                                "content": ". But it wasn\u2019t before the [F]/[M] swap, and it won\u2019t be for DeKalb.\n",
                                 "textStyle": {}
                             }
                         }
@@ -1638,10 +1698,100 @@
                             }
                         },
                         {
-                            "endIndex": 6134,
+                            "endIndex": 5827,
                             "startIndex": 5715,
                             "textRun": {
-                                "content": " would be preserved if the [B] and [D] run down 4 Av and the [N] and [Q] on Brighton. For rides through DeKalb, 91% of them would be preserved. Only a net 16,000 riders would lose one-seat rides, while 1.2 million riders on the [B][D][N][Q] would benefit. Thus, we ask the MTA to deinterline DeKalb in conjunction with CBTC. It worked for the [F]/[M] swap, it will work at Nostrand, and it will work at DeKalb as well.\n",
+                                "content": " would be preserved if the [B] and [D] run down 4 Av and the [N] and [Q] on Brighton. For rides through DeKalb, ",
+                                "textStyle": {}
+                            }
+                        },
+                        {
+                            "endIndex": 5838,
+                            "startIndex": 5827,
+                            "textRun": {
+                                "content": "91% of them",
+                                "textStyle": {
+                                    "foregroundColor": {
+                                        "color": {
+                                            "rgbColor": {
+                                                "blue": 0.8,
+                                                "green": 0.33333334,
+                                                "red": 0.06666667
+                                            }
+                                        }
+                                    },
+                                    "link": {
+                                        "url": "https://github.com/kkysen/mta-od-data/blob/main/src/mta_od_data/analyze/2026/dekalb_deinterlining.md#through-dekalb-av"
+                                    },
+                                    "underline": true
+                                }
+                            }
+                        },
+                        {
+                            "endIndex": 5866,
+                            "startIndex": 5838,
+                            "textRun": {
+                                "content": " would be preserved. Only a ",
+                                "textStyle": {}
+                            }
+                        },
+                        {
+                            "endIndex": 5883,
+                            "startIndex": 5866,
+                            "textRun": {
+                                "content": "net 16,000 riders",
+                                "textStyle": {
+                                    "foregroundColor": {
+                                        "color": {
+                                            "rgbColor": {
+                                                "blue": 0.8,
+                                                "green": 0.33333334,
+                                                "red": 0.06666667
+                                            }
+                                        }
+                                    },
+                                    "link": {
+                                        "url": "https://github.com/kkysen/mta-od-data/blob/main/src/mta_od_data/analyze/2026/dekalb_deinterlining.md#through-dekalb-av"
+                                    },
+                                    "underline": true
+                                }
+                            }
+                        },
+                        {
+                            "endIndex": 5917,
+                            "startIndex": 5883,
+                            "textRun": {
+                                "content": " would lose one-seat rides, while ",
+                                "textStyle": {}
+                            }
+                        },
+                        {
+                            "endIndex": 5955,
+                            "startIndex": 5917,
+                            "textRun": {
+                                "content": "1.2 million riders on the [B][D][N][Q]",
+                                "textStyle": {
+                                    "foregroundColor": {
+                                        "color": {
+                                            "rgbColor": {
+                                                "blue": 0.8,
+                                                "green": 0.33333334,
+                                                "red": 0.06666667
+                                            }
+                                        }
+                                    },
+                                    "link": {
+                                        "url": "https://github.com/kkysen/mta-od-data/blob/main/src/mta_od_data/analyze/junctions.md#on-the-routes-through-dekalb-av"
+                                    },
+                                    "underline": true
+                                }
+                            }
+                        },
+                        {
+                            "endIndex": 6134,
+                            "startIndex": 5955,
+                            "textRun": {
+                                "content": " would benefit. Thus, we ask the MTA to deinterline DeKalb in conjunction with CBTC. It worked for the [F]/[M] swap, it will work at Nostrand, and it will work at DeKalb as well.\n",
                                 "textStyle": {}
                             }
                         }
@@ -1766,7 +1916,7 @@
     "headers": {},
     "inlineObjects": {},
     "lists": {},
-    "modifiedTime": "2026-12-23T01:00:43.867Z",
+    "modifiedTime": "2026-12-23T08:34:06.711Z",
     "namedRanges": {},
     "namedStyles": {
         "styles": [
