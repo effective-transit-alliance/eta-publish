@@ -11,7 +11,7 @@ since a slug of its headline would be a plausible path and not the published one
 Nor is one with no `Header` section for a URL to be named in.
 
 Which kind of publication it is comes from the same line:
-`/reports/` is a report, and `/statements/` or `/mta-board-public-comment/` is a statement.
+`/reports/` is a report, and `/statements/` or `/public-comments/` is a statement.
 
 That is one publication failing, not the site:
 the others are still built and the exit status still reports it.
@@ -627,7 +627,7 @@ def saved_directories(outdir: Path) -> dict[Path, tuple[str, str]]:
     a publication that moved, or failed partway into a new path, has two.
     """
     found: dict[Path, tuple[str, str]] = {}
-    for saved in sorted(outdir.glob(f"*/*/{DOC_JSON}")) + sorted(outdir.glob(f"*/{DOC_JSON}")):
+    for saved in sorted(outdir.rglob(DOC_JSON)):
         try:
             document = json.loads(saved.read_text())
         except OSError, ValueError:
