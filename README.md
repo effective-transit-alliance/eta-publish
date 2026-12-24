@@ -345,7 +345,7 @@ The table is which kind of publication it is:
 `[[report]]` for a report, longer and researched,
 and `[[statement]]` for a statement, shorter, usually answering something, and out much quicker.
 The document's `URL:` line says the same thing,
-`/reports/` for a report and `/statements/` or `/mta-board-public-comment/` for a statement,
+`/reports/` for a report and `/statements/` or `/public-comments/` for a statement,
 and a build refuses the publication when the two disagree, as it does a wrong `name`;
 `add` reads it off that line.
 A `/briefs/` path is built as a report, with a warning:
@@ -893,7 +893,7 @@ What ETA staff said at one MTA Board meeting is one statement, whose `URL:` line
 
 ```text
 Header
-URL: /mta-board-public-comment/2026-12-16
+URL: /public-comments/mta-board/2026-12-16
 Video:
 Publish Due Date: Dec 22, 2026
 

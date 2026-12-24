@@ -9,12 +9,9 @@
   dateline: "December 22, 2026",
   contributors: (),
   contributors_note: "We wish to acknowledge the following ETA members who contributed to this statement, and without whose hard work it would not be possible:",
-  warnings: (
-    [1 comment thread still open on this tab],
-  ),
   hero: [
 #figure(
-  link("https://effective-transit-alliance.github.io/eta-publish/mta-board-public-comment/2026-12-16/#/media/File:speakers-mta-board-2026-12-16.jpg")[#capped_image("print/speakers-mta-board-2026-12-16.jpg", alt: "Blair Lorenzo, Darius Jankauskas, and Khyber Sen speaking at the MTA Board meeting, side by side")],
+  link("https://www.etany.org/public-comments/mta-board/2026-12-16#/media/File:speakers-mta-board-2026-12-16.jpg")[#capped_image("print/speakers-mta-board-2026-12-16.jpg", alt: "Blair Lorenzo, Darius Jankauskas, and Khyber Sen speaking at the MTA Board meeting, side by side")],
   caption: [From left, Blair Lorenzo, Darius Jankauskas, and Khyber Sen speaking at the MTA Board meeting on December 16, 2026. \
   Credit: MTA],
 )

@@ -16,7 +16,7 @@
 # and picking up last year's draft is a mistake the URL cannot show you.
 #
 # Which table an entry is in is checked the same way, against the document's `URL:` line:
-# `/reports/` is a report and `/statements/` is a statement.
+# `/reports/` is a report and `/statements/` or `/public-comments/` is a statement.
 # `/briefs/` is a report too, with a warning: a brief is a short report, not a kind of its own.
 #
 # Both have to be right, and a blank one is wrong like any other wrong value:

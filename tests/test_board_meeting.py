@@ -55,9 +55,9 @@ def build(
 ) -> tuple[Site, Path]:
     """Build a board meeting's document offline, from what the last build recorded of its video."""
     root = tmp_path / "site"
-    dest = root / UNPUBLISHED_DIR / "mta-board-public-comment" / DAY
+    dest = root / UNPUBLISHED_DIR / "public-comments/mta-board" / DAY
     dest.mkdir(parents=True)
-    url = field(f"URL: /mta-board-public-comment/{DAY}")
+    url = field(f"URL: /public-comments/mta-board/{DAY}")
     document = {
         "title": "MTA Board Meeting",
         "body": {"content": [para("Header", "HEADING_2"), url, *header, *body]},

@@ -1,6 +1,6 @@
 """Public comments ETA staff gave at one MTA Board meeting, published as one statement.
 
-The document's `URL:` line says so, and when: `/mta-board-public-comment/2026-12-16`.
+The document's `URL:` line says so, and when: `/public-comments/mta-board/2026-12-16`.
 From the date comes the MTA's own video of the meeting,
 and from the time each comment was given at comes where in the video it is,
 since YouTube says when a stream started.

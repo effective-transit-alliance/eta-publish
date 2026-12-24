@@ -84,7 +84,7 @@ class _Build:
         from eta_publish.naming import UNPUBLISHED_DIR
 
         unpublished = self.root / "site" / UNPUBLISHED_DIR
-        publications = [saved.parent for saved in unpublished.glob("*/*/doc.json")]
+        publications = [saved.parent for saved in unpublished.rglob("doc.json")]
         images = all(
             (publication / "images").is_dir() and has_its_images(publication)
             for publication in publications
