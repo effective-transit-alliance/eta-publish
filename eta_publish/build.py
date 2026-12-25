@@ -40,6 +40,7 @@ from .archive import (
 from .board_meeting import (
     RECORDING_JSON,
     look_up_recording,
+    name_meeting,
     place_comments,
     read_recording,
     write_recording,
@@ -1662,6 +1663,13 @@ def build_one(
     # and before the response is written, which is what the next build reads.
     carry_over_review(document, dest / DOC_JSON)
     read_review(doc, document)
+    # Before the checks too, which read the summary that names the meeting.
+    # Looked up only when it is not recorded, as the embeds are.
+    read_recording(doc, dest)
+    if not options.offline and not options.committed:
+        look_up_recording(doc)
+    write_recording(doc, dest)
+    name_meeting(doc)
     check(doc)
     check_kind(doc)
     style(doc)
@@ -1733,10 +1741,6 @@ def build_one(
     # something new would change `embeds.json` and so what was reviewed; it
     # still downloads the videos the record names, which are not committed.
     # Before the embeds, which each comment's part of the meeting's video is one of.
-    read_recording(doc, dest)
-    if not options.offline and not options.committed:
-        look_up_recording(doc)
-    write_recording(doc, dest)
     place_comments(doc)
     read_embed_index(dest, doc)
     if not options.offline:

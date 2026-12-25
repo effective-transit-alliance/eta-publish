@@ -263,7 +263,7 @@ class Emitter(ABC):
         if board is None:
             raise ValueError("a public comment is only parsed for a board meeting")
         about = about_us_url(node.speaker, self.doc.staff)
-        line = self.paragraph(Paragraph(byline(node, board.day, about)))
+        line = self.paragraph(Paragraph(byline(node, board, about)))
         return self.join([line, *([self.block(node.embed)] if node.embed is not None else [])])
 
     def linked_embed(self, node: Embed, label: str, href: str = "", cite: str = "") -> str:

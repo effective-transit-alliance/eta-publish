@@ -889,7 +889,7 @@ so adding a field to a future publication is safe.
 
 ### Public comments at an MTA Board meeting
 
-What ETA staff said at one MTA Board meeting is one statement, whose `URL:` line has the meeting's date:
+What ETA staff said at one meeting of the MTA Board, or of one of its committees, is one statement, whose `URL:` line has the meeting's date:
 
 ```text
 Header
@@ -912,7 +912,8 @@ this is a page, as a report is.
 It needs none of a report's other fields, warning about any it has.
 Each comment is a `Heading 1` with its lines directly under it, their labels underlined as every label is:
 
-- `Speaker:` is who gave it. The byline is the speakers, in order.
+- `Speaker:` is who gave it. The byline is the speakers, in order,
+  and the site index lists them as the project managers.
 - `Time:` is when it was given, in New York, to the second for a clean cut.
   With no end, the video plays on.
 - `Clip:` is where it is in the video instead, as `20:19–21:40`,
@@ -936,12 +937,20 @@ Without a `Publish Due Date:`, the page is dated by the meeting, with a warning.
 
 The meeting's video is the one with that date in its title on the MTA's YouTube channels,
 `MTA Live` and then `mtainfo`, unless the header's `Video:` line links one.
+On a day the board didn't meet, it is the video of the committee meeting that every comment's `Time:` is during.
+If there is none, or more than one, as when two committees meet at once, there is a warning, and a `Video:` line settles it.
+The video's title is what says which committee it was.
+The page is still titled `MTA Board Meeting`, as it is the board's committee;
+the committee is between each speaker's name and the date under their comment's heading,
+and the summaries and the opening picture's caption say `MTA Board's NYCT Committee meeting`.
 YouTube says when its stream started, so a comment's `Time:` says where in it the comment is.
 That is right to within about 15 seconds of a clock,
 and exact for a `Time:` worked out from the video's own start.
 A video missing part of its stream is warned about, since its times can be further off.
 Each comment's preview file is named for its speaker.
 It shows a frame from two seconds after the comment starts,
+or after the camera's last cut in its first 20 seconds, if that is later,
+since it may be on the board until then,
 or YouTube's one picture for the whole meeting, with a warning, if a frame can't be had.
 YouTube refuses every download from GitHub's servers, so CI can't take one from there:
 a build on your own machine downloads each comment's part of the video,

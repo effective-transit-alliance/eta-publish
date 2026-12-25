@@ -1,9 +1,11 @@
-"""Public comments ETA staff gave at one MTA Board meeting, published as one statement.
+"""Public comments ETA staff gave at one meeting of the MTA Board or a committee of it.
 
 The document's `URL:` line says so, and when: `/public-comments/mta-board/2026-12-16`.
 From the date comes the MTA's own video of the meeting,
 and from the time each comment was given at comes where in the video it is,
 since YouTube says when a stream started.
+On a day the board did not meet, its committees may have, one after another and some at once,
+so the times also say which committee's meeting the comments were given at.
 
 What YouTube says is recorded in `recording.json`, which is committed as `embeds.json` is:
 the MTA posts most meetings on two channels, whose copies are cut a little differently,
@@ -44,8 +46,6 @@ lazy from .parse import with_bullets
 BOARD_URL = f"/{BOARD_COMMENTS}/"
 """What a board meeting's `URL:` line starts with, before the meeting's date."""
 
-BOARD_TITLE = "MTA Board Meeting Public Comment"
-
 PHOTO = "board.photo"
 """The boardroom photo's object id, which stands in for the Docs one other pictures have."""
 
@@ -84,6 +84,12 @@ The MTA's are 10 to 14 seconds longer than YouTube says the stream was."""
 TIMEOUT = 30
 
 HALF_DAY = 12 * 60 * 60
+
+MISDATED = timedelta(days=60)
+"""How much older than the meeting a stream is titled before the search stops at it.
+
+The channels list the newest first, so the meeting is not past there,
+unless a title has the wrong month."""
 
 
 def board_meeting(url: str) -> BoardMeeting | None:
@@ -174,7 +180,7 @@ def listed(names: list[str]) -> str:
 
 
 def describe(doc: Document) -> None:
-    """Fill in what the document leaves out: the headline, the summaries, and the picture."""
+    """Fill in what the document leaves out of the page: the headline and the picture."""
     if doc.board is None:
         return
     photo = Image(
@@ -193,8 +199,6 @@ def describe(doc: Document) -> None:
         )
         doc.blocks.insert(0, opening)
     topics = [comment.topic for comment in doc.comments if comment.topic]
-    day = doc.board.day
-    meeting_date = f"{day:%B} {day.day}, {day.year}"
     if not doc.title:
         for n, topic in enumerate(topics):
             if n:
@@ -203,14 +207,26 @@ def describe(doc: Document) -> None:
                 doc.headline.append(Text(f"{comma} and " if last else ", "))
             doc.headline += topic
         doc.title = plain_text(with_bullets(doc.headline))
-    meeting = f"{BOARD_TITLE} ({day:%b %Y})"
+
+
+def name_meeting(doc: Document) -> None:
+    """Say which meeting it was: over the headline, in the title, and in the summaries.
+
+    Once the video is known, whose title is what says which committee's it was.
+    Only the summaries do: the title is the same for all of the board's meetings."""
+    if doc.board is None:
+        return
+    day = doc.board.day
+    comment = "MTA Board Meeting Public Comment"
+    meeting = f"{comment} ({day:%b %Y})"
     if doc.title:
-        doc.overline = (BOARD_TITLE, f"{day:%B %Y}")
+        doc.overline = (comment, f"{day:%B %Y}")
         doc.title = f"{meeting}: {doc.title}"
     else:
         doc.title = meeting
-    about = listed([plain_text(with_bullets(topic)) for topic in topics])
-    summary = f"ETA's public comments at the {meeting_date} MTA Board meeting"
+    about = listed([plain_text(with_bullets(c.topic)) for c in doc.comments if c.topic])
+    meeting_date = f"{day:%B} {day.day}, {day.year}"
+    summary = f"ETA's public comments at the {meeting_date} {meeting_name(doc.board)}"
     summary = summary.replace("'", "\u2019") + (f" on {about}." if about else ".")
     for field in ("Short", "SEO Description"):
         if not doc.meta.get(field, "").strip():
@@ -225,11 +241,14 @@ def cut(embed: Embed, stretch: Stretch) -> None:
 
 
 def titled_date(title: str) -> date | None:
-    """The date the MTA ends a video's title with: `MTA Board Meeting - 12/16/2026`."""
-    try:
-        return datetime.strptime(title.rpartition(" - ")[2].strip(), "%m/%d/%Y").date()
-    except ValueError:
-        return None
+    """The date the MTA ends a video's title with: `MTA Board Meeting - 12/16/2026`, or `/26`."""
+    written = title.rpartition(" - ")[2].strip()
+    for style in ("%m/%d/%Y", "%m/%d/%y"):
+        try:
+            return datetime.strptime(written, style).date()
+        except ValueError:
+            continue
+    return None
 
 
 def is_of(title: str, day: date) -> bool:
@@ -239,8 +258,34 @@ def is_of(title: str, day: date) -> bool:
     return "board meeting" in title.casefold() and titled_date(title) == day
 
 
-def find_video(day: date) -> str:
-    """The id of the MTA's video of the board meeting on `day`, or nothing."""
+def committee(title: str) -> str:
+    """Which committee's meeting a stream called `title` is of, or nothing if it is of none's.
+
+    `NYCT Committee` for `MTA Board - NYCT/Bus Committee Meeting - 10/26/2026`,
+    since NYCT includes the buses."""
+    name, found, _ = title.partition(" Committee Meeting")
+    if not found:
+        return ""
+    name = name.removeprefix("MTA ").removeprefix("Board - ").strip()
+    return f"{'NYCT' if name == 'NYCT/Bus' else name} Committee"
+
+
+def met(board: BoardMeeting) -> str:
+    """Which of the board's committees met, `NYCT Committee`, or nothing if the board did."""
+    return committee(board.recording.title) if board.recording is not None else ""
+
+
+def meeting_name(board: BoardMeeting) -> str:
+    """The meeting in a sentence: `MTA Board meeting`, or `MTA Board's NYCT Committee meeting`."""
+    whose = met(board)
+    return f"MTA Board\u2019s {whose} meeting" if whose else "MTA Board meeting"
+
+
+def find_videos(day: date) -> tuple[str, dict[str, str]]:
+    """The id of the MTA's video of the board meeting on `day`, or nothing.
+
+    With nothing, also those of the committees' meetings that day, by committee."""
+    committees: dict[str, str] = {}
     options = {"quiet": True, "no_warnings": True, "extract_flat": True}
     with YoutubeDL(options) as ydl:
         for channel in CHANNELS:
@@ -251,9 +296,38 @@ def find_video(day: date) -> str:
             assert isinstance(entries, Iterable)
             for item in entries:
                 entry = json_object(item)
-                if is_of(json_str(entry.get("title") or ""), day):
-                    return json_str(entry["id"])
-    return ""
+                title = json_str(entry.get("title") or "")
+                if is_of(title, day):
+                    return json_str(entry["id"]), {}
+                titled = titled_date(title)
+                if titled == day and committee(title):
+                    committees.setdefault(committee(title), json_str(entry["id"]))
+                elif titled is not None and titled < day - MISDATED:
+                    break
+    return "", committees
+
+
+def _has_comments(doc: Document, recording: Recording, day: date) -> bool:
+    """Whether every comment given a time was given during `recording`, and there is one."""
+    started = datetime.fromisoformat(recording.started) if recording.started else None
+    at = [_in_video(c, day, started) for c in doc.comments if c.embed is None and c.time]
+    return bool(at) and all(s is not None and 0 <= s.start < recording.length for s in at)
+
+
+def _find(doc: Document, board: BoardMeeting, http: requests.Session) -> Recording | None:
+    """The board's meeting that day, or the one committee's that the comments were given during."""
+    key, committees = find_videos(board.day)
+    if key:
+        return read_video(key, http)
+    during = {
+        name: recording
+        for name, video in committees.items()
+        if _has_comments(doc, recording := read_video(video, http), board.day)
+    }
+    if len(during) > 1:
+        board.failure = f"the times given are in the meetings of the {listed(list(during))}"
+        return None
+    return next(iter(during.values()), None)
 
 
 def read_video(key: str, http: requests.Session) -> Recording:
@@ -288,10 +362,14 @@ def read_recording(doc: Document, dest: Path) -> None:
     if doc.board is None or not index.is_file():
         return
     saved = json.loads(index.read_text())
-    day = saved.pop("day")
+    day = doc.board.day
     video = doc.board.video
-    if day == doc.board.day.isoformat() and (video is None or video.key == saved["key"]):
-        doc.board.recording = Recording(**saved)
+    if saved.pop("day") == day.isoformat() and (video is None or video.key == saved["key"]):
+        recording = Recording(**saved)
+        # A committee's was chosen by the comments' times, which may have been corrected since.
+        if video is None and committee(recording.title) and not _has_comments(doc, recording, day):
+            return
+        doc.board.recording = recording
 
 
 def write_recording(doc: Document, dest: Path) -> None:
@@ -304,7 +382,7 @@ def write_recording(doc: Document, dest: Path) -> None:
 
 
 def look_up_recording(doc: Document, http: requests.Session | None = None) -> None:
-    """Find the meeting's video, by the header's `Video:` link or by the date.
+    """Find the meeting's video, by the header's `Video:` link or the date and the comments' times.
 
     A failure only warns, and nothing is recorded, so the next build asks again."""
     board = doc.board
@@ -312,8 +390,10 @@ def look_up_recording(doc: Document, http: requests.Session | None = None) -> No
         return
     console.step("finding the meeting's video")
     try:
-        key = board.video.key if board.video is not None else find_video(board.day)
-        found = read_video(key, http or requests.Session()) if key else None
+        http = http or requests.Session()
+        found = (
+            _find(doc, board, http) if board.video is None else read_video(board.video.key, http)
+        )
     # Broad, as an embed's lookup is: `yt-dlp` and a page that changed raise what they like.
     except Exception as e:
         board.failure = str(e) or type(e).__name__
@@ -336,11 +416,13 @@ def place_comments(doc: Document) -> None:
             why = f" ({board.failure})" if board.failure else ""
             doc.warn(
                 Check.BOARD_VIDEO_NOT_FOUND,
-                "no MTA video of the board meeting on {} was found{}, "
-                "so the comments have none; check the date in {}, or link the video on a {} line",
+                "no MTA video of the board or committee meeting on {} was found{}, "
+                "so the comments have none; "
+                "check the date in {} and each {} line, or link the video on a {} line",
                 Shown(board.day.isoformat()),
                 why,
                 Shown("URL:"),
+                Shown("Time:"),
                 Shown("Video:"),
                 marks=[where],
             )
@@ -411,10 +493,16 @@ def _in_video(comment: SpokenComment, day: date, started: datetime | None) -> St
     return Stretch(into(comment.time.start), None if end is None else into(end))
 
 
-def byline(comment: SpokenComment, day: date, href: str | None) -> list[Inline]:
-    """Who gave a comment and when, set under its heading."""
+def byline(comment: SpokenComment, board: BoardMeeting, href: str | None) -> list[Inline]:
+    """Who gave a comment, at which committee if it was at one, and when, set under its heading."""
+    day = board.day
     when = f"{day:%B} {day.day}, {day.year}"
     if comment.time is not None:
         at = datetime(day.year, day.month, day.day) + timedelta(seconds=comment.time.start)
         when += f", {at:%-I:%M %p}"
-    return [Text(comment.speaker, bold=True, href=href), Text(f" \u00b7 {when}")]
+    whose = met(board)
+    at_committee = f" \u00b7 {whose}" if whose else ""
+    return [
+        Text(comment.speaker, bold=True, href=href),
+        Text(f"{at_committee} \u00b7 {when}"),
+    ]
