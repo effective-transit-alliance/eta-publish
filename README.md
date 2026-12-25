@@ -948,6 +948,8 @@ and exact for a `Time:` worked out from the video's own start.
 A video missing part of its stream is warned about, since its times can be further off.
 Each comment's preview file is named for its speaker.
 It shows a frame from two seconds after the comment starts,
+or after the camera's last cut in its first 20 seconds, if that is later,
+since it may be on the board until then,
 or YouTube's one picture for the whole meeting, with a warning, if a frame can't be had.
 YouTube refuses every download from GitHub's servers, so CI can't take one from there:
 a build on your own machine downloads each comment's part of the video,

@@ -649,23 +649,54 @@ def name_saved_comment_previews(doc: Document, dest: Path) -> None:
 FRAME_AFTER = 2
 """How many seconds into a public comment its picture is from.
 
-The MTA's camera is often still on the board's table when a comment starts."""
+The MTA's camera is often still on the board's table when a comment starts.
+Where it is for longer than this, the picture is from this long after it cuts to the speaker."""
+
+CUT_WITHIN = 20
+"""How many seconds into a comment a cut can be and still be the one to the speaker.
+
+A later one is more likely from the speaker to the board."""
+
+CUT = 0.2
+"""How different two frames are where the camera cuts, as FFmpeg scores it from 0 to 1."""
+
+
+def _speaker_at(video: Path) -> float:
+    """How many seconds into a comment's clip to take the picture of its speaker."""
+    cuts = f"select='gt(scene,{CUT})',metadata=print:file=-"
+    command = ["ffmpeg", "-loglevel", "error", "-t", str(CUT_WITHIN), "-i", str(video)]
+    found = subprocess.run(
+        [*command, "-vf", cuts, "-an", "-f", "null", "-"],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    # Each cut has a line such as `frame:0    pts:359     pts_time:11.9667`.
+    times = [
+        float(line.rpartition("pts_time:")[2])
+        for line in found.stdout.splitlines()
+        if "pts_time:" in line
+    ]
+    # The last, since the first may be from the speaker before to the board.
+    settled = times[-1] if times else 0
+    return FRAME_AFTER + (settled if settled > FRAME_AFTER else 0)
 
 
 def _frame(doc: Document, comment: SpokenComment, embed: Embed, stem: str, outdir: Path) -> str:
-    """A frame of who is speaking, from just after `embed` starts.
+    """A frame of who is speaking, from just after `embed` starts or the camera cuts to them.
 
     YouTube's own picture is one for the whole meeting, so every comment's would be the same.
     """
     name = f"{stem}.jpg"
-    kept = cached_path("images/frames", f"{embed.key} {embed.start or 0} {FRAME_AFTER}", ".jpg")
+    kept = cached_path("images/frames", f"{embed.key} {embed.start or 0} cut", ".jpg")
     # Its clip is still wanted where nothing has saved it for the builds that can't get one.
     if not clips.wants_upload(doc, embed) and link_cached(kept, outdir / name):
         return name
     video = clips.clip(doc, comment, embed)
     kept.parent.mkdir(parents=True, exist_ok=True)
     partial = kept.with_name(f"{token_hex(8)}.part.jpg")
-    command = ["ffmpeg", "-y", "-loglevel", "error", "-ss", str(FRAME_AFTER), "-i", str(video)]
+    at = str(_speaker_at(video))
+    command = ["ffmpeg", "-y", "-loglevel", "error", "-ss", at, "-i", str(video)]
     try:
         taken = subprocess.run(
             [*command, "-frames:v", "1", "-q:v", "3", str(partial)],

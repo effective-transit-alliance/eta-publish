@@ -309,19 +309,30 @@ def test_a_meetings_video_is_found_by_its_date_and_times(
 
 
 @pytest.mark.parametrize(
-    ("source", "recorded_end"),
-    [("youtube", None), ("youtube", 7), ("drive", 8), ("drive", 7), ("neither", None)],
+    ("source", "recorded_end", "cut"),
+    [
+        ("youtube", None, 1.5),
+        ("youtube", None, 3),
+        ("youtube", 7, 1.5),
+        ("drive", 8, 1.5),
+        ("drive", 7, 1.5),
+        ("neither", None, 1.5),
+    ],
 )
-def test_a_comments_preview_is_a_frame_from_just_after_it_starts(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, source: str, recorded_end: int | None
+def test_a_comments_preview_is_a_frame_from_just_after_the_camera_is_on_its_speaker(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    source: str,
+    recorded_end: int | None,
+    cut: float,
 ) -> None:
     """From YouTube, whose clip a person's build saves in Drive; from Drive, where YouTube refuses,
     as it does all of CI; or with neither, YouTube's picture of the whole meeting and a warning.
 
     A clip saved before the comment's end changed is replaced where it can be, and else used."""
-    # Red until the comment has been going for a second and a half, and then blue.
+    # Red until the camera cuts to the speaker, and then blue.
     meeting = tmp_path / "meeting.mp4"
-    colors = "color=red:s=64x64:d=1.5[a];color=blue:s=64x64:d=4[b];[a][b]concat"
+    colors = f"color=red:s=64x64:d={cut}[a];color=blue:s=64x64:d=4[b];[a][b]concat"
     make = ["ffmpeg", "-loglevel", "error", "-f", "lavfi", "-i", colors, str(meeting)]
     subprocess.run(make, check=True)
 
