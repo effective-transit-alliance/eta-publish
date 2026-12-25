@@ -42,6 +42,7 @@ lazy from googleapiclient.errors import HttpError
 
 from . import console
 from .archive import check_pending, check_unreadable, read_archive_index
+from .board_meeting import name_meeting, read_recording
 from .build import DOC_JSON, read_image_index, recorded_drive_names, recorded_pixels
 from .checks import check, check_charts, check_described, check_pages
 from .docs_json import JsonObject
@@ -1092,6 +1093,9 @@ def warnings_of(document: JsonObject, records: Path | None) -> tuple[Document, l
         if records is None
         else parse(document, recorded_pixels(records), recorded_drive_names(records))
     )
+    if records is not None:
+        read_recording(doc, records)
+    name_meeting(doc)
     check(doc, suggest_header_fields=True)
     said: list[str] = []
     try:

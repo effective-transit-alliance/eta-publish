@@ -14,7 +14,7 @@ from paths import HOSTS
 from PIL import ExifTags
 from PIL import Image as Pillow
 
-from eta_publish.board_meeting import describe, look_up_recording
+from eta_publish.board_meeting import describe, look_up_recording, spoken
 from eta_publish.board_meeting_card import card
 from eta_publish.board_meeting_hero import write_speakers
 from eta_publish.build_cache import BUILD_CACHE
@@ -175,6 +175,26 @@ Hi.
     )
 
 
+def test_a_committees_meeting_is_named_for_it(tmp_path: Path) -> None:
+    title = "MTA Board - NYCT/Bus Committee Meeting - 12/16/2026"
+    body = [
+        para("OPTO", "HEADING_1"),
+        field("Speaker: Blair Lorenzo"),
+        field("Time: 9:17:28\u20139:18:49 AM"),
+        para("Good morning."),
+    ]
+    header = [field("Publish Due Date: Dec 22, 2026")]
+    site, dest = build(tmp_path, header, body, {**RECORDING, "title": title})
+
+    assert warned(site) == []
+    markdown = (dest / "statement.md").read_text()
+    assert markdown.startswith("MTA Board Meeting Public Comment, December 2026\n")
+    assert "**Blair Lorenzo** \u00b7 NYCT Committee \u00b7 December 16, 2026, 9:17 AM" in markdown
+    page = (dest / "statement.html").read_text()
+    assert 'content="MTA Board Meeting Public Comment (Dec 2026): OPTO"' in page
+    assert "at the December 16, 2026 MTA Board\u2019s NYCT Committee meeting on OPTO." in page
+
+
 def test_what_is_wrong_with_a_meetings_document_is_warned_about(tmp_path: Path) -> None:
     site, _ = build(
         tmp_path,
@@ -219,25 +239,33 @@ def test_what_is_wrong_with_a_meetings_document_is_warned_about(tmp_path: Path) 
 
 
 @pytest.mark.parametrize(
-    ("day", "found"),
+    ("day", "at", "found"),
     [
-        ("2026-12-16", "live"),
+        ("2026-12-16", None, "live"),
         # Only on the older channel, and titled as a joint meeting.
-        ("2026-01-28", "joint"),
-        # A committee's meeting, not the board's.
-        ("2026-12-14", None),
+        ("2026-01-28", None, "joint"),
+        # Committees' meetings, not the board's: at 8:30 AM, and two at once at 10 AM.
+        ("2026-12-14", None, None),
+        ("2026-12-14", "8:29 AM", None),
+        ("2026-12-14", "8:59 AM", "bus"),
+        ("2026-12-14", "9:45 AM", None),
+        ("2026-12-14", "10:15 AM", None),
     ],
 )
-def test_a_meetings_video_is_found_by_its_date(
-    monkeypatch: pytest.MonkeyPatch, day: str, found: str | None
+def test_a_meetings_video_is_found_by_its_date_and_times(
+    monkeypatch: pytest.MonkeyPatch, day: str, at: str | None, found: str | None
 ) -> None:
     channels = {
         "@mta-live": [
-            ("finance", "MTA Board - Finance Committee Meeting - 12/14/2026"),
             ("live", "MTA Board Meeting - 12/16/2026"),
+            ("finance", "MTA Board - Finance Committee Meeting - 12/14/2026"),
+            ("audit", "MTA Board - Audit Committee Meeting - 12/14/2026"),
+            ("bus", "MTA Board - NYCT/Bus Committee Meeting - 12/14/26"),
         ],
         "@mtainfo": [
             ("older", "MTA Board Meeting - 12/16/2026"),
+            # The same meeting on the other channel, which is not a second one.
+            ("older-bus", "MTA Board - NYCT/Bus Committee Meeting - 12/14/2026"),
             ("joint", "MTA Joint Committee & Board Meeting - 1/28/2026"),
         ],
     }
@@ -257,8 +285,10 @@ def test_a_meetings_video_is_found_by_its_date(
             return {"entries": ({"id": key, "title": title} for key, title in videos)}
 
     def get(session: object, url: str, **kwargs: object) -> requests.Response:
-        details = {"title": "A title", "lengthSeconds": "11955"}
-        stream = {"startTimestamp": RECORDING["started"], "endTimestamp": RECORDING["ended"]}
+        key = url.partition("v=")[2]
+        details = {"title": "A title", "lengthSeconds": "3600"}
+        started = f"{day}T{'13:30' if key.endswith('bus') else '15:00'}:00+00:00"
+        stream = {"startTimestamp": started, "endTimestamp": f"{day}T16:00:00+00:00"}
         answer = requests.Response()
         answer.status_code = 200
         answer._content = (
@@ -270,6 +300,8 @@ def test_a_meetings_video_is_found_by_its_date(
     monkeypatch.setattr("eta_publish.board_meeting.YoutubeDL", Channels)
     monkeypatch.setattr("requests.Session.get", get)
     doc = Document(board=BoardMeeting(date.fromisoformat(day)))
+    if at is not None:
+        doc.blocks.append(SpokenComment(speaker="Blair Lorenzo", time=spoken(at)))
     look_up_recording(doc)
     assert doc.board is not None
     recording = doc.board.recording

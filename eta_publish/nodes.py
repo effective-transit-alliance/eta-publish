@@ -1086,7 +1086,7 @@ class SpokenComment:
 
 @dataclass(frozen=True)
 class Recording:
-    """A YouTube video of a board meeting, as `recording.json` records it."""
+    """A YouTube video of a board or committee meeting, as `recording.json` records it."""
 
     key: str
     title: str
@@ -1110,14 +1110,14 @@ class DriveClip:
 
 @dataclass
 class BoardMeeting:
-    """The MTA Board meeting a statement's public comments were given at."""
+    """The MTA Board or committee meeting a statement's public comments were given at."""
 
     day: date
     photo: Image | None = None
     """The boardroom, for the social title card, and for the page where nothing else opens it."""
 
     video: Embed | None = None
-    """The header's `Video:` line, or `None` to find the video by `day`."""
+    """The header's `Video:` line, or `None` to find the video by `day` and the comments' times."""
 
     recording: Recording | None = None
     failure: str = ""
