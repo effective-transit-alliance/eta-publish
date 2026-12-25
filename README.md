@@ -912,7 +912,8 @@ this is a page, as a report is.
 It needs none of a report's other fields, warning about any it has.
 Each comment is a `Heading 1` with its lines directly under it, their labels underlined as every label is:
 
-- `Speaker:` is who gave it. The byline is the speakers, in order.
+- `Speaker:` is who gave it. The byline is the speakers, in order,
+  and the site index lists them as the project managers.
 - `Time:` is when it was given, in New York, to the second for a clean cut.
   With no end, the video plays on.
 - `Clip:` is where it is in the video instead, as `20:19–21:40`,

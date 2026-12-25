@@ -33,7 +33,7 @@ from eta_publish.nodes import (
     SpokenComment,
 )
 from eta_publish.publish import Suggestions, publish
-from eta_publish.site import Publication, Site
+from eta_publish.site import Publication, Site, index_page
 
 DAY = "2026-12-16"
 RECORDING: dict[str, object] = {
@@ -173,6 +173,10 @@ Hi.
         "ETA\u2019s public comments at the December 16, 2026 MTA Board meeting "
         "on OPTO on the G, Costs, and DeKalb." in page
     )
+    index = str(index_page(site))
+    managers = "Blair Lorenzo, Darius Jankauskas, Khyber Sen"
+    assert f'<span class="role">Project Managers</span>: {managers}' in index
+    assert "Contributor" not in index
 
 
 def test_a_committees_meeting_is_named_for_it(tmp_path: Path) -> None:

@@ -1910,9 +1910,10 @@ class Document:
 
     @property
     def credits(self) -> list[str]:
-        """The contributors the publication lists at its end.
+        """The contributors the publication lists at its end, and the site index with it.
 
-        None for a board meeting's comments, each under the name of who gave it."""
+        None for a board meeting's comments, each under the name of who gave it,
+        whom the index lists as its project managers."""
         return [] if self.board is not None else self.contributors
 
     @property
@@ -1921,7 +1922,11 @@ class Document:
 
         Read as `contributors` reads its field,
         so an address Docs writes beside a name is dropped here too.
+
+        A board meeting's are whoever spoke, in the order they did.
         """
+        if self.board is not None:
+            return self.contributors
         listed = [_named(name) for name in self.meta.get("Project Manager", "").split(",")]
         return [name for name in listed if name]
 
