@@ -10,7 +10,7 @@ from pathlib import Path
 lazy from PIL import Image as Pillow
 lazy from PIL import ImageOps
 
-from .board_meeting import PHOTO, listed
+from .board_meeting import PHOTO, listed, meeting_name
 from .naming import IMAGE_DIR
 from .nodes import Document, Figure, Image, Text
 
@@ -46,10 +46,10 @@ def write_speakers(doc: Document, dest: Path) -> Path | None:
     beside = ", side by side" if len(shown) > 1 else ""
     order = "From left, " if len(shown) > 1 else ""
     caption = (
-        f"{order}{listed(list(shown))} speaking at the MTA Board meeting "
+        f"{order}{listed(list(shown))} speaking at the {meeting_name(doc.board)} "
         f"on {day:%B} {day.day}, {day.year}."
     )
-    alt = f"{listed(list(shown))} speaking at the MTA Board meeting{beside}"
+    alt = f"{listed(list(shown))} speaking at the {meeting_name(doc.board)}{beside}"
     doc.blocks[0] = Figure(
         image=Image(object_id=SPEAKERS, filename=stem, alt=alt),
         caption=[Text(caption)],

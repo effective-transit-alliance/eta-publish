@@ -1199,7 +1199,7 @@ def index_entry(built: Built) -> Piece:
             tag.a(href=f"{built.path}/")[doc.slug] if doc.slug else "",
             index_date(doc),
             credited("Project Manager", doc.project_managers),
-            credited("Contributor", doc.contributors) if doc.contributors else "",
+            credited("Contributor", doc.credits) if doc.credits else "",
             warned,
         )
         if bool(m)
