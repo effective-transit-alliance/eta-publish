@@ -11,6 +11,7 @@
 #
 # The commits go on one branch, `pull-<yyyy-mm-dd>`, named for the Eastern date of the run that made it.
 # If the app's pull request from a `pull-*` branch is still open, the run pulls on top of that branch,
+# with `main` merged into it so that it builds with `main`'s current code,
 # pushes to it without forcing, and lists every commit in its description,
 # so the pulls not yet merged wait in one pull request rather than one each.
 # Otherwise it branches from `main` and opens a new pull request.
@@ -118,6 +119,34 @@ jobs:
             echo "::error::\`$BRANCH\` changes more than \`site/\`, so the pull won't run its code:"
             echo "$changed"
             exit 1
+          fi
+
+      # `main`'s code as it is now, not as it was when the branch left it:
+      # the documents are written for the code on `main`.
+      # Only files under `site/` can conflict, since the branch changes nothing else,
+      # and there `main`'s side wins, since the pull writes them again from the documents.
+      # `-X theirs` settles only conflicting lines,
+      # so a file one side changed and the other deleted or moved is settled one path at a time.
+      # It is pushed only with a pull's commits on top, since the pull starts after it.
+      - name: Merge `main` into the branch
+        if: steps.branch.outputs.number
+        env:
+          BRANCH: ${{ steps.branch.outputs.name }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          message="Merge \`main\` into \`$BRANCH\`"
+          if ! git merge -X theirs -m "$message" origin/main; then
+            # Fails if the merge never started, rather than stopping on conflicts.
+            git rev-parse --verify --quiet MERGE_HEAD
+            git diff -z --name-only --diff-filter=U | while IFS= read -r -d '' path; do
+              if git cat-file -e "origin/main:$path" 2>/dev/null; then
+                git checkout origin/main -- "$path"
+              else
+                git rm --quiet --force -- "$path"
+              fi
+            done
+            git commit --quiet -m "$message"
           fi
 
       - name: Note where the pull starts
