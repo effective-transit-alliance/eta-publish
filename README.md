@@ -497,7 +497,8 @@ Two things to know about the sign-in:
   The provider's condition requires this repository and the `github-pages` or `pull` environment,
   and each admits only `main`.
   The pull may run on an open pull request's branch,
-  but only one that changes nothing but `site/` since `main`, so its code is still `main`'s.
+  but only one that changes nothing but `site/` since `main`,
+  and with `main` merged into it first, so its code is `main`'s.
   Fork pull requests never get a token to trade,
   and `pull_request_target`, which would hand one to unreviewed code,
   is deliberately not used here.
@@ -529,6 +530,9 @@ and its title names that date.
 While one the App opened from a `pull-*` branch is open, each day's pull is made on top of its branch
 and pushed to it, never forced, and its description lists every commit since `main`;
 otherwise the pull branches from `main` and opens a new one.
+`main` is merged into an open pull's branch before each pull, so it always builds with `main`'s current code.
+Where the two conflict, `main`'s side is taken, since the pull writes those files again from the documents.
+The merge is pushed only along with a pull's commits.
 With nothing changed, it pushes nothing and opens nothing.
 A push the branch refuses, as when someone pushed to it meanwhile, fails the run,
 and so does an open pull's branch that changes anything but `site/` since `main`,
