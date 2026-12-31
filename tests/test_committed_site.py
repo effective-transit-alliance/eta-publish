@@ -41,7 +41,8 @@ from eta_publish.naming import (
 
 def kind(publication: Path) -> str:
     """What the outputs of the publication in `publication` are named, `report` or `statement`."""
-    return str(path_kind(publication.parent.name))
+    path = publication.as_posix().rpartition(f"/{UNPUBLISHED_DIR}/")[2]
+    return str(path_kind(path))
 
 
 def committed() -> set[str]:
@@ -110,7 +111,7 @@ def test_the_committed_site_is_what_an_offline_build_writes(
 def publications() -> list[str]:
     """Every publication directory in the committed site, by its path under `site/unpublished/`."""
     return sorted(
-        p.parent.relative_to(UNPUBLISHED).as_posix() for p in UNPUBLISHED.glob("*/*/doc.json")
+        p.parent.relative_to(UNPUBLISHED).as_posix() for p in UNPUBLISHED.rglob("doc.json")
     )
 
 

@@ -21,7 +21,7 @@ WHITE = "rgb(255, 255, 255)"
         ("/reports/sas-west", NAVY, True),
         ("/briefs/too-damn-loud", NAVY, True),
         ("/statements/deinterlining", CLEAR, False),
-        ("/mta-board-public-comment/2026-12-16", CLEAR, False),
+        ("/public-comments/mta-board/2026-12-16", CLEAR, False),
     ],
 )
 def test_only_a_report_opens_on_the_navy_band(path: str, band: str, white: bool) -> None:
