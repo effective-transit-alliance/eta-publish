@@ -180,13 +180,6 @@
         "flatness": 0.79,
         "height": 715,
         "pixels_sha256": "cd26b03bbdfc7ffdcce16e962132f2179b0786cf4e8951dbd9a496722f37397b",
-        "source_finding": {
-            "failure": "HTTPSConnectionPool(host='londonreconnections.com', port=443): Max retries exceeded with url: /content/images/2026/01/diagram-station-edouard-montpetit-REM.png (Caused by ConnectTimeoutError(<HTTPSConnection(host='londonreconnections.com', port=443) at 0x7fa6182516d0>, 'Connection to londonreconnections.com timed out. (connect timeout=60)'))",
-            "published": "archive",
-            "smaller": false,
-            "stale": false,
-            "url": "https://londonreconnections.com/content/images/2026/01/diagram-station-edouard-montpetit-REM.png"
-        },
         "source_sha256": "239792649e7d1873ea75fd201a996e2592fc31b01cb01719d86eb1186c382cbc",
         "width": 862
     },
